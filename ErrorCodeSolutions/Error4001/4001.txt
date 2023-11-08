@@ -1,0 +1,28 @@
+
+Error Output:
+
+C:\Users\CK014\Documents\SALER-RESEARCH\Handel-Releases\scons-out\rel-x86\staging>.\hqsg-stj-list.exe stj.ini
+Configuring the Handel log file.
+Loading the .ini file.
+Starting up the hardware.
+Error encountered! Status = 4001
+
+Log Output for stj.ini:
+
+[WARN ] 2023-11-08 16:22:27,280 xiaFindEntryLimits (handel_file.c:720)                   : Unable to find section default definitions
+[WARN ] 2023-11-08 16:22:27,280 xiaReadIniFile (handel_file.c:421)                       : Section missing from ini file: default definitions
+[WARN ] 2023-11-08 16:22:27,291 dxp_md_plx_open (md_win32.c:1485)                        : Error caught in plxlib, ApiNoActiveDriver
+[ERROR] 2023-11-08 16:22:27,291 dxp_md_plx_open (md_win32.c:1488)                        : [4001] Error opening slot '9' on bus '56', where the driver reports a status of 516
+[ERROR] 2023-11-08 16:22:27,291 dxp_add_board_item (xerxes.c:572)                        : [4001] Error opening module '0' with interface '56:9'
+[ERROR] 2023-11-08 16:22:27,291 xia__AddXerxesModule (handel_xerxes.c:1321)              : [4001] Error adding module to Xerxes for alias 'module1'
+[ERROR] 2023-11-08 16:22:27,291 xiaBuildXerxesConfig (handel_xerxes.c:170)               : [4001] Error adding module for alias = 'module1'
+[ERROR] 2023-11-08 16:22:27,291 xiaStartSystem (handel_system.c:154)                     : [4001] Error configuring Xerxes.
+
+Log Output for ffs2.ini:
+
+[WARN ] 2023-11-08 16:24:03,120 dxp_md_plx_open (md_win32.c:1485)                        : Error caught in plxlib, ApiNoActiveDriver
+[ERROR] 2023-11-08 16:24:03,121 dxp_md_plx_open (md_win32.c:1488)                        : [4001] Error opening slot '15' on bus '6', where the driver reports a status of 516
+[ERROR] 2023-11-08 16:24:03,121 dxp_add_board_item (xerxes.c:572)                        : [4001] Error opening module '0' with interface '6:15'
+[ERROR] 2023-11-08 16:24:03,121 xia__AddXerxesModule (handel_xerxes.c:1321)              : [4001] Error adding module to Xerxes for alias 'module1'
+[ERROR] 2023-11-08 16:24:03,121 xiaBuildXerxesConfig (handel_xerxes.c:170)               : [4001] Error adding module for alias = 'module1'
+[ERROR] 2023-11-08 16:24:03,121 xiaStartSystem (handel_system.c:154)                     : [4001] Error configuring Xerxes.
