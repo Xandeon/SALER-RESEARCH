@@ -74,6 +74,29 @@ line 137 uses the function: xiaStartSystem() which will return an error status i
 xiaStartSystem() is defined in handel_system.c
 I am adding print statements to debug
 
+Output:
+
+C:\Users\CK014\Documents\SALER-RESEARCH\Handel-Releases\scons-out\rel-x86\staging>.\hqsg-stj-list.exe stj.ini
+Configuring the Handel log file.
+Loading the .ini file.
+Starting up the hardware.
+SDBG 1: Running xiaStartSystem
+xiaValidateFirmwareSets() success
+xiaValidateDetector() success
+xiaGetDetChanHead() succeeded
+Switch-Case Succeeded.
+xiaBuildXerxesConfig() failed          
+Error encountered! Status = 4001
+
+The failure occured in xiaBuildXerxesConfig()
+it is likely that if I follow this down the pipe I'll end up back at md_win32.c
+Unfortunately this is correct
+
+md_win32.c calls plx_open_slot(), which may mean the missing serial library is just a depreciation thing as the build.bat calls --no-serial
+if this is being excluded anyway it may be irrelevant.
+
+plx_open_slot is defined in xia_plx.c 
+I added some print statements to this to see where it fails beyond whats present in the error logs
 
 
 

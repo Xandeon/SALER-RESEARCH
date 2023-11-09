@@ -202,6 +202,11 @@ XIA_EXPORT int XIA_API plx_close_slot(HANDLE h)
  * slot may be set to -1 to indicate that the value should not be used in the
  * search.
  */
+
+#include <stdio.h>  //debug edit
+#include <stdlib.h> //debug edit
+
+
 XIA_EXPORT int XIA_API plx_open_slot(unsigned short id, byte_t bus, byte_t slot,
                                      HANDLE *h)
 {
@@ -231,6 +236,9 @@ XIA_EXPORT int XIA_API plx_open_slot(unsigned short id, byte_t bus, byte_t slot,
     status = PlxPci_DeviceOpen(&dev, &device_object);
 
     if (status != ApiSuccess) {
+
+        printf("PlxPci_DeviceOpen fail \n"); //debug edit
+
         err = GetLastError();
         _plx_log_DEBUG("Error opening device (id = %hu, bus = %hu): status = %d\n"
                        "Last windows API error = %#lx\n",
@@ -240,14 +248,22 @@ XIA_EXPORT int XIA_API plx_open_slot(unsigned short id, byte_t bus, byte_t slot,
         return status;
     }
 
+    printf("PlxPci_DeviceOpen success \n"); //debug edit
+
     status = _plx_add_slot_to_map(&device_object);
 
     if (status != PLX_SUCCESS) {
+
+        printf("_plx_add_slot_to_map() fail\n"); //debug edit
+
         _plx_log_DEBUG("Error adding device %hu/%hu/%hu to virtual map\n",
                        (unsigned short)dev.bus, (unsigned short)dev.slot,
                        dev.DeviceId);
-        return status;
+        return status; 
+
     }
+
+    printf("_plx_add_slot_to_map() success\n"); //debug edit
         
     *h = (HANDLE) device_object.hDevice;
 
