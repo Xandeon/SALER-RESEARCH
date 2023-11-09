@@ -69,6 +69,11 @@ Running other files in the staging folder also had error 4001, slightly differen
 
 So is it a include related build error or is it a specific computer error?
 
+The program is getting the Error in line 137 of hqsg-stj-list.C
+line 137 uses the function: xiaStartSystem() which will return an error status in a number of configuration if statements.
+xiaStartSystem() is defined in handel_system.c
+I am adding print statements to debug
+
 
 
 

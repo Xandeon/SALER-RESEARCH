@@ -35,6 +35,11 @@
  */
 
 
+// ADDED These
+#include <stdio.h>
+#include <stdlib.h>
+
+
 #include "xia_handel.h"
 #include "xia_system.h"
 #include "xia_assert.h"
@@ -78,6 +83,9 @@ HANDEL_STATIC int HANDEL_API _parseMemoryName(char *name, char *type, boolean_t 
  */
 HANDEL_EXPORT int HANDEL_API xiaStartSystem(void)
 {
+   
+    printf("SDBG 1: Running xiaStartSystem"); 
+   
     /* This routine does the following:
      * 1) Validates the information in HanDeL's data structures
      * 2) Builds XerXes data structures from its own
@@ -86,33 +94,48 @@ HANDEL_EXPORT int HANDEL_API xiaStartSystem(void)
 
     int status;
 
+
     DetChanElement *current = NULL;
     xiaLogInfo("xiaStartSystem", "Starting system...");
-
     status = xiaValidateFirmwareSets();
 
     if (status != XIA_SUCCESS) {
+        
+        printf("xiaValidateFirmwareSets() failed"); //debug edit
+
         xiaLogError("xiaStartSystem", "Error validating system-wide firmware "
                     "sets.", status);
         return status;
     }
 
+    printf("xiaValidateFirmwareSets() success"); //debug edit
+
+
     status = xiaValidateDetector();
 
     if (status != XIA_SUCCESS) {
+
+        printf("xiaValidateDetector() failed"); //debug edit
+
         xiaLogError("xiaStartSystem", "Error validating system-wide detector "
                     "configurations.", status);
         return status;
     }
 
+    printf("xiaValidateDetector() success"); //debug edit    
 
     current = xiaGetDetChanHead();
 
     if (!current) {
+
+        printf("xiaGetDetChanHead() failed"); //debug Edit
+
         xiaLogError("xiaStartSystem", "Unable to start system, no detChans "
                     "are defined.", XIA_NO_DETCHANS);
         return XIA_NO_DETCHANS;
     }
+
+    printf("xiaGetDetChanHead() succeeded"); 
 
     while (current != NULL) {
         switch (xiaGetElemType(current->detChan)) {
@@ -148,20 +171,32 @@ HANDEL_EXPORT int HANDEL_API xiaStartSystem(void)
         current = getListNext(current);
     }
 
+    printf("Switch-Case Succeeded."); //debug edit
+
     status = xiaBuildXerxesConfig();
 
     if (status != XIA_SUCCESS) {
+
+        printf("xiaBuildXerxesConfig() failed"); //debug edit
+
         xiaLogError("xiaStartSystem", "Error configuring Xerxes.", status);
         return status;
     }
 
+    printf("xiaBuildXerxesConfig() success"); //debug edit
+
     status = xiaUserSetup();
 
     if (status != XIA_SUCCESS) {
+
+        printf("xiaUserSetup() failed"); //debug edit
+
         xiaLogError("xiaStartSystem", "Error performing user setup tasks.",
                     status);
         return status;
     }
+
+    printf("xiaUserSetup() success"); //debug edit
 
     xiaLogInfo("xiaStartSystem", "System started successfully.");
     return XIA_SUCCESS;
