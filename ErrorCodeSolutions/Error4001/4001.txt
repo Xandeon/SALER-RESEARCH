@@ -26,3 +26,24 @@ Log Output for ffs2.ini:
 [ERROR] 2023-11-08 16:24:03,121 xia__AddXerxesModule (handel_xerxes.c:1321)              : [4001] Error adding module to Xerxes for alias 'module1'
 [ERROR] 2023-11-08 16:24:03,121 xiaBuildXerxesConfig (handel_xerxes.c:170)               : [4001] Error adding module for alias = 'module1'
 [ERROR] 2023-11-08 16:24:03,121 xiaStartSystem (handel_system.c:154)                     : [4001] Error configuring Xerxes.
+
+
+Diagnosis:
+
+-error in src/md_win32.c and inc/md_win32.h
+-#include "seriallib.h", no seriallib.h found
+-status error from function plx_open_slot
+-seriallib.h is not present in inc folder
+-ProSpect src does not include seriallib.h
+
+Solutions?:
+
+Downloading seriallib.h and seriallib.c from: https://github.com/phtdacosta/serial-lib/tree/master
+-Did not work
+
+Clicked th VSCode Quick fix. Now there is 9 errors in md_win32.C
+-undefined errors:
+    -identifier "SERIAL_SUCCESS" is undefined
+    -identifier "serial_read_error_t" is undefined
+
+SCONS still let me build without fixing this
