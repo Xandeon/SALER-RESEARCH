@@ -1,5 +1,5 @@
 
-Error Output:
+Console Output:
 
 C:\Users\CK014\Documents\SALER-RESEARCH\Handel-Releases\scons-out\rel-x86\staging>.\hqsg-stj-list.exe stj.ini
 Configuring the Handel log file.
@@ -7,7 +7,7 @@ Loading the .ini file.
 Starting up the hardware.
 Error encountered! Status = 4001
 
-Log Output for stj.ini:
+Log Output for stj.ini (default ini):
 
 [WARN ] 2023-11-08 16:22:27,280 xiaFindEntryLimits (handel_file.c:720)                   : Unable to find section default definitions
 [WARN ] 2023-11-08 16:22:27,280 xiaReadIniFile (handel_file.c:421)                       : Section missing from ini file: default definitions
@@ -98,6 +98,7 @@ if this is being excluded anyway it may be irrelevant.
 plx_open_slot is defined in xia_plx.c 
 I added some print statements to this to see where it fails beyond whats present in the error logs
 
+PlxPci_DeviceOpen() failed
 
-
+And now I am in too deep. going any deeper won't help find a fix. 
 
