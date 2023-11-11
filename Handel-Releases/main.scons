@@ -92,14 +92,14 @@ DeclareBit('xw', 'Build xw library')
 base_env.SetBitFromOption('xw', True)
 
 DeclareBit('x64', 'Build Handel for x64 platform')
-base_env.SetBitFromOption('x64', False)
+base_env.SetBitFromOption('x64', True)                 # chnaged to True
 
 if base_env.Bit('x64'):
     print('Setting target arch to amd64')
     base_env.Append(TARGET_ARCH = 'amd64')
 else:
     print('Setting target arch to x86')
-    base_env.Append(TARGET_ARCH = 'x86')
+    base_env.Append(TARGET_ARCH = 'x86')   
 
 build_helpers.logic.update_environment(base_env)
 
@@ -132,6 +132,7 @@ if base_env.Bit('serial'):
         base_env.Append(LIBPATH = [serial_path])
         redist_files += Glob('redist/drivers/rs232/*.dll')
 
+
 # Add PLX libs
 if base_env.Bit('plx'):
     print('Adding PLX libs')
@@ -143,6 +144,7 @@ if base_env.Bit('plx'):
         plx_path = os.path.join(plx_path, 'x86')
         redist_files += Glob('redist/plxapi/x86/*.dll')
     base_env.Append(LIBPATH = [plx_path])
+
 
 # Add xw build_helpers
 if base_env.Bit('xw'):
