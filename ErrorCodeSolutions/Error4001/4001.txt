@@ -107,5 +107,11 @@ Attempted to build with x64 and it still didn't work.
 Testing with  other hardware platfroms shows that it is not an .ini issue since we are not even getting there.
 
 Tried building a small file to test xiaStartSystem();
+It didnt work
+
+The file has a pragma. I will disable the error and try
+
+#pragma warning(disable : 4001)
+
 
 
