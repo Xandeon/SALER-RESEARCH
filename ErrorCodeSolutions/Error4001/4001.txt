@@ -1,3 +1,4 @@
+11/9/2023 -----------------------------------------------------------------------------------------------------------------------------------
 
 Console Output:
 
@@ -102,6 +103,7 @@ PlxPci_DeviceOpen() failed
 
 And now I am in too deep. going any deeper won't help find a fix. 
 
+11/11/2023 ------------------------------------------------------------------------------------------------------------------------------
 
 Attempted to build with x64 and it still didn't work.
 Testing with  other hardware platfroms shows that it is not an .ini issue since we are not even getting there.
@@ -113,5 +115,4 @@ The file has a pragma. I will disable the error and try
 
 #pragma warning(disable : 4001)
 
-
-
+IT DIDNT WORK 
