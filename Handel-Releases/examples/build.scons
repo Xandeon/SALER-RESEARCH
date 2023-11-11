@@ -29,3 +29,8 @@ sample_code_env.ComponentProgram('handel-preset_run', ['generic/handel-preset_ru
 sample_code_env.ComponentProgram('handel-multi_module', ['generic/handel-multi_module.c'])
 sample_code_env.ComponentProgram('handel-error_code', ['generic/handel-error_code.c'])
 sample_code_env.ComponentProgram('infinite_read_loops', ['generic/infinite_read_loops.c'])
+
+
+# SALER Research additions
+
+sample_code_env.ComponentProgram('stj_test_1', ['SALERTEST/stj_test_1.c'])

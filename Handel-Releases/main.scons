@@ -199,7 +199,7 @@ linux_rel_env.Append(CCFLAGS=['-Wno-unused-but-set-variable'])
 # WIN32
 windows_env = base_env.Clone(
     tools        = ['target_platform_windows'],
-    MSVC_VERSION = '14.3',
+    MSVC_VERSION = '14.2',
     # If called from VS makefile project, vcvars are already set. Save ~150ms.
     # We could save another 150ms by explicitly setting CC and AR here, but that's
     # harder to do cleanly as paths may different per machine.
