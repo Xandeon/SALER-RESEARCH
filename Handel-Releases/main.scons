@@ -92,7 +92,7 @@ DeclareBit('xw', 'Build xw library')
 base_env.SetBitFromOption('xw', True)
 
 DeclareBit('x64', 'Build Handel for x64 platform')
-base_env.SetBitFromOption('x64', True)                 # chnaged to True
+base_env.SetBitFromOption('x64', False)                 
 
 if base_env.Bit('x64'):
     print('Setting target arch to amd64')

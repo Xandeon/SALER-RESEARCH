@@ -102,3 +102,10 @@ PlxPci_DeviceOpen() failed
 
 And now I am in too deep. going any deeper won't help find a fix. 
 
+
+Attempted to build with x64 and it still didn't work.
+Testing with  other hardware platfroms shows that it is not an .ini issue since we are not even getting there.
+
+Tried building a small file to test xiaStartSystem();
+
+
