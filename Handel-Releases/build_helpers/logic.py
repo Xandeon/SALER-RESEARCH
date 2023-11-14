@@ -46,7 +46,7 @@ def update_environment(env):
     Configures the proper EXCLUDE flags for passed in environment based
     on the protcol/device bits that are set.
     """
-    win = env['PLATFORM'] == 'win32' # The target_platform tool may not have set proper bits yet.
+    win = env['PLATFORM'] == 'win64' # The target_platform tool may not have set proper bits yet.
 
     if win and env.Bit('x64'):
         env.ClearBits('usb')
