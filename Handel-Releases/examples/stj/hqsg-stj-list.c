@@ -62,7 +62,6 @@
 #include <stdlib.h>
 
 #pragma warning(disable : 4115)
-#pragma warning(disable : 4001) //god help me
 #include <windows.h>
 
 #include "handel.h"

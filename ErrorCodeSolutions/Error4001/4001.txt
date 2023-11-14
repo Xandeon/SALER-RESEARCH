@@ -116,3 +116,15 @@ The file has a pragma. I will disable the error and try
 #pragma warning(disable : 4001)
 
 IT DIDNT WORK 
+
+-------------------------------------------------------------------------------------
+11/14/2023
+
+HAIL MARY:
+
+There is a file called xia_plx.inf
+path: redist/drivers/plx/xia_plx.inf
+on line 105 the driver version is specified.
+There is no telling if changing this from 7.2.5.0 to 7.1.0.0 even does anything.
+But im gonna try anyways
+
