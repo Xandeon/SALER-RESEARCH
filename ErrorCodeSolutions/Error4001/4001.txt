@@ -130,11 +130,21 @@ But im gonna try anyways (desperation, it definitely does not work this way)
 
 It didnt do shit
 
-
 Jack Harris @ XIA sent me an older version of Prospect, (1.1.15) which includes the older drivers. 
 I am going to delete the drivers I have in the build directory right not and replace them.
 PLS WORK
 
 It didnt work
 
+I HAVE OFFICIALLY HIT A low
 
+I am going to attempt to build on the test computer that is less powerful than my phone,
+god help me. If this doesnt work....
+
+--- nevermind i literally have to fucking build with vscode. dare i install vscode on that piece of shit
+
+VScode crashed that little shitbox
+
+
+-----
+IT DIDNT FUCKIGN WORK
