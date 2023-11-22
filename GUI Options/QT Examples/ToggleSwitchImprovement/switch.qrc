@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/">
+        <file>switchOff.png</file>
+        <file>switchOn.png</file>
+        <file>switchOffHovered.png</file>
+        <file>switchOnHovered.png</file>
+        <file>DancingDog.gif</file>
+    </qresource>
+</RCC>
