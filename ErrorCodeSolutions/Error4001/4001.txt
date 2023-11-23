@@ -172,5 +172,27 @@ everything in redist is included maybe
 building didn't really go differently but maybe if i remove the 720 dlls all together it could break
 differently
 
+-------
+So it didnt work. Im gonna delete all the PLX720 .dlls
+
+I was expecting it not to build... 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TODO
+
 -Cant look at plxApi.lib but if this doesnt work ill change it out too
 -same with DLPortio.lib and .dll
