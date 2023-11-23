@@ -147,3 +147,30 @@ VScode crashed that little shitbox
 
 -----
 IT DIDNT FUCKIGN WORK
+
+
+
+11/22/2023 -------------------------------------------------------------------------------------------
+
+I will smite thee, ERROR 4001, it is time to meet your maker
+
+
+Anything that mentions plx 7.25.0.0 will be reverted to 7.1.0.0 from the Prospect 1.15.0 install
+
+I already replaced the drivers in the redist folder directly from the old prospect install
+prospect 1.15 does have some files from the 7.25 version so ill just keep both around
+ 
+I'm making a list
+- inc/plx.h 
+- inc/PlxTypes.h
+- lib/plxapi720.dll 
+- 
+
+also the redist folder didnt have a firmware folder for MPX-32D and prospect does so i copied it
+everything in redist is included maybe
+
+building didn't really go differently but maybe if i remove the 720 dlls all together it could break
+differently
+
+-Cant look at plxApi.lib but if this doesnt work ill change it out too
+-same with DLPortio.lib and .dll
