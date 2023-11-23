@@ -1,0 +1,10 @@
+Import('env')
+
+sample_code_env = env.Clone()
+sample_code_env.Append(LIBS=['handel'])
+
+
+if sample_code_env.Bit('stj'):
+    sample_code_env.ComponentProgram('hqsg-stj-list', ['stj/hqsg-stj-list.c'])
+
+
