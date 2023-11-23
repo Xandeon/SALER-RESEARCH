@@ -177,22 +177,17 @@ So it didnt work. Im gonna delete all the PLX720 .dlls
 
 I was expecting it not to build... 
 
+FANTASTIC: IT broke differntly. It could not run without the .dll so what we will try now: 
+-gonna restore the dll's
+-Cant look at plxApi.lib but  ill change it out for the one in the prospect directory
+
+there is np PlxApi.lib in the prospect install (dread) ---
+
+attempting to read the .lib has all kinds of mentions to PlxApi720.dll which is obviously an issue. 
+
+after all is said and done i really need to clean up this house so i don't have a million fucking files
+to pour over wondering if they are the one breaking it all. 
+
+time to email Jack again..
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-TODO
-
--Cant look at plxApi.lib but if this doesnt work ill change it out too
--same with DLPortio.lib and .dll
