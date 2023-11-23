@@ -190,4 +190,14 @@ to pour over wondering if they are the one breaking it all.
 
 time to email Jack again..
 
+first i mad sure it still "worked" after restoring all the files
+
+I am going to ask jack to see if he has an older version of
+
+Plx.h
+PlxTypes.h 
+PlxApi.lib (with mentions of PlxApi711.dll)
+
+lets see what he says 
+
 
