@@ -1,0 +1,7 @@
+[INFO] src\handel.c, line = 207, xiaInitHandel: Closing off existing connections.
+[INFO] src\handel.c, line = 211, xiaInitHandel: Starting Handel
+[INFO] src\handel.c, line = 237, xiaInitMemory: Initializing Handel data structure.
+[INFO] src\handel.c, line = 224, xiaInitHandel: Successfully initialized Handel v1.2.17 (development)
+[INFO] src\handel_file.c, line = 402, xiaReadIniFile: Reading in .INI file 'test.ini'
+[ERROR] [1] Sat Nov 25 16:18:47 2023 src\handel_file.c, line = 410, xiaReadIniFile: Could not open test.ini
+[ERROR] [1] Sat Nov 25 16:18:47 2023 src\handel.c, line = 144, xiaInit: Error reading in .INI file 'test.ini'
