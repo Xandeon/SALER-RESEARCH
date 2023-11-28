@@ -3,26 +3,27 @@
 // Benjamin Waters | Electroweak Interaction Group | CSM
 
 /* File Description:
- 
  This file contains functions to handle errors defined in handel_errors.h
  It creates an array of structs that contains more detailed error messages
  corresponding to the status error codes. 
-  
+
+ XIA logs are pretty descriptive about issues already, this will be useful
+ in a user interface environment however
 */
 
 /* Updates:
-
---- 11/27/2023 -------------------------------
+ ------------------------------- 11/27/2023 -------------------------------
  - file created
  - getErrorMessage() defined
  - struct array for handel_errors.h defined
+ - main function for testing
 */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 
-#include "error_handler.h"
+#include "error_messager.h"
 
 // Define struct for error codes and string
 struct HandelErrorCode{
@@ -31,7 +32,7 @@ struct HandelErrorCode{
 }; 
 
 //Function for getting error messages from the status codes
-const char* getErrorMessage(int errorCode){
+const char *getErrorMessage(int errorCode){
 
     //Array of structs containing codes and messages
     static const struct HandelErrorCode errorCodesArray[] = {
@@ -219,6 +220,11 @@ const char* getErrorMessage(int errorCode){
      // Calculate the size of the array
     size_t numErrorCodes = sizeof(errorCodesArray) / sizeof(errorCodesArray[0]);
 
+    // Validate error code input (need to update if want to include xerxes error codes > 4000)
+    if (errorCode < 0 || errorCode > errorCodesArray[numErrorCodes - 1].statusCode) {
+        return "Invalid error status code";
+    }
+
     // Search for the error code in the array
     for (size_t i = 0; i < numErrorCodes; ++i) {
         if (errorCodesArray[i].statusCode == errorCode) {
@@ -231,7 +237,6 @@ const char* getErrorMessage(int errorCode){
     return noErrorCodeFound;
 
 };
-
 
 
 
