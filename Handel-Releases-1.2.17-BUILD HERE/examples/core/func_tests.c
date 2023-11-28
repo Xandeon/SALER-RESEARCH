@@ -7,8 +7,7 @@
 #include "handel.h"
 #include "handel_errors.h"
 
-//used for logging
-#include "md_generic.h"
+#include "md_generic.h" //used for logging by XIA libraries
 
 
 static void CHECK_ERROR(int status); // TODO need to create verbose error handler
