@@ -62,15 +62,18 @@ int main(int argc, char *argv[]){
     sscanf(argv[1], "%s", ini);
     
     printf("scanf2\n");
-    
+
     //set up logging, almost all functions write to a log so this is very important
     printf("Setting the log output");
-    xiaSetLogLevel(MD_WARNING);
-    xiaSetLogOutput("func_tests.log");
+    status = xiaSetLogLevel(MD_WARNING);
+    CHECK_ERROR(status);
+    status = xiaSetLogOutput("func_tests.log");
+    CHECK_ERROR(status);
 
     //load the .ini file 
+    printf("Loading the configuration file");
     status = xiaInit(ini);                 //ADD BETTER ERROR HANDLING OR SUGGESTIONS FOR THIS
-    CHECK_ERROR_KILL(status);
+    CHECK_ERROR(status);
 
     return 0;
 }
