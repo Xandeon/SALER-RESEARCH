@@ -20,7 +20,9 @@
  - modified CHECK_ERROR() to return -1 rather than killing the program
  - added CHECK_ERROR_KILL() which still kills the program
  - added testErrorChecker() which tests the error messager for many inputs
- - added color codes so I can color command line outputs (REMOVE THIS)
+ - added ANSI color codes for command line output coloring
+ ------------------------------- 11/28/2023 -------------------------------
+ - Improved coloring to work in Windows CMD interpreter
 */
 
 #include <stdio.h>
@@ -30,17 +32,9 @@
 #include "handel_errors.h"
 
 #include "error_messager.h" // Custom error message library
+#include "color_console.h"  // Custom library for changing console output colors
 
 #include "md_generic.h" //used for logging by XIA libraries
-
-// ANSI escape codes for text color (ONLY WORKS with Interpreters that Interpret ANSI i.e. not CMD)
-#define ANSI_COLOR_RED     "\x1b[31m"
-#define ANSI_COLOR_GREEN   "\x1b[32m"
-#define ANSI_COLOR_YELLOW  "\x1b[33m"
-#define ANSI_COLOR_BLUE    "\x1b[34m"
-#define ANSI_COLOR_MAGENTA "\x1b[35m"
-#define ANSI_COLOR_CYAN    "\x1b[36m"
-#define ANSI_COLOR_RESET   "\x1b[0m"
 
 static void CHECK_ERROR_KILL(int status);
 static int CHECK_ERROR(int status); 
@@ -65,12 +59,9 @@ int main(int argc, char *argv[]){
     xiaSetLogLevel(MD_WARNING);
     xiaSetLogOutput("func_tests.log");
 
-    //TestErrorChecker
-    testErrorChecker();
-
     //load the .ini file 
-    status = xiaInit(ini);
-    CHECK_ERROR(status);
+    status = xiaInit(ini);                 //ADD BETTER ERROR HANDLING OR SUGGESTIONS FOR THIS
+    CHECK_ERROR_KILL(status);
 
     return 0;
 }
@@ -84,9 +75,11 @@ static void CHECK_ERROR_KILL(int status){
     //XIA_SUCCESS = 0 in handel_errors
     //if XIA_SUCCESS is 0 proceed in compilation
 
-    if(status != XIA_SUCCESS){
+    if(status != XIA_SUCCESS){      
         errorMessage = getErrorMessage(status);
-        printf("Error Encountered: Status = %d, %s\n", status, errorMessage);      
+        setConsoleColor(CMD_COLOR_RED);   
+        printf("Error Encountered: Status = %d, %s\n", status, errorMessage); 
+        setConsoleColor(CMD_COLOR_RESET);       
         exit(status); // add improved error handling rather than just killing the program
     }
 
@@ -100,7 +93,9 @@ static int CHECK_ERROR(int status){
 
     if(status != XIA_SUCCESS){
         errorMessage = getErrorMessage(status);
-        printf(ANSI_COLOR_RED "Error Encountered: Status = %d, %s" ANSI_COLOR_RESET"\n", status, errorMessage);      
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error Encountered: Status = %d, %s\n", status, errorMessage);      
+        setConsoleColor(CMD_COLOR_RESET);
         return -1;
     }
 
