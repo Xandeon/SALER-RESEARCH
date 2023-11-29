@@ -11,7 +11,7 @@
  ------------------------------- 11/25/2023 -------------------------------
  - file created
  - started main() with basic handlers for arguments
- - set up XIA Logging with:
+ - set up Handel Logging with:
         -xiaSetLogLevel()
         -xiaSetLogOutput()
  - added CHECK_ERROR()
@@ -23,6 +23,8 @@
  - added ANSI color codes for command line output coloring
  ------------------------------- 11/28/2023 -------------------------------
  - Improved coloring to work in Windows CMD interpreter
+ - added hardwareInfoReport() function to get hardware configuration information
+        -xiaGetNumDetectors();
 */
 
 #include <stdio.h>
@@ -39,6 +41,8 @@
 static void CHECK_ERROR_KILL(int status);
 static int CHECK_ERROR(int status); 
 static void testErrorChecker(void);
+
+static void hardwareInfoReport(void);
 
 
 int main(int argc, char *argv[]){
@@ -57,11 +61,7 @@ int main(int argc, char *argv[]){
         exit(1);
     }
 
-    printf("scanf1\n");
-
     sscanf(argv[1], "%s", ini);
-    
-    printf("scanf2\n");
 
     //set up logging, almost all functions write to a log so this is very important
     printf("Setting the log output\n");
@@ -75,10 +75,16 @@ int main(int argc, char *argv[]){
     status = xiaInit(ini);                 //ADD BETTER ERROR HANDLING OR SUGGESTIONS FOR THIS
     CHECK_ERROR_KILL(status);
 
+    
+    hardwareInfoReport();
+    
     // Start the hardware
     printf("Starting the hardware.\n");
     status = xiaStartSystem();
     CHECK_ERROR_KILL(status);
+    printf("Successfully started the hardware");
+
+    hardwareInfoReport();
 
     return 0;
 }
@@ -95,7 +101,7 @@ static void CHECK_ERROR_KILL(int status){
     if(status != XIA_SUCCESS){      
         errorMessage = getErrorMessage(status);
         setConsoleColor(CMD_COLOR_RED);   
-        printf("Error Encountered: Status = %d, %s\n", status, errorMessage); 
+        printf("Error status = %d, %s\n", status, errorMessage); 
         setConsoleColor(CMD_COLOR_RESET);       
         exit(status); // add improved error handling rather than just killing the program
     }
@@ -111,7 +117,7 @@ static int CHECK_ERROR(int status){
     if(status != XIA_SUCCESS){
         errorMessage = getErrorMessage(status);
         setConsoleColor(CMD_COLOR_RED);
-        printf("Error Encountered: Status = %d, %s\n", status, errorMessage);      
+        printf("Error status = %d, %s\n", status, errorMessage);      
         setConsoleColor(CMD_COLOR_RESET);
         return -1;
     }
@@ -131,5 +137,28 @@ static void testErrorChecker(void){
     for(int i = 0; i < 801; i++){
         CHECK_ERROR(i);
     }
+
+}
+
+// ------------------------ Hardware Information Functions ---------------------------
+
+static void hardwareInfoReport(void){
+
+    unsigned int numDetectors;
+    int status;
+
+    printf("----- Hardware Information -----\n");
+
+    status = xiaGetNumDetectors(&numDetectors); // gets the number of detectors configured in the system
+
+    if(status != XIA_SUCCESS){
+        setConsoleColor(CMD_COLOR_YELLOW);
+        printf("Could not get number of detectors: \n");
+        setConsoleColor(CMD_COLOR_RESET);
+        CHECK_ERROR(status);
+    }
+
+    printf(" # of detectors: %u", numDetectors);
+
 
 }
