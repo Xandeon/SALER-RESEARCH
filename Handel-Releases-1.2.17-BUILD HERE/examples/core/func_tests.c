@@ -25,6 +25,9 @@
  - Improved coloring to work in Windows CMD interpreter
  - added hardwareInfoReport() function to get hardware configuration information
         -xiaGetNumDetectors();
+        -xiaGetDetectors();     get aliases
+ - TODO break hardwareInfoReport() into many functions that can be used standalone
+ - update color library to allow error print out to be a single lines rather than 3 lines
 */
 
 #include <stdio.h>
@@ -32,11 +35,13 @@
 
 #include "handel.h"
 #include "handel_errors.h"
+#include "handel_generic.h"
 
 #include "error_messager.h" // Custom error message library
 #include "color_console.h"  // Custom library for changing console output colors
 
 #include "md_generic.h" //used for logging by XIA libraries
+
 
 static void CHECK_ERROR_KILL(int status);
 static int CHECK_ERROR(int status); 
@@ -143,6 +148,7 @@ static void testErrorChecker(void){
 // ------------------------ Hardware Information Functions ---------------------------
 
 static void hardwareInfoReport(void){
+    //these functions are also extremely useful outside the context of a simple hardware report
 
     unsigned int numDetectors;
     int status;
@@ -153,12 +159,57 @@ static void hardwareInfoReport(void){
 
     if(status != XIA_SUCCESS){
         setConsoleColor(CMD_COLOR_YELLOW);
-        printf("Could not get number of detectors: \n");
+        printf("Could not get number of detectors: \n"); // for only one MPX-32d this number will just be one
         setConsoleColor(CMD_COLOR_RESET);
         CHECK_ERROR(status);
+        return;
     }
 
-    printf(" # of detectors: %u", numDetectors);
+    printf(" number of detectors: %u\n", numDetectors);
+
+    //get detector alias (this will matter more with multiple detectors (multple MPX-32d) )
+    
+    //allocate array of strings to hold detector aliases
+    unsigned int i;
+    char** detectors = NULL; 
+    detectors = (char **)malloc(numDetectors * sizeof(char *));
+
+    //check for allocation issues
+    if(detectors == NULL) {
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error allocating memory for detector aliases array\n");
+        setConsoleColor(CMD_COLOR_RED);
+        return;
+    }
+
+    for(i = 0; i < numDetectors; i++){
+        detectors[i] = (char *)malloc(MAXALIAS_LEN * sizeof(char));
+        if(detectors[i] == NULL) {
+            setConsoleColor(CMD_COLOR_RED);
+            printf("Error allocating memory for detector aliases strings\n");
+            setConsoleColor(CMD_COLOR_RED);
+            return;
+        }
+    }
+
+    status = xiaGetDetectors(detectors);
+    if(status != XIA_SUCCESS){
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error getting detector aliases:\n");
+        setConsoleColor(CMD_COLOR_RESET);
+        CHECK_ERROR(status);
+        return;
+    }
+   
+    //print detector alias
+    for(i = 0; i < numDetectors; i++){
+        printf("detectors alias: %s", detectors[i]);
+    }
 
 
+    // free allocated memory
+    for(i = 0; i < numDetectors; i++){
+        free((void *)detectors[i]);
+    }
+    free(detectors); 
 }
