@@ -73,10 +73,14 @@ int main(int argc, char *argv[]){
     //load the .ini file 
     printf("Loading the configuration file\n");
     status = xiaInit(ini);                 //ADD BETTER ERROR HANDLING OR SUGGESTIONS FOR THIS
-    
-    printf("MADE IT OUT OF xiaInit");
-    
     CHECK_ERROR(status);
+
+    // Start the hardware
+    printf("Starting the hardware.\n");
+    status = xiaStartSystem();
+    CHECK_ERROR(status);
+
+    printf("Hardware started \n");
 
     return 0;
 }
