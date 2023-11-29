@@ -80,9 +80,6 @@ int main(int argc, char *argv[]){
     status = xiaInit(ini);                 //ADD BETTER ERROR HANDLING OR SUGGESTIONS FOR THIS
     CHECK_ERROR_KILL(status);
 
-    
-    hardwareInfoReport();
-    
     // Start the hardware
     printf("Starting the hardware.\n");
     status = xiaStartSystem();
@@ -203,7 +200,7 @@ static void hardwareInfoReport(void){
    
     //print detector alias
     for(i = 0; i < numDetectors; i++){
-        printf("detectors alias: %s", detectors[i]);
+        printf("detectors alias: %s\n", detectors[i]);
     }
 
 
