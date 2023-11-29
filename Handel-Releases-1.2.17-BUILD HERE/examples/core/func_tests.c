@@ -43,19 +43,28 @@ static void testErrorChecker(void);
 
 int main(int argc, char *argv[]){
 
+    printf("Starting the program: func_tests.exe\n");
+
     int status;
 
     //read args and ini file
     char ini[256];
     
     if(argc < 2){
+        setConsoleColor(CMD_COLOR_YELLOW);
         printf("no .ini file provided\nUsage: .\\func_tests.exe [.ini]\n");
+        setConsoleColor(CMD_COLOR_RESET);
         exit(1);
     }
 
+    printf("scanf1\n");
+
     sscanf(argv[1], "%s", ini);
     
+    printf("scanf2\n");
+    
     //set up logging, almost all functions write to a log so this is very important
+    printf("Setting the log output");
     xiaSetLogLevel(MD_WARNING);
     xiaSetLogOutput("func_tests.log");
 
