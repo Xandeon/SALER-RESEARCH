@@ -48,6 +48,7 @@ static int CHECK_ERROR(int status);
 static void testErrorChecker(void);
 
 static void hardwareInfoReport(void);
+int getChannelInformation(char* alias, int n);
 
 
 int main(int argc, char *argv[]){
@@ -204,7 +205,18 @@ static void hardwareInfoReport(void){
     }
 
 
-    // free allocated memory
+    // --------------------------------------------- get channel information ---------------------------
+    //todo --- make this work for multiple detectors
+    
+    unsigned int numChannels = NULL;
+    status = xiaGetDetectorItem(detectors[i], "number__of__channels", (void *)&numChannels);
+    CHECK_ERROR_KILL(status);
+
+    printf("Number of Channels: %u\n", numChannels);
+
+    (void)getChannelInformation(detectors[i], 0); //test
+
+    // free allocated memory --------------------------------------------------------------------------
     for(i = 0; i < numDetectors; i++){
         free((void *)detectors[i]);
     }
@@ -216,7 +228,23 @@ static void hardwareInfoReport(void){
 // Function that gets information on a channel from the detector alias
 int getChannelInformation(char* alias, int n){
 
+    double gain;
+    char* polarity;
+    char* type;
+    double type_value;
 
+    int status;
+
+    //handle the channel number to get names
+    char* nameGain = NULL;
+    char* namePolarity = NULL;
+    sprintf(nameGain, "channel%d__gain", n); 
+    sprintf(namePolarity, "channel%d__gain", n); 
+
+    printf("------------ Debug info -------------");
+    printf(nameGain);
+    printf("\n");
+    printf(namePolarity);
 
     return 0;
 }
