@@ -38,7 +38,7 @@ const char *getErrorMessage(int errorCode){
     static const struct HandelErrorCode errorCodesArray[] = {
         /* I/O level error codes 1-100 */
         {0, "The routine succeeded."},
-        {1, "Failed to open file, "},
+        {1, "Failed to open file"},
         {2, "file Error, check log"},
         {3, "no section"},
         {4, "Format Error"},

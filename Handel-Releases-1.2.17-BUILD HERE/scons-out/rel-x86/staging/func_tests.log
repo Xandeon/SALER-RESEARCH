@@ -1,3 +1,2 @@
-[ERROR] [1] Tue Nov 28 21:26:25 2023 src\handel_file.c, line = 410, xiaReadIniFile: Could not open ffs2.ini
-[ERROR] [1] Tue Nov 28 21:26:25 2023 src\handel.c, line = 144, xiaInit: Error reading in .INI file 'ffs2.ini'
-[ERROR] [320] Tue Nov 28 21:26:25 2023 src\handel_system.c, line = 113, xiaStartSystem: Unable to start system, no detChans are defined.
+[ERROR] [1] Sun Dec  3 16:11:41 2023 src\handel_file.c, line = 410, xiaReadIniFile: Could not open pepe
+[ERROR] [1] Sun Dec  3 16:11:41 2023 src\handel.c, line = 144, xiaInit: Error reading in .INI file 'pepe'

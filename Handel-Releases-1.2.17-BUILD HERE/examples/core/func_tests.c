@@ -210,3 +210,25 @@ static void hardwareInfoReport(void){
     }
     free(detectors); 
 }
+
+
+
+// Function that gets information on a channel from the detector alias
+int getChannelInformation(char* alias, int n){
+
+
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
