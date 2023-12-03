@@ -163,7 +163,7 @@ static void hardwareInfoReport(void){
         return;
     }
 
-    printf(" number of detectors: %u\n", numDetectors);
+    printf("Number of detectors: %u\n", numDetectors);
 
     //get detector alias (this will matter more with multiple detectors (multple MPX-32d) )
     
@@ -207,21 +207,24 @@ static void hardwareInfoReport(void){
     // --------------------------------------------- get channel information ---------------------------
     //todo --- make this work for multiple detectors
     
-    unsigned int numChannels = NULL;
+    unsigned int numChannels;
     status = xiaGetDetectorItem(detectors[i], "number__of__channels", (void *)&numChannels);
-    CHECK_ERROR_KILL(status);
-
+    
+    if(status != XIA_SUCCESS){
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error getting number of channels form detector: %s\n", detectors[i]);
+        setConsoleColor(CMD_COLOR_RESET);
+        CHECK_ERROR_KILL(status);
+    }
+    
     printf("Number of Channels: %u\n", numChannels);
-
-    getChannelInformation(detectors[i], 0); //test
-
-   
 
     // free allocated memory --------------------------------------------------------------------------
     for(i = 0; i < numDetectors; i++){
         free((void *)detectors[i]);
     }
     free(detectors); 
+
 }
 
 
@@ -235,6 +238,8 @@ int getChannelInformation(char* alias, int n){
     double type_value;
 
     int status;
+
+    printf("silly\n");
 
     //handle the channel number to get names
     char nameGain[21];
