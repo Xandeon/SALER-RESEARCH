@@ -85,7 +85,7 @@ int main(int argc, char *argv[]){
     printf("Starting the hardware.\n");
     status = xiaStartSystem();
     CHECK_ERROR_KILL(status);
-    printf("Successfully started the hardware");
+    printf("Successfully started the hardware\n");
 
     hardwareInfoReport();
 
@@ -201,9 +201,8 @@ static void hardwareInfoReport(void){
    
     //print detector alias
     for(i = 0; i < numDetectors; i++){
-        printf("detectors alias: %s\n", detectors[i]);
+        printf("Detector alias: %s\n", detectors[i]);
     }
-
 
     // --------------------------------------------- get channel information ---------------------------
     //todo --- make this work for multiple detectors
@@ -214,7 +213,9 @@ static void hardwareInfoReport(void){
 
     printf("Number of Channels: %u\n", numChannels);
 
-    (void)getChannelInformation(detectors[i], 0); //test
+    getChannelInformation(detectors[i], 0); //test
+
+   
 
     // free allocated memory --------------------------------------------------------------------------
     for(i = 0; i < numDetectors; i++){
