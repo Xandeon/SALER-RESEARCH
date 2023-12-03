@@ -237,10 +237,10 @@ int getChannelInformation(char* alias, int n){
     int status;
 
     //handle the channel number to get names
-    char* nameGain = NULL;
-    char* namePolarity = NULL;
+    char nameGain[21];
+    char namePolarity[21];
     sprintf(nameGain, "channel%d__gain", n); 
-    sprintf(namePolarity, "channel%d__gain", n); 
+    sprintf(namePolarity, "channel%d__polarity", n); 
 
     printf("------------ Debug info -------------");
     printf(nameGain);
