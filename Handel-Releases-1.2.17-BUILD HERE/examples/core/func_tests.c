@@ -206,39 +206,7 @@ static void hardwareInfoReport(void){
     // --------------------------------------------- get channel information (for each detector)---------------------------
     
     for(i = 0; i < numDetectors; i++){
-        //print detector alias
-        setConsoleColor(CMD_COLOR_GREEN);
-        printf("Detector alias: %s\n", detectors[i]);
-        setConsoleColor(CMD_COLOR_GREEN);
-
-        //get number of channels for current detector
-        unsigned int numChannels;
-        status = xiaGetDetectorItem(detectors[i], "number_of_channels", &numChannels);
-    
-        if(status != XIA_SUCCESS){
-            setConsoleColor(CMD_COLOR_RED);
-            printf("Error getting number of channels from detector: %s\n", detectors[i]);
-            setConsoleColor(CMD_COLOR_RESET);
-            CHECK_ERROR_KILL(status);
-        }
-        
-        //get type and type value for detector
-        char type[15];
-        double type_value;
-        status = xiaGetDetectorItem(detectors[i], "type", &type); //get type
-        CHECK_ERROR(status);
-        printf("\ttype: %s\n", type);
-
-        status = xiaGetDetectorItem(detectors[i], "type_value", &type_value); // get type_value
-        CHECK_ERROR(status);
-        printf("\ttype_value: %lf\n", type_value);
-        
-        // print out channel information for detector
-        printf("\tNumber of Channels: %u\n", numChannels);
-        for(i = 0; i < numChannels; i++){
-            getChannelInformation(detectors[i], i);
-        }
-
+        getDetectorChannelInfo(detectors[0]);
     }
     
     // free allocated memory --------------------------------------------------------------------------
@@ -249,14 +217,14 @@ static void hardwareInfoReport(void){
 
 }
 
-static void getDetectorInfo(char* alias){
+static void getDetectorChannelInfo(char* alias){
     
     int status = XIA_SUCCESS;
     
     //print detector alias
     setConsoleColor(CMD_COLOR_GREEN);
     printf("Detector alias: %s\n", alias);
-    setConsoleColor(CMD_COLOR_GREEN);
+    setConsoleColor(CMD_COLOR_RESET);
 
     //get number of channels for current detector
     unsigned int numChannels;
@@ -293,7 +261,7 @@ int getChannelInformation(char* alias, int n){
     double gain;
     char polarity[4];
     
-    int status;
+    int status = XIA_SUCCESS;
 
     printf("\t\t");
 
