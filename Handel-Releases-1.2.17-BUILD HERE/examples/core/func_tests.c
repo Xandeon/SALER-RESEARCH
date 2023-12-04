@@ -245,12 +245,14 @@ int getChannelInformation(char* alias, int n){
     char* polarity;
     char* type;
     double type_value;
-
+    
     int status;
 
-    printf("silly\n");
+    printf("alias %s, channel: %d\n", alias, n);
 
-    //handle the channel number to get names
+    printf("\t");
+
+    //convert channel number into names
     char nameGain[21];
     char namePolarity[21];
     sprintf(nameGain, "channel%d_gain", n); 
