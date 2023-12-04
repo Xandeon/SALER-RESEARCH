@@ -207,7 +207,7 @@ static void hardwareInfoReport(void){
     // --------------------------------------------- get channel information ---------------------------
     //todo --- make this work for multiple detectors
     
-    printf("test 1\n");
+    printf("test  1\n");
 
     unsigned int numChannels;
     status = xiaGetDetectorItem(detectors[i], "number_of_channels", (void *)&numChannels);
