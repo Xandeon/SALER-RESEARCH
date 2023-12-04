@@ -8,9 +8,12 @@ sample_code_env.Append(LIBS=['handel'])
 
 # EXAMPLE: sample_code_env.ComponentProgram('buildtest', ['core/buildtest.c'])
 
-sample_code_env.ComponentProgram('func_tests', ['core/func_tests.c' , 'core/error_messager.c', 'core/color_console.c'])
 
-sample_code_env.ComponentProgram('smalltestmain', ['core/smalltestmain.c'])
+# MAIN -----------------------------------------
+sample_code_env.ComponentProgram('func_tests', ['core/func_tests.c' , 'core/error_messager.c', 'core/color_console.c'])
+# ----------------------------------------------
+
+# sample_code_env.ComponentProgram('smalltestmain', ['core/smalltestmain.c'])
 
 # sample_code_env.ComponentProgram('color_test', ['core/color_test.c' , 'core/color_console.c'])
 

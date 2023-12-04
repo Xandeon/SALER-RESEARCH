@@ -56,6 +56,7 @@ static void testErrorChecker(void);
 static void hardwareInfoReport(void);
 void getChannelInformation(char* alias, int n);
 void getDetectorChannelInfo(char* alias);
+void getModules(void);
 
 
 int main(int argc, char *argv[]){
@@ -206,12 +207,17 @@ static void hardwareInfoReport(void){
         return;
     } //done getting detector alias
    
-    // --------------------------------------------- get channel information (for each detector)---------------------------
+    // --------------------------------------------- get channel information (for each detector)--------------
     
     for(i = 0; i < numDetectors; i++){
         getDetectorChannelInfo(detectors[0]);
     }
     
+    // -------------------------------------------- get detChan alias and enumerate Aquisition Values -------
+
+    getModules();
+
+
     // free allocated memory --------------------------------------------------------------------------
     for(i = 0; i < numDetectors; i++){
         free((void *)detectors[i]);
@@ -259,7 +265,7 @@ void getDetectorChannelInfo(char* alias){
     status = xiaGetDetectorItem(alias, "type_value", &type_value); // get type_value
     CHECK_ERROR(status);
     printf("\ttype_value: %lf\n", type_value);
-    
+     
     // print out channel information for detector
     printf("\tNumber of Channels: %u\n", numChannels);
     for(unsigned int i = 0; i < numChannels; i++){
@@ -292,6 +298,26 @@ void getChannelInformation(char* alias, int n){
     printf("channel %d: gain = %lf, polarity = %s\n", n, gain, polarity);
 
 }
+
+// functions to get detChans and access aquisition parameters
+
+void getModules(void){
+    int status = XIA_SUCCESS;
+    unsigned int numModules;
+
+    status = xiaGetNumModules(&numModules);
+    if(status != XIA_SUCCESS){
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error getting number of modules\n");
+        setConsoleColor(CMD_COLOR_RESET);
+        CHECK_ERROR_KILL(status);
+    }
+
+    printf("Number of defined modules: %u\n", numModules);
+    
+}
+
+
 
 
 
