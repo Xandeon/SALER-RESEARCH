@@ -254,7 +254,7 @@ int getChannelInformation(char* alias, int n){
 
     //convert channel number into names
     char nameGain[21];
-    char namePolarity[21];
+    char namePolarity[24];
     sprintf(nameGain, "channel%d_gain", n); 
     sprintf(namePolarity, "channel%d_polarity", n); 
 
@@ -262,9 +262,9 @@ int getChannelInformation(char* alias, int n){
     CHECK_ERROR(status);
     printf("gain: %lf", gain);
 
-    status = xiaGetDetectorItem(alias, namePolarity, &polarity); //get channel polarity
-    CHECK_ERROR(status);
-    printf("polarity: %s", polarity);
+    //status = xiaGetDetectorItem(alias, namePolarity, &polarity); //get channel polarity
+    //CHECK_ERROR(status);
+    //printf("polarity: %s", polarity);
 
     status = xiaGetDetectorItem(alias, "type", &type); //get type
     CHECK_ERROR(status);
