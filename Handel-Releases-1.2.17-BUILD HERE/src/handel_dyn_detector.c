@@ -415,7 +415,7 @@ HANDEL_EXPORT int HANDEL_API xiaGetDetectorItem(char *alias, char *name, void
 
     /* Decide which data should be returned */
     if (STREQ(name, "number_of_channels")) {
-        *((unsigned short *)value) = chosen->nchan;
+        *((unsigned int *)value) = chosen->nchan;
 
     }
     else if (STREQ(name, "type")) {
