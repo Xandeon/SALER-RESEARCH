@@ -216,12 +216,18 @@ static void hardwareInfoReport(void){
     
     if(status != XIA_SUCCESS){
         setConsoleColor(CMD_COLOR_RED);
-        printf("Error getting number of channels form detector: %s\n", detectors[i]);
+        printf("Error getting number of channels from detector: %s\n", detectors[i]);
         setConsoleColor(CMD_COLOR_RESET);
         CHECK_ERROR_KILL(status);
     }
     
+    // print out channel information for detector
+    //todo --- make this work for multiple detectors
     printf("Number of Channels: %u\n", numChannels);
+
+    for(i = 0; i < numChannels; i++){
+        getChannelInformation(detectors[0], i);
+    }
 
     // free allocated memory --------------------------------------------------------------------------
     for(i = 0; i < numDetectors; i++){
@@ -232,7 +238,7 @@ static void hardwareInfoReport(void){
 }
 
 
-// Function that gets information on a channel from the detector alias
+// Function that gets information on a channel from the detector alias (right now it just prints the output)
 int getChannelInformation(char* alias, int n){
 
     double gain;
@@ -250,10 +256,19 @@ int getChannelInformation(char* alias, int n){
     sprintf(nameGain, "channel%d_gain", n); 
     sprintf(namePolarity, "channel%d_polarity", n); 
 
-    printf("------------ Debug info -------------");
-    printf(nameGain);
-    printf("\n");
-    printf(namePolarity);
+    status = xiaGetDetectorItem(alias, nameGain, &gain);    //get channel gain
+    CHECK_ERROR(status);
+
+    status = xiaGetDetectorItem(alias, namePolarity, &polarity); //get channel polarity
+    CHECK_ERROR(status);
+
+    status = xiaGetDetectorItem(alias, "type", &type); //get type
+    CHECK_ERROR(status);
+
+    status = xiaGetDetectorItem(alias, "type_value", &type_value);
+    CHECK_ERROR(status);
+
+    printf("channel %d: gain = %lf, polarity = %s, type = %s, type_value = %lf\n", n, gain, polarity, type, type_value);
 
     return 0;
 }
