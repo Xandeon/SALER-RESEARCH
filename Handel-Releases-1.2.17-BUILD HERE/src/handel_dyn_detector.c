@@ -474,6 +474,8 @@ HANDEL_EXPORT int HANDEL_API xiaGetDetectorItem(char *alias, char *name, void
 
         }
         else if (STREQ(sidx + 1, "polarity")) {
+            
+            printf("made it here1 \n");
 
             switch (chosen->polarity[idx]) {
             default:
