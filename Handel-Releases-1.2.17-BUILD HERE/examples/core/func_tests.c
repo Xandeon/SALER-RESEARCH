@@ -32,8 +32,10 @@
  - added getChannelInformation() 
  - NOTE: xiaGetDetectorItem() can cause crashes if variables are not passed correctly for the "value"
  - added getDetectorChannelInfo() which uses getChannelInfo and xiaGetDetectorItem()
-
- TODO : enumerate detChan's and enumerate aquisition values per channel
+ ------------------------------- 12/04/2023 -------------------------------
+ - added moduleInfoReport() which basically does the same thing as hardwareInfoReport but from another
+   entry point. It enumerates the modules and channel. but it provides access to channels to 
+   set up aquisition tasks
 */
 
 #include <stdio.h>
@@ -347,7 +349,9 @@ void modulesInfoReport(void){
 
     //get module information and detChanss
     for(i = 0; i < numModules; i++){
+        setConsoleColor(CMD_COLOR_GREEN);
         printf("Module alias: %s\n", modules[i]);
+        setConsoleColor(CMD_COLOR_RESET);
 
         char module_type[MAXITEM_LEN];
         status = xiaGetModuleItem(modules[i], "module_type", &module_type);
@@ -364,7 +368,32 @@ void modulesInfoReport(void){
         CHECK_ERROR(status);
         printf("\tNumber of channels: %u\n", numChannels);
 
+        //get channel specific info
+        for(unsigned int j = 0; j < numChannels; j++){
+            
+            char nameChannelAlias[25];
+            char nameChannelDetector[25];
+            char nameChannelGain[25];
+            sprintf(nameChannelAlias, "channel%d_alias", j); 
+            sprintf(nameChannelDetector, "channel%d_detector", j); 
+            sprintf(nameChannelGain, "channel%d_gain", j); 
 
+            int channel_alias;
+            char channel_detector[MAXITEM_LEN];
+            double channel_gain;
+
+            status = xiaGetModuleItem(modules[i], nameChannelAlias, &channel_alias);
+            CHECK_ERROR(status);
+
+            status = xiaGetModuleItem(modules[i], nameChannelDetector, &channel_detector);
+            CHECK_ERROR(status);
+
+            status = xiaGetModuleItem(modules[i], nameChannelGain, &channel_gain);
+            CHECK_ERROR(status);
+
+            printf("\t\tchannel alias: %d, associated detector: %s, channel gain: %lf\n", channel_alias, channel_detector, channel_gain);
+
+        }
     }
     
     //free allocated memory
