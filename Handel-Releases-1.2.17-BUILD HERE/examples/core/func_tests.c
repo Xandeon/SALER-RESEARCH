@@ -266,7 +266,7 @@ int getChannelInformation(char* alias, int n){
     CHECK_ERROR(status);
     printf("gain: %lf\n", gain);
 
-    status = xiaGetDetectorItem(alias, namePolarity, polarity); //get channel polarity
+    status = xiaGetDetectorItem(alias, namePolarity, (void *)&polarity); //get channel polarity
     CHECK_ERROR(status);
     printf("polarity: %s\n", polarity);
 
