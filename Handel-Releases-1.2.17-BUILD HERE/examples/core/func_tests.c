@@ -347,6 +347,16 @@ void modulesInfoReport(void){
 
     for(i = 0; i < numModules; i++){
         printf("Module alias: %s\n", modules[i]);
+
+        char module_type[MAXITEM_LEN];
+        status = xiaGetModuleItem(modules[i], "module_type", &module_type);
+        CHECK_ERROR(status);
+        printf("\tmodule type: %s", module_type);
+
+        
+
+
+
     }
     
     //free allocated memory
