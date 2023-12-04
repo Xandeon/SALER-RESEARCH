@@ -475,23 +475,18 @@ HANDEL_EXPORT int HANDEL_API xiaGetDetectorItem(char *alias, char *name, void
         }
         else if (STREQ(sidx + 1, "polarity")) {
             
-            printf("made it here1 \n");
-
             switch (chosen->polarity[idx]) {
             default:
                 /* Bad Trouble */
                 status = XIA_BAD_VALUE;
                 sprintf(info_string, "Internal polarity value inconsistient");
-                xiaLogError("xiaGetDetectorItem", info_string, status);
-                printf("made it here 2\n");
+                xiaLogError("xiaGetDetectorItem", info_string, status);              
                 return status;
                 break;
-            case 0:
-                printf("made it here 3\n");
+            case 0: 
                 strcpy((char *)value, "neg");
                 break;
-            case 1:
-                printf("made it here 4\n");
+            case 1:               
                 strcpy((char *)value, "pos");
                 break;
             }

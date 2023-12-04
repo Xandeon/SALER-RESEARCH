@@ -246,8 +246,8 @@ static void hardwareInfoReport(void){
 int getChannelInformation(char* alias, int n){
 
     double gain;
-    char* polarity = "";
-    char* type = "";
+    char* polarity;
+    char* type;
     double type_value;
     
     int status;
