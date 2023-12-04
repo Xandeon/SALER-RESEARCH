@@ -28,6 +28,10 @@
         -xiaGetDetectors();     get aliases
  - TODO break hardwareInfoReport() into many functions that can be used standalone
  - update color library to allow error print out to be a single lines rather than 3 lines
+ ------------------------------- 12/03/2023 -------------------------------
+ - added getChannelInformation() 
+ - NOTE: xiaGetDetectorItem() does not have working internal error handling in version 1.2.17 (might try to update) 
+ -
 */
 
 #include <stdio.h>
@@ -242,8 +246,8 @@ static void hardwareInfoReport(void){
 int getChannelInformation(char* alias, int n){
 
     double gain;
-    char* polarity;
-    char* type;
+    char* polarity = "";
+    char* type = "";
     double type_value;
     
     int status;
@@ -260,19 +264,19 @@ int getChannelInformation(char* alias, int n){
 
     status = xiaGetDetectorItem(alias, nameGain, &gain);    //get channel gain
     CHECK_ERROR(status);
-    printf("gain: %lf", gain);
+    printf("gain: %lf\n", gain);
 
-    status = xiaGetDetectorItem(alias, namePolarity, &polarity); //get channel polarity
+    status = xiaGetDetectorItem(alias, namePolarity, polarity); //get channel polarity
     CHECK_ERROR(status);
-    printf("polarity: %s", polarity);
+    printf("polarity: %s\n", polarity);
 
-    status = xiaGetDetectorItem(alias, "type", &type); //get type
+    status = xiaGetDetectorItem(alias, "type", type); //get type
     CHECK_ERROR(status);
-    printf("type: %s", type);
+    printf("type: %s\n", type);
 
     status = xiaGetDetectorItem(alias, "type_value", &type_value); // get type_value
     CHECK_ERROR(status);
-     printf("type_value: %lf", type_value);
+     printf("type_value: %lf\n", type_value);
 
     printf("channel %d: gain = %lf, polarity = %s, type = %s, type_value = %lf\n", n, gain, polarity, type, type_value);
 
