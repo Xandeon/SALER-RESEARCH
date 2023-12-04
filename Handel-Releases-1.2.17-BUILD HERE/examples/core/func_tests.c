@@ -208,7 +208,7 @@ static void hardwareInfoReport(void){
     //todo --- make this work for multiple detectors
     
     unsigned int numChannels;
-    status = xiaGetDetectorItem(detectors[i], "number__of__channels", (void *)&numChannels);
+    status = xiaGetDetectorItem(detectors[i], "number__of__channels", &numChannels);
     
     if(status != XIA_SUCCESS){
         setConsoleColor(CMD_COLOR_RED);
@@ -226,7 +226,6 @@ static void hardwareInfoReport(void){
     free(detectors); 
 
 }
-
 
 
 // Function that gets information on a channel from the detector alias
