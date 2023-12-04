@@ -210,7 +210,7 @@ static void hardwareInfoReport(void){
     printf("test  1\n");
 
     unsigned int numChannels;
-    status = xiaGetDetectorItem(detectors[0], "number_of_channels", (void *)&numChannels);
+    status = xiaGetDetectorItem(detectors[0], "number_of_channels", (void *)numChannels);
 
     printf("test 2\n");
     
