@@ -207,8 +207,12 @@ static void hardwareInfoReport(void){
     // --------------------------------------------- get channel information ---------------------------
     //todo --- make this work for multiple detectors
     
+    printf("test 1\n");
+
     unsigned int numChannels;
     status = xiaGetDetectorItem(detectors[i], "number__of__channels", &numChannels);
+
+    printf("test 2\n");
     
     if(status != XIA_SUCCESS){
         setConsoleColor(CMD_COLOR_RED);
