@@ -360,7 +360,7 @@ void modulesInfoReport(void){
         printf("\tInteface: %s\n", interface);
 
         unsigned int numChannels;
-        status = xiaGetModuleItem(modules[i], "number_of_modules", &numChannels);
+        status = xiaGetModuleItem(modules[i], "number_of_channels", &numChannels);
         CHECK_ERROR(status);
         printf("\tNumber of channels: %u\n", numChannels);
 
