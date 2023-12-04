@@ -52,7 +52,8 @@ static int CHECK_ERROR(int status);
 static void testErrorChecker(void);
 
 static void hardwareInfoReport(void);
-int getChannelInformation(char* alias, int n);
+void getChannelInformation(char* alias, int n);
+void getDetectorChannelInfo(char* alias);
 
 
 int main(int argc, char *argv[]){
@@ -217,7 +218,7 @@ static void hardwareInfoReport(void){
 
 }
 
-static void getDetectorChannelInfo(char* alias){
+void getDetectorChannelInfo(char* alias){
     
     int status = XIA_SUCCESS;
     
@@ -256,7 +257,7 @@ static void getDetectorChannelInfo(char* alias){
 }
 
 // Function that gets information on a channel from the detector alias (right now it just prints the output)
-int getChannelInformation(char* alias, int n){
+void getChannelInformation(char* alias, int n){
 
     double gain;
     char polarity[4];
@@ -278,8 +279,7 @@ int getChannelInformation(char* alias, int n){
     CHECK_ERROR(status);
 
     printf("channel %d: gain = %lf, polarity = %s\n", n, gain, polarity);
-
-    return 0;
+    
 }
 
 
