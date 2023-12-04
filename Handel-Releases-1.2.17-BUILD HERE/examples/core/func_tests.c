@@ -26,12 +26,14 @@
  - added hardwareInfoReport() function to get hardware configuration information
         -xiaGetNumDetectors();
         -xiaGetDetectors();     get aliases
- - TODO break hardwareInfoReport() into many functions that can be used standalone
+ - TODO break hardwareInfoReport() into many functions that can be used standalone (done (12/03/2023))
  - update color library to allow error print out to be a single lines rather than 3 lines
  ------------------------------- 12/03/2023 -------------------------------
  - added getChannelInformation() 
  - NOTE: xiaGetDetectorItem() can cause crashes if variables are not passed correctly for the "value"
  - added getDetectorChannelInfo() which uses getChannelInfo and xiaGetDetectorItem()
+
+ TODO : enumerate detChan's and enumerate aquisition values per channel
 */
 
 #include <stdio.h>
