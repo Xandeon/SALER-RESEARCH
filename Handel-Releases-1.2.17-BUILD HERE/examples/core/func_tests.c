@@ -30,8 +30,8 @@
  - update color library to allow error print out to be a single lines rather than 3 lines
  ------------------------------- 12/03/2023 -------------------------------
  - added getChannelInformation() 
- - NOTE: xiaGetDetectorItem() does not have working internal error handling in version 1.2.17 (might try to update) 
- -
+ - NOTE: xiaGetDetectorItem() can cause crashes if variables are not passed correctly for the "value"
+ - added getDetectorChannelInfo() which uses getChannelInfo and xiaGetDetectorItem()
 */
 
 #include <stdio.h>
@@ -218,6 +218,15 @@ static void hardwareInfoReport(void){
 
 }
 
+/*
+(current iteration only prints output)
+gets and prints the values:
+    -number_of_channels
+    -type
+    -type_value
+    -channel gain
+    -channel polarity
+*/
 void getDetectorChannelInfo(char* alias){
     
     int status = XIA_SUCCESS;
@@ -256,7 +265,7 @@ void getDetectorChannelInfo(char* alias){
     }
 }
 
-// Function that gets information on a channel from the detector alias (right now it just prints the output)
+// Function that gets information on a channel from the detector alias (used in getDetectorChannelInfo)
 void getChannelInformation(char* alias, int n){
 
     double gain;
@@ -279,7 +288,7 @@ void getChannelInformation(char* alias, int n){
     CHECK_ERROR(status);
 
     printf("channel %d: gain = %lf, polarity = %s\n", n, gain, polarity);
-    
+
 }
 
 
