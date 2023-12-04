@@ -34,5 +34,4 @@
 //Function that changes consoles with "CMD_" codes
 void setConsoleColor(int colorCode); 
 
-
 #endif //COLOR_CONSOLE_H
