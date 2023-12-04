@@ -345,16 +345,24 @@ void modulesInfoReport(void){
         return; // need to fix this for application
     }
 
+    //get module information and detChanss
     for(i = 0; i < numModules; i++){
         printf("Module alias: %s\n", modules[i]);
 
         char module_type[MAXITEM_LEN];
         status = xiaGetModuleItem(modules[i], "module_type", &module_type);
         CHECK_ERROR(status);
-        printf("\tmodule type: %s", module_type);
+        printf("\tModule type: %s\n", module_type);
 
-        
+        char interface[MAXITEM_LEN];
+        status = xiaGetModuleItem(modules[i], "interface", &interface);
+        CHECK_ERROR(status);
+        printf("\tInteface: %s\n", interface);
 
+        unsigned int numChannels;
+        status = xiaGetModuleItem(modules[i], "number_of_modules", &numChannels);
+        CHECK_ERROR(status);
+        printf("\tNumber of channels: %u\n", numChannels);
 
 
     }
