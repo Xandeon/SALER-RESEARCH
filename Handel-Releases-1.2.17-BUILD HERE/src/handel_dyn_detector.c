@@ -386,9 +386,9 @@ HANDEL_EXPORT int HANDEL_API xiaGetDetectorItem(char *alias, char *name, void
                                                 *value)
 {
     //debugging statements
-    printf("alias: %s\n", alias);
-    printf("name: %s\n", name);
-    printf("size of value: %zu\n", sizeof(value));
+    //printf("alias: %s\n", alias);
+    //printf("name: %s\n", name);
+    //printf("size of value: %zu\n", sizeof(value));
 
 
     int status = XIA_SUCCESS;

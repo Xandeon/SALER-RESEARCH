@@ -223,8 +223,20 @@ static void hardwareInfoReport(void){
     
     // print out channel information for detector
     //todo --- make this work for multiple detectors
-    printf("Number of Channels: %u\n", numChannels);
+   
+    //get type and type value for detector
+    char type[15];
+    double type_value;
+    status = xiaGetDetectorItem(detectors[0], "type", &type); //get type
+    CHECK_ERROR(status);
+    printf("type: %s\n", type);
 
+    status = xiaGetDetectorItem(detectors[0], "type_value", &type_value); // get type_value
+    CHECK_ERROR(status);
+     printf("type_value: %lf\n", type_value);
+    
+    // print out channel information for detector
+    printf("Number of Channels: %u\n", numChannels);
     for(i = 0; i < numChannels; i++){
         getChannelInformation(detectors[0], i);
     }
@@ -243,12 +255,8 @@ int getChannelInformation(char* alias, int n){
 
     double gain;
     char polarity[4];
-    char type[15];
-    double type_value;
     
     int status;
-
-    printf("alias %s, channel: %d\n", alias, n);
 
     printf("\t");
 
@@ -260,21 +268,11 @@ int getChannelInformation(char* alias, int n){
 
     status = xiaGetDetectorItem(alias, nameGain, &gain);    //get channel gain
     CHECK_ERROR(status);
-    printf("gain: %lf\n", gain);
 
     status = xiaGetDetectorItem(alias, namePolarity, (void *)&polarity); //get channel polarity
     CHECK_ERROR(status);
-    printf("polarity: %s\n", polarity);
 
-    status = xiaGetDetectorItem(alias, "type", &type); //get type
-    CHECK_ERROR(status);
-    printf("type: %s\n", type);
-
-    status = xiaGetDetectorItem(alias, "type_value", &type_value); // get type_value
-    CHECK_ERROR(status);
-     printf("type_value: %lf\n", type_value);
-
-    printf("channel %d: gain = %lf, polarity = %s, type = %s, type_value = %lf\n", n, gain, polarity, type, type_value);
+    printf("channel %d: gain = %lf, polarity = %s\n", n, gain, polarity);
 
     return 0;
 }
