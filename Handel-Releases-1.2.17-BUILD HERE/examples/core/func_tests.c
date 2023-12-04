@@ -210,7 +210,7 @@ static void hardwareInfoReport(void){
     printf("test 1\n");
 
     unsigned int numChannels;
-    status = xiaGetDetectorItem(detectors[i], "number__of__channels", &numChannels);
+    status = xiaGetDetectorItem(detectors[i], "number_of_channels", (void *)&numChannels);
 
     printf("test 2\n");
     
@@ -247,8 +247,8 @@ int getChannelInformation(char* alias, int n){
     //handle the channel number to get names
     char nameGain[21];
     char namePolarity[21];
-    sprintf(nameGain, "channel%d__gain", n); 
-    sprintf(namePolarity, "channel%d__polarity", n); 
+    sprintf(nameGain, "channel%d_gain", n); 
+    sprintf(namePolarity, "channel%d_polarity", n); 
 
     printf("------------ Debug info -------------");
     printf(nameGain);
