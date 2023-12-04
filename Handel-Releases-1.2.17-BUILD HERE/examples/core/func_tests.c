@@ -56,7 +56,7 @@ static void testErrorChecker(void);
 static void hardwareInfoReport(void);
 void getChannelInformation(char* alias, int n);
 void getDetectorChannelInfo(char* alias);
-void getModules(void);
+void modulesInfoReport(void);
 
 
 int main(int argc, char *argv[]){
@@ -96,6 +96,8 @@ int main(int argc, char *argv[]){
     printf("Successfully started the hardware\n");
 
     hardwareInfoReport();
+    modulesInfoReport();
+
 
     return 0;
 }
@@ -212,11 +214,6 @@ static void hardwareInfoReport(void){
     for(i = 0; i < numDetectors; i++){
         getDetectorChannelInfo(detectors[0]);
     }
-    
-    // -------------------------------------------- get detChan alias and enumerate Aquisition Values -------
-
-    getModules();
-
 
     // free allocated memory --------------------------------------------------------------------------
     for(i = 0; i < numDetectors; i++){
@@ -299,12 +296,13 @@ void getChannelInformation(char* alias, int n){
 
 }
 
-// functions to get detChans and access aquisition parameters
+// functions to get detChans and access aquisition parameters ------------------------
 
-void getModules(void){
+void modulesInfoReport(void){
     int status = XIA_SUCCESS;
     unsigned int numModules;
 
+    //get number of defined modules 
     status = xiaGetNumModules(&numModules);
     if(status != XIA_SUCCESS){
         setConsoleColor(CMD_COLOR_RED);
@@ -314,7 +312,48 @@ void getModules(void){
     }
 
     printf("Number of defined modules: %u\n", numModules);
+
+    // get module aliases ------------------------------------------------------------ 
+    unsigned int i;
+    char** modules = NULL;
+
+    //allocate memory for aliases
+    modules = (char**)malloc(numModules*sizeof(char*));
+    if(modules == NULL){
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error allocating memory for module aliases");
+        setConsoleColor(CMD_COLOR_RESET);
+        return; 
+    }
+    for(i = 0; i < numModules; i++){
+        modules[i] = (char*)malloc(MAXALIAS_LEN*sizeof(char));
+        if(modules[i] == NULL){
+            setConsoleColor(CMD_COLOR_RED);
+            printf("Error allocating memory for module aliases");
+            setConsoleColor(CMD_COLOR_RESET);
+            return; // need to fix this for application
+        }
+    }
+
+    // get modules
+    status = xiaGetModules(modules);
+    if(status != XIA_SUCCESS){
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error getting module alias");
+        setConsoleColor(CMD_COLOR_RESET);
+        CHECK_ERROR(status);
+        return; // need to fix this for application
+    }
+
+    for(i = 0; i < numModules; i++){
+        printf("Module alias: %s\n", modules[i]);
+    }
     
+    //free allocated memory
+    for(i = 0; i < numModules; i++){
+        free((void *)modules[i]);
+    }
+    free(modules);
 }
 
 
