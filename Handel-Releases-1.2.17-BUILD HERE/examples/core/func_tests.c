@@ -201,46 +201,46 @@ static void hardwareInfoReport(void){
         setConsoleColor(CMD_COLOR_RESET);
         CHECK_ERROR(status);
         return;
-    }
+    } //done getting detector alias
    
-    //print detector alias
+    // --------------------------------------------- get channel information (for each detector)---------------------------
+    
     for(i = 0; i < numDetectors; i++){
+        //print detector alias
+        setConsoleColor(CMD_COLOR_GREEN);
         printf("Detector alias: %s\n", detectors[i]);
-    }
+        setConsoleColor(CMD_COLOR_GREEN);
 
-    // --------------------------------------------- get channel information ---------------------------
-    //todo --- make this work for multiple detectors
+        //get number of channels for current detector
+        unsigned int numChannels;
+        status = xiaGetDetectorItem(detectors[i], "number_of_channels", &numChannels);
     
-    unsigned int numChannels;
-    status = xiaGetDetectorItem(detectors[0], "number_of_channels", &numChannels);
- 
-    if(status != XIA_SUCCESS){
-        setConsoleColor(CMD_COLOR_RED);
-        printf("Error getting number of channels from detector: %s\n", detectors[i]);
-        setConsoleColor(CMD_COLOR_RESET);
-        CHECK_ERROR_KILL(status);
+        if(status != XIA_SUCCESS){
+            setConsoleColor(CMD_COLOR_RED);
+            printf("Error getting number of channels from detector: %s\n", detectors[i]);
+            setConsoleColor(CMD_COLOR_RESET);
+            CHECK_ERROR_KILL(status);
+        }
+        
+        //get type and type value for detector
+        char type[15];
+        double type_value;
+        status = xiaGetDetectorItem(detectors[i], "type", &type); //get type
+        CHECK_ERROR(status);
+        printf("\ttype: %s\n", type);
+
+        status = xiaGetDetectorItem(detectors[i], "type_value", &type_value); // get type_value
+        CHECK_ERROR(status);
+        printf("\ttype_value: %lf\n", type_value);
+        
+        // print out channel information for detector
+        printf("\tNumber of Channels: %u\n", numChannels);
+        for(i = 0; i < numChannels; i++){
+            getChannelInformation(detectors[i], i);
+        }
+
     }
     
-    // print out channel information for detector
-    //todo --- make this work for multiple detectors
-   
-    //get type and type value for detector
-    char type[15];
-    double type_value;
-    status = xiaGetDetectorItem(detectors[0], "type", &type); //get type
-    CHECK_ERROR(status);
-    printf("type: %s\n", type);
-
-    status = xiaGetDetectorItem(detectors[0], "type_value", &type_value); // get type_value
-    CHECK_ERROR(status);
-     printf("type_value: %lf\n", type_value);
-    
-    // print out channel information for detector
-    printf("Number of Channels: %u\n", numChannels);
-    for(i = 0; i < numChannels; i++){
-        getChannelInformation(detectors[0], i);
-    }
-
     // free allocated memory --------------------------------------------------------------------------
     for(i = 0; i < numDetectors; i++){
         free((void *)detectors[i]);
@@ -249,6 +249,43 @@ static void hardwareInfoReport(void){
 
 }
 
+static void getDetectorInfo(char* alias){
+    
+    int status = XIA_SUCCESS;
+    
+    //print detector alias
+    setConsoleColor(CMD_COLOR_GREEN);
+    printf("Detector alias: %s\n", alias);
+    setConsoleColor(CMD_COLOR_GREEN);
+
+    //get number of channels for current detector
+    unsigned int numChannels;
+    status = xiaGetDetectorItem(alias, "number_of_channels", &numChannels);
+
+    if(status != XIA_SUCCESS){
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error getting number of channels from detector: %s\n", alias);
+        setConsoleColor(CMD_COLOR_RESET);
+        CHECK_ERROR_KILL(status);
+    }
+    
+    //get type and type value for detector
+    char type[15];
+    double type_value;
+    status = xiaGetDetectorItem(alias, "type", &type); //get type
+    CHECK_ERROR(status);
+    printf("\ttype: %s\n", type);
+
+    status = xiaGetDetectorItem(alias, "type_value", &type_value); // get type_value
+    CHECK_ERROR(status);
+    printf("\ttype_value: %lf\n", type_value);
+    
+    // print out channel information for detector
+    printf("\tNumber of Channels: %u\n", numChannels);
+    for(unsigned int i = 0; i < numChannels; i++){
+        getChannelInformation(alias, i);
+    }
+}
 
 // Function that gets information on a channel from the detector alias (right now it just prints the output)
 int getChannelInformation(char* alias, int n){
@@ -258,7 +295,7 @@ int getChannelInformation(char* alias, int n){
     
     int status;
 
-    printf("\t");
+    printf("\t\t");
 
     //convert channel number into names
     char nameGain[21];
