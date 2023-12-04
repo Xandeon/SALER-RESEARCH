@@ -211,13 +211,9 @@ static void hardwareInfoReport(void){
     // --------------------------------------------- get channel information ---------------------------
     //todo --- make this work for multiple detectors
     
-    printf("test  1\n");
-
     unsigned int numChannels;
     status = xiaGetDetectorItem(detectors[0], "number_of_channels", &numChannels);
-
-    printf("test 2\n");
-    
+ 
     if(status != XIA_SUCCESS){
         setConsoleColor(CMD_COLOR_RED);
         printf("Error getting number of channels from detector: %s\n", detectors[i]);
@@ -246,8 +242,8 @@ static void hardwareInfoReport(void){
 int getChannelInformation(char* alias, int n){
 
     double gain;
-    char* polarity;
-    char* type;
+    char polarity[4];
+    char type[15];
     double type_value;
     
     int status;
@@ -270,7 +266,7 @@ int getChannelInformation(char* alias, int n){
     CHECK_ERROR(status);
     printf("polarity: %s\n", polarity);
 
-    status = xiaGetDetectorItem(alias, "type", type); //get type
+    status = xiaGetDetectorItem(alias, "type", &type); //get type
     CHECK_ERROR(status);
     printf("type: %s\n", type);
 
