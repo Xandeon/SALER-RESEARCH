@@ -262,9 +262,9 @@ int getChannelInformation(char* alias, int n){
     CHECK_ERROR(status);
     printf("gain: %lf", gain);
 
-    //status = xiaGetDetectorItem(alias, namePolarity, &polarity); //get channel polarity
-    //CHECK_ERROR(status);
-    //printf("polarity: %s", polarity);
+    status = xiaGetDetectorItem(alias, namePolarity, &polarity); //get channel polarity
+    CHECK_ERROR(status);
+    printf("polarity: %s", polarity);
 
     status = xiaGetDetectorItem(alias, "type", &type); //get type
     CHECK_ERROR(status);
