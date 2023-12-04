@@ -294,7 +294,7 @@ void getChannelInformation(char* alias, int n){
     status = xiaGetDetectorItem(alias, namePolarity, (void *)&polarity); //get channel polarity
     CHECK_ERROR(status);
 
-    printf("channel %d: gain = %lf, polarity = %s\n", n, gain, polarity);
+    printf("channel %d: preamplifier gain = %lf, polarity = %s\n", n, gain, polarity);
 
 }
 
@@ -373,14 +373,14 @@ void modulesInfoReport(void){
             
             char nameChannelAlias[25];
             char nameChannelDetector[25];
-            char nameChannelGain[25];
+            //char nameChannelGain[25];
             sprintf(nameChannelAlias, "channel%d_alias", j); 
             sprintf(nameChannelDetector, "channel%d_detector", j); 
-            sprintf(nameChannelGain, "channel%d_gain", j); 
+            //sprintf(nameChannelGain, "channel%d_gain", j); 
 
             int channel_alias;
             char channel_detector[MAXITEM_LEN];
-            double channel_gain;
+            //double channel_gain;
 
             status = xiaGetModuleItem(modules[i], nameChannelAlias, &channel_alias);
             CHECK_ERROR(status);
@@ -388,10 +388,11 @@ void modulesInfoReport(void){
             status = xiaGetModuleItem(modules[i], nameChannelDetector, &channel_detector);
             CHECK_ERROR(status);
 
-            status = xiaGetModuleItem(modules[i], nameChannelGain, &channel_gain);
-            CHECK_ERROR(status);
+            //gain not working in this version
+            //status = xiaGetModuleItem(modules[i], nameChannelGain, &channel_gain);
+            //CHECK_ERROR(status);
 
-            printf("\t\tchannel alias: %d, associated detector: %s, channel gain: %lf\n", channel_alias, channel_detector, channel_gain);
+            printf("\t\tchannel alias: %d, associated detector: %s\n", channel_alias, channel_detector);
 
         }
     }
