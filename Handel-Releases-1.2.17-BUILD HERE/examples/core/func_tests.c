@@ -47,6 +47,7 @@
 
 #include "error_messager.h" // Custom error message library
 #include "color_console.h"  // Custom library for changing console output colors
+#include "project_splash.h" // adds splash texts
 
 #include "md_generic.h" //used for logging by XIA libraries
 
@@ -62,6 +63,8 @@ void modulesInfoReport(void);
 
 
 int main(int argc, char *argv[]){
+
+    displaySplash(PROJECT_BEEST);
 
     printf("Starting the program: func_tests.exe\n");
 
