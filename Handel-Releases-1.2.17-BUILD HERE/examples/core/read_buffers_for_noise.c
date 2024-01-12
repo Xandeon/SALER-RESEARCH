@@ -77,17 +77,17 @@ int main(int argc, char *argv[]){
         double trigger_threshold = 0.01;
 
         printf("Configuring detChan %d for test run:\n", detChan);
-        printf("Mapping Mode set to List Mode ... ");
+        printf("Mapping Mode set to %lf ... ", mappingMode);
         status = xiaSetAcquisitionValues(detChan, "MAPPINGMODE", &mappingMode);
         CHECK_ERROR(status);
         printf("Success\n");
 
-        printf("List Mode Variant set to 2 ... ");
+        printf("List Mode Variant set to %lf ... ", listModeVariant);
         status = xiaSetAcquisitionValues(detChan, "list_mode_variant", &listModeVariant);
         CHECK_ERROR(status);
         printf("Success\n");
 
-        printf("trigger_threshold set to 0.01 ... ");
+        printf("trigger_threshold set to %lf ... ", trigger_threshold);
         status = xiaSetAcquisitionValues(detChan, "trigger_threshold", &trigger_threshold);
         CHECK_ERROR(status);
         printf("Success\n");
