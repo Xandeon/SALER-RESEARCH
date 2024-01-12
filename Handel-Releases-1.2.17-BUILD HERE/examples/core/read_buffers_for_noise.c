@@ -73,7 +73,8 @@ int main(int argc, char *argv[]){
         //configure for list mode acquisition
         int detChan = 0; 
         double mappingMode = 3.0; // list mode
-        double listModeVariant = 1.0; //
+        double listModeVariant = 2.0; // variant
+        double trigger_threshold = 0.01;
 
         printf("Configuring detChan %d for test run:\n", detChan);
         printf("Mapping Mode set to List Mode ... ");
@@ -81,16 +82,23 @@ int main(int argc, char *argv[]){
         CHECK_ERROR(status);
         printf("Success\n");
 
-        printf("List Mode Variant set to 1 ... ");
+        printf("List Mode Variant set to 2 ... ");
         status = xiaSetAcquisitionValues(detChan, "list_mode_variant", &listModeVariant);
         CHECK_ERROR(status);
         printf("Success\n");
 
-        // apply the settings
-        printf("Applying Configured Settings ...");
-        status = xiaBoardOperation(detChan, "apply", NULL);
+        printf("trigger_threshold set to 0.01 ... ");
+        status = xiaSetAcquisitionValues(detChan, "trigger_threshold", &trigger_threshold);
         CHECK_ERROR(status);
         printf("Success\n");
+
+
+        //apply configuration to firmware
+        printf("Applying configuration settings to firmware ... ");
+        int none = 0;
+        status = xiaBoardOperation(detChan, "apply", &none); 
+        printf("Success\n");
+
 
         free(ini);
     }
@@ -108,7 +116,7 @@ static int CHECK_ERROR(int status){
         setConsoleColor(CMD_COLOR_RED);
         printf("Error status = %d, %s\n", status, errorMessage);      
         setConsoleColor(CMD_COLOR_RESET);
-        return 1;
+        exit(1);
     }
 
     return 0;
