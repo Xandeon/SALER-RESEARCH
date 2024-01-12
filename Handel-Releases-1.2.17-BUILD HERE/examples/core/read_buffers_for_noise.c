@@ -167,9 +167,9 @@ int main(int argc, char *argv[]){
 
         //attempt to see if anything is in the buffer
         printf("Attempting to read buffer a ... \n");
-        status = xiaGetRunData(detChan, "list_buffer_len_a\n", &list_buffer_len_a);
+        status = xiaGetRunData(detChan, "list_buffer_len_a", &list_buffer_len_a);
         CHECK_ERROR(status);
-        printf("list_buffer_len_a: %lu", list_buffer_len_a);
+        printf("list_buffer_len_a: %lu\n", list_buffer_len_a);
 
         printf("Allocating list mode buffer, length = %lu.\n", list_buffer_len_a);
         unsigned long *buffer = (unsigned long *)malloc(list_buffer_len_a * sizeof(unsigned long));
