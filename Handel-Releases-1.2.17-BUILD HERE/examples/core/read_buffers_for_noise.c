@@ -24,12 +24,17 @@
 
 #include "md_generic.h"     //used for logging by XIA libraries
 
+#include "stj_buffers.h"
+
 // SALER Libraries
 #include "color_console.h"  // Custom library for changing console output colors
 #include "error_messager.h" // Custom error message library
 
 char* loadIniFile(const char *filePath);
 static int CHECK_ERROR(int status);
+static int ParseBuffer(unsigned long *buffer, size_t buffer_len);
+static void ASSERT(int ok, const char *key);
+
 
 int main(int argc, char *argv[]){
 
@@ -107,7 +112,6 @@ int main(int argc, char *argv[]){
 
 
 
-
         //apply configuration to firmware
         printf("Applying configuration settings to firmware ... ");
         int none = 0;
@@ -159,13 +163,36 @@ int main(int argc, char *argv[]){
         printf("Success\n");
 
 
-        //attempt to see if anythin is in the buffer
+        //attempt to see if anything is in the buffer
         printf("Attempting to read buffer a ... \n");
         status = xiaGetRunData(detChan, "list_buffer_len_a", &list_buffer_len_a);
         CHECK_ERROR(status);
         printf("list_buffer_len_a: %lu", list_buffer_len_a);
 
+        printf("Allocating list mode buffer, length = %lu.\n", list_buffer_len_a);
+        unsigned long *buffer = (unsigned long *)malloc(list_buffer_len_a * sizeof(unsigned long));
+
+        if (!buffer) {
+            /* Error allocating memory */
+            exit(1);
+        }
+
+        printf("Copying Buffer ... ");
+        status = xiaGetRunData(detChan, "buffer_a", buffer);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
+        printf("Parsing Buffer ... ");
+        status = ParseBuffer(buffer, list_buffer_len_a);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
+
+        free(buffer);
         free(ini);
+        
+        printf("Cleaning up Handel\n");
+        xiaExit();
     }
 
     return 0;
@@ -206,4 +233,88 @@ char* loadIniFile(const char *filePath) {
     strcpy(ini, filePath);
 
     return ini;
+}
+
+
+// Parses the STJ PMT list mode buffer specification.
+static int ParseBuffer(unsigned long *buffer, size_t buffer_len){
+    
+    struct pmt_buffer *pmt;
+    struct header *header;
+    unsigned long buffer_number;
+    
+    union event_record *event;
+    struct event_record_base *stamp;
+    unsigned long long event_number, event_time;
+    unsigned long i, j;
+
+    /* If the structs are defined right, we can just cast the buffer and
+     * access named fields.
+     */
+    pmt = (struct pmt_buffer *)buffer;
+    header = &pmt->header;
+    
+    /* access to header fields */
+    ASSERT(header->tag0 == 0x55AA, "tag0");
+    ASSERT(header->tag1 == 0xAA55, "tag1");
+    ASSERT(header->header_size == 256, "header size");
+    ASSERT(sizeof(struct header) == 256, "header struct size");
+    ASSERT(header->list_mode_variant >= AnodeVariant && header->list_mode_variant <= PMTAllVariant, "header list mode variant");
+    ASSERT(header->words_per_event == 272, "words per event");
+    ASSERT(buffer_len == MAKE_WORD32(header->total_words) + header->header_size,
+           "buffer_len/total_words");
+    ASSERT(buffer_len - header->header_size == header->words_per_event * header->events,
+           "buffer_len/words_per_event*events");
+    
+    buffer_number = MAKE_WORD32(header->buffer_number);
+
+    /* If the header looks good, proceed to loop through the event records. */
+    for (i = 0; i < header->events; i++) {
+        event = &pmt->events[i];
+
+        /* Since both event record types start with a common base, we can cast to that
+         * to get the time stamp and event ID.
+         */
+        stamp = (struct event_record_base *)event;
+        
+        event_number = MAKE_WORD64(stamp->event_id);
+
+        /* 64-bit value in 320ns units */
+        event_time = MAKE_WORD64(stamp->time);
+
+        ASSERT(stamp->tag == 0xEEEE, "event tag");
+
+        /* Access specific event record types once we have parsed the base fields
+         * and know the type. Depending on the firmware version, the variant may
+         * be specifically 10 or 11, or erroneously 16 for all events.
+         */
+        if (stamp->list_mode_variant == DynodeVariant) {
+            /* access to event->dynode.multiplicity, mask1, mask2 */
+
+            for (j = 0;
+                 j < sizeof(event->dynode.energy) / sizeof(event->dynode.energy[0]);
+                 j++) {
+                /* 32 dynode energy values in event->dynode.energy[j] */
+            }
+        } else if (stamp->list_mode_variant == AnodeVariant ||
+                   stamp->list_mode_variant == PMTAllVariant) {
+            for (j = 0;
+                 j < sizeof(event->anode.energy) / sizeof(event->anode.energy[0]);
+                 j++) {
+                /* 256 anode energy values in event->anode.energy[j] */
+            }
+        } else {
+            ASSERT(0, "event record list mode variant");
+        }
+    }
+
+    return XIA_SUCCESS;
+}
+
+static void ASSERT(int ok, const char *key)
+{
+    if (!ok) {
+        printf("failed check: %s\n", key);
+        exit(3);
+    }
 }
