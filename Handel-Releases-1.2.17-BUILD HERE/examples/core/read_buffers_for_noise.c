@@ -100,6 +100,27 @@ int main(int argc, char *argv[]){
         printf("Success\n");
 
 
+        printf("Starting Test Run ... ");
+        status = xiaStartRun(detChan, 0);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
+        unsigned long run_active = 0;
+        int wait = 0;
+        int milliseconds = 1000;
+        while(wait < 5){
+            status = xiaGetRunData(detChan, "run_active", &run_active);
+            CHECK_ERROR(status);
+            printf("run_active: %lu\n", run_active);
+            Sleep(milliseconds);
+            wait++;
+        }
+
+        printf("Stopping the test run ... ");
+        status = xiaStopRun(detChan);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
         free(ini);
     }
 
