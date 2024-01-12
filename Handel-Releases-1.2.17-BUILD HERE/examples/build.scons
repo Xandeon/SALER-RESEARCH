@@ -9,7 +9,9 @@ sample_code_env.Append(LIBS=['handel'])
 # EXAMPLE: sample_code_env.ComponentProgram('buildtest', ['core/buildtest.c'])
 
 
-sample_code_env.ComponentProgram('read_buffers_for_noise', ['core/read_buffers_for_noise.c'])
+sample_code_env.ComponentProgram('read_buffers_for_noise', ['core/read_buffers_for_noise.c', 
+'core/error_messager.c', 
+'core/color_console.c'])
 
 # MAIN -----------------------------------------
 #sample_code_env.ComponentProgram('func_tests', ['core/func_tests.c' , 

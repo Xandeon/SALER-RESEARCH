@@ -11,12 +11,25 @@
 */
 
 
+// Standard C libraries
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <Windows.h>
 
+// XIA Libraries
+#include "handel.h"
+#include "handel_errors.h"
+#include "handel_generic.h"
+
+#include "md_generic.h"     //used for logging by XIA libraries
+
+// SALER Libraries
+#include "color_console.h"  // Custom library for changing console output colors
+#include "error_messager.h" // Custom error message library
+
 char* loadIniFile(const char *filePath);
+static int CHECK_ERROR(int status);
 
 int main(int argc, char *argv[]){
 
@@ -30,17 +43,53 @@ int main(int argc, char *argv[]){
     char *ini = loadIniFile(input_config);
 
     if (ini != NULL){
-        printf("ini path : %s", ini);
+        printf("ini path : %s\n", ini);
 
         //do stuff with ini
 
+        int status;
 
+        //Set up Logging
+        printf("Setting the log output ... ");
+        status = xiaSetLogLevel(MD_WARNING);
+        CHECK_ERROR(status);
+        status = xiaSetLogOutput("read_buffer_for_noise.log");
+        CHECK_ERROR(status);
+        printf("Success\n");
+
+        //initialize the system
+        printf("Initializing the Handel ... ");
+        status = xiaInit(ini);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
+        printf("Starting the Hardware ... ");
+        status = xiaStartSystem();
+        CHECK_ERROR(status);
+        printf("Success\n");
 
 
         free(ini);
     }
 
     return 0;
+}
+
+
+static int CHECK_ERROR(int status){
+  
+    const char* errorMessage;
+
+    if(status != XIA_SUCCESS){
+        errorMessage = getErrorMessage(status);
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error status = %d, %s\n", status, errorMessage);      
+        setConsoleColor(CMD_COLOR_RESET);
+        return 1;
+    }
+
+    return 0;
+
 }
 
 
