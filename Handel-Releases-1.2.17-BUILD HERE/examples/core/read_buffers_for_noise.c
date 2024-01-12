@@ -131,7 +131,7 @@ int main(int argc, char *argv[]){
         double input_count_rate = 0.0;
         int wait = 0;
         int milliseconds = 1000;
-        while(wait < 60){
+        while(wait < 5){
             status = xiaGetRunData(detChan, "run_active", &run_active);
             CHECK_ERROR(status);
             printf("run_active: %lu\n", run_active);
@@ -310,6 +310,7 @@ static int ParseBuffer(unsigned long *buffer, size_t buffer_len){
 
     return XIA_SUCCESS;
 }
+
 
 static void ASSERT(int ok, const char *key)
 {
