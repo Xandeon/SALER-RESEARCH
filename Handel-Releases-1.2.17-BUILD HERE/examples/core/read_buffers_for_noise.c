@@ -75,15 +75,27 @@ int main(int argc, char *argv[]){
         double mappingMode = 3.0; // list mode
         double listModeVariant = 2.0; // variant
         double trigger_threshold = 0.01;
+        double num_map_pixels = 10.0;
+        double num_map_pixels_per_buffer = 1.0;
 
         printf("Configuring detChan %d for test run:\n", detChan);
         printf("Mapping Mode set to %lf ... ", mappingMode);
-        status = xiaSetAcquisitionValues(detChan, "MAPPINGMODE", &mappingMode);
+        status = xiaSetAcquisitionValues(detChan, "mapping_mode", &mappingMode);
         CHECK_ERROR(status);
         printf("Success\n");
 
         printf("List Mode Variant set to %lf ... ", listModeVariant);
         status = xiaSetAcquisitionValues(detChan, "list_mode_variant", &listModeVariant);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
+        printf("Setting num_map_pixels to %lf ...", num_map_pixels);
+        status = xiaSetAcquisitionValues(detChan, "num_map_pixels", &num_map_pixels);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
+        printf("Setting num_map_pixels_per_buffer to %lf ...", num_map_pixels_per_buffer);
+        status = xiaSetAcquisitionValues(detChan, "num_map_pixels_per_buffer", &num_map_pixels_per_buffer);
         CHECK_ERROR(status);
         printf("Success\n");
 
@@ -108,6 +120,7 @@ int main(int argc, char *argv[]){
         unsigned long run_active = 0;
         unsigned short buffer_full_a = 0;
         unsigned long list_buffer_len_a = 0;
+        unsigned long current_pixel = 0;
         int wait = 0;
         int milliseconds = 1000;
         while(wait < 5){
@@ -115,13 +128,17 @@ int main(int argc, char *argv[]){
             CHECK_ERROR(status);
             printf("run_active: %lu\n", run_active);
 
-            status = xiaGetRunData(detChan, "buffer_full_a", &buffer_full_a); 
+            status = xiaGetRunData(detChan, "buffer_full_a", &buffer_full_a); //use to break out of loop
             CHECK_ERROR(status);
-            printf("buffer_full_a: %hu\n", buffer_full_a);
+            printf("\tbuffer_full_a: %hu\n", buffer_full_a);
 
             status = xiaGetRunData(detChan, "list_buffer_len_a", &list_buffer_len_a);
             CHECK_ERROR(status);
-            printf("run_active: %lu\n", list_buffer_len_a);
+            printf("\tlist_buffer_len_a: %lu\n", list_buffer_len_a);
+
+            status = xiaGetRunData(detChan, "current_pixel", &current_pixel);
+            CHECK_ERROR(status);
+            printf("\tcurrent_pixel: %lu\n", current_pixel);
 
             Sleep(milliseconds);
             wait++;
