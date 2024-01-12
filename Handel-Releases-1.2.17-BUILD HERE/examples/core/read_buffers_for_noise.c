@@ -107,6 +107,7 @@ int main(int argc, char *argv[]){
 
         unsigned long run_active = 0;
         unsigned short buffer_full_a = 0;
+        unsigned long list_buffer_len_a = 0;
         int wait = 0;
         int milliseconds = 1000;
         while(wait < 5){
@@ -114,9 +115,13 @@ int main(int argc, char *argv[]){
             CHECK_ERROR(status);
             printf("run_active: %lu\n", run_active);
 
-            status = xiaGetRunData(detChan, "buffer_full_a", &buffer_full_a);
+            status = xiaGetRunData(detChan, "buffer_full_a", &buffer_full_a); 
             CHECK_ERROR(status);
             printf("buffer_full_a: %hu\n", buffer_full_a);
+
+            status = xiaGetRunData(detChan, "list_buffer_len_a", &list_buffer_len_a);
+            CHECK_ERROR(status);
+            printf("run_active: %lu\n", list_buffer_len_a);
 
             Sleep(milliseconds);
             wait++;
