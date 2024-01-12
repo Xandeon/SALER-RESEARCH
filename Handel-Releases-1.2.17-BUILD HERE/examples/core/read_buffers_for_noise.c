@@ -63,11 +63,30 @@ int main(int argc, char *argv[]){
         CHECK_ERROR(status);
         printf("Success\n");
 
+        //start the hardware
         printf("Starting the Hardware ... ");
         status = xiaStartSystem();
         CHECK_ERROR(status);
         printf("Success\n");
 
+
+        //configure for list mode acquisition
+        int detChan = 0; 
+        double mappingMode = 3.0; // list mode
+        double listModeVariant = 1.0; //
+
+        printf("Configuring detChan %d for test run ... ", detChan);
+        status = xiaSetAcquisitionValues(detChan, "MAPPINGMODE", &mappingMode);
+        CHECK_ERROR(status);
+        status = xiaSetAcquisitionValues(detChan, "list_mode_variant", &listModeVariant);
+        CHECK_ERROR(status);
+
+        
+        // apply the settings
+        status = xiaBoardOperation(detChan, "apply", NULL);
+        CHECK_ERROR(status);
+
+        printf("Success\n");
 
         free(ini);
     }
