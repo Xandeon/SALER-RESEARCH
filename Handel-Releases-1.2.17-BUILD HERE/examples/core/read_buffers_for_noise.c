@@ -75,17 +75,21 @@ int main(int argc, char *argv[]){
         double mappingMode = 3.0; // list mode
         double listModeVariant = 1.0; //
 
-        printf("Configuring detChan %d for test run ... ", detChan);
+        printf("Configuring detChan %d for test run:\n", detChan);
+        printf("Mapping Mode set to List Mode ... ");
         status = xiaSetAcquisitionValues(detChan, "MAPPINGMODE", &mappingMode);
         CHECK_ERROR(status);
+        printf("Success\n");
+
+        printf("List Mode Variant set to 1 ... ");
         status = xiaSetAcquisitionValues(detChan, "list_mode_variant", &listModeVariant);
         CHECK_ERROR(status);
+        printf("Success\n");
 
-        
         // apply the settings
+        printf("Applying Configured Settings ...");
         status = xiaBoardOperation(detChan, "apply", NULL);
         CHECK_ERROR(status);
-
         printf("Success\n");
 
         free(ini);
