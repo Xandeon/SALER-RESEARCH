@@ -127,7 +127,7 @@ int main(int argc, char *argv[]){
         double input_count_rate = 0.0;
         int wait = 0;
         int milliseconds = 1000;
-        while(wait < 5){
+        while(wait < 60){
             status = xiaGetRunData(detChan, "run_active", &run_active);
             CHECK_ERROR(status);
             printf("run_active: %lu\n", run_active);
@@ -163,7 +163,7 @@ int main(int argc, char *argv[]){
         printf("Attempting to read buffer a ... \n");
         status = xiaGetRunData(detChan, "list_buffer_len_a", &list_buffer_len_a);
         CHECK_ERROR(status);
-        printf("Buffer a Length: %lu", list_buffer_len_a);
+        printf("list_buffer_len_a: %lu", list_buffer_len_a);
 
         free(ini);
     }
