@@ -158,6 +158,13 @@ int main(int argc, char *argv[]){
         CHECK_ERROR(status);
         printf("Success\n");
 
+
+        //attempt to see if anythin is in the buffer
+        printf("Attempting to read buffer a ... \n");
+        status = xiaGetRunData(detChan, "list_buffer_len_a", &list_buffer_len_a);
+        CHECK_ERROR(status);
+        printf("Buffer a Length: %lu", list_buffer_len_a);
+
         free(ini);
     }
 
