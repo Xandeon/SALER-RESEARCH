@@ -106,12 +106,18 @@ int main(int argc, char *argv[]){
         printf("Success\n");
 
         unsigned long run_active = 0;
+        unsigned short buffer_full_a = 0;
         int wait = 0;
         int milliseconds = 1000;
         while(wait < 5){
             status = xiaGetRunData(detChan, "run_active", &run_active);
             CHECK_ERROR(status);
             printf("run_active: %lu\n", run_active);
+
+            status = xiaGetRunData(detChan, "buffer_full_a", &buffer_full_a);
+            CHECK_ERROR(status);
+            printf("buffer_full_a: %hu\n", buffer_full_a);
+
             Sleep(milliseconds);
             wait++;
         }
