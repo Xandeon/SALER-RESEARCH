@@ -34,6 +34,8 @@ char* loadIniFile(const char *filePath);
 static int CHECK_ERROR(int status);
 static int ParseBuffer(unsigned long *buffer, size_t buffer_len);
 static void ASSERT(int ok, const char *key);
+static void ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed);
+static int WriteBuffer(char buf, unsigned long *buffer, size_t buffer_len);
 
 
 int main(int argc, char *argv[]){
@@ -165,7 +167,7 @@ int main(int argc, char *argv[]){
 
         //attempt to see if anything is in the buffer
         printf("Attempting to read buffer a ... \n");
-        status = xiaGetRunData(detChan, "list_buffer_len_a", &list_buffer_len_a);
+        status = xiaGetRunData(detChan, "list_buffer_len_a\n", &list_buffer_len_a);
         CHECK_ERROR(status);
         printf("list_buffer_len_a: %lu", list_buffer_len_a);
 
@@ -181,6 +183,13 @@ int main(int argc, char *argv[]){
         status = xiaGetRunData(detChan, "buffer_a", buffer);
         CHECK_ERROR(status);
         printf("Success\n");
+
+        
+        printf("Writing Buffer to binary File ... ");
+        status = WriteBuffer('a', buffer, list_buffer_len_a);
+        CHECK_ERROR(status);
+        printf("Success\n");
+
 
         printf("Parsing Buffer ... ");
         status = ParseBuffer(buffer, list_buffer_len_a);
@@ -317,5 +326,60 @@ static void ASSERT(int ok, const char *key)
     if (!ok) {
         printf("failed check: %s\n", key);
         exit(3);
+    }
+}
+
+/** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
+ */
+static int WriteBuffer(char buf, unsigned long *buffer, size_t buffer_len)
+{
+    unsigned short *parsed;
+    size_t source_bytes = buffer_len * sizeof(unsigned long);
+    size_t parsed_bytes = buffer_len * sizeof(unsigned short);
+    FILE *f;
+    char file_string[100];
+    
+    parsed = malloc(parsed_bytes);
+    if (!parsed) {
+        exit(1);
+    }
+    
+    ConvertBuffer(source_bytes, buffer, parsed);
+
+    /* This sample overwrites buffer_a.bin and buffer_b.bin. The user may
+     * restructure to use a shared file handle to stitch a single file for all
+     * buffers in the run.
+     */
+    sprintf(file_string, "buffer_%c.bin", buf);
+
+    f = fopen(file_string, "wb");
+
+    if (!f) {
+        exit(2);
+    }
+    
+    fwrite(parsed, parsed_bytes, 1, f);
+    fclose(f);
+
+    return XIA_SUCCESS;
+}
+
+
+/** Converts a list mode buffer to unsigned short as ProSpect does for writing
+ * binary files. The mapping data is expected as unsigned longs, of which we
+ * will pick off only the lower 16-bits.
+ */
+static void ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed)
+{
+    unsigned long i;
+    unsigned long j;
+
+    unsigned short *us_data    = NULL;
+
+
+    us_data   = (unsigned short *)data;
+  
+    for (i = 0, j = 0; i < (n_bytes / 2); i += 2, j++) {
+        parsed[j] = us_data[i];
     }
 }
