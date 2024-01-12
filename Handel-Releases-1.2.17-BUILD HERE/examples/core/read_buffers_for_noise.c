@@ -78,6 +78,7 @@ int main(int argc, char *argv[]){
         double num_map_pixels = 10.0;
         double num_map_pixels_per_buffer = 1.0;
 
+
         printf("Configuring detChan %d for test run:\n", detChan);
         printf("Mapping Mode set to %lf ... ", mappingMode);
         status = xiaSetAcquisitionValues(detChan, "mapping_mode", &mappingMode);
@@ -105,6 +106,8 @@ int main(int argc, char *argv[]){
         printf("Success\n");
 
 
+
+
         //apply configuration to firmware
         printf("Applying configuration settings to firmware ... ");
         int none = 0;
@@ -121,6 +124,7 @@ int main(int argc, char *argv[]){
         unsigned short buffer_full_a = 0;
         unsigned long list_buffer_len_a = 0;
         unsigned long current_pixel = 0;
+        double input_count_rate = 0.0;
         int wait = 0;
         int milliseconds = 1000;
         while(wait < 5){
@@ -139,6 +143,11 @@ int main(int argc, char *argv[]){
             status = xiaGetRunData(detChan, "current_pixel", &current_pixel);
             CHECK_ERROR(status);
             printf("\tcurrent_pixel: %lu\n", current_pixel);
+
+            status = xiaGetRunData(detChan, "input_count_rate", &input_count_rate);
+            CHECK_ERROR(status);
+            printf("\tinput_count_rate: %lf\n", input_count_rate);
+
 
             Sleep(milliseconds);
             wait++;
