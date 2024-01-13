@@ -59,14 +59,14 @@ int main(int argc, char *argv[]){
 
         //Set up Logging
         printf("Setting the log output ... ");
-        status = xiaSetLogLevel(MD_WARNING);
+        status = xiaSetLogLevel(MD_DEBUG);
         CHECK_ERROR(status);
         status = xiaSetLogOutput("read_buffer_for_noise.log");
         CHECK_ERROR(status);
         printf("Success\n");
 
         //initialize the system
-        printf("Initializing the Handel ... ");
+        printf("Initializing Handel ... ");
         status = xiaInit(ini);
         CHECK_ERROR(status);
         printf("Success\n");
@@ -82,7 +82,7 @@ int main(int argc, char *argv[]){
         int detChan = 0; 
         double mappingMode = 3.0; // list mode
         double listModeVariant = 2.0; // variant
-        double trigger_threshold = 0.01;
+        double trigger_threshold = 10.0; //eV
         double num_map_pixels = 10.0;
         double num_map_pixels_per_buffer = 1.0;
 
@@ -134,7 +134,7 @@ int main(int argc, char *argv[]){
         double input_count_rate = 0.0;
         int wait = 0;
         int milliseconds = 1000;
-        while(wait < 60){
+        while(wait < 5){
             status = xiaGetRunData(detChan, "run_active", &run_active);
             CHECK_ERROR(status);
             printf("run_active: %lu\n", run_active);
