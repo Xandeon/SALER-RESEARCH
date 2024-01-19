@@ -10,9 +10,12 @@ sample_code_env.Append(LIBS=['handel'])
 
 # =-=-=-=-= Currently Building: =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-sample_code_env.ComponentProgram('xia_template', ['core/xia_template.c', 'core/error_messager.c', 'core/color_console.c'])
+sample_code_env.ComponentProgram('psl_func_tests', ['core/psl_func_tests.c', 'core/error_messager.c', 'core/color_console.c'])
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=
+
+
+# sample_code_env.ComponentProgram('xia_template', ['core/xia_template.c', 'core/error_messager.c', 'core/color_console.c'])
 
 # sample_code_env.ComponentProgram('read_buffers_for_noise', ['core/read_buffers_for_noise.c', 
 # 'core/error_messager.c', 
