@@ -49,7 +49,7 @@ int main(int argc, char *argv[]){
         printf("Setting the log output ... ");
         status = xiaSetLogLevel(MD_DEBUG);
         CHECK_ERROR(status);
-        status = xiaSetLogOutput("read_buffer_for_noise.log");
+        status = xiaSetLogOutput("xia_template.log"); // CHANGE THIS NAME !
         CHECK_ERROR(status);
         printf("Success\n");
 

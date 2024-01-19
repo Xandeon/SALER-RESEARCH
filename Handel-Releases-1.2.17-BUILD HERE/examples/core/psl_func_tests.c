@@ -40,7 +40,7 @@ int main(int argc, char *argv[]){
         printf("Setting the log output ... ");
         status = xiaSetLogLevel(MD_DEBUG);
         CHECK_ERROR(status);
-        status = xiaSetLogOutput("read_buffer_for_noise.log");
+        status = xiaSetLogOutput("psl_func_tests.log");
         CHECK_ERROR(status);
         printf("Success\n");
 
