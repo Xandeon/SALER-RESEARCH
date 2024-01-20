@@ -85,7 +85,7 @@ int main(int argc, char *argv[]){
         
         printf("ADC: (%lu bytes)", adcLen);
         for(unsigned long i = 0; i < adcLen; i++){
-            printf("%lu", adc[i]);
+            printf("%lu\n", adc[i]);
         }
         
 
