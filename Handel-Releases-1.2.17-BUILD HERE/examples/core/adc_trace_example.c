@@ -15,6 +15,7 @@
 #include "error_messager.h" // Custom error message library
 
 char* loadIniFile(const char *filePath);
+int writeADCToFile(const char *filename, const unsigned long *array, size_t length);
 static int CHECK_ERROR(int status);
 
 int main(int argc, char *argv[]){
@@ -83,11 +84,16 @@ int main(int argc, char *argv[]){
         status = xiaGetSpecialRunData(0, "adc_trace", (void *) adc);
         printf("Success\n");
         
-        printf("ADC: (%lu bytes)", adcLen);
-        for(unsigned long i = 0; i < adcLen; i++){
-            printf("%lu\n", adc[i]);
-        }
+        printf("Saving ADC to file adc_trace_example_out.txt ... ");
         
+        int write_success = 0;
+        write_success = writeADCToFile("adc_trace_example_out.txt", adc, adcLen);
+        if(write_success != 0){
+            printf("Failed to write adc to txt file\n");
+            exit(1);
+        }
+        printf("Success \n");
+
 
         free(adc);
         // -=--------------------------------------------------------------------------------
@@ -100,6 +106,31 @@ int main(int argc, char *argv[]){
 
     return 0;
 }
+
+
+// Function to write an array of unsigned longs to a file with each number on a new line
+// THIS IMPLEMENTATION IS ONLY FOR "unsigned long" VALUE TYPE
+int writeADCToFile(const char *filename, const unsigned long *array, size_t length) {
+    // Open the file for writing
+    FILE *file = fopen(filename, "w");
+    
+    // Check if the file was successfully opened
+    if (file == NULL) {
+        perror("Error opening file");
+        return 1; // Return an error code
+    }
+
+    // Write each number on a new line
+    for (size_t i = 0; i < length; i++) {
+        fprintf(file, "%lu\n", array[i]);
+    }
+
+    // Close the file
+    fclose(file);
+
+    return 0; 
+}
+
 
 // Basic Error Checking Function
 static int CHECK_ERROR(int status){
