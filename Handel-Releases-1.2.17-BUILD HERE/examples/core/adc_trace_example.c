@@ -58,9 +58,9 @@ int main(int argc, char *argv[]){
         printf("Success\n");
 
 
-        // PUT NEW CODE HERE ----------------------------------------------------------------
+        // ADC TRACE EXAMPLE ----------------------------------------------------------------
 
-        double info[2] = {0.0, 5000.0};
+        double info[2] = {2200.0, 5000.0};
 
         // Try To collect a trace
         printf("Attempting to Collect a Trace ... ");
