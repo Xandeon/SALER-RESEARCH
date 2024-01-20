@@ -14,8 +14,8 @@
 
 #define PROJECT_SALER           1
 #define PROJECT_SALER_SMALL     2
-#define PROJECT_BEEST           4
-#define PROJECT_BEEST_SMALL     3
+#define PROJECT_BEEST           3
+#define PROJECT_BEEST_SMALL     4
 
 void displaySplash(int project);
 
