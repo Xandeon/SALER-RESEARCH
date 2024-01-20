@@ -73,9 +73,22 @@ int main(int argc, char *argv[]){
         printf("Attempting to read trace length ... ");
         status = xiaGetSpecialRunData(0, "adc_trace_length", &adcLen);
         CHECK_ERROR(status);
-        printf("Success, trace length: %lu", adcLen);
+        printf("Success, trace length: %lu\n", adcLen);
 
 
+        printf("Attempting to read trace ... ");
+        adc = (unsigned long *) malloc(adcLen * sizeof(unsigned long));
+        if(adc==NULL){printf("Failed to allocate memory for ADC trace");};
+        
+        status = xiaGetSpecialRunData(0, "adc_trace", (void *) adc);
+        printf("Success\n");
+        
+        printf("ADC: (%lu bytes)", adcLen);
+        for(unsigned long i = 0; i < adcLen; i++){
+            printf("%lu\n", adc[i]);
+        }
+
+        free(adc);
         // -=--------------------------------------------------------------------------------
 
         free(ini);
