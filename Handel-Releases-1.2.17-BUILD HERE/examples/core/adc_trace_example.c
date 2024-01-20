@@ -60,7 +60,7 @@ int main(int argc, char *argv[]){
 
         // ADC TRACE EXAMPLE ----------------------------------------------------------------
 
-        double info[2] = {2200.0, 5000.0};
+        double info[2] = {2200.0, 1000.0 * 150}; // {?, time in nanoseconds}
 
         // Try To collect a trace
         printf("Attempting to Collect a Trace ... ");
