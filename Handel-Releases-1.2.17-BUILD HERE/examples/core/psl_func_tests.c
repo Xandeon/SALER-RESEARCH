@@ -84,11 +84,10 @@ int main(int argc, char *argv[]){
         printf("Success\n");
         
         printf("ADC: (%lu bytes)", adcLen);
-        printf("[");
         for(unsigned long i = 0; i < adcLen; i++){
-            printf("%lu, ", adc[i]);
+            printf("%lu", adc[i]);
         }
-        printf("]\n");
+        
 
         free(adc);
         // -=--------------------------------------------------------------------------------
