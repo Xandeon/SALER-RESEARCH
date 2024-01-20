@@ -61,13 +61,19 @@ int main(int argc, char *argv[]){
 
         double info[2] = {0.0, 5000.0};
 
-        //set up a valid system
-
-
+        // Try To collect a trace
         printf("Attempting to Collect a Trace ... ");
         status = xiaDoSpecialRun(0, "adc_trace", &info);
         CHECK_ERROR(status);
-        printf("Success ... Maybe");
+        printf("Success ... Maybe\n");
+
+        unsigned long adcLen = 0;
+        unsigned long *adc = NULL;
+
+        printf("Attempting to read trace length ... ");
+        status = xiaGetSpecialRunData(0, "adc_trace_length", &adcLen);
+        CHECK_ERROR(status);
+        printf("Success, trace length: %lu", adcLen);
 
 
         // -=--------------------------------------------------------------------------------
