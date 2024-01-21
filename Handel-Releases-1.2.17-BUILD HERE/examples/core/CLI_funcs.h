@@ -15,19 +15,22 @@
 
 struct Command {
     const char* name;
+    const char* description;
+    const char* helpString;
     void (*function)();
 };
 
 
 //command functions 
 
-void helpString(void);
-
+void testComm(void);
+void doNothing(void);
+void helpBasic(const struct Command* comms, int numCommands);
 
 // internal functions
 
 char** parse_input_string(const char* input);
-
+int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands);
 char* loadIniFile(const char *filePath);
 int CHECK_ERROR(int status);
 int CHECK_ERROR_KILL(int status);

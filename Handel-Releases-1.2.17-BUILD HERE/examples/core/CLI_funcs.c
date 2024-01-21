@@ -23,21 +23,84 @@
 #include "error_messager.h" // Custom error message library
 #include "CLI_funcs.h"
 
-
 /*Prints generic help string or looks up a functions usage
 */
-void helpString(void){
+void helpBasic(const struct Command* comms, int numCommands){
     printf("All commands: \n");
-    printf("\thelp               brings up the help menu \n");
-    printf("\thelp [command]     brings up the help menu for a specific command\n");
-    printf("\texit               closes the program\n");
 
+    for (int i = 0; i < numCommands; i++) {
+        printf("\t-> %s  |  \t%s\n", comms[i].name, comms[i].description);
+    }
+
+    return;
+}
+
+/* Finds and runs the users command if it exists. 
+*/
+int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands){
+
+    int foundCommand = 0;
+
+    //  'help' and 'exit' are special commands
+    if(strcmp(tokens[0], "exit") == 0){
+        return 2;   //return 2 to exit the program
+    } 
+    if(strcmp(tokens[0], "help") == 0){
+        if (tokens[1] == NULL){
+            helpBasic(comms , numCommands);
+        }else{
+            //handler for 'help command'
+            //look for command
+            foundCommand = 0;
+
+            for(int i = 0; i < numCommands; i++){
+                if(strcmp(tokens[1], comms[i].name) == 0 && !foundCommand){
+                    printf("%s\n", comms[i].helpString); // Improve this output to actually be helpful
+                    foundCommand = 1;
+                }
+            }
+
+            if(foundCommand != 1){
+                printf("Symbol \"%s\" not found\n", tokens[1]);
+                return 1; // return 1 if command was not recognized
+            }
+        }
+        return 0;
+    }
+
+    //look for non-special command
+    foundCommand = 0;
+
+    for(int i = 0; i < numCommands; i++){
+        if(strcmp(tokens[0], comms[i].name) == 0 && !foundCommand){
+            comms[i].function();
+            foundCommand = 1;
+        }
+    }
+
+    if(foundCommand != 1){
+        fprintf(stderr, "Symbol \"%s\" not found\n", tokens[0]);
+        return 1; // return 1 if command was not recognized
+    }
+
+    return 0;
+}
+
+/* Test Command
+*/
+void testComm(void){
+    printf("test comm working\n");
+    return;
+}
+
+/* Command that simply does nothing
+*/
+void doNothing(void){
     return;
 }
 
 
 /*Takes user input, provide by fgets() and returns the tokens in an array
-
 */
 char** parse_input_string(const char* input){
     // Tokenize the input
