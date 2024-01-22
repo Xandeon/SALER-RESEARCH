@@ -18,6 +18,8 @@ struct Command {
     const char* description;
     const char* helpString;
     void (*function)();
+    const int numVars;      // number of variables that function takes
+    const char** format;    // format of variables that function takes i.e. %s, %d, %lf
 };
 
 

@@ -21,18 +21,18 @@ int main(){
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
-        {"help", "Shows List of all commands\n\t\t\t'help [command]' helps with a specific command", 
+        {"help", "Shows List of all commands, 'help [command]' helps with a specific command", 
                  "'help' shows list of all commands or helps with a specific command\n\tUsage: help \n\tUsage: help [command]", 
-                 doNothing},
+                 doNothing, 0, NULL},
         {"exit", "Exits the program", 
                 "'exit' exits the program\n\tUsage: exit", 
-                doNothing},
+                doNothing, 0, NULL},
         {"test", "runs the CLI test command",
                 "'test' runs the CLI test command\n\tUsage: test", 
-                testComm}
+                testComm, 0, NULL}
     };
 
-    //vars 
+    //loop vars 
     int numCommands = sizeof(CommandDictionary)/sizeof(CommandDictionary[0]);
     char input[CLI_MAX_INPUT_LENGTH];
     char** tokens = NULL;
@@ -50,6 +50,13 @@ int main(){
 
          // get user input
         fgets(input, sizeof(input), stdin);
+
+        printf("%s", input);
+
+        if(strlen(input) == 1){ // fix to make sure program doesnt close when press enter with no command
+            continue;
+        }
+
         tokens = parse_input_string(input);
 
         //check for issue with input

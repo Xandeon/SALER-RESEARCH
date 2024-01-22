@@ -29,7 +29,7 @@ void helpBasic(const struct Command* comms, int numCommands){
     printf("All commands: \n");
 
     for (int i = 0; i < numCommands; i++) {
-        printf("\t-> %s  |  \t%s\n", comms[i].name, comms[i].description);
+        printf("\t-> %s\t\t  |  \t%s\n", comms[i].name, comms[i].description);
     }
 
     return;
@@ -73,6 +73,9 @@ int findAndRunCommand(const char** tokens, const struct Command* comms, int numC
 
     for(int i = 0; i < numCommands; i++){
         if(strcmp(tokens[0], comms[i].name) == 0 && !foundCommand){
+
+            // TODO pass variables to funcs
+
             comms[i].function();
             foundCommand = 1;
         }
@@ -103,6 +106,7 @@ void doNothing(void){
 /*Takes user input, provide by fgets() and returns the tokens in an array
 */
 char** parse_input_string(const char* input){
+    
     // Tokenize the input
     char delimiter[] = " ,\n";                                      // delimeters for splitting up input
     char** tokens = malloc(sizeof(char*) * CLI_MAX_INPUT_TOKENS );   // stores tokens from input
