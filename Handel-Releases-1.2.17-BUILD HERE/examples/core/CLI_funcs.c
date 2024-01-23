@@ -38,7 +38,7 @@ void helpBasic(const struct Command* comms, int numCommands){
     printf("\n -Commands that don't take parameters won't throw errors if given paramters.\n");
     setConsoleColor(CMD_COLOR_RESET);
 
-    printf("\n---------------------------------------------------------------------------------c---------- \n");
+    printf("\n----------------------------------------------------------------------------------------- \n");
     return;
 }
 
@@ -108,10 +108,7 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
                     return 1;
                 }
                 
-
-                // step two: validate each token against its corresponding format specifier
-                    //if  validation fails notify the user
-
+                // maybe do prepassing validation step? 
                 // step three: if all validation passes, pass tokens to the function. the function does the cast itstlef    
 
                 comms[i].function(tokens);
@@ -143,21 +140,37 @@ void testComm(void){
 
 /* Test command That takes variables from spaghetti code variable passing infrastructure
 */
-void testCommVars(char** inputs){   // format = {"%d", "%lu", "%s", "%lf"}, numVars = 4
+void testCommVars(const char** inputs){   // format = {"%d", "%lu", "%s", "%lf"}, numVars = 4
     // CLI Vars
-    char* format[4] = {"%d", "%lu", "%s", "%lf"};
+    char* format[4] = {"%d", "%lu", "%s", "%lf"}; // a, b, c, d
     int numVars = 4;
+
+    // initial input values
+    int a = 0;
+    unsigned long b = 0;
+    char c[CLI_MAX_STRING_LENGTH];
+    double d = 0.0;
+
+    // format values
+    ConvertedValue type_a = convertValue(inputs[1], format[0]);
+    ConvertedValue type_b = convertValue(inputs[2], format[1]);
+    strcpy(c, inputs[3]); // don't need to convert string to string
+    ConvertedValue type_d = convertValue(inputs[4], format[3]);
+
+    if(type_a.type != 0){a = type_a.data.intValue;}else{printf("Issue converting input %s to int", inputs[1]);}
+    if(type_b.type != 0){a = type_b.data.intValue;}else{printf("Issue converting input %s to unsigned long", inputs[2]);}
+    if(type_d.type != 0){a = type_a.data.doubleValue;}else{printf("Issue converting input %s to double", inputs[4]);}
 
     // Function -----------------------
 
-    //TODO CAST strings to vars
+    //TODO: cast strings to their respective valuetypes
 
     printf("Test Command for dynamic variable to functions\n");
-    for(int i = 0; i < numVars; i++){
-        printf(format[i], inputs[i+1]);
-        printf("\n");
-    }
-    
+    printf("a = %d\n", a);
+    printf("b = %lu\n", b);
+    printf("c = %s\n", c);
+    printf("d = %lf\n", d);
+
     return;
 } 
 
@@ -193,6 +206,81 @@ char** parse_input_string(const char* input){
     tokens[tokenCount] = NULL; // Add a NULL pointer to indicate the end of tokens
 
     return tokens;
+}
+
+
+// Function to convert a string to a value based on the format specifier
+ConvertedValue convertValue(char* value, char* format) {
+    ConvertedValue result;
+
+    if (format[0] == '%' && format[1] != '\0') {
+        
+        switch (format[1]) {
+            case 'c':
+                result.type = 1; // Character
+                result.data.charValue = value[0];
+                break;
+            case 'd':
+            case 'i':
+                result.type = 2; // Signed integer
+                result.data.intValue = atoi(value);
+                break;
+            case 'e':
+            case 'E':
+            case 'f':
+            case 'g':
+            case 'G':
+                result.type = 3; // Float
+                result.data.floatValue = (float)atof(value);
+                break;
+            case 'h':
+                if (format[2] == 'i') {
+                    result.type = 4; // Signed integer (short)
+                    result.data.intValue = atoi(value);
+                } else if (format[2] == 'u') {
+                    result.type = 5; // Unsigned Integer (short)
+                    result.data.intValue = atoi(value);
+                }
+                break;
+            case 'l':
+                if (format[2] == 'f') {
+                    result.type = 6; // Double
+                    result.data.doubleValue = atof(value);
+                } else if (format[2] == 'd' || format[2] == 'i') {
+                    result.type = 7; // Long
+                    result.data.intValue = atoi(value);
+                } else if (format[2] == 'u') {
+                    result.type = 8; // Unsigned int or unsigned long
+                    result.data.intValue = atoi(value);
+                }
+                break;
+            case 'L':
+                if (format[2] == 'f') {
+                    result.type = 9; // Long double
+                    result.data.doubleValue = atof(value);
+                }
+                break;
+            case 'p':
+                result.type = 10; // Pointer
+                result.data.intValue = (int)strtol(value, NULL, 16);
+                break;
+            case 's':
+                result.type = 11; // String
+                result.data.stringValue = value;
+                break;
+            case 'u':
+                result.type = 12; // Unsigned int
+                result.data.intValue = atoi(value);
+                break;
+            default:
+                result.type = 0; // Unsupported type
+        }
+        
+    } else {
+        result.type = 0; // Invalid format
+    }
+
+    return result;
 }
 
 

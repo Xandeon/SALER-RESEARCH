@@ -11,6 +11,7 @@
 
 #define CLI_MAX_INPUT_LENGTH 1024
 #define CLI_MAX_INPUT_TOKENS 32
+#define CLI_MAX_STRING_LENGTH 256
 
 
 //struct which holds run time information. Basically a class, but there should only be
@@ -21,6 +22,18 @@ struct ProgramState{
     int hardware_started;   // 0 = not started, 1 = started
     char* ini_path;         // path to configuration file
 };
+
+//structure to represent the result with value and type
+typedef struct {
+    int type;  // Type identifier (1 for int, 2 for float, etc.) 0 for invalid format
+    union {
+        int intValue;
+        float floatValue;
+        double doubleValue;
+        char charValue;
+        char* stringValue;
+    } data;
+} ConvertedValue;
 
 
 // struct which helps identify and process commands
@@ -70,6 +83,7 @@ void helpBasic(const struct Command* comms, int numCommands);
 // internal functions
 
 char** parse_input_string(const char* input);
+ConvertedValue convertValue(char* value, char* format);
 int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands);
 char* loadIniFile(const char *filePath);
 int CHECK_ERROR(int status);
