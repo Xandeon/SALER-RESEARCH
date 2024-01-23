@@ -13,19 +13,57 @@
 #define CLI_MAX_INPUT_TOKENS 32
 
 
-struct Command {
+//struct which holds run time information. Basically a class, but there should only be
+//one instance of this main struct
+ 
+struct ProgramState{
+    int hardware_init;      // 0 = not initialized, 1 = initialized
+    int hardware_started;   // 0 = not started, 1 = started
+    char* ini_path;         // path to configuration file
+};
+
+
+// struct which helps identify and process commands
+struct Command{
     const char* name;
     const char* description;
     const char* helpString;
     void (*function)();
     const int numVars;      // number of variables that function takes
     const char** format;    // format of variables that function takes i.e. %s, %d, %lf
+                            /*
+                            %c:                 Character
+                            %d:                 Signed integer
+                            %e or %E:           Scientific notation of floats (lowercase or uppercase)
+                            %f:                 Float values
+                            %g or %G:           Similar to %e or %E (lowercase or uppercase)
+                            %hi:                Signed integer (short)
+                            %hu:                Unsigned Integer (short)
+                            %i:                 Signed integer
+                            %l or %ld or %li:   Long
+                            %lf:                Double
+                            %Lf:                Long double
+                            %lu:                Unsigned int or unsigned long
+                            %lli or %lld:       Long long
+                            %llu:               Unsigned long long
+                            %o:                 Octal representation
+                            %p:                 Pointer
+                            %s:                 String
+                            %u:                 Unsigned int
+                            %x or %X:           Hexadecimal representation (lowercase or uppercase)
+                            %n:                 Prints nothing (used for writing the number of characters printed so far)
+                            %%:                 Prints the % character (escaping the % character)
+                            
+                            - :                 Minus (-) followed by any letter is a flag, shold be treated as char (%c)
+                            */
+                            // format is a point if %ptr
 };
 
 
 //command functions 
 
 void testComm(void);
+void testCommVars(char** inputs); // format = {"%d", "%lu", "%s", "%lf"}, numVars = 4
 void doNothing(void);
 void helpBasic(const struct Command* comms, int numCommands);
 

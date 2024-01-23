@@ -19,17 +19,23 @@
 
 int main(){
 
+    //Formats
+    char* format_testCommVars[4] = {"%d", "%lu", "%s", "%lf"};
+
     // Command Dictionary
     struct Command CommandDictionary[] = {
         {"help", "Shows List of all commands, 'help [command]' helps with a specific command", 
-                 "'help' shows list of all commands or helps with a specific command\n\tUsage: help \n\tUsage: help [command]", 
+                 "'help' shows list of all commands or helps with a specific command\n\tUsage: help \n\tUsage: help [command]\n", 
                  doNothing, 0, NULL},
         {"exit", "Exits the program", 
-                "'exit' exits the program\n\tUsage: exit", 
+                "'exit' exits the program\n\tUsage: exit\n", 
                 doNothing, 0, NULL},
         {"test", "runs the CLI test command",
-                "'test' runs the CLI test command\n\tUsage: test", 
-                testComm, 0, NULL}
+                "'test' runs the CLI test command\n\tUsage: test\n", 
+                testComm, 0, NULL},
+        {"testvars", "runs CLI variable passing test command",
+                "'testvars' runs the CLI variable passing test command\n\tUsage: testvars [int] [unsigned long] [string] [double]\n",
+                testCommVars, 4, format_testCommVars}
     };
 
     //loop vars 
@@ -46,25 +52,27 @@ int main(){
 
     // main loop of program
     while(runLoop){
+        setConsoleColor(CMD_COLOR_RED);
         printf(">");
+        setConsoleColor(CMD_COLOR_RESET);
 
          // get user input
         fgets(input, sizeof(input), stdin);
 
-        printf("%s", input);
-
-        if(strlen(input) == 1){ // fix to make sure program doesnt close when press enter with no command
+        //TODO make so doesnt crash if string of delimiters
+        if(strlen(input) == 1){ // makes sure program doesnt close when press enter with no command
             continue;
         }
 
-        tokens = parse_input_string(input);
+        tokens = parse_input_string(input); //parse command into tokens
 
-        //check for issue with input
+        //check for issue with input not filling
         if(tokens == NULL){
             fprintf(stderr, "Issue parsing input or no input found\n");
             continue;
         }
         
+        //run the command
         runStatus = findAndRunCommand(tokens, CommandDictionary, numCommands);
 
         if(runStatus == 2){

@@ -26,20 +26,28 @@
 /*Prints generic help string or looks up a functions usage
 */
 void helpBasic(const struct Command* comms, int numCommands){
-    printf("All commands: \n");
+    printf("\nAll commands: --------------------------------------------------------------------------- \n\n");
 
     for (int i = 0; i < numCommands; i++) {
         printf("\t-> %s\t\t  |  \t%s\n", comms[i].name, comms[i].description);
     }
 
+    //notes for user
+    setConsoleColor(CMD_COLOR_GREEN);
+    printf("\nNotes: ---------------------------------------------------------------------------------- \n");
+    printf("\n -Commands that don't take parameters won't throw errors if given paramters.\n");
+    setConsoleColor(CMD_COLOR_RESET);
+
+    printf("\n---------------------------------------------------------------------------------c---------- \n");
     return;
 }
 
 /* Finds and runs the users command if it exists. 
 */
-int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands){
+int findAndRunCommand(const char** tokens,const struct Command* comms, int numCommands){
 
     int foundCommand = 0;
+    int count = 0;
 
     //  'help' and 'exit' are special commands
     if(strcmp(tokens[0], "exit") == 0){
@@ -49,13 +57,13 @@ int findAndRunCommand(const char** tokens, const struct Command* comms, int numC
         if (tokens[1] == NULL){
             helpBasic(comms , numCommands);
         }else{
-            //handler for 'help command'
+            //handler for 'help [command]' usage
             //look for command
             foundCommand = 0;
 
             for(int i = 0; i < numCommands; i++){
                 if(strcmp(tokens[1], comms[i].name) == 0 && !foundCommand){
-                    printf("%s\n", comms[i].helpString); // Improve this output to actually be helpful
+                    printf("%s\n", comms[i].helpString); 
                     foundCommand = 1;
                 }
             }
@@ -74,10 +82,47 @@ int findAndRunCommand(const char** tokens, const struct Command* comms, int numC
     for(int i = 0; i < numCommands; i++){
         if(strcmp(tokens[0], comms[i].name) == 0 && !foundCommand){
 
-            // TODO pass variables to funcs
-
-            comms[i].function();
             foundCommand = 1;
+            if (comms[i].format == NULL){
+                comms[i].function();
+                break;
+            }
+            
+            if(tokens[1] != NULL){
+                // Step one: make sure number of inputs matches the expected number
+                count = 0;
+                int j = 1;
+                do{
+                    count++;
+                    j++;
+                }while(tokens[j] != NULL);
+                
+                //notify user if invalid
+                if(count < comms[i].numVars){
+                    printf("Not Enough inputs to run %s\n", comms[i].name);
+                    printf("%s", comms[i].helpString);
+                    return 1;
+                }else if(count > comms[i].numVars){
+                    printf("To many inputs to run %s\n", comms[i].name);
+                    printf("%s", comms[i].helpString);
+                    return 1;
+                }
+                
+
+                // step two: validate each token against its corresponding format specifier
+                    //if  validation fails notify the user
+
+                // step three: if all validation passes, pass tokens to the function. the function does the cast itstlef    
+
+                comms[i].function(tokens);
+
+            }else{
+                //null inputs when calling a command with parameters
+                printf("Not Enough inputs to run %s\n", comms[i].name);
+                printf("%s", comms[i].helpString);
+                return 1;
+            }
+
         }
     }
 
@@ -95,6 +140,26 @@ void testComm(void){
     printf("test comm working\n");
     return;
 }
+
+/* Test command That takes variables from spaghetti code variable passing infrastructure
+*/
+void testCommVars(char** inputs){   // format = {"%d", "%lu", "%s", "%lf"}, numVars = 4
+    // CLI Vars
+    char* format[4] = {"%d", "%lu", "%s", "%lf"};
+    int numVars = 4;
+
+    // Function -----------------------
+
+    //TODO CAST strings to vars
+
+    printf("Test Command for dynamic variable to functions\n");
+    for(int i = 0; i < numVars; i++){
+        printf(format[i], inputs[i+1]);
+        printf("\n");
+    }
+    
+    return;
+} 
 
 /* Command that simply does nothing
 */
@@ -195,4 +260,11 @@ int CHECK_ERROR_KILL(int status){
 }
 
 
+// XIA Calling Commands ----------------------------------------------------------------------------------
 
+int initialize_system(const char* filepath, struct ProgramState runState){
+    
+    //initialize the XIA system
+    
+    return 0;
+}
