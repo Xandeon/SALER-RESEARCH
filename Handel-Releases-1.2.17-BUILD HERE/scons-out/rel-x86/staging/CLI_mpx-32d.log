@@ -4904,7 +4904,7 @@
 [DEBUG] src\handel_file.c, line = 1261, xiaLoadModule: PCI Bus = 6
 [DEBUG] src\handel_file.c, line = 1340, xiaLoadDetector: channel0_alias = 0
 [INFO] src\handel_detchan.c, line = 160, xiaAddDetChan: Creating master detChan
-[DEBUG] src\handel_detchan.c, line = 186, xiaAddDetChan: (masterDetChan) current->next = 00BBE458
+[DEBUG] src\handel_detchan.c, line = 186, xiaAddDetChan: (masterDetChan) current->next = 0144E008
 [DEBUG] src\handel_detchan.c, line = 220, xiaAddDetChan: Added detChan 0 with modAlias module1
 [DEBUG] src\handel_file.c, line = 1367, xiaLoadModule: channel0_detector = detector1:0
 [DEBUG] src\handel_file.c, line = 1340, xiaLoadDetector: channel1_alias = 1
@@ -5195,26 +5195,164 @@
 [DEBUG] src\handel_file.c, line = 515, xiaReadIniFile: Looking for START: END #0
 
 [INFO] src\handel_file.c, line = 520, xiaReadIniFile: Successfully read ini file.
-[DEBUG] src\handel_system.c, line = 415, xiaValidateFirmwareSets: Validating firmware firmware1
-[INFO] src\xerxes.c, line = 452, dxp_add_system_item: Adding system item 'dxpx10p'
-[DEBUG] src\xerxes.c, line = 1161, dxp_add_btype: name = 'dxpx10p', pointer = 'NULL', dllname = 'NULL'
-[INFO] src\xerxes.c, line = 452, dxp_add_system_item: Adding system item 'udxp'
-[DEBUG] src\xerxes.c, line = 1161, dxp_add_btype: name = 'udxp', pointer = 'NULL', dllname = 'NULL'
-[INFO] src\xerxes.c, line = 452, dxp_add_system_item: Adding system item 'xmap'
-[DEBUG] src\xerxes.c, line = 1161, dxp_add_btype: name = 'xmap', pointer = 'NULL', dllname = 'NULL'
-[INFO] src\xerxes.c, line = 452, dxp_add_system_item: Adding system item 'stj'
-[DEBUG] src\xerxes.c, line = 1161, dxp_add_btype: name = 'stj', pointer = 'NULL', dllname = 'NULL'
-[INFO] src\xerxes.c, line = 452, dxp_add_system_item: Adding system item 'mercury'
-[DEBUG] src\xerxes.c, line = 1161, dxp_add_btype: name = 'mercury', pointer = 'NULL', dllname = 'NULL'
-[DEBUG] src\xerxes.c, line = 523, dxp_add_board_item: Adding board item board_type, value 'stj'
-[DEBUG] src\xerxes.c, line = 553, dxp_add_board_item: working_btype->name = 'stj'
-[DEBUG] src\handel_xerxes.c, line = 1170, xia__AddXerxesInterface: type = 6, name = 'PXI'
-[DEBUG] src\xerxes.c, line = 523, dxp_add_board_item: Adding board item interface, value 'PXI'
-[DEBUG] src\xerxes.c, line = 523, dxp_add_board_item: Adding board item module, value '6:15'
-[INFO] src\xerxes.c, line = 586, dxp_add_board_item: New module '0': interface = '6:15', # channels = 32
-[WARN] Thu Jan 25 20:28:41 2024 src\md_win32.c, line = 1470, dxp_md_plx_open: Error caught in plxlib, ApiNoActiveDriver
-[ERROR] [1] Thu Jan 25 20:28:41 2024 src\md_win32.c, line = 1473, dxp_md_plx_open: Error opening slot '15' on bus '6', where the driver reports a status of 516
-[ERROR] [1] Thu Jan 25 20:28:41 2024 src\xerxes.c, line = 621, dxp_add_board_item: Error opening module '0' with interface '6:15'
-[ERROR] [402] Thu Jan 25 20:28:41 2024 src\handel_xerxes.c, line = 1293, xia__AddXerxesModule: Error adding module to Xerxes for alias 'module1'
-[ERROR] [402] Thu Jan 25 20:28:41 2024 src\handel_xerxes.c, line = 169, xiaBuildXerxesConfig: Error adding module for alias = 'module1'
-[ERROR] [402] Thu Jan 25 20:28:41 2024 src\handel_system.c, line = 154, xiaStartSystem: Error configuring Xerxes.
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 0
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 0 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 0
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 1
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 1 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 1
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 2
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 2 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 2
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 3
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 3 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 3
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 4
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 4 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 4
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 5
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 5 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 5
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 6
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 6 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 6
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 7
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 7 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 7
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 8
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 8 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 8
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 9
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 9 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 9
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 10
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 10 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 10
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 11
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 11 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 11
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 12
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 12 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 12
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 13
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 13 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 13
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 14
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 14 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 14
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 15
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 15 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 15
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 16
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 16 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 16
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 17
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 17 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 17
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 18
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 18 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 18
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 19
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 19 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 19
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 20
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 20 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 20
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 21
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 21 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 21
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 22
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 22 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 22
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 23
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 23 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 23
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 24
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 24 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 24
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 25
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 25 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 25
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 26
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 26 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 26
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 27
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 27 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 27
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 28
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 28 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 28
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 29
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 29 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 29
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 30
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 30 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 30
+[DEBUG] src\xerxes.c, line = 3338, dxp_exit: Preparing to unhook detChan = 31
+[ERROR] [309] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3028, dxp_det_to_elec: detector channel 31 is unknown
+[WARN] Thu Jan 25 20:32:32 2024 src\xerxes.c, line = 3350, dxp_exit: Failed to locate detector channel 31
+[INFO] src\handel.c, line = 237, xiaInitMemory: Initializing Handel data structure.
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 0
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 1
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 2
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 3
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 4
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 5
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 6
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 7
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 8
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 9
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 10
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 11
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 12
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 13
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 14
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 15
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 16
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 17
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 18
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 19
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 20
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 21
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 22
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 23
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 24
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 25
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 26
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 27
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 28
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 29
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 30
+[INFO] src\handel_detchan.c, line = 304, xiaRemoveDetChan: Removing detChan 31
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_0
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_1
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_2
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_3
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_4
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_5
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_6
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_7
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_8
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_9
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_10
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_11
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_12
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_13
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_14
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_15
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_16
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_17
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_18
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_19
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_20
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_21
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_22
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_23
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_24
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_25
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_26
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_27
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_28
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_29
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_30
+[DEBUG] src\handel_dyn_default.c, line = 375, xiaRemoveDefault: Preparing to remove default w/ alias defaults_module1_31

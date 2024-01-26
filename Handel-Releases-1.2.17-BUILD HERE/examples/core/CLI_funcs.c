@@ -66,6 +66,11 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
 
     //  'help' and 'exit' are special commands
     if(strcmp(tokens[0], "exit") == 0){
+        
+        if(runState->hardware_init == 1){
+            xiaExit();
+        }
+        
         return 2;   //return 2 to exit the program
     } else if(strcmp(tokens[0], "help") == 0){
         if (tokens[1] == NULL){
