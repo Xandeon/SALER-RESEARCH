@@ -42,18 +42,32 @@ void helpBasic(const struct Command* comms, int numCommands){
     return;
 }
 
+void printProgramState(const struct ProgramState* runState){
+
+    printf("hardware_init = %d\n", runState->hardware_init);
+    printf("hardware_started = %d\n", runState->hardware_started);
+    printf("ini_path = %s\n", runState->ini_path);    
+
+    return;
+}
+
 /* Finds and runs the users command if it exists. 
 */
-int findAndRunCommand(const char** tokens,const struct Command* comms, int numCommands){
+int findAndRunCommand(const char** tokens,const struct Command* comms, int numCommands, struct ProgramState* runState){
 
     int foundCommand = 0;
     int count = 0;
 
+    // hidden dev commands:
+    if(strcmp(tokens[0], "pstate") == 0){
+        printProgramState(runState);
+        return 0;
+    }
+
     //  'help' and 'exit' are special commands
     if(strcmp(tokens[0], "exit") == 0){
         return 2;   //return 2 to exit the program
-    } 
-    if(strcmp(tokens[0], "help") == 0){
+    } else if(strcmp(tokens[0], "help") == 0){
         if (tokens[1] == NULL){
             helpBasic(comms , numCommands);
         }else{
@@ -84,7 +98,7 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
 
             foundCommand = 1;
             if (comms[i].format == NULL){
-                comms[i].function();
+                comms[i].function(runState);
                 break;
             }
             
@@ -111,7 +125,7 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
                 // maybe do prepassing validation step? 
                 // step three: if all validation passes, pass tokens to the function. the function does the cast itstlef    
 
-                comms[i].function(tokens);
+                comms[i].function(tokens, runState);
 
             }else{
                 //null inputs when calling a command with parameters
@@ -138,38 +152,41 @@ void testComm(void){
     return;
 }
 
-/* Test command That takes variables from spaghetti code variable passing infrastructure
+/* Test command That takes variables from spaghetti code variable passing infrastructure,
+DOES NOT WORK, need better variable passing solution but for now we go back to XIA programming
 */
-void testCommVars(const char** inputs){   // format = {"%d", "%lu", "%s", "%lf"}, numVars = 4
-    // CLI Vars
-    char* format[4] = {"%d", "%lu", "%s", "%lf"}; // a, b, c, d
-    int numVars = 4;
+void testCommVars(const char** inputs, struct ProgramState* runState){   // format = {"%d", "%lu", "%s", "%lf"}, numVars = 4
+    
+    printf("This function is deprecated, Have a nice day\n");
+    // // CLI Vars
+    // char* format[4] = {"%d", "%lu", "%s", "%lf"}; // a, b, c, d
+    // int numVars = 4;
 
-    // initial input values
-    int a = 0;
-    unsigned long b = 0;
-    char c[CLI_MAX_STRING_LENGTH];
-    double d = 0.0;
+    // // initial input values
+    // int a = 0;
+    // unsigned long b = 0;
+    // char c[CLI_MAX_STRING_LENGTH];
+    // double d = 0.0;
 
-    // format values
-    ConvertedValue type_a = convertValue(inputs[1], format[0]);
-    ConvertedValue type_b = convertValue(inputs[2], format[1]);
-    strcpy(c, inputs[3]); // don't need to convert string to string
-    ConvertedValue type_d = convertValue(inputs[4], format[3]);
+    // // format values
+    // ConvertedValue type_a = convertValue(inputs[1], format[0]);
+    // ConvertedValue type_b = convertValue(inputs[2], format[1]);
+    // strcpy(c, inputs[3]); // don't need to convert string to string
+    // ConvertedValue type_d = convertValue(inputs[4], format[3]);
 
-    if(type_a.type != 0){a = type_a.data.intValue;}else{printf("Issue converting input %s to int", inputs[1]);}
-    if(type_b.type != 0){a = type_b.data.intValue;}else{printf("Issue converting input %s to unsigned long", inputs[2]);}
-    if(type_d.type != 0){a = type_a.data.doubleValue;}else{printf("Issue converting input %s to double", inputs[4]);}
+    // if(type_a.type != 0){a = type_a.data.intValue;}else{printf("Issue converting input %s to int", inputs[1]);}
+    // if(type_b.type != 0){a = type_b.data.intValue;}else{printf("Issue converting input %s to unsigned long", inputs[2]);}
+    // if(type_d.type != 0){a = type_a.data.doubleValue;}else{printf("Issue converting input %s to double", inputs[4]);}
 
-    // Function -----------------------
+    // // Function -----------------------
 
-    //TODO: cast strings to their respective valuetypes
+    // //TODO: cast strings to their respective valuetypes
 
-    printf("Test Command for dynamic variable to functions\n");
-    printf("a = %d\n", a);
-    printf("b = %lu\n", b);
-    printf("c = %s\n", c);
-    printf("d = %lf\n", d);
+    // printf("Test Command for dynamic variable to functions\n");
+    // printf("a = %d\n", a);
+    // printf("b = %lu\n", b);
+    // printf("c = %s\n", c);
+    // printf("d = %lf\n", d);
 
     return;
 } 
@@ -208,7 +225,7 @@ char** parse_input_string(const char* input){
     return tokens;
 }
 
-
+// DOG SHIT FUNCTION GETTING DEPRICATED
 // Function to convert a string to a value based on the format specifier
 ConvertedValue convertValue(char* value, char* format) {
     ConvertedValue result;
@@ -321,6 +338,7 @@ int CHECK_ERROR(int status){
         setConsoleColor(CMD_COLOR_RED);
         printf("Error status = %d, %s\n", status, errorMessage);      
         setConsoleColor(CMD_COLOR_RESET);
+        return 1;
     }
 
     return 0;
@@ -350,9 +368,66 @@ int CHECK_ERROR_KILL(int status){
 
 // XIA Calling Commands ----------------------------------------------------------------------------------
 
-int initialize_system(const char* filepath, struct ProgramState runState){
+
+/* Sets up Handel Logging output
+   Initialize Handel
+*/
+int initialize_system(const char** tokens, struct ProgramState* runState){ // format = {"%f"}, numVars = 1
+
+    // Load provide ini file path
+    char input_config[CLI_MAX_INI_PATH];
+    strcpy(input_config, tokens[1]); 
+    char *ini = loadIniFile(input_config);
     
+    int substatus = 0;
+
     //initialize the XIA system
-    
+    if (ini != NULL){
+
+        //Set up Logging
+        printf("Setting the log output ... ");
+        substatus = CHECK_ERROR(xiaSetLogLevel(MD_DEBUG));
+        if(substatus != 0){return 1;}
+        substatus = CHECK_ERROR(xiaSetLogOutput("CLI_mpx-32d.log"));
+        if(substatus != 0){return 1;}
+        printf("Success\n");
+
+        //initialize the system
+        printf("Initializing Handel ... ");
+        substatus = CHECK_ERROR(xiaInit(ini));
+        if(substatus != 0){return 1;}
+        printf("Success\n");
+
+        //update the program state
+        runState->ini_path = ini;    // this way ini can be freed outside of this function
+        runState->hardware_init = 1;
+
+    }
+
+    return 0;
+}
+
+
+/* starts the XIA Hardware
+*/
+int start_hardware(struct ProgramState* runState){
+
+    //make sure that handel is initialize
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' before 'start'\n");
+        return 1;
+    }
+
+    int substatus;
+
+    //start the hardware
+    printf("Starting the Hardware ... ");
+    substatus = CHECK_ERROR(xiaStartSystem());
+    if(substatus != 0){return 1;}
+    printf("Success\n");
+
+    //update program state
+    runState->hardware_started = 1;
+
     return 0;
 }

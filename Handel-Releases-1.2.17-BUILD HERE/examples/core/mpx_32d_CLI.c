@@ -21,6 +21,7 @@ int main(){
 
     //Formats
     char* format_testCommVars[4] = {"%d", "%lu", "%s", "%lf"};
+    char* format_init[1] = {"%f"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -35,7 +36,20 @@ int main(){
                 testComm, 0, NULL},
         {"testvars", "runs CLI variable passing test command",
                 "'testvars' runs the CLI variable passing test command\n\tUsage: testvars [int] [unsigned long] [string] [double]\n",
-                testCommVars, 4, format_testCommVars}
+                testCommVars, 4, format_testCommVars},
+        {"init", "attempts to initializes the software for MPX-32D hardware with a specified configuration file",
+                "'init' launches the Handel API and attempts to detect hardware.\n\tUsage: init [path_to_ini.ini]\n",
+                initialize_system, 1, format_init},
+        {"start", "attempts to start the MPX-32D Hardware",
+                "'start' tries to turn on the MPX-32D hardware\n\tUsage: start",
+                start_hardware, 0, NULL}
+    };
+
+    //Program state struct
+    struct ProgramState runState = {
+        0,      // software initialized | 0 = not initialized, 1 = initialized
+        0,      // hardware initialized | 0 = not started, 1 = started
+        NULL      // configuration.ini filepath
     };
 
     //loop vars 
@@ -73,7 +87,7 @@ int main(){
         }
         
         //run the command
-        runStatus = findAndRunCommand(tokens, CommandDictionary, numCommands);
+        runStatus = findAndRunCommand(tokens, CommandDictionary, numCommands, &runState);
 
         if(runStatus == 2){
             break;
@@ -82,9 +96,10 @@ int main(){
         }
 
     }
-
+ 
     //replace with clean up function that takes pointer array to free all allocations
     printf("Cleaning up and Exiting.\n");
+    free(runState.ini_path);
     free(tokens);
     return 0;
 }
