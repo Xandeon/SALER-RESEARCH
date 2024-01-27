@@ -593,16 +593,12 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
     if(adc==NULL){printf("Failed to allocate memory for ADC trace\n"); return 1;};  
     if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace", (void *) adc)) == 1){return 1;} // get the trace into an array
 
-    printf("Success \n");
-
-    // Save the output
-    printf("Saving output to: %s ... ", outpath);
-    
+    //Save the output
     int write_success = 0;
-    write_success = writeADCToFile("adc_trace_example_out.txt", adc, adcLen);
+    write_success = writeADCToFile(outpath, adc, adcLen);
     if(write_success != 0){
         printf("Failed to write adc to txt file\n");
-        exit(1);
+        return 1;
     }
             
     printf("Success \n"); 
