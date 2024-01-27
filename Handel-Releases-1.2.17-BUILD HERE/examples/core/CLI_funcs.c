@@ -604,5 +604,6 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
     printf("Success \n"); 
 
     free(adc); // free the adc for now. Later on this will need to be stored in a channel info struct
+    
     return 0;
 }
