@@ -44,9 +44,9 @@ int main(){
         {"start", "attempts to start the MPX-32D Hardware",
                 "'start' tries to turn on the MPX-32D hardware\n\tUsage: start",
                 start_hardware, 0, NULL},
-        {"gettrace", "attempts a special aquistion task on a specifed channel. do 'help gettrace' for more info.",
-                "'gettrace' will take a trace of a specified type and save the output to a specified destination.\n"
-                "\tUsage: gettrace [channel#] [trace_type] [save_file_path.txt]\n"
+        {"trace", "attempts a special aquistion task on a specifed channel. do 'help gettrace' for more info.",
+                "'trace' will take a trace of a specified type and save the output to a specified destination.\n"
+                "\tUsage: trace [channel#] [trace_type] [save_file_path.txt]\n"
                 "\tparams:\n"
                 "\t\t-[channel#] : -1 for all channels, 0-31 for a specific channel\n"
                 "\t\t-[trace_type]:\n"

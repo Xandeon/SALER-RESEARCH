@@ -562,7 +562,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
             if(choice == 'y' || choice == 'Y'){
                 printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
             }else if(choice == 'n' || choice == 'N'){
-                printf("Please input a new filepath for gettrace\n");
+                printf("Please input a new filepath for 'trace' command\n");
                 return 1;
             }else{
                 printf("Invalid choice input. Please try again.\n");
