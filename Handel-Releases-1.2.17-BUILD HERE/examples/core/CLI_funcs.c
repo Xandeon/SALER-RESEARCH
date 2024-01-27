@@ -330,6 +330,29 @@ char* loadIniFile(const char *filePath) {
 }
 
 
+// Function to write an array of unsigned longs to a file with each number on a new line
+// THIS IMPLEMENTATION IS ONLY FOR "unsigned long" VALUE TYPE
+int writeADCToFile(const char *filename, const unsigned long *array, size_t length) {
+    // Open the file for writing
+    FILE *file = fopen(filename, "w");
+    
+    // Check if the file was successfully opened
+    if (file == NULL) {
+        perror("Error opening file");
+        return 1; // Return an error code
+    }
+
+    // Write each number on a new line
+    for (size_t i = 0; i < length; i++) {
+        fprintf(file, "%lu\n", array[i]);
+    }
+
+    // Close the file
+    fclose(file);
+
+    return 0; 
+}
+
 /*Basic Error Checking Function, DOES NOT STOP PROGRAM
     Checks status code and outputs error message
     status:     code returned by XIA functions. 0 = success
@@ -537,7 +560,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
             return 1;
         }else{
             if(choice == 'y' || choice == 'Y'){
-                printf("Overwriting output file: %s\n", outpath);
+                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
             }else if(choice == 'n' || choice == 'N'){
                 printf("Please input a new filepath for gettrace\n");
                 return 1;
@@ -557,12 +580,33 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
 
     printf("Running ---> detChan: %d, trace_type: %s ... ", detChan, trace_type);
 
+    int substatus = 0;
+
     //xia funcs
+    double info[2] = {0, 1000.0 * 150}; // update command to take these inputs {?, tracewait in ns}
+    unsigned long adcLen = 0;
+    unsigned long *adc = NULL;
+
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, trace_type, &info)) == 1){return 1;} //do the run
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace_length", &adcLen)) == 1){return 1;} //get the trace length
+    adc = (unsigned long *)malloc(adcLen * sizeof(unsigned long));
+    if(adc==NULL){printf("Failed to allocate memory for ADC trace\n"); return 1;};  
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace", (void *) adc)) == 1){return 1;} // get the trace into an array
 
     printf("Success \n");
 
-
-    printf("Saving output to: %s ...", outpath);
+    // Save the output
+    printf("Saving output to: %s ... ", outpath);
+    
+    int write_success = 0;
+    write_success = writeADCToFile("adc_trace_example_out.txt", adc, adcLen);
+    if(write_success != 0){
+        printf("Failed to write adc to txt file\n");
+        exit(1);
+    }
+            
     printf("Success \n"); 
+
+    free(adc); // free the adc for now. Later on this will need to be stored in a channel info struct
     return 0;
 }

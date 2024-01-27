@@ -90,6 +90,7 @@ char** parse_input_string(const char* input);
 ConvertedValue convertValue(char* value, char* format);
 int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands, struct ProgramState* runState);
 char* loadIniFile(const char *filePath);
+int writeADCToFile(const char *filename, const unsigned long *array, size_t length);
 int CHECK_ERROR(int status);
 int CHECK_ERROR_KILL(int status);
 
