@@ -443,8 +443,8 @@ int start_hardware(struct ProgramState* runState){
 int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%s"}
 
     // CLI usage: gettrace [channel#] [trace_type] [save_file_path.txt] 
-    // [channel#]   : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
-    /* [trace_type] : a valid trace type:
+    // [channel#]     : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
+    /* [trace_type]   : a valid trace type:
                 -adc_trace
                 -adc_average
                 -fast_filter
@@ -471,9 +471,11 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
     
-    //trace types
+    // variable initialization
+    int detChan = 0; // default to channel zero
+    // trace types
     const int numTypes = 11;
-    char* traces[11] = {
+    const char* traces[11] = {
         "adc_trace",
         "adc_average",
         "fast_filter",
@@ -486,25 +488,41 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         "subtracted_raw_energy",
         "scaled_energy"
     };
-    
+    char* trace_type = NULL;
+    char* outpath = NULL;
 
-    //make sure that handel is initialized
-    if(runState->hardware_init == 0){
-        printf("The system had not been initialized, run 'init' before 'start'\n");
+    //Input Validation ----------------------------------------
+
+    if(sscanf(tokens[1], "%d", &detChan) != 1){
+        printf("channel#: %s is not an integer. Please enter and integer value -1 or 0 to 31\n", tokens[1]);
         return 1;
     }
 
-    //make sure that hardware is started
-    if(runState->hardware_started == 0){
-        printf("The hardware has not been started, run 'start' before running aquistition tasks\n");
+    if(!(detChan == -1 || detChan >= 0 || detChan <= 31)){
+        printf("channel#: %d is not in range -1 - 31 or. Please enter and integer value -1 or 0 - 31\n", detChan);
         return 1;
     }
 
-    printf("Trace types:\n");
+    int trace_found = 0;
     for(int i = 0; i < numTypes; i++){
-        printf("%s\n", traces[i]);
+        if(strcmp(tokens[2], traces[i]) == 0){
+            trace_type = traces[i];
+            trace_found = 1;
+            break;
+        }
     }
 
+    if(trace_found != 1){
+        printf("trace_type: %s is not a valid trace type\n", tokens[2]);
+        printf("valid trace_types: ");
+        for(int i = 0; i < numTypes; i++){
+            printf(" - %s\n", traces[i]);
+        }
+        return 1;
+    }
+
+    //validate filepath / see if it will overwite ang give warning
+    printf("Success ---> detChan: %d, trace_type: %s", detChan, trace_type);
 
     return 0;
 }

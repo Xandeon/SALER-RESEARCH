@@ -48,7 +48,7 @@ int main(){
                 "'gettrace' will take a trace of a specified type and save the output to a specified destination.\n"
                 "\tUsage: gettrace [channel#] [trace_type] [save_file_path.txt]\n"
                 "\t\t[channel#] : -1 for all channels, 0-31 for a specific channel\n"
-                "\t\tTrace types :"
+                "\t\t[trace_type]] :"
                 "\t\t - adc_trace\n"
                 "\t\t - adc_average\n"
                 "\t\t - fast_filter\n"

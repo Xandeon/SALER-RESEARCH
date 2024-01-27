@@ -13,6 +13,7 @@
 #define CLI_MAX_INPUT_TOKENS 32
 #define CLI_MAX_STRING_LENGTH 256
 #define CLI_MAX_INI_PATH 256
+#define CLI_MAX_FILEPATH_LENGTH 256
 
 
 //struct which holds run time information. Basically a class, but there should only be
