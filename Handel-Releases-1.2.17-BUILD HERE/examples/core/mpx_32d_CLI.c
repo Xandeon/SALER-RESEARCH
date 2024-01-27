@@ -22,6 +22,7 @@ int main(){
     //Formats
     char* format_testCommVars[4] = {"%d", "%lu", "%s", "%lf"};
     char* format_init[1] = {"%f"};
+    char* format_gettrace[3] = {"%d", "%s", "%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -42,7 +43,25 @@ int main(){
                 initialize_system, 1, format_init},
         {"start", "attempts to start the MPX-32D Hardware",
                 "'start' tries to turn on the MPX-32D hardware\n\tUsage: start",
-                start_hardware, 0, NULL}
+                start_hardware, 0, NULL},
+        {"gettrace", "attempts a special aquistion task on a specifed channel. do 'help gettrace' for more info.",
+                "'gettrace' will take a trace of a specified type and save the output to a specified destination.\n"
+                "\tUsage: gettrace [channel#] [trace_type] [save_file_path.txt]\n"
+                "\t\t[channel#] : -1 for all channels, 0-31 for a specific channel\n"
+                "\t\tTrace types :"
+                "\t\t - adc_trace\n"
+                "\t\t - adc_average\n"
+                "\t\t - fast_filter\n"
+                "\t\t - baseline_samples\n"
+                "\t\t - baseline_average\n"
+                "\t\t - subtracted_baseline_samples\n"
+                "\t\t - scaled_baseline_samples\n"
+                "\t\t - variance\n"
+                "\t\t - raw_energy\n"
+                "\t\t - subtracted_raw_energy\n"
+                "\t\t - scaled_energy\n"
+                "\t\t[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
+                get_trace, 3, format_gettrace}
     };
 
     //Program state struct

@@ -377,7 +377,7 @@ int CHECK_ERROR_KILL(int status){
 /* Sets up Handel Logging output
    Initialize Handel
 */
-int initialize_system(const char** tokens, struct ProgramState* runState){ // format = {"%f"}, numVars = 1
+int initialize_system(const char** tokens, struct ProgramState* runState){ // format = {"%s"}, numVars = 1
 
     // Load provide ini file path
     char input_config[CLI_MAX_INI_PATH];
@@ -417,7 +417,7 @@ int initialize_system(const char** tokens, struct ProgramState* runState){ // fo
 */
 int start_hardware(struct ProgramState* runState){
 
-    //make sure that handel is initialize
+    //make sure that handel is initialized
     if(runState->hardware_init == 0){
         printf("The system had not been initialized, run 'init' before 'start'\n");
         return 1;
@@ -433,6 +433,78 @@ int start_hardware(struct ProgramState* runState){
 
     //update program state
     runState->hardware_started = 1;
+
+    return 0;
+}
+
+
+/* Do a special run and save to a file
+*/
+int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%s"}
+
+    // CLI usage: gettrace [channel#] [trace_type] [save_file_path.txt] 
+    // [channel#]   : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
+    /* [trace_type] : a valid trace type:
+                -adc_trace
+                -adc_average
+                -fast_filter
+                -baseline_samples
+                -baseline_average
+                -subtracted_baseline_samples
+                -scaled_baseline_samples
+                -variance
+                -raw_energy
+                -subtracted_raw_energy
+                -scaled_energy
+    */
+    // [save_file_path.txt] : storage location. Will overwrite existing files
+
+    // make sure that handel is initialized
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' before 'start'\n");
+        return 1;
+    }
+
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' before running aquistition tasks\n");
+        return 1;
+    }
+    
+    //trace types
+    const int numTypes = 11;
+    char* traces[11] = {
+        "adc_trace",
+        "adc_average",
+        "fast_filter",
+        "baseline_samples",
+        "baseline_average",
+        "subtracted_baseline_samples",
+        "scaled_baseline_samples",
+        "variance",
+        "raw_energy",
+        "subtracted_raw_energy",
+        "scaled_energy"
+    };
+    
+
+    //make sure that handel is initialized
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' before 'start'\n");
+        return 1;
+    }
+
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' before running aquistition tasks\n");
+        return 1;
+    }
+
+    printf("Trace types:\n");
+    for(int i = 0; i < numTypes; i++){
+        printf("%s\n", traces[i]);
+    }
+
 
     return 0;
 }

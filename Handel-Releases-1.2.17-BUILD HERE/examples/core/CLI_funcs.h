@@ -96,6 +96,7 @@ int CHECK_ERROR_KILL(int status);
 // Handel Accessing Functions
 int initialize_system(const char* filepath, struct ProgramState* runState);
 int start_hardware(struct ProgramState* runState);
+int get_trace(char** tokens, struct ProgramState* runState);
 
 
 #endif // CLI_FUNCS_H
