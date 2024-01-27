@@ -47,8 +47,9 @@ int main(){
         {"gettrace", "attempts a special aquistion task on a specifed channel. do 'help gettrace' for more info.",
                 "'gettrace' will take a trace of a specified type and save the output to a specified destination.\n"
                 "\tUsage: gettrace [channel#] [trace_type] [save_file_path.txt]\n"
-                "\t\t[channel#] : -1 for all channels, 0-31 for a specific channel\n"
-                "\t\t[trace_type]] :"
+                "\tparams:\n"
+                "\t\t-[channel#] : -1 for all channels, 0-31 for a specific channel\n"
+                "\t\t-[trace_type]:\n"
                 "\t\t - adc_trace\n"
                 "\t\t - adc_average\n"
                 "\t\t - fast_filter\n"
@@ -60,7 +61,7 @@ int main(){
                 "\t\t - raw_energy\n"
                 "\t\t - subtracted_raw_energy\n"
                 "\t\t - scaled_energy\n"
-                "\t\t[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
+                "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
                 get_trace, 3, format_gettrace}
     };
 

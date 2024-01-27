@@ -498,8 +498,8 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
-    if(!(detChan == -1 || detChan >= 0 || detChan <= 31)){
-        printf("channel#: %d is not in range -1 - 31 or. Please enter and integer value -1 or 0 - 31\n", detChan);
+    if(!(detChan == -1 || (detChan >= 0 && detChan <= 31))){
+        printf("channel#: %d is not in range -1 to 31. Please enter and integer value -1 or 0 - 31\n", detChan);
         return 1;
     }
 
@@ -514,7 +514,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
 
     if(trace_found != 1){
         printf("trace_type: %s is not a valid trace type\n", tokens[2]);
-        printf("valid trace_types: ");
+        printf("valid trace_types: \n");
         for(int i = 0; i < numTypes; i++){
             printf(" - %s\n", traces[i]);
         }
@@ -522,7 +522,9 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
     }
 
     //validate filepath / see if it will overwite ang give warning
-    printf("Success ---> detChan: %d, trace_type: %s", detChan, trace_type);
+    printf("Running ---> detChan: %d, trace_type: %s ... ", detChan, trace_type);
 
+
+    printf("Success \n");
     return 0;
 }
