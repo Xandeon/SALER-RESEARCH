@@ -375,7 +375,7 @@ int CHECK_ERROR_KILL(int status){
 
 
 /* Sets up Handel Logging output
-   Initialize Handel
+   Initializes Handel
 */
 int initialize_system(const char** tokens, struct ProgramState* runState){ // format = {"%s"}, numVars = 1
 
@@ -489,9 +489,9 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         "scaled_energy"
     };
     char* trace_type = NULL;
-    char* outpath = NULL;
+    char outpath[CLI_MAX_FILEPATH_LENGTH] = "";
 
-    //Input Validation ----------------------------------------
+    //Input Validation ----------------------------------------------------------------------------
 
     if(sscanf(tokens[1], "%d", &detChan) != 1){
         printf("channel#: %s is not an integer. Please enter and integer value -1 or 0 to 31\n", tokens[1]);
@@ -521,10 +521,48 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
-    //validate filepath / see if it will overwite ang give warning
+    //validate filepath / see if it will overwite and give warning
+
+    char choice;
+
+    strcpy(outpath, tokens[3]);
+
+    DWORD fileAttributes = GetFileAttributesA(outpath);
+
+    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        // File exists and is not a directory
+        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);
+        if(scanf("%c", &choice) != 1){
+            printf("Invalid choice input. Please try again.\n");
+            return 1;
+        }else{
+            if(choice == 'y' || choice == 'Y'){
+                printf("Overwriting output file: %s\n", outpath);
+            }else if(choice == 'n' || choice == 'N'){
+                printf("Please input a new filepath for gettrace\n");
+                return 1;
+            }else{
+                printf("Invalid choice input. Please try again.\n");
+                return 1;
+            }
+        }
+
+    } else {
+        // File doesn't exist or is a directory
+        printf("Creating new output file: %s\n", outpath);
+    }
+
+
+    // Run and save the trace ------------------------------------------------------------------------
+
     printf("Running ---> detChan: %d, trace_type: %s ... ", detChan, trace_type);
 
+    //xia funcs
 
     printf("Success \n");
+
+
+    printf("Saving output to: %s ...", outpath);
+    printf("Success \n"); 
     return 0;
 }
