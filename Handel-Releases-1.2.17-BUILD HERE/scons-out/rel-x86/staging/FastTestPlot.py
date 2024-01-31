@@ -21,10 +21,12 @@ try:
             y_values.append(value)  # Y-axis: the value from the file
 
     # Create a plot
-    plt.plot(x_values, y_values, marker='o', linestyle='-')
+    plt.plot(x_values, y_values, linestyle='-')
+    plt.ylim(min(y_values)-200, max(y_values)+200)
+    plt.grid(True)
     plt.xlabel("Data Point Index")
     plt.ylabel("Value")
-    plt.title("Plot of Data")
+    plt.title("Fast Plot of Data")
 
     # Show the plot
     plt.show()
