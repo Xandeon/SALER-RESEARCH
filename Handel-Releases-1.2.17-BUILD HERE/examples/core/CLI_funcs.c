@@ -634,6 +634,18 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
 int set_pulser(char** tokens, struct ProgramState* runState){
     // format = {"%s"}
 
+    // make sure that handel is initialized
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' first\n");
+        return 1;
+    }
+
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' first\n");
+        return 1;
+    }
+
     //validate input
     char input[10];
     int update_value = 0;
