@@ -92,7 +92,7 @@ int main(int argc, char *argv[]){
         printf("Attempting to set PULSERENA to 0x1 (enable) ... ");
         status = xiaSetParameter(0, "PULSERENA", 0x1);
         CHECK_ERROR(status);
-        printf("SUCCESS .. maybe");
+        printf("SUCCESS\n");
 
 
         // ADC TRACE EXAMPLE ----------------------------------------------------------------
@@ -103,7 +103,7 @@ int main(int argc, char *argv[]){
         printf("Attempting to Collect a Trace ... ");
         status = xiaDoSpecialRun(0, "adc_trace", &info);
         CHECK_ERROR(status);
-        printf("Success ... Maybe\n");
+        printf("Success\n");
 
         unsigned long adcLen = 0;
         unsigned long *adc = NULL;
@@ -130,6 +130,13 @@ int main(int argc, char *argv[]){
             exit(1);
         }
         printf("Success \n");
+
+
+        //disable the Pulser
+        printf("Attempting to set PULSERENA to 0x0 (disable) ... ");
+        status = xiaSetParameter(0, "PULSERENA", 0x0);
+        CHECK_ERROR(status);
+        printf("SUCCESS\n");
 
 
         free(adc);
