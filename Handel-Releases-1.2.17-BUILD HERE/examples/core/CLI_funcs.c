@@ -48,7 +48,7 @@ void printProgramState(const struct ProgramState* runState){
     printf("hardware_init = %d\n", runState->hardware_init);
     printf("hardware_started = %d\n", runState->hardware_started);
     printf("ini_path = %s\n", runState->ini_path);    
-    printf("pulse_setting = %s\n", runState->pulser_setting);
+    printf("pulse_setting = %d\n", runState->pulser_setting);
 
     return;
 }
