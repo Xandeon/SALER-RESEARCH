@@ -59,10 +59,15 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
     int count = 0;
 
     // hidden dev commands:
+
+    // shows the program state struct
     if(strcmp(tokens[0], "pstate") == 0){
         printProgramState(runState);
         return 0;
     }
+    // hidden quick plot command. This is hidden because it is crap
+
+
 
     //  'help' and 'exit' are special commands
     if(strcmp(tokens[0], "exit") == 0){
@@ -558,7 +563,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
-    if(sscanf(tokens[3], "%lf", &info[0]) != 1){
+    if(sscanf(tokens[4], "%lf", &info[1]) != 1){
         printf("channel#: %s is not a valid float\n", tokens[4]);
         return 1;
     }
