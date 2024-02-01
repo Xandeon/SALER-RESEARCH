@@ -47,6 +47,7 @@ void printProgramState(const struct ProgramState* runState){
     printf("hardware_init = %d\n", runState->hardware_init);
     printf("hardware_started = %d\n", runState->hardware_started);
     printf("ini_path = %s\n", runState->ini_path);    
+    printf("most_recent_path = %s\n", runState->most_recent_path);
 
     return;
 }
