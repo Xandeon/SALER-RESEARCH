@@ -58,6 +58,19 @@ int main(int argc, char *argv[]){
         printf("Success\n");
 
 
+        //somehow enable PULSERENA in the firmware
+        char alias[MAXALIAS_LEN] = "firmware1";
+       
+        double min_ptime;
+
+        status = xiaGetFirmwareItem("firmware1", 0, "min_peaking_time", (void *)&min_ptime);
+        if (status != XIA_SUCCESS) {
+        /* ERROR Getting PTRR 0 minimum peaking time */
+        }
+        printf("Minimum peaking time (PTRR 0) = %lf\n", min_ptime);
+
+
+
         // ADC TRACE EXAMPLE ----------------------------------------------------------------
 
         double info[2] = {2200.0, 1000.0 * 150}; // {?, time in nanoseconds}

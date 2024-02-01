@@ -862,7 +862,7 @@ HANDEL_STATIC int HANDEL_API xiaSetFirmwareItem(FirmwareSet *fs, Firmware *f, ch
                 return status;
             }
 
-            strcpy(f->dsp, (char *) value);
+            strcpy(f->dsp, (char *) value); //WRITEFIRMWARE
 
         } else if (STREQ(name, "filter_info")) {
 
