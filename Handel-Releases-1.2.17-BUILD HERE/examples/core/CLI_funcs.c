@@ -583,8 +583,6 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
-    printf("info in: %lf, %lf", info[0], info[1]);
-
     //validate filepath / see if it will overwite and give warning
 
     char choice;
@@ -616,13 +614,11 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         printf("Creating new output file: %s\n", outpath);
     }
 
-    runState->most_recent_path = outpath; // create a pointer to the outpath so we can plot recent
+    strcpy(runState->most_recent_path, outpath); // copy the outpath for plotting
 
-    // Run and save the trace ------------------------------------------------------------------------
+    // Run and save the trace ------------------------------------------------------------------------------------
 
     printf("Running ---> detChan: %d, trace_type: %s ... ", detChan, trace_type);
-
-    int substatus = 0;
 
     //xia funcs
     unsigned long adcLen = 0;

@@ -71,7 +71,8 @@ int main(){
     struct ProgramState runState = {
         0,      // software initialized | 0 = not initialized, 1 = initialized
         0,      // hardware initialized | 0 = not started, 1 = started
-        NULL      // configuration.ini filepath
+        NULL,      // configuration.ini filepath
+        NULL,       //most recent file path used
     };
 
     //loop vars 
