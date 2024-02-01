@@ -10,16 +10,16 @@ sample_code_env.Append(LIBS=['handel'])
 
 # =-=-=-=-= Currently Building: =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-#sample_code_env.ComponentProgram('mpx_32d_CLI', ['core/mpx_32d_CLI.c', 
-#    'core/CLI_funcs.c',
-#    'core/SALER_XIA.c',
-#    'core/error_messager.c', 
-#    'core/color_console.c',
-#    'core/project_splash.c'])
+sample_code_env.ComponentProgram('mpx_32d_CLI', ['core/mpx_32d_CLI.c', 
+    'core/CLI_funcs.c',
+    'core/SALER_XIA.c',
+    'core/error_messager.c', 
+    'core/color_console.c',
+    'core/project_splash.c'])
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=
 
-sample_code_env.ComponentProgram('adc_trace_example', ['core/adc_trace_example.c', 'core/error_messager.c', 'core/color_console.c'])
+# sample_code_env.ComponentProgram('adc_trace_example', ['core/adc_trace_example.c', 'core/error_messager.c', 'core/color_console.c'])
 
 # sample_code_env.ComponentProgram('xia_template', ['core/xia_template.c', 'core/error_messager.c', 'core/color_console.c'])
 

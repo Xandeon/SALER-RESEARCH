@@ -23,6 +23,7 @@ int main(){
     char* format_testCommVars[4] = {"%d", "%lu", "%s", "%lf"};
     char* format_init[1] = {"%f"};
     char* format_gettrace[5] = {"%d", "%s", "%lf", "%lf", "%s"};
+    char* format_setpulser[1] = {"%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -64,7 +65,11 @@ int main(){
                 "\t\t-[?] - literally no idea what this is so set it to zero (no documentation)\n"
                 "\t\t-[tracewait] - nanoseconds, not sure where this applies yet.\n"
                 "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
-                get_trace, 5, format_gettrace}
+                get_trace, 5, format_gettrace},
+        {"pulser", "enables or disables the pulser",
+                "'pulser' will enable or disable the pulser output. This is used for testing without STJ's\n"
+                "\tUsage: setpulser [on/off]\n",
+                set_pulser, 1, format_setpulser}
     };
 
     //Program state struct
@@ -72,7 +77,7 @@ int main(){
         0,      // software initialized | 0 = not initialized, 1 = initialized
         0,      // hardware initialized | 0 = not started, 1 = started
         NULL,      // configuration.ini filepath
-        NULL,       //most recent file path used
+        0,      // pulser disabled by default
     };
 
     //loop vars 

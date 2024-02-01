@@ -36,6 +36,7 @@ void helpBasic(const struct Command* comms, int numCommands){
     setConsoleColor(CMD_COLOR_GREEN);
     printf("\nNotes: ---------------------------------------------------------------------------------- \n");
     printf("\n -Commands that don't take parameters won't throw errors if given paramters.\n");
+    printf("\n -If traces are only showing noise (without STJ's) make sure you enable the pulser using pulser on\n");
     setConsoleColor(CMD_COLOR_RESET);
 
     printf("\n----------------------------------------------------------------------------------------- \n");
@@ -47,7 +48,7 @@ void printProgramState(const struct ProgramState* runState){
     printf("hardware_init = %d\n", runState->hardware_init);
     printf("hardware_started = %d\n", runState->hardware_started);
     printf("ini_path = %s\n", runState->ini_path);    
-    printf("most_recent_path = %s\n", runState->most_recent_path);
+    printf("pulse_setting = %s\n", runState->pulser_setting);
 
     return;
 }
@@ -64,23 +65,6 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
     // shows the program state struct
     if(strcmp(tokens[0], "pstate") == 0){                   //pstate hidden command
         printProgramState(runState);
-        return 0;
-    }
-    // hidden quick plot command. This is hidden because it is crap
-    // it only plots the most recent file path that was created for plotting TODO make real plotting function
-    if(strcmp(tokens[0], "plot") == 0){
-        
-        char pythonScript[CLI_MAX_FILEPATH_LENGTH];
-        
-        sprintf(pythonScript, "python FastTestPlot.py %s", runState->most_recent_path);
-
-        int result = system(pythonScript);
-
-        if (result == 0) {
-            printf("Python script executed successfully.\n");
-        } else {
-            printf("Error executing Python script.\n");
-        }
         return 0;
     }
 
@@ -614,7 +598,6 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         printf("Creating new output file: %s\n", outpath);
     }
 
-    runState->most_recent_path = &outpath; // copy the outpath for plotting
 
     // Run and save the trace ------------------------------------------------------------------------------------
 
@@ -642,5 +625,45 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
 
     free(adc); // free the adc for now. Later on this will need to be stored in a channel info struct
     
+    return 0;
+}
+
+/* turns the pulser on and off. On our setup the jumper pin has been set to extern so we can
+ test with an arbitrary waveform generator.
+*/
+int set_pulser(char** tokens, struct ProgramState* runState){
+    // format = {"%s"}
+
+    //validate input
+    char input[10];
+    int update_value = 0;
+    strcpy(input, tokens[1]);
+
+    if(strcmp(input, "on") == 0){
+        if(runState->pulser_setting == 1){
+            printf("The pulser is already enabled\n");
+            return 1;
+        }
+        update_value = 1;
+    }else if(strcmp(input, "off") == 0){
+        if(runState->pulser_setting == 0){
+            printf("The pulser is already disabled\n");
+            return 1;
+        }
+        update_value = 0;
+    }else{
+        printf("input %s invalid, use [on/off]\n", input);
+        return 1;
+    }
+
+    int substatus = 0;
+    printf("Attempting to update pulser setting to %s... ", input);
+    substatus = xiaSetParameter(0, "PULSERENA", update_value);
+    CHECK_ERROR(substatus);
+    if(substatus != 0){
+        return 1;
+    }
+    printf("SUCCESS\n");
+
     return 0;
 }

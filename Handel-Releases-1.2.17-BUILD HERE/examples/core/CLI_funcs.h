@@ -23,7 +23,7 @@ struct ProgramState{
     int hardware_init;                       // 0 = not initialized, 1 = initialized
     int hardware_started;                    // 0 = not started, 1 = started
     char* ini_path;                          // path to configuration file
-    char* most_recent_path;
+    int pulser_setting;                      // 0 = off, 1 = on
 };
 
 //structure to represent the result with value and type
@@ -100,7 +100,7 @@ int CHECK_ERROR_KILL(int status);
 int initialize_system(const char* filepath, struct ProgramState* runState);
 int start_hardware(struct ProgramState* runState);
 int get_trace(char** tokens, struct ProgramState* runState);
-
+int set_pulser(char** tokens, struct ProgramState* runState);
 
 #endif // CLI_FUNCS_H
 
