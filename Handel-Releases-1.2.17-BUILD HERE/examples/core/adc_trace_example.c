@@ -59,21 +59,38 @@ int main(int argc, char *argv[]){
 
 
         //somehow enable PULSERENA in the firmware
-        char alias[MAXALIAS_LEN] = "firmware1";
+        // char alias[MAXALIAS_LEN] = "firmware1";
        
-        double min_ptime;
+        // double min_ptime;
 
-        status = xiaGetFirmwareItem("keyword", 0, "PULSERENA", (void *)&min_ptime);
+        // status = xiaGetFirmwareItem("keyword", 0, "PULSERENA", (void *)&min_ptime);
+        // if (status != XIA_SUCCESS) {
+        // /* ERROR Getting PTRR 0 minimum peaking time */
+        // }
+        // printf("Minimum peaking time (PTRR 0) = %lf\n", min_ptime);
+
+        unsigned short numParams = 0;
+        unsigned short i;
+        char name[50];
+        /* Assume that a valid system has been setup here */
+        status = xiaGetNumParams(0, &numParams);
         if (status != XIA_SUCCESS) {
-        /* ERROR Getting PTRR 0 minimum peaking time */
+            printf("Error getting Num Params for chan 0");
         }
-        printf("Minimum peaking time (PTRR 0) = %lf\n", min_ptime);
 
+        for (i = 0; i < numParams; i++) {
+        
+            status = xiaGetParamName(0, i, name);
+            if (status != XIA_SUCCESS) {
+                printf("error getting name at index %d", i);
+            }
+            printf("DSP Parameter Name at index = %u: %s\n", i, name);
+        }
 
 
         // ADC TRACE EXAMPLE ----------------------------------------------------------------
 
-        double info[2] = {2200.0, 1000.0 * 150}; // {?, time in nanoseconds}
+        double info[2] = {0.0, 1000.0 * 150}; // {?, time in nanoseconds}
 
         // Try To collect a trace
         printf("Attempting to Collect a Trace ... ");
