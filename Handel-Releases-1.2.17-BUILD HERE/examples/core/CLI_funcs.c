@@ -58,18 +58,32 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
     int foundCommand = 0;
     int count = 0;
 
-    // hidden dev commands:
+    // hidden dev commands: ------------------------------------------------------------------------------
 
     // shows the program state struct
-    if(strcmp(tokens[0], "pstate") == 0){
+    if(strcmp(tokens[0], "pstate") == 0){                   //pstate hidden command
         printProgramState(runState);
         return 0;
     }
     // hidden quick plot command. This is hidden because it is crap
+    // it only plots the most recent file path that was created for plotting TODO make real plotting function
+    if(strcmp(tokens[0], "plot") == 0){
+        
+        char pythonScript[CLI_MAX_FILEPATH_LENGTH];
+        
+        sprintf(pythonScript, "python FastTestPlot.py %s", runState->most_recent_path);
 
+        int result = system(pythonScript);
 
+        if (result == 0) {
+            printf("Python script executed successfully.\n");
+        } else {
+            printf("Error executing Python script.\n");
+        }
+        return 0;
+    }
 
-    //  'help' and 'exit' are special commands
+    //  'help' and 'exit' are special commands ----------------------------------------------------------------------
     if(strcmp(tokens[0], "exit") == 0){
         
         if(runState->hardware_init == 1){
@@ -100,7 +114,7 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
         return 0;
     }
 
-    //look for non-special command
+    //look for non-special command --------------------------------------------------------------------------------------
     foundCommand = 0;
 
     for(int i = 0; i < numCommands; i++){
@@ -601,6 +615,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         printf("Creating new output file: %s\n", outpath);
     }
 
+    runState->most_recent_path = outpath; // create a pointer to the outpath so we can plot recent
 
     // Run and save the trace ------------------------------------------------------------------------
 
