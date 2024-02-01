@@ -22,7 +22,7 @@ int main(){
     //Formats
     char* format_testCommVars[4] = {"%d", "%lu", "%s", "%lf"};
     char* format_init[1] = {"%f"};
-    char* format_gettrace[3] = {"%d", "%s", "%s"};
+    char* format_gettrace[5] = {"%d", "%s", "%lf", "%lf", "%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -61,8 +61,10 @@ int main(){
                 "\t\t - raw_energy\n"
                 "\t\t - subtracted_raw_energy\n"
                 "\t\t - scaled_energy\n"
+                "\t\t-[?] - literally no idea what this is so set it to zero (no documentation)\n"
+                "\t\t-[tracewait] - nanoseconds, not sure where this applies yet.\n"
                 "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
-                get_trace, 3, format_gettrace}
+                get_trace, 5, format_gettrace}
     };
 
     //Program state struct

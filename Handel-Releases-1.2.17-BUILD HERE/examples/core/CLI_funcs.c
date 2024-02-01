@@ -463,9 +463,11 @@ int start_hardware(struct ProgramState* runState){
 
 /* Do a special run and save to a file
 */
-int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%s"}
+int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%lf", "%lf", "%s"}
 
-    // CLI usage: gettrace [channel#] [trace_type] [save_file_path.txt] 
+    //TODO add trace trigger type aquisition value setting
+
+    // CLI usage: gettrace [channel#] [trace_type] [?] [tracewait] [save_file_path.txt] 
     // [channel#]     : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
     /* [trace_type]   : a valid trace type:
                 -adc_trace
@@ -479,6 +481,9 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
                 -raw_energy
                 -subtracted_raw_energy
                 -scaled_energy
+                // May in the future limit this to things we actually use
+       [?] - literally unknown, no documentation, overrides to zero
+       [tracewait] - nanoseconds, min = 0,
     */
     // [save_file_path.txt] : storage location. Will overwrite existing files
 
@@ -544,11 +549,27 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
+    //Validate "info inputs" -- TODO needs min-max range
+    
+    double info[2] = {0.0, 1000.0 * 150}; // defaults
+
+    if(sscanf(tokens[3], "%lf", &info[0]) != 1){
+        printf("channel#: %s is not a valid float\n", tokens[3]);
+        return 1;
+    }
+
+    if(sscanf(tokens[3], "%lf", &info[0]) != 1){
+        printf("channel#: %s is not a valid float\n", tokens[4]);
+        return 1;
+    }
+
+    printf("info in: %lf, %lf", info[0], info[1]);
+
     //validate filepath / see if it will overwite and give warning
 
     char choice;
 
-    strcpy(outpath, tokens[3]);
+    strcpy(outpath, tokens[5]);
 
     DWORD fileAttributes = GetFileAttributesA(outpath);
 
@@ -583,7 +604,6 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
     int substatus = 0;
 
     //xia funcs
-    double info[2] = {0, 1000.0 * 150}; // update command to take these inputs {?, tracewait in ns}
     unsigned long adcLen = 0;
     unsigned long *adc = NULL;
 
