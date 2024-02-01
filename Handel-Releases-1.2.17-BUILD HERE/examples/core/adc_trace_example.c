@@ -63,7 +63,7 @@ int main(int argc, char *argv[]){
        
         double min_ptime;
 
-        status = xiaGetFirmwareItem("firmware1", 0, "min_peaking_time", (void *)&min_ptime);
+        status = xiaGetFirmwareItem("keyword", 0, "PULSERENA", (void *)&min_ptime);
         if (status != XIA_SUCCESS) {
         /* ERROR Getting PTRR 0 minimum peaking time */
         }
