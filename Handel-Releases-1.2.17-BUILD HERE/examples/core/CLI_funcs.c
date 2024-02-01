@@ -614,7 +614,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         printf("Creating new output file: %s\n", outpath);
     }
 
-    strcpy(runState->most_recent_path, outpath); // copy the outpath for plotting
+    runState->most_recent_path = outpath; // copy the outpath for plotting
 
     // Run and save the trace ------------------------------------------------------------------------------------
 
