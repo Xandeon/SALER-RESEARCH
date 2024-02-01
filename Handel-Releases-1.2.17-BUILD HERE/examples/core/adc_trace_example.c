@@ -87,6 +87,13 @@ int main(int argc, char *argv[]){
             printf("DSP Parameter Name at index = %u: %s\n", i, name);
         }
 
+        // attempting to enable the pulser 
+
+        printf("Attempting to set PULSERENA to 0x1 (enable) ... ");
+        status = xiaSetParameter(0, "PULSERENA", 0x1);
+        CHECK_ERROR(status);
+        printf("SUCCESS .. maybe");
+
 
         // ADC TRACE EXAMPLE ----------------------------------------------------------------
 
