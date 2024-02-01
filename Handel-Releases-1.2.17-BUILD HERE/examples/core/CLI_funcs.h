@@ -23,6 +23,7 @@ struct ProgramState{
     int hardware_init;                       // 0 = not initialized, 1 = initialized
     int hardware_started;                    // 0 = not started, 1 = started
     char* ini_path;                          // path to configuration file
+    char* most_recent_path;
 };
 
 //structure to represent the result with value and type

@@ -47,6 +47,7 @@ void printProgramState(const struct ProgramState* runState){
     printf("hardware_init = %d\n", runState->hardware_init);
     printf("hardware_started = %d\n", runState->hardware_started);
     printf("ini_path = %s\n", runState->ini_path);    
+    printf("most_recent_path = %s\n", runState->most_recent_path);
 
     return;
 }
@@ -58,13 +59,32 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
     int foundCommand = 0;
     int count = 0;
 
-    // hidden dev commands:
-    if(strcmp(tokens[0], "pstate") == 0){
+    // hidden dev commands: ------------------------------------------------------------------------------
+
+    // shows the program state struct
+    if(strcmp(tokens[0], "pstate") == 0){                   //pstate hidden command
         printProgramState(runState);
         return 0;
     }
+    // hidden quick plot command. This is hidden because it is crap
+    // it only plots the most recent file path that was created for plotting TODO make real plotting function
+    if(strcmp(tokens[0], "plot") == 0){
+        
+        char pythonScript[CLI_MAX_FILEPATH_LENGTH];
+        
+        sprintf(pythonScript, "python FastTestPlot.py %s", runState->most_recent_path);
 
-    //  'help' and 'exit' are special commands
+        int result = system(pythonScript);
+
+        if (result == 0) {
+            printf("Python script executed successfully.\n");
+        } else {
+            printf("Error executing Python script.\n");
+        }
+        return 0;
+    }
+
+    //  'help' and 'exit' are special commands ----------------------------------------------------------------------
     if(strcmp(tokens[0], "exit") == 0){
         
         if(runState->hardware_init == 1){
@@ -95,7 +115,7 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
         return 0;
     }
 
-    //look for non-special command
+    //look for non-special command --------------------------------------------------------------------------------------
     foundCommand = 0;
 
     for(int i = 0; i < numCommands; i++){
@@ -463,9 +483,11 @@ int start_hardware(struct ProgramState* runState){
 
 /* Do a special run and save to a file
 */
-int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%s"}
+int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%lf", "%lf", "%s"}
 
-    // CLI usage: gettrace [channel#] [trace_type] [save_file_path.txt] 
+    //TODO add trace trigger type aquisition value setting
+
+    // CLI usage: gettrace [channel#] [trace_type] [?] [tracewait] [save_file_path.txt] 
     // [channel#]     : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
     /* [trace_type]   : a valid trace type:
                 -adc_trace
@@ -479,6 +501,9 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
                 -raw_energy
                 -subtracted_raw_energy
                 -scaled_energy
+                // May in the future limit this to things we actually use
+       [?] - literally unknown, no documentation, overrides to zero
+       [tracewait] - nanoseconds, min = 0,
     */
     // [save_file_path.txt] : storage location. Will overwrite existing files
 
@@ -512,7 +537,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         "scaled_energy"
     };
     char* trace_type = NULL;
-    char outpath[CLI_MAX_FILEPATH_LENGTH] = "";
+    char outpath[CLI_MAX_FILEPATH_LENGTH];
 
     //Input Validation ----------------------------------------------------------------------------
 
@@ -544,11 +569,25 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
+    //Validate "info inputs" -- TODO needs min-max range
+    
+    double info[2] = {0.0, 1000.0 * 150}; // defaults
+
+    if(sscanf(tokens[3], "%lf", &info[0]) != 1){
+        printf("channel#: %s is not a valid float\n", tokens[3]);
+        return 1;
+    }
+
+    if(sscanf(tokens[4], "%lf", &info[1]) != 1){
+        printf("channel#: %s is not a valid float\n", tokens[4]);
+        return 1;
+    }
+
     //validate filepath / see if it will overwite and give warning
 
     char choice;
 
-    strcpy(outpath, tokens[3]);
+    strcpy(outpath, tokens[5]);
 
     DWORD fileAttributes = GetFileAttributesA(outpath);
 
@@ -575,15 +614,13 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         printf("Creating new output file: %s\n", outpath);
     }
 
+    runState->most_recent_path = &outpath; // copy the outpath for plotting
 
-    // Run and save the trace ------------------------------------------------------------------------
+    // Run and save the trace ------------------------------------------------------------------------------------
 
     printf("Running ---> detChan: %d, trace_type: %s ... ", detChan, trace_type);
 
-    int substatus = 0;
-
     //xia funcs
-    double info[2] = {0, 1000.0 * 150}; // update command to take these inputs {?, tracewait in ns}
     unsigned long adcLen = 0;
     unsigned long *adc = NULL;
 
