@@ -68,7 +68,7 @@ int main(){
                 get_trace, 5, format_gettrace},
         {"pulser", "enables or disables the pulser",
                 "'pulser' will enable or disable the pulser output. This is used for testing without STJ's\n"
-                "\tUsage: setpulser [on/off]\n",
+                "\tUsage: pulser [on/off]\n",
                 set_pulser, 1, format_setpulser}
     };
 

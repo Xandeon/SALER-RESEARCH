@@ -664,6 +664,8 @@ int set_pulser(char** tokens, struct ProgramState* runState){
         return 1;
     }
     printf("SUCCESS\n");
+    runState->pulser_setting = update_value;
+
 
     return 0;
 }
