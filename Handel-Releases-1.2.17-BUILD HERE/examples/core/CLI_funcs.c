@@ -537,7 +537,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         "scaled_energy"
     };
     char* trace_type = NULL;
-    char outpath[CLI_MAX_FILEPATH_LENGTH] = "";
+    char outpath[CLI_MAX_FILEPATH_LENGTH];
 
     //Input Validation ----------------------------------------------------------------------------
 
@@ -614,7 +614,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         printf("Creating new output file: %s\n", outpath);
     }
 
-    runState->most_recent_path = outpath; // copy the outpath for plotting
+    runState->most_recent_path = &outpath; // copy the outpath for plotting
 
     // Run and save the trace ------------------------------------------------------------------------------------
 
