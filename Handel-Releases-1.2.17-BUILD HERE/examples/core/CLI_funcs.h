@@ -14,6 +14,7 @@
 #define CLI_MAX_STRING_LENGTH 256
 #define CLI_MAX_INI_PATH 256
 #define CLI_MAX_FILEPATH_LENGTH 256
+#define CLI_NUM_CHANNELS 32             // make this dynamic
 
 
 //struct which holds run time information. Basically a class, but there should only be
@@ -103,6 +104,7 @@ int start_hardware(struct ProgramState* runState);
 int get_trace(char** tokens, struct ProgramState* runState);
 int set_pulser(char** tokens, struct ProgramState* runState);
 int set_relay(char** tokens, struct ProgramState* runState);
+int get_bias_scan(char** tokens, struct ProgramState* runState);
 
 #endif // CLI_FUNCS_H
 

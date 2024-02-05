@@ -466,7 +466,7 @@ int start_hardware(struct ProgramState* runState){
 }
 
 
-/* Do a special run and save to a file
+/* Do a adc run and save to a file
 */
 int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%lf", "%lf", "%s"}
 
@@ -531,7 +531,7 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
-    if(!(detChan == -1 || (detChan >= 0 && detChan <= 31))){
+    if(!(detChan == -1 || (detChan >= 0 && detChan <= CLI_NUM_CHANNELS - 1))){
         printf("channel#: %d is not in range -1 to 31. Please enter and integer value -1 or 0 - 31\n", detChan);
         return 1;
     }
@@ -688,6 +688,7 @@ int set_pulser(char** tokens, struct ProgramState* runState){
     off: should be used to pass through a resistor for testing purposes
 */
 int set_relay(char** tokens, struct ProgramState* runState){
+
     // format = {"%s"}
 
     // make sure that handel is initialized
@@ -736,3 +737,40 @@ int set_relay(char** tokens, struct ProgramState* runState){
 
     return 0;
 }
+
+/* Do a bias scan and save to a file
+*/
+int get_bias_scan(char** tokens, struct ProgramState* runState){
+    // format = {"%d", "%s"} // [channel -1 or 0-31] [save_filename]
+
+    // make sure that handel is initialized TODO add function that does this
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' first\n");
+        return 1;
+    }
+
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' first\n");
+        return 1;
+    }
+
+    // Validate Channel input
+    int detChan = 0;
+    if(sscanf(tokens[1], "%d", &detChan) != 1){
+        printf("channel#: %s is not an integer. Please enter and integer value -1 or 0 to 31\n", tokens[1]);
+        return 1;
+    }
+
+    if(!(detChan == -1 || (detChan >= 0 && detChan <= CLI_NUM_CHANNELS - 1))){
+        printf("channel#: %d is not in range -1 to 31. Please enter and integer value -1 or 0 - 31\n", detChan);
+        return 1;
+    }
+
+    printf("Performing Bias Scan on Channel %d ... ", detChan);
+
+    printf("Success\n");
+
+    return 0;
+}
+

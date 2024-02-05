@@ -25,6 +25,7 @@ int main(){
     char* format_gettrace[5] = {"%d", "%s", "%lf", "%lf", "%s"};
     char* format_setpulser[1] = {"%s"};
     char* format_relay[1] = {"%s"};
+    char* format_biasscan[2] = {"%d", "%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -74,7 +75,13 @@ int main(){
         {"relay", "enables or disables the STJ relay",
                 "'relay' will enable or disable the STJ relay. Turn this on to bias scan STJ's, off to bias scan a resistor\n"
                 "\tUsage: relay [on/off]\n",
-                set_relay, 1, format_relay}
+                set_relay, 1, format_relay},
+        {"biasscan", "performs a bias scan on a specified channel using default parameters",
+                "'biasscan' will preform a bias scan on a specified channel and save the output to a specified location\n"
+                "\tUsage: biasscan [channel] [save_file_path.txt]\n"
+                "\t\t-[channel#] : -1 for all channels, 0-31 for a specific channel\n"
+                "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
+                get_bias_scan, 2, format_biasscan}
     };
 
     //Program state struct
