@@ -74,7 +74,7 @@ int main(){
         {"relay", "enables or disables the STJ relay",
                 "'relay' will enable or disable the STJ relay. Turn this on to bias scan STJ's, off to bias scan a resistor\n"
                 "\tUsage: relay [on/off]\n",
-                testComm, 1, format_relay}
+                set_relay, 1, format_relay}
     };
 
     //Program state struct
