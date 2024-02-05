@@ -49,6 +49,7 @@ void printProgramState(const struct ProgramState* runState){
     printf("hardware_started = %d\n", runState->hardware_started);
     printf("ini_path = %s\n", runState->ini_path);    
     printf("pulse_setting = %d\n", runState->pulser_setting);
+    printf("stj_relay_setting = %d\n", runState->stj_relay_setting);
 
     return;
 }
@@ -678,6 +679,60 @@ int set_pulser(char** tokens, struct ProgramState* runState){
     printf("SUCCESS\n");
     runState->pulser_setting = update_value;
 
+
+    return 0;
+}
+
+/* turns the STJ Relay on and off. 
+    on: should be used when STJ's are actually plugged into the circuit
+    off: should be used to pass through a resistor for testing purposes
+*/
+int set_relay(char** tokens, struct ProgramState* runState){
+    // format = {"%s"}
+
+    // make sure that handel is initialized
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' first\n");
+        return 1;
+    }
+
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' first\n");
+        return 1;
+    }
+
+    //validate input
+    char input[10];
+    int update_value = 0;
+    strcpy(input, tokens[1]);
+
+    if(strcmp(input, "on") == 0){
+        if(runState->stj_relay_setting == 1){
+            printf("The STJ relay is already enabled\n");
+            return 1;
+        }
+        update_value = 1;
+    }else if(strcmp(input, "off") == 0){
+        if(runState->stj_relay_setting == 0){
+            printf("The STJ relay is already disabled\n");
+            return 1;
+        }
+        update_value = 0;
+    }else{
+        printf("input %s invalid, use [on/off]\n", input);
+        return 1;
+    }
+
+    int substatus = 0;
+    printf("Attempting to update relay setting to %s... ", input);
+    substatus = xiaSetParameter(0, "AMRELAY", update_value);
+    CHECK_ERROR(substatus);
+    if(substatus != 0){
+        return 1;
+    }
+    printf("SUCCESS\n");
+    runState->stj_relay_setting = update_value;
 
     return 0;
 }

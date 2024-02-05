@@ -24,6 +24,7 @@ int main(){
     char* format_init[1] = {"%f"};
     char* format_gettrace[5] = {"%d", "%s", "%lf", "%lf", "%s"};
     char* format_setpulser[1] = {"%s"};
+    char* format_relay[1] = {"%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -69,7 +70,11 @@ int main(){
         {"pulser", "enables or disables the pulser",
                 "'pulser' will enable or disable the pulser output. This is used for testing without STJ's\n"
                 "\tUsage: pulser [on/off]\n",
-                set_pulser, 1, format_setpulser}
+                set_pulser, 1, format_setpulser},
+        {"relay", "enables or disables the STJ relay",
+                "'relay' will enable or disable the STJ relay. Turn this on to bias scan STJ's, off to bias scan a resistor\n"
+                "\tUsage: relay [on/off]\n",
+                testComm, 1, format_relay}
     };
 
     //Program state struct
@@ -77,7 +82,8 @@ int main(){
         0,      // software initialized | 0 = not initialized, 1 = initialized
         0,      // hardware initialized | 0 = not started, 1 = started
         NULL,      // configuration.ini filepath
-        0,      // pulser disabled by default
+        0,      // Pulser disabled by default
+        0       // STJ relay disabled by default
     };
 
     //loop vars 

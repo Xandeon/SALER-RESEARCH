@@ -24,6 +24,7 @@ struct ProgramState{
     int hardware_started;                    // 0 = not started, 1 = started
     char* ini_path;                          // path to configuration file
     int pulser_setting;                      // 0 = off, 1 = on
+    int stj_relay_setting;                   // 0 = off, 1 = on
 };
 
 //structure to represent the result with value and type
@@ -101,11 +102,9 @@ int initialize_system(const char* filepath, struct ProgramState* runState);
 int start_hardware(struct ProgramState* runState);
 int get_trace(char** tokens, struct ProgramState* runState);
 int set_pulser(char** tokens, struct ProgramState* runState);
+int set_relay(char** tokens, struct ProgramState* runState);
 
 #endif // CLI_FUNCS_H
-
-
-
 
 
 
