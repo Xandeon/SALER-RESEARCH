@@ -823,7 +823,7 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "bias_scan_trace_length", &biasLen)) == 1){return 1;} //get the bias scan length
     biasScan = (unsigned long *)malloc(biasLen * sizeof(unsigned long));
     if(biasScan==NULL){printf("Failed to allocate memory for Bias Scan trace\n"); return 1;};     //TODO fix memory safety issue with this process
-    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace", (void *) biasScan)) == 1){return 1;} // get the bias trace into an array
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "bias_scan_trace", (void *) biasScan)) == 1){return 1;} // get the bias trace into an array
 
 
     // Save output
