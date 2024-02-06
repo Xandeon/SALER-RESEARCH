@@ -809,12 +809,22 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;} //do the run
 
     // do buffering bar
-    int width = 20;
-    DWORD bufferTime = (500 * 25) / 100; //milliseconds // TODO set dynamically
+    int width = 40;
+    DWORD bufferTime = (DWORD)(500 * 25) / 100; //milliseconds // TODO set dynamically
     for(int percent = 0; percent <= 100; percent++){
         printBufferingBar(width, percent);
         Sleep(bufferTime);  // Sleep 1% of the total time in ms
     }
+    printf("\n");
+    // TODO this is causing the biasscans to stop prematurelly. Need a way of accuratly synicing timing or checking if run is done
+
+    //This loop may fix the timing issue but it sucks
+    unsigned long run_active = 1; // assume run is already active
+    while (run_active == 1)
+    {
+        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active)) == 1){return 1;}
+    }
+        
 
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
@@ -836,7 +846,7 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
         return 1;
     }
 
-    printf("\nSuccess\n");
+    printf("Success\n");
 
     free(biasScan);
     return 0;
