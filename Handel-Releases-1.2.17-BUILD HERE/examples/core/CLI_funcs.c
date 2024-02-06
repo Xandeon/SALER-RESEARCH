@@ -816,16 +816,6 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
 
-    double bias_dac_set_zero = 0.0;
-    double bias_dac_zero = 0.0;
-    double bias_set_dac = 0.0;
-    double bias_dac_enable = 1.0;
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_set_zero", &bias_dac_set_zero))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_zero", &bias_dac_zero))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_set_dac", &bias_set_dac))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_enable", &bias_dac_enable))==1){return 1;}
-
-
     //start the run
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
 
