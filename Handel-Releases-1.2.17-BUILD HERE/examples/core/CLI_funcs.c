@@ -459,8 +459,14 @@ int start_hardware(struct ProgramState* runState){
     if(substatus != 0){return 1;}
     printf("Success\n");
 
+    //initialize params of interest to off
+    if(CHECK_ERROR(xiaSetParameter(-1, "PULSERENA", 0x0)) == 1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(-1, "AMRELAY", 0x0)) == 1){return 1;}
+
     //update program state
     runState->hardware_started = 1;
+    runState->pulser_setting = 0;
+    runState->stj_relay_setting = 0;
 
     return 0;
 }
@@ -671,7 +677,7 @@ int set_pulser(char** tokens, struct ProgramState* runState){
 
     int substatus = 0;
     printf("Attempting to update pulser setting to %s... ", input);
-    substatus = xiaSetParameter(0, "PULSERENA", update_value);
+    substatus = xiaSetParameter(-1, "PULSERENA", update_value);
     CHECK_ERROR(substatus);
     if(substatus != 0){
         return 1;
@@ -727,7 +733,7 @@ int set_relay(char** tokens, struct ProgramState* runState){
 
     int substatus = 0;
     printf("Attempting to update relay setting to %s... ", input);
-    substatus = xiaSetParameter(0, "AMRELAY", update_value);
+    substatus = xiaSetParameter(-1, "AMRELAY", update_value);
     CHECK_ERROR(substatus);
     if(substatus != 0){
         return 1;
