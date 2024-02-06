@@ -818,8 +818,8 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 
     double bias_dac_set_zero = 0.0;
     double bias_dac_zero = 0.0;
-    double bias_set_dac = 0.0;
-    double bias_dac_enable = 0.0;
+    double bias_set_dac = -92.0;
+    double bias_dac_enable = 1.0;
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_set_zero", (void*)bias_dac_set_zero))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_zero", (void*)bias_dac_zero))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_set_dac", (void*)bias_set_dac))==1){return 1;}
