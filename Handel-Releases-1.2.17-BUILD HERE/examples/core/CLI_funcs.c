@@ -808,7 +808,7 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 
     // XIA Funcs ------------------------------------------------------------------------------------------------
 
-    printf("Performing Bias Scan on Channel %d:\n", detChan);
+    printf("Performing bias scan on channel %d:\n", detChan);
 
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;} //do the run
 
