@@ -96,7 +96,7 @@ char* loadIniFile(const char *filePath);
 int writeADCToFile(const char *filename, const unsigned long *array, size_t length);
 int CHECK_ERROR(int status);
 int CHECK_ERROR_KILL(int status);
-
+void printBufferingBar(int width, int percent);
 
 // Handel Accessing Functions
 int initialize_system(const char* filepath, struct ProgramState* runState);
