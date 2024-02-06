@@ -827,7 +827,7 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     //TODO this doesnt doo fuck shit
         
 
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
+    // if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
     //read output
     unsigned long biasLen = 0;
