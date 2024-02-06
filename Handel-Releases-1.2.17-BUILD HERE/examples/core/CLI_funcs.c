@@ -190,8 +190,6 @@ void testCommVars(const char** inputs, struct ProgramState* runState){   // form
 
     // // Function -----------------------
 
-    // //TODO: cast strings to their respective valuetypes
-
     // printf("Test Command for dynamic variable to functions\n");
     // printf("a = %d\n", a);
     // printf("b = %lu\n", b);
@@ -475,8 +473,6 @@ int start_hardware(struct ProgramState* runState){
 /* Do a adc run and save to a file
 */
 int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%lf", "%lf", "%s"}
-
-    //TODO add trace trigger type aquisition value setting
 
     // CLI usage: gettrace [channel#] [trace_type] [?] [tracewait] [save_file_path.txt] 
     // [channel#]     : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
