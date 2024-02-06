@@ -755,6 +755,8 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
         return 1;
     }
 
+    // Validate inputs -------------------------------------------------------------------------------------------
+
     // Validate Channel input
     int detChan = 0;
     if(sscanf(tokens[1], "%d", &detChan) != 1){
@@ -766,6 +768,39 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
         printf("channel#: %d is not in range -1 to 31. Please enter and integer value -1 or 0 - 31\n", detChan);
         return 1;
     }
+
+    //Validate file path
+
+    char choice;
+    char outpath[CLI_MAX_FILEPATH_LENGTH];
+    strcpy(outpath, tokens[2]);
+
+    DWORD fileAttributes = GetFileAttributesA(outpath);
+
+    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        // File exists and is not a directory
+        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO Fix overwrite crash
+        if(scanf("%c", &choice) != 1){
+            printf("Invalid choice input. Please try again.\n");
+            return 1;
+        }else{
+            if(choice == 'y' || choice == 'Y'){
+                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
+            }else if(choice == 'n' || choice == 'N'){
+                printf("Please input a new filepath for 'trace' command\n");
+                return 1;
+            }else{
+                printf("Invalid choice input. Please try again.\n");
+                return 1;
+            }
+        }
+
+    } else {
+        // File doesn't exist or is a directory
+        printf("Creating new output file: %s\n", outpath);
+    }
+
+    // XIA Funcs ------------------------------------------------------------------------------------------------
 
     printf("Performing Bias Scan on Channel %d:\n", detChan);
 
@@ -781,10 +816,27 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
-    //* TODO add file saving
+    //read output
+    unsigned long biasLen = 0;
+    unsigned long *biasScan = NULL;
+
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "bias_scan_trace_length", &biasLen)) == 1){return 1;} //get the bias scan length
+    biasScan = (unsigned long *)malloc(biasLen * sizeof(unsigned long));
+    if(biasScan==NULL){printf("Failed to allocate memory for Bias Scan trace\n"); return 1;};     //TODO fix memory safety issue with this process
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace", (void *) biasScan)) == 1){return 1;} // get the bias trace into an array
+
+
+    // Save output
+    int write_success = 0;
+    write_success = writeADCToFile(outpath, biasScan, biasLen);
+    if(write_success != 0){
+        printf("Failed to write adc to txt file\n");
+        return 1;
+    }
 
     printf("\nSuccess\n");
 
+    free(biasScan);
     return 0;
 }
 

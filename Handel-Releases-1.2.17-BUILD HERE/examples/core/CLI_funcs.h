@@ -87,7 +87,6 @@ void doNothing(void);
 void helpBasic(const struct Command* comms, int numCommands);
 
 // internal functions
-
 void printProgramState(const struct ProgramState* runState);
 char** parse_input_string(const char* input);
 ConvertedValue convertValue(char* value, char* format);
