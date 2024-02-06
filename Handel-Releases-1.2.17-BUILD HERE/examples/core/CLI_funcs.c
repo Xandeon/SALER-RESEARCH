@@ -816,18 +816,9 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
         Sleep(bufferTime);  // Sleep 1% of the total time in ms
     }
     printf("\n");
-    // TODO this is causing the biasscans to stop prematurelly. Need a way of accuratly synicing timing or checking if run is done
-
-    //This loop may fix the timing issue but it sucks
-    unsigned long run_active = 1; // assume run is already active
-    while (run_active == 1)
-    {
-        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active)) == 1){return 1;}
-    }
-    //TODO this doesnt doo fuck shit
+    // TODO this is *possibly* causing the biasscans to stop prematurelly. Need a way of accuratly synicing timing or checking if run is done
         
-
-    // if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
     //read output
     unsigned long biasLen = 0;
