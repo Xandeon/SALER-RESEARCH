@@ -767,13 +767,13 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
         return 1;
     }
 
-    printf("Performing Bias Scan on Channel %d:   ", detChan);
+    printf("Performing Bias Scan on Channel %d:\n", detChan);
 
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;} //do the run
 
     // do buffering bar
     int width = 20;
-    int bufferTime = 500 * 0.025; //milliseconds // TODO set dynamically
+    int bufferTime = 500 * 25; //milliseconds // TODO set dynamically
     for(int percent = 0; percent <= 100; percent++){
         printBufferingBar(width, percent);
         Sleep(bufferTime / 100);  // Sleep 1% of the total time in ms
