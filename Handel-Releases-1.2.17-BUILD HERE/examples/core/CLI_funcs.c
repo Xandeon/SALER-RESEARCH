@@ -779,7 +779,7 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
         Sleep(bufferTime);  // Sleep 1% of the total time in ms
     }
 
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_end", (void*)NULL)) == 1){return 1;} //stop the run
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
     //* TODO add file saving
 
