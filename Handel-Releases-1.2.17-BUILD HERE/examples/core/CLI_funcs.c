@@ -806,7 +806,28 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 
     printf("Performing bias scan on channel %d:\n", detChan);
 
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;} //do the run
+    //set aquisition parameters
+    double bias_scan_start_offset = -1000.0;
+    double bias_scan_steps = 500.0;
+    double bias_scan_step_size = 4.000; 
+    double bias_scan_wait_time = 25.00;
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", (void*)bias_scan_start_offset))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", (void*)bias_scan_steps))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", (void*)bias_scan_step_size))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", (void*)bias_scan_wait_time))==1){return 1;}
+
+    double bias_dac_set_zero = 0.0;
+    double bias_dac_zero = 0.0;
+    double bias_set_dac = 0.0;
+    double bias_dac_enable = 0.0;
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_set_zero", (void*)bias_dac_set_zero))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_zero", (void*)bias_dac_zero))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_set_dac", (void*)bias_set_dac))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_dac_enable", (void*)bias_dac_enable))==1){return 1;}
+
+
+    //start the run
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
 
     // do buffering bar
     int width = 40;
