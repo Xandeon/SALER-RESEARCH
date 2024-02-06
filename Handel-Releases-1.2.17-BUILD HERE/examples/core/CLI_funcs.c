@@ -806,16 +806,6 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 
     printf("Performing bias scan on channel %d:\n", detChan);
 
-    //set aquisition parameters
-    double bias_scan_start_offset = -1000.0;
-    double bias_scan_steps = 500.0;
-    double bias_scan_step_size = 4.000; 
-    double bias_scan_wait_time = 25.00;
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
-
     //start the run
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
 
@@ -879,4 +869,24 @@ void printBufferingBar(int width, int percent) {
     }
     printf("] %d%%\r", percent);
     fflush(stdout);
+}
+
+
+
+/* This is the frame to allow the user to change the bias scan run settings
+*/
+int set_generic_bias_scan_params(char** tokens, struct ProgramState runState){
+
+    //set aquisition parameters
+    int detChan = -1;
+    double bias_scan_start_offset = -1000.0;
+    double bias_scan_steps = 500.0;
+    double bias_scan_step_size = 4.000; 
+    double bias_scan_wait_time = 25.00;
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
+
+    return 0;
 }
