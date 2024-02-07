@@ -9,6 +9,8 @@
 
 /* TODO
     - refactor error checking 
+    - add quickstart function in new branch
+    - make all functions work for any ammount of detected channel
 */
 
 
@@ -878,7 +880,6 @@ void printBufferingBar(int width, int percent, const char* message) {
 }
 
 
-
 /* This is the frame to allow the user to change the bias scan run settings
     TODO Finish This function
 */ 
@@ -949,9 +950,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     }
 
     // Set aquisiton values for a coarse run
-
-    //TODO make sure that this doesnt crash the program somehow
-
+    //TODO make sure that this doesnt crash the program somehow, when run back to back
     //set aquisition parameters
     int detChan = -1;
     double bias_scan_start_offset = -1000.0;
@@ -971,28 +970,68 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         //start the run
         if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
 
-        sprintf(message, "%d: ", detChan); // configure buffer bar message
+        sprintf(message, "chan %d:\t", detChan); // configure buffer bar message
 
         // do buffering bar
-        int width = 40;
+        int width = 40; 
         DWORD bufferTime = (DWORD)(bias_scan_steps * bias_scan_wait_time) / 100; //milliseconds // TODO set dynamically
         for(int percent = 0; percent <= 100; percent++){
-            printBufferingBar(width, percent, "");
+            printBufferingBar(width, percent, message);
             Sleep(bufferTime);  // Sleep 1% of the total time in ms
         }
         printf("\n");
         
-        //todo assess how to sync timing more effectively
+        //todo assess how to sync timing more effectively (EXTREMELY NECCESARY)
         if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;}     
     }
 
     printf("It might have worked? if it got here it at least ran\n");
 
-    // Dynamically allocate space for traces
+    // Dynamically allocate space for traces (we only need one maybe)
+    // and save traces to unscaled file
 
-    // save traces to unscaled file
+    //read output
+    unsigned long biasLen = 0;
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "bias_scan_trace_length", &biasLen)) == 1){return 1;} //get the bias scan length
+    
+    
+    //TODO This is cringe way to do this -- REFACTOR!  
+    unsigned long** biasScans = (unsigned long **)malloc(32 * sizeof(unsigned long*));
+    if(biasScans==NULL){printf("Failed to allocate memory for Bias Scan traces\n"); return 1;};     
+    
+    for(int i = 0; i < 32; i++){
+        biasScans[i] = (unsigned long *)malloc(biasLen * sizeof(unsigned long));
+        if(biasScans[i]==NULL){
+            printf("Failed to allocate memory for Bias Scan traces\n"); 
+            // Free previously allocated memory
+            for (int j = 0; j < i; j++) {
+                free(biasScans[j]);
+            }
+            free(biasScans);
+            return 1;
+        }
+        if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "bias_scan_trace", (void *) biasScans[i])) == 1){ // get the bias trace into an array
+            // Free previously allocated memory TODO use gotos during refactor so we dont duplicate
+            for (int j = 0; j < i; j++) {
+                free(biasScans[j]);
+            }
+            free(biasScans);
+            return 1;
+        } // get the bias trace into an array
+    }
+
+    for(unsigned long j = 0; j < biasLen; j++){
+        printf("test output index %lu: data: %lu\n", j, biasScans[15][j]);
+    }
+
+    // Save to file
 
     // Free allocated memory (for now)
+
+    for(int k = 0; k < 32; k++){
+        free(biasScans[k]);
+    }
+    free(biasScans);
 
     // reset bias can aquisition values to defaults
 
