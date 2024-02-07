@@ -6,6 +6,12 @@
     Functions for Command Line Interface
 */
 
+
+/* TODO
+    - refactor error checking 
+*/
+
+
 // Standard C libraries
 #include <stdio.h>
 #include <stdlib.h>
@@ -813,7 +819,7 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     int width = 40;
     DWORD bufferTime = (DWORD)(500 * 25) / 100; //milliseconds // TODO set dynamically
     for(int percent = 0; percent <= 100; percent++){
-        printBufferingBar(width, percent);
+        printBufferingBar(width, percent, "");
         Sleep(bufferTime);  // Sleep 1% of the total time in ms
     }
     printf("\n");
@@ -856,8 +862,8 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 
 /* Function that prints a buffering bar
 */
-void printBufferingBar(int width, int percent) {
-    printf("[");
+void printBufferingBar(int width, int percent, const char* message) {
+    printf("%s [", message);
     int pos = width * percent / 100;
     for (int i = 0; i < width; i++) {
         if (i < pos)
@@ -874,8 +880,9 @@ void printBufferingBar(int width, int percent) {
 
 
 /* This is the frame to allow the user to change the bias scan run settings
-*/
-int set_generic_bias_scan_params(char** tokens, struct ProgramState runState){
+    TODO Finish This function
+*/ 
+int set_generic_bias_scan_params(char** tokens, struct ProgramState* runState){
 
     //set aquisition parameters
     int detChan = -1;
@@ -887,6 +894,113 @@ int set_generic_bias_scan_params(char** tokens, struct ProgramState runState){
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
+
+    return 0;
+}
+
+
+/* Function that runs a fast scan on all channels. This can detect shorts or other major issues rapidly to disable the channels
+*/
+int performance_scan(char** tokens, struct ProgramState* runState){
+
+    // Validate system on TODO refactor -----------------------------------------------------------
+
+    // make sure that handel is initialized TODO add function that does this
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' first\n");
+        return 1;
+    }
+
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' first\n");
+        return 1;
+    }
+
+    // Validate File path TODO refactor to function ------------------------------------------------------------------
+
+    char choice;
+    char outpath[CLI_MAX_FILEPATH_LENGTH];
+    strcpy(outpath, tokens[2]);
+
+    DWORD fileAttributes = GetFileAttributesA(outpath);
+
+    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        // File exists and is not a directory
+        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO evaluate overwrite crash?
+        if(scanf("%c", &choice) != 1){
+            printf("Invalid choice input. Please try again.\n");
+            return 1;
+        }else{
+            if(choice == 'y' || choice == 'Y'){
+                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
+            }else if(choice == 'n' || choice == 'N'){
+                printf("Please input a new filepath for 'trace' command\n");
+                return 1;
+            }else{
+                printf("Invalid choice input. Please try again.\n");
+                return 1;
+            }
+        }
+
+    } else {
+        // File doesn't exist or is a directory
+        printf("Creating new output file: %s\n", outpath);
+    }
+
+    // Set aquisiton values for a coarse run
+
+    //TODO make sure that this doesnt crash the program somehow
+
+    //set aquisition parameters
+    int detChan = -1;
+    double bias_scan_start_offset = -1000.0;
+    double bias_scan_steps = 250.0;         
+    double bias_scan_step_size = 8.000;     // very coarse
+    double bias_scan_wait_time = 1.00;      // 1 ms is very fast
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
+
+    // Loop over all channels and scan
+
+    char message[16] = "";
+
+    for(detChan = 0; detChan < 32; detChan++){
+        //start the run
+        if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
+
+        sprintf(message, "%d: ", detChan); // configure buffer bar message
+
+        // do buffering bar
+        int width = 40;
+        DWORD bufferTime = (DWORD)(bias_scan_steps * bias_scan_wait_time) / 100; //milliseconds // TODO set dynamically
+        for(int percent = 0; percent <= 100; percent++){
+            printBufferingBar(width, percent, "");
+            Sleep(bufferTime);  // Sleep 1% of the total time in ms
+        }
+        printf("\n");
+        
+        //todo assess how to sync timing more effectively
+        if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;}     
+    }
+
+    printf("It might have worked? if it got here it at least ran\n");
+
+    // Dynamically allocate space for traces
+
+    // save traces to unscaled file
+
+    // Free allocated memory (for now)
+
+    return 0;
+}
+
+
+int validate_runstate(struct ProgramState* runState){
+
+    // TODO fill this in the refactor on new branch
 
     return 0;
 }

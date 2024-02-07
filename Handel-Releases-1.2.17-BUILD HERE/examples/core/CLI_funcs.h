@@ -95,7 +95,8 @@ char* loadIniFile(const char *filePath);
 int writeADCToFile(const char *filename, const unsigned long *array, size_t length);
 int CHECK_ERROR(int status);
 int CHECK_ERROR_KILL(int status);
-void printBufferingBar(int width, int percent);
+void printBufferingBar(int width, int percent, const char* message);
+int validate_runstate(struct ProgramState* runState);
 
 // Handel Accessing Functions
 int initialize_system(const char* filepath, struct ProgramState* runState);
@@ -104,6 +105,7 @@ int get_trace(char** tokens, struct ProgramState* runState);
 int set_pulser(char** tokens, struct ProgramState* runState);
 int set_relay(char** tokens, struct ProgramState* runState);
 int get_bias_scan(char** tokens, struct ProgramState* runState);
+int performance_scan(char** tokens, struct ProgramState* runState);
 
 #endif // CLI_FUNCS_H
 

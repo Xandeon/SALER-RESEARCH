@@ -26,6 +26,7 @@ int main(){
     char* format_setpulser[1] = {"%s"};
     char* format_relay[1] = {"%s"};
     char* format_biasscan[2] = {"%d", "%s"};
+    char* format_perfscan[1] = {"%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -81,7 +82,13 @@ int main(){
                 "\tUsage: biasscan [channel] [save_file_path.txt]\n"
                 "\t\t-[channel#] : -1 for all channels, 0-31 for a specific channel\n"
                 "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
-                get_bias_scan, 2, format_biasscan}
+                get_bias_scan, 2, format_biasscan},
+        {"perfscan", "performs a coarse bias scan on all channels to assess individual channel fidelty quickly",
+                "'perfscan' performs a coarse bias scan on all channels to assess individual channel health quickly\n"
+                "\tUsage: perfscan [save_file_path.txt]\n"
+                "\t\t--[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
+                performance_scan, 1, format_perfscan}
+
     };
 
     //Program state struct
