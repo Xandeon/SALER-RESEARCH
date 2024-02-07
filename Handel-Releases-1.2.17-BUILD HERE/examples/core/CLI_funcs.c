@@ -970,7 +970,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         //start the run
         if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
 
-        sprintf(message, "chan %d:\t\t", detChan); // configure buffer bar message
+        sprintf(message, "chan %d:  \t", detChan); // configure buffer bar message
 
         // do buffering bar
         int width = 40; 
@@ -1025,6 +1025,13 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     }
 
     // Save to file
+
+    /*
+        TODO fill this in
+    
+    */
+
+
 
     // Free allocated memory (for now)
 
