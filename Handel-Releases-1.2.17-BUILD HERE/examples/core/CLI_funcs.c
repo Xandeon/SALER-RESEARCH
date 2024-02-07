@@ -970,7 +970,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         //start the run
         if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
 
-        sprintf(message, "chan %d:\t", detChan); // configure buffer bar message
+        sprintf(message, "chan %d:\t\t", detChan); // configure buffer bar message
 
         // do buffering bar
         int width = 40; 
@@ -992,7 +992,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
 
     //read output
     unsigned long biasLen = 0;
-    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "bias_scan_trace_length", &biasLen)) == 1){return 1;} //get the bias scan length
+    if(CHECK_ERROR(xiaGetSpecialRunData(0, "bias_scan_trace_length", &biasLen)) == 1){return 1;} //get the bias scan length
     
     
     //TODO This is cringe way to do this -- REFACTOR!  
@@ -1010,7 +1010,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
             free(biasScans);
             return 1;
         }
-        if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "bias_scan_trace", (void *) biasScans[i])) == 1){ // get the bias trace into an array
+        if(CHECK_ERROR(xiaGetSpecialRunData(i, "bias_scan_trace", (void *) biasScans[i])) == 1){ // get the bias trace into an array
             // Free previously allocated memory TODO use gotos during refactor so we dont duplicate
             for (int j = 0; j < i; j++) {
                 free(biasScans[j]);
