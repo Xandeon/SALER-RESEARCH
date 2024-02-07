@@ -921,7 +921,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
 
     char choice;
     char outpath[CLI_MAX_FILEPATH_LENGTH];
-    strcpy(outpath, tokens[2]);
+    strcpy(outpath, tokens[1]);
 
     DWORD fileAttributes = GetFileAttributesA(outpath);
 
@@ -993,6 +993,8 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     // save traces to unscaled file
 
     // Free allocated memory (for now)
+
+    // reset bias can aquisition values to defaults
 
     return 0;
 }

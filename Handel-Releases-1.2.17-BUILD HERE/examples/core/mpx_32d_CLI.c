@@ -86,7 +86,7 @@ int main(){
         {"perfscan", "performs a coarse bias scan on all channels to assess individual channel fidelty quickly",
                 "'perfscan' performs a coarse bias scan on all channels to assess individual channel health quickly\n"
                 "\tUsage: perfscan [save_file_path.txt]\n"
-                "\t\t--[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
+                "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
                 performance_scan, 1, format_perfscan}
 
     };
