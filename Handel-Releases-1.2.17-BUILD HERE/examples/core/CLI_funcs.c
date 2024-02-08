@@ -11,6 +11,7 @@
     - refactor error checking 
     - add quickstart function in new branch
     - make all functions work for any ammount of detected channel
+    - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
 */
 
 
@@ -813,6 +814,18 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     // XIA Funcs ------------------------------------------------------------------------------------------------
 
     printf("Performing bias scan on channel %d:\n", detChan);
+
+    //set aquisition parameters --------------------------------------------------------------------------------
+    //these are good parameters for a smooth scan
+    double bias_scan_start_offset = -1000.0;
+    double bias_scan_steps = 500.0;
+    double bias_scan_step_size = 4.000; 
+    double bias_scan_wait_time = 25.00;
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
+
 
     //start the run
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
