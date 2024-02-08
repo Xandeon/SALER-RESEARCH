@@ -962,7 +962,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
 
-    // Loop over all channels and scan
+    // Loop over all channels and scan 
 
     char message[16] = "";
 
@@ -976,12 +976,12 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         int width = 40; 
         DWORD bufferTime = (DWORD)(bias_scan_steps * bias_scan_wait_time) / 100; //milliseconds // TODO set dynamically
         for(int percent = 0; percent <= 100; percent++){
-            printBufferingBar(width, percent, message);
+            printBufferingBar(width, percent, message); // TODO this loop either runs too fast or too slow. 
             Sleep(bufferTime);  // Sleep 1% of the total time in ms
         }
-        printf("\n");
+        printf("\n"); 
         
-        //todo assess how to sync timing more effectively (EXTREMELY NECCESARY)
+        //TODO assess how to sync timing more effectively (EXTREMELY NECCESARY)
         if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;}     
     }
 
@@ -1039,17 +1039,15 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     // Write output
     for (size_t i = 0; i < biasLen; i++) {
         for(size_t j = 0; j < 32; j++){
-            printf("%lu, ", biasScans[j][i]);
+            fprintf(file, "%lu, ", biasScans[j][i]);
         }    
-        printf("\n");
-            // fprintf(file, "%lu\n", biasScans[i][j]);
+        fprintf(file, "\n");
     }
 
     fprintf(file, "file opened successfully\n");
 
     // Close the file
     fclose(file);
-
 
     // Free allocated memory  -------------------------------------------------------------------------
 
