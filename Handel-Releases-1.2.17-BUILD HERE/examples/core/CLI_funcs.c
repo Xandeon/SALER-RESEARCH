@@ -985,8 +985,6 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;}     
     }
 
-    printf("It might have worked? if it got here it at least ran\n");
-
     // Dynamically allocate space for traces (we only need one maybe)
     // and save traces to unscaled file
 
@@ -1035,7 +1033,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     // Write output
     for (size_t i = 0; i < biasLen; i++) {
         for(size_t j = 0; j < 32; j++){
-            fprintf(file, "%lu, ", biasScans[j][i]);
+            fprintf(file, "%lu,", biasScans[j][i]);
         }    
         fprintf(file, "\n");
     }
