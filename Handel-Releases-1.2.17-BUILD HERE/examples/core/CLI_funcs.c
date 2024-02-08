@@ -1024,23 +1024,41 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         printf("test output index %lu: data: %lu\n", j, biasScans[15][j]);
     }
 
-    // Save to file
+    // Save to file --------------------------------------------------------------------------------------------
+    // each column is a trace with the column number corresponding to the channel
 
-    /*
-        TODO fill this in
+    // Open the file for writing
+    FILE *file = fopen(outpath, "w");
     
-    */
+    // Check if the file was successfully opened
+    if (file == NULL) {
+        perror("Error opening file");
+        return 1; // Return an error code
+    }
+
+    // Write output
+    for (size_t i = 0; i < biasLen; i++) {
+        for(size_t j = 0; j < 32; j++){
+            printf("%lu, ", biasScans[j][i]);
+        }    
+        printf("\n");
+            // fprintf(file, "%lu\n", biasScans[i][j]);
+    }
+
+    fprintf(file, "file opened successfully\n");
+
+    // Close the file
+    fclose(file);
 
 
-
-    // Free allocated memory (for now)
+    // Free allocated memory  -------------------------------------------------------------------------
 
     for(int k = 0; k < 32; k++){
         free(biasScans[k]);
     }
     free(biasScans);
 
-    // reset bias can aquisition values to defaults
+    // reset bias can aquisition values to defaults (maybe)
 
     return 0;
 }
