@@ -1040,8 +1040,6 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         fprintf(file, "\n");
     }
 
-    fprintf(file, "file opened successfully\n");
-
     // Close the file
     fclose(file);
 
@@ -1051,6 +1049,8 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         free(biasScans[k]);
     }
     free(biasScans);
+
+    printf("Performance Scan Completed Successfully\n");
 
     // reset bias can aquisition values to defaults (maybe)
 
