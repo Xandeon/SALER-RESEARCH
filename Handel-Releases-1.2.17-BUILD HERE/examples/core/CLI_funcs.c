@@ -1020,10 +1020,6 @@ int performance_scan(char** tokens, struct ProgramState* runState){
         } // get the bias trace into an array
     }
 
-    for(unsigned long j = 0; j < biasLen; j++){
-        printf("test output index %lu: data: %lu\n", j, biasScans[15][j]);
-    }
-
     // Save to file --------------------------------------------------------------------------------------------
     // each column is a trace with the column number corresponding to the channel
 
