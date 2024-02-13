@@ -143,7 +143,7 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
                 }
                 
                 // maybe do prepassing validation step? 
-                // step three: if all validation passes, pass tokens to the function. the function does the cast itstlef    
+                // step three: if all validation passes, pass tokens to the function. the functions handle variable casting internally 
 
                 comms[i].function(tokens, runState);
 
@@ -172,49 +172,11 @@ void testComm(void){
     return;
 }
 
-/* Test command That takes variables from spaghetti code variable passing infrastructure,
-DOES NOT WORK, need better variable passing solution but for now we go back to XIA programming
-*/
-void testCommVars(const char** inputs, struct ProgramState* runState){   // format = {"%d", "%lu", "%s", "%lf"}, numVars = 4
-    
-    printf("This function is deprecated, Have a nice day\n");
-    // // CLI Vars
-    // char* format[4] = {"%d", "%lu", "%s", "%lf"}; // a, b, c, d
-    // int numVars = 4;
-
-    // // initial input values
-    // int a = 0;
-    // unsigned long b = 0;
-    // char c[CLI_MAX_STRING_LENGTH];
-    // double d = 0.0;
-
-    // // format values
-    // ConvertedValue type_a = convertValue(inputs[1], format[0]);
-    // ConvertedValue type_b = convertValue(inputs[2], format[1]);
-    // strcpy(c, inputs[3]); // don't need to convert string to string
-    // ConvertedValue type_d = convertValue(inputs[4], format[3]);
-
-    // if(type_a.type != 0){a = type_a.data.intValue;}else{printf("Issue converting input %s to int", inputs[1]);}
-    // if(type_b.type != 0){a = type_b.data.intValue;}else{printf("Issue converting input %s to unsigned long", inputs[2]);}
-    // if(type_d.type != 0){a = type_a.data.doubleValue;}else{printf("Issue converting input %s to double", inputs[4]);}
-
-    // // Function -----------------------
-
-    // printf("Test Command for dynamic variable to functions\n");
-    // printf("a = %d\n", a);
-    // printf("b = %lu\n", b);
-    // printf("c = %s\n", c);
-    // printf("d = %lf\n", d);
-
-    return;
-} 
-
 /* Command that simply does nothing
 */
 void doNothing(void){
     return;
 }
-
 
 /*Takes user input, provide by fgets() and returns the tokens in an array
 */
@@ -241,81 +203,6 @@ char** parse_input_string(const char* input){
     tokens[tokenCount] = NULL; // Add a NULL pointer to indicate the end of tokens
 
     return tokens;
-}
-
-// DOG SHIT FUNCTION GETTING DEPRICATED
-// Function to convert a string to a value based on the format specifier
-ConvertedValue convertValue(char* value, char* format) {
-    ConvertedValue result;
-
-    if (format[0] == '%' && format[1] != '\0') {
-        
-        switch (format[1]) {
-            case 'c':
-                result.type = 1; // Character
-                result.data.charValue = value[0];
-                break;
-            case 'd':
-            case 'i':
-                result.type = 2; // Signed integer
-                result.data.intValue = atoi(value);
-                break;
-            case 'e':
-            case 'E':
-            case 'f':
-            case 'g':
-            case 'G':
-                result.type = 3; // Float
-                result.data.floatValue = (float)atof(value);
-                break;
-            case 'h':
-                if (format[2] == 'i') {
-                    result.type = 4; // Signed integer (short)
-                    result.data.intValue = atoi(value);
-                } else if (format[2] == 'u') {
-                    result.type = 5; // Unsigned Integer (short)
-                    result.data.intValue = atoi(value);
-                }
-                break;
-            case 'l':
-                if (format[2] == 'f') {
-                    result.type = 6; // Double
-                    result.data.doubleValue = atof(value);
-                } else if (format[2] == 'd' || format[2] == 'i') {
-                    result.type = 7; // Long
-                    result.data.intValue = atoi(value);
-                } else if (format[2] == 'u') {
-                    result.type = 8; // Unsigned int or unsigned long
-                    result.data.intValue = atoi(value);
-                }
-                break;
-            case 'L':
-                if (format[2] == 'f') {
-                    result.type = 9; // Long double
-                    result.data.doubleValue = atof(value);
-                }
-                break;
-            case 'p':
-                result.type = 10; // Pointer
-                result.data.intValue = (int)strtol(value, NULL, 16);
-                break;
-            case 's':
-                result.type = 11; // String
-                result.data.stringValue = value;
-                break;
-            case 'u':
-                result.type = 12; // Unsigned int
-                result.data.intValue = atoi(value);
-                break;
-            default:
-                result.type = 0; // Unsupported type
-        }
-        
-    } else {
-        result.type = 0; // Invalid format
-    }
-
-    return result;
 }
 
 
@@ -504,18 +391,10 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
     */
     // [save_file_path.txt] : storage location. Will overwrite existing files
 
-    // make sure that handel is initialized
-    if(runState->hardware_init == 0){
-        printf("The system had not been initialized, run 'init' before 'start'\n");
-        return 1;
-    }
+    // Validate system is initialized and started
+    if(validate_runstate(runState) != 0){return 1;}
 
-    //make sure that hardware is started
-    if(runState->hardware_started == 0){
-        printf("The hardware has not been started, run 'start' before running aquistition tasks\n");
-        return 1;
-    }
-    
+
     // variable initialization
     int detChan = 0; // default to channel zero
     // trace types
@@ -647,17 +526,8 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
 int set_pulser(char** tokens, struct ProgramState* runState){
     // format = {"%s"}
 
-    // make sure that handel is initialized
-    if(runState->hardware_init == 0){
-        printf("The system had not been initialized, run 'init' first\n");
-        return 1;
-    }
-
-    //make sure that hardware is started
-    if(runState->hardware_started == 0){
-        printf("The hardware has not been started, run 'start' first\n");
-        return 1;
-    }
+    // Validate system is initialized and started
+    if(validate_runstate(runState) != 0){return 1;}
 
     //validate input
     char input[10];
@@ -703,17 +573,8 @@ int set_relay(char** tokens, struct ProgramState* runState){
 
     // format = {"%s"}
 
-    // make sure that handel is initialized
-    if(runState->hardware_init == 0){
-        printf("The system had not been initialized, run 'init' first\n");
-        return 1;
-    }
-
-    //make sure that hardware is started
-    if(runState->hardware_started == 0){
-        printf("The hardware has not been started, run 'start' first\n");
-        return 1;
-    }
+    // Validate system is initialized and started
+    if(validate_runstate(runState) != 0){return 1;}
 
     //validate input
     char input[10];
@@ -755,17 +616,8 @@ int set_relay(char** tokens, struct ProgramState* runState){
 int get_bias_scan(char** tokens, struct ProgramState* runState){
     // format = {"%d", "%s"} // [channel -1 or 0-31] [save_filename]
 
-    // make sure that handel is initialized TODO add function that does this
-    if(runState->hardware_init == 0){
-        printf("The system had not been initialized, run 'init' first\n");
-        return 1;
-    }
-
-    //make sure that hardware is started
-    if(runState->hardware_started == 0){
-        printf("The hardware has not been started, run 'start' first\n");
-        return 1;
-    }
+    // Validate system is initialized and started
+    if(validate_runstate(runState) != 0){return 1;}
 
     // Validate inputs -------------------------------------------------------------------------------------------
 
@@ -898,19 +750,8 @@ void printBufferingBar(int width, int percent, const char* message) {
 */
 int performance_scan(char** tokens, struct ProgramState* runState){
 
-    // Validate system on TODO refactor -----------------------------------------------------------
-
-    // make sure that handel is initialized TODO add function that does this
-    if(runState->hardware_init == 0){
-        printf("The system had not been initialized, run 'init' first\n");
-        return 1;
-    }
-
-    //make sure that hardware is started
-    if(runState->hardware_started == 0){
-        printf("The hardware has not been started, run 'start' first\n");
-        return 1;
-    }
+    // Validate system is initialized and started
+    if(validate_runstate(runState) != 0){return 1;}
 
     // Validate File path TODO refactor to function ------------------------------------------------------------------
 
@@ -1052,7 +893,16 @@ int performance_scan(char** tokens, struct ProgramState* runState){
 
 int validate_runstate(struct ProgramState* runState){
 
-    // TODO fill this in the refactor on new branch
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' first\n");
+        return 1;
+    }
+
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' first\n");
+        return 1;
+    }
 
     return 0;
 }

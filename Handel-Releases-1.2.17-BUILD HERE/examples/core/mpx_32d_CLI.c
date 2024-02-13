@@ -39,9 +39,6 @@ int main(){
         {"test", "runs the CLI test command",
                 "'test' runs the CLI test command\n\tUsage: test\n", 
                 testComm, 0, NULL},
-        {"testvars", "runs CLI variable passing test command",
-                "'testvars' runs the CLI variable passing test command\n\tUsage: testvars [int] [unsigned long] [string] [double]\n",
-                testCommVars, 4, format_testCommVars},
         {"init", "attempts to initializes the software for MPX-32D hardware with a specified configuration file",
                 "'init' launches the Handel API and attempts to detect hardware.\n\tUsage: init [path_to_ini.ini]\n",
                 initialize_system, 1, format_init},
@@ -121,7 +118,6 @@ int main(){
          // get user input
         fgets(input, sizeof(input), stdin);
 
-        //TODO make so doesnt crash if string of delimiters
         if(strlen(input) == 1){ // makes sure program doesnt close when press enter with no command
             continue;
         }
