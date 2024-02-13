@@ -104,7 +104,7 @@ int main(){
     int runStatus = 0;
 
     // display welcome text
-    displaySplash(3);
+    displaySplash(PROJECT_BEEST);
     printf("Welcome to the BeEST & SALER Command Line Interface for the MPX-32d!\n");
     printf("Type \"help\" to get started\n");
 
