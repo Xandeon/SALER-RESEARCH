@@ -56,6 +56,7 @@ int CHECK_ERROR(int status);
 int CHECK_ERROR_KILL(int status);
 void printBufferingBar(int width, int percent, const char* message);
 int validate_runstate(struct ProgramState* runState);
+int validate_outpath(const char* outpath);
 
 // Handel Accessing Functions
 int initialize_system(const char* filepath, struct ProgramState* runState);

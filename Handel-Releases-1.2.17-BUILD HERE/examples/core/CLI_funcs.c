@@ -413,7 +413,6 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         "scaled_energy"
     };
     char* trace_type = NULL;
-    char outpath[CLI_MAX_FILEPATH_LENGTH];
 
     //Input Validation ----------------------------------------------------------------------------
 
@@ -459,37 +458,10 @@ int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", 
         return 1;
     }
 
-    //validate filepath / see if it will overwite and give warning
-
-    char choice;
-
+    //validate user specified filepath
+    char outpath[CLI_MAX_FILEPATH_LENGTH];
     strcpy(outpath, tokens[5]);
-
-    DWORD fileAttributes = GetFileAttributesA(outpath);
-
-    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-        // File exists and is not a directory
-        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);
-        if(scanf("%c", &choice) != 1){
-            printf("Invalid choice input. Please try again.\n");
-            return 1;
-        }else{
-            if(choice == 'y' || choice == 'Y'){
-                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
-            }else if(choice == 'n' || choice == 'N'){
-                printf("Please input a new filepath for 'trace' command\n");
-                return 1;
-            }else{
-                printf("Invalid choice input. Please try again.\n");
-                return 1;
-            }
-        }
-
-    } else {
-        // File doesn't exist or is a directory
-        printf("Creating new output file: %s\n", outpath);
-    }
-
+    if(validate_outpath(outpath) != 0){return 1;}
 
     // Run and save the trace ------------------------------------------------------------------------------------
 
@@ -634,36 +606,10 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     }
 
     //Validate file path
-
-    char choice;
     char outpath[CLI_MAX_FILEPATH_LENGTH];
     strcpy(outpath, tokens[2]);
-
-    DWORD fileAttributes = GetFileAttributesA(outpath);
-
-    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-        // File exists and is not a directory
-        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO Fix overwrite crash
-        if(scanf("%c", &choice) != 1){
-            printf("Invalid choice input. Please try again.\n");
-            return 1;
-        }else{
-            if(choice == 'y' || choice == 'Y'){
-                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
-            }else if(choice == 'n' || choice == 'N'){
-                printf("Please input a new filepath for 'trace' command\n");
-                return 1;
-            }else{
-                printf("Invalid choice input. Please try again.\n");
-                return 1;
-            }
-        }
-
-    } else {
-        // File doesn't exist or is a directory
-        printf("Creating new output file: %s\n", outpath);
-    }
-
+    if(validate_outpath(outpath) != 0){return 1;}
+   
     // XIA Funcs ------------------------------------------------------------------------------------------------
 
     printf("Performing bias scan on channel %d:\n", detChan);
@@ -753,36 +699,10 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     // Validate system is initialized and started
     if(validate_runstate(runState) != 0){return 1;}
 
-    // Validate File path TODO refactor to function ------------------------------------------------------------------
-
-    char choice;
+    // Validate user specified file path
     char outpath[CLI_MAX_FILEPATH_LENGTH];
     strcpy(outpath, tokens[1]);
-
-    DWORD fileAttributes = GetFileAttributesA(outpath);
-
-    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-        // File exists and is not a directory
-        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO evaluate overwrite crash?
-        if(scanf("%c", &choice) != 1){
-            printf("Invalid choice input. Please try again.\n");
-            return 1;
-        }else{
-            if(choice == 'y' || choice == 'Y'){
-                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
-            }else if(choice == 'n' || choice == 'N'){
-                printf("Please input a new filepath for 'trace' command\n");
-                return 1;
-            }else{
-                printf("Invalid choice input. Please try again.\n");
-                return 1;
-            }
-        }
-
-    } else {
-        // File doesn't exist or is a directory
-        printf("Creating new output file: %s\n", outpath);
-    }
+    if(validate_outpath(outpath) != 0){return 1;}
 
     // Set aquisiton values for a coarse run
     //TODO make sure that this doesnt crash the program somehow, when run back to back
@@ -890,7 +810,8 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     return 0;
 }
 
-
+/* Validates if the system is turned on
+*/
 int validate_runstate(struct ProgramState* runState){
 
     if(runState->hardware_init == 0){
@@ -902,6 +823,39 @@ int validate_runstate(struct ProgramState* runState){
     if(runState->hardware_started == 0){
         printf("The hardware has not been started, run 'start' first\n");
         return 1;
+    }
+
+    return 0;
+}
+
+/* Validates the output file path provided by the user and prompts to overwrite or not
+*/
+int validate_outpath(const char* outpath){
+    
+    char choice;
+    DWORD fileAttributes = GetFileAttributesA(outpath);
+
+    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        // File exists and is not a directory
+        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO evaluate overwrite crash?
+        if(scanf("%c", &choice) != 1){
+            printf("Invalid choice input. Please try again.\n");
+            return 1;
+        }else{
+            if(choice == 'y' || choice == 'Y'){
+                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
+            }else if(choice == 'n' || choice == 'N'){
+                printf("Please input a new filepath for 'trace' command\n");
+                return 1;
+            }else{
+                printf("Invalid choice input. Please try again.\n");
+                return 1;
+            }
+        }
+
+    } else {
+        // File doesn't exist or is a directory
+        printf("Creating new output file: %s\n", outpath);
     }
 
     return 0;

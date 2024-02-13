@@ -20,7 +20,6 @@
 int main(){
 
     //Formats
-    char* format_testCommVars[4] = {"%d", "%lu", "%s", "%lf"};
     char* format_init[1] = {"%f"};
     char* format_gettrace[5] = {"%d", "%s", "%lf", "%lf", "%s"};
     char* format_setpulser[1] = {"%s"};
