@@ -743,6 +743,8 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     // Dynamically allocate space for traces (we only need one maybe)
     // and save traces to unscaled file
 
+    // TODO Create standalone biasscanner fucntion that runs internally to these large functions
+
     //read output
     unsigned long biasLen = 0;
     if(CHECK_ERROR(xiaGetSpecialRunData(0, "bias_scan_trace_length", &biasLen)) == 1){return 1;} //get the bias scan length
