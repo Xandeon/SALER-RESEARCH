@@ -14,7 +14,7 @@
     - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
     - Fix issue with ending bias scans too early
     - shorten all default help strings to 80 chars to fit default cmd
-    - add traceall function
+    - add traceall function, make sure to sync all traces
 */
 
 
@@ -619,44 +619,10 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
    
     // XIA Funcs ------------------------------------------------------------------------------------------------
 
+    //do the bias scan TODO pass these vals from user
     printf("Performing bias scan on channel %d:\n", detChan);
+    if(run_bias_scan(detChan, -1000.0, 500.0, 40, 25.0, 1) == 1){return 1;}
 
-    //set aquisition parameters --------------------------------------------------------------------------------
-    //these are good parameters for a smooth scan
-    double bias_scan_start_offset = -1000.0;
-    double bias_scan_steps = 500.0;
-    double bias_scan_step_size = 4.000; 
-    double bias_scan_wait_time = 25.00;
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
-
-
-    //start the run
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
-
-    // do buffering bar
-    int width = 40;
-    DWORD bufferTime = (DWORD)(500 * 25) / 100; //milliseconds // TODO set dynamically
-    for(int percent = 0; percent <= 100; percent++){
-        printBufferingBar(width, percent, "");
-        Sleep(bufferTime);  // Sleep 1% of the total time in ms
-    }
-    printf("\n");
-    // TODO this is causing the biasscans to stop prematurelly. Need a way of accuratly synicing timing or checking if run is done
-
-    //This loop may fix the timing issue but it sucks
-    unsigned long run_active = 1; // assume run is already active
-    while (run_active == 1)
-    {
-        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active)) == 1){return 1;}
-    }
-    //TODO this doesnt doo fuck shit
-        
-    //This line has to run
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
-    
     //read output
     unsigned long biasLen = 0;
     unsigned long *biasScan = NULL;
@@ -698,6 +664,8 @@ void printBufferingBar(int width, int percent, const char* message) {
     fflush(stdout);
 }
 
+/* hides the cursor to avoid buffer bar flashing
+*/
 void setCursorVisibility(int isVisible) {
     CONSOLE_CURSOR_INFO cursorInfo;
     HANDLE hConsoleOutput = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -908,7 +876,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     if(verbose){
         printf("Running Bias Scan on Channel %d\n", detChan);
         printf("Setting Aquisition Values: \n\t-start offset: %.2f\n\t-scan steps: %.2f\n\t-step size: %.2f\n\t-wait time: %.2f\n",
-                                        bias_scan_start_offset, bias_scan_steps, bias_scan_start_offset, bias_scan_wait_time);
+                                        bias_scan_start_offset, bias_scan_steps, bias_scan_step_size, bias_scan_wait_time);
     }
     
     //Set Aquisition Values     
@@ -921,7 +889,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-4;
     double timeout = est_runtime * 2;
 
-    if(verbose){printf("Starting bias scan, Estimated Runtime: %.3f\n", est_runtime);}
+    if(verbose){printf("Starting bias scan, Estimated Runtime: %.2f seconds\n", est_runtime);}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
     
     // poll the system waiting for the bias scan to finish or reach timeout condition
@@ -948,7 +916,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
         //Estimate Progress for progress bar. This will never be a perfect estimation
         progress_ratio = elapsed_time / (est_runtime * 1.5);
         est_progress = (int) 100 * progress_ratio;
-        sprintf(progress_bar_msg, "Chan %d, Elapsed Time: %.3f", detChan, elapsed_time);
+        sprintf(progress_bar_msg, "Chan %d, Elapsed Time: %.3f s", detChan, elapsed_time);
         printBufferingBar(40, est_progress, progress_bar_msg);
         
         //time out condition
