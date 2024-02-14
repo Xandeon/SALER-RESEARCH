@@ -932,6 +932,13 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
     if(CHECK_ERROR(xiaDoSpecialRun(-1, "adc_trace", &info)) == 1){return 1;} //do the run
     
+    //wait for run to complete
+    unsigned long run_active;
+    while(run_active != 0){
+        if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
+        printf("run_active: %lu\n", run_active);
+    }
+
     //read output into array
     int numChannels = 32;
     int no_error = 0;
