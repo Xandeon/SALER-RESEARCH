@@ -769,6 +769,7 @@ int performance_scan(char** tokens, struct ProgramState* runState){
 }
 
 /* Validates if the system is turned on
+ this should be used in CLI wrapper functions not the more internal functions
 */
 int validate_runstate(struct ProgramState* runState){
 
