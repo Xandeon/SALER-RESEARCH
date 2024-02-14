@@ -47,7 +47,7 @@ void helpBasic(const struct Command* comms, int numCommands){
     setConsoleColor(CMD_COLOR_GREEN);
     printf("\nNotes: ---------------------------------------------------------------------------------- \n");
     printf("\n -Commands that don't take parameters won't throw errors if given paramters.\n");
-    printf("\n -If traces are only showing noise (without STJ's) make sure you enable the pulser using pulser on\n");
+    printf("\n -If traces are only showing noise (without STJ's) make sure you enable the pulser using command: 'pulser on'\n");
     setConsoleColor(CMD_COLOR_RESET);
 
     printf("\n----------------------------------------------------------------------------------------- \n");
@@ -908,7 +908,7 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     unsigned long runDataActive = 0;
     unsigned long specRunDataActive = 0;
     if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
-    if(verbose){printf("run active: %lu", runDataActive);}
+    if(verbose){printf("run active: %lu\n", runDataActive);}
     
     
     DWORD bufferTime = (DWORD) bias_scan_steps*bias_scan_wait_time + bias_scan_wait_time*10;
@@ -917,6 +917,10 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     //This line has to run
     if(verbose){printf("Ending bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
+    
+    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
+    if(verbose){printf("run active: %lu\n", runDataActive);}
+
 
     // allocate memory for output. decide if we are gonna do a custom object
 
