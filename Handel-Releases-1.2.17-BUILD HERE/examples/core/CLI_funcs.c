@@ -13,6 +13,7 @@
     - make all functions work for any ammount of detected channel
     - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
     - Fix issue with ending bias scans too early
+    - shorten all default help strings to 80 chars to fit default cmd
 */
 
 
@@ -171,7 +172,7 @@ void testComm(void){
     printf("test command\n");
     //put functions here for fast testing
 
-    (void) run_bias_scan(0, -1000.0, 500.0, 4.0, 25.0, 1);
+    (void*) run_bias_scan(0, -1000.0, 500.0, 4.0, 25.0, 1);
 
     return;
 }
@@ -904,9 +905,9 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     if(verbose){printf("Starting bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
     
-    unsigned long runDataActive;
-    unsigned long specRunDataActive;
-    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", runDataActive))==1){return NULL;}
+    unsigned long runDataActive = 0;
+    unsigned long specRunDataActive = 0;
+    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
     if(verbose){printf("run active: %lu", runDataActive);}
     
     
