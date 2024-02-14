@@ -681,7 +681,9 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 }
 
 
-/* Function that runs a fast scan on all channels. This can detect shorts or other major issues rapidly to disable the channels
+/* Function that runs a fast scan on all channels. This can be used to see shorts and other defects quickly
+   This function scans each channel one by one to not cause interference to get the best output
+   TODO create function that just blasts all channels simultaneously
 */
 int performance_scan(char** tokens, struct ProgramState* runState){
 
@@ -887,12 +889,6 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
         sprintf(progress_bar_msg, "Chan %d, Elapsed Time: %.3f s", detChan, elapsed_time);
         printBufferingBar(40, est_progress, progress_bar_msg);
         
-        //time out condition
-        // if(elapsed_time > timeout){
-        //     printf("\nThis is taking longer than it should. Something may have gone wrong.\n"
-        //     "If odd behavior is observed check the log output.\n");
-        //     return 1;
-        // }
     }
     printf("\n");
 
