@@ -55,6 +55,7 @@ int writeADCToFile(const char *filename, const unsigned long *array, size_t leng
 int CHECK_ERROR(int status);
 int CHECK_ERROR_KILL(int status);
 void printBufferingBar(int width, int percent, const char* message);
+void setCursorVisibility(int isVisible);
 int validate_runstate(struct ProgramState* runState);
 int validate_outpath(const char* outpath);
 

@@ -14,6 +14,7 @@
     - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
     - Fix issue with ending bias scans too early
     - shorten all default help strings to 80 chars to fit default cmd
+    - add traceall function
 */
 
 
@@ -170,7 +171,7 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
 /* Test Command
 */
 void testComm(void){
-    printf("test command\n");
+    printf("test command\n\n");
     //put functions here for fast testing
 
     (void*) run_bias_scan(0, -1000.0, 500.0, 4.0, 25.0, 1);
@@ -697,6 +698,20 @@ void printBufferingBar(int width, int percent, const char* message) {
     fflush(stdout);
 }
 
+void setCursorVisibility(int isVisible) {
+    CONSOLE_CURSOR_INFO cursorInfo;
+    HANDLE hConsoleOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    // Get the current cursor information
+    GetConsoleCursorInfo(hConsoleOutput, &cursorInfo);
+
+    // Set cursor visibility based on the provided argument
+    cursorInfo.bVisible = (isVisible != 0);
+
+    // Apply the new cursor information
+    SetConsoleCursorInfo(hConsoleOutput, &cursorInfo);
+}
+
 
 /* Function that runs a fast scan on all channels. This can detect shorts or other major issues rapidly to disable the channels
 */
@@ -922,6 +937,8 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     QueryPerformanceFrequency(&frequency); // gets TPS
     QueryPerformanceCounter(&start_time);  // gets counter value
 
+    setCursorVisibility(0); // hide cursor to fix flashing
+
     //run_active = 5 when running a bias scan and 4 when it ends
     while(run_active != 4){
         if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active))==1){return NULL;}
@@ -942,6 +959,8 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
         }
     }
     printf("\n");
+
+    setCursorVisibility(1); // restore cursor
     
     //This line has to run before the channel can be used for anything else. Sets "run_active" = 0
     if(verbose){printf("Ending bias scan\n");}
