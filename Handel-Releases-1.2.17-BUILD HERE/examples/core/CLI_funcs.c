@@ -67,6 +67,39 @@ void printProgramState(const struct ProgramState* runState){
     return;
 }
 
+/* Function that prints a buffering bar
+*/
+void printBufferingBar(int width, int percent, const char* message){ 
+    printf("%s [", message);
+    int pos = width * percent / 100;
+    for (int i = 0; i < width; i++) {
+        if (i < pos)
+            printf("=");
+        else if (i == pos)
+            printf(">");
+        else
+            printf(" ");
+    }
+    printf("] %d%%\r", percent);
+    fflush(stdout);
+}
+
+/* hides the cursor to avoid buffer bar flashing
+*/
+void setCursorVisibility(int isVisible) {
+    CONSOLE_CURSOR_INFO cursorInfo;
+    HANDLE hConsoleOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    // Get the current cursor information
+    GetConsoleCursorInfo(hConsoleOutput, &cursorInfo);
+
+    // Set cursor visibility based on the provided argument
+    cursorInfo.bVisible = (isVisible != 0);
+
+    // Apply the new cursor information
+    SetConsoleCursorInfo(hConsoleOutput, &cursorInfo);
+}
+
 /* Finds and runs the users command if it exists. 
 */
 int findAndRunCommand(const char** tokens,const struct Command* comms, int numCommands, struct ProgramState* runState){
@@ -171,11 +204,11 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
 /* Test Command
 */
 void testComm(void){
-    printf("test command\n\n");
+    printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    (void*) run_bias_scan(0, -1000.0, 500.0, 4.0, 25.0, 1);
 
+    printf("\n\n-----------------------------------------------");
     return;
 }
 
@@ -647,39 +680,6 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
     return 0;
 }
 
-/* Function that prints a buffering bar
-*/
-void printBufferingBar(int width, int percent, const char* message) {
-    printf("%s [", message);
-    int pos = width * percent / 100;
-    for (int i = 0; i < width; i++) {
-        if (i < pos)
-            printf("=");
-        else if (i == pos)
-            printf(">");
-        else
-            printf(" ");
-    }
-    printf("] %d%%\r", percent);
-    fflush(stdout);
-}
-
-/* hides the cursor to avoid buffer bar flashing
-*/
-void setCursorVisibility(int isVisible) {
-    CONSOLE_CURSOR_INFO cursorInfo;
-    HANDLE hConsoleOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-
-    // Get the current cursor information
-    GetConsoleCursorInfo(hConsoleOutput, &cursorInfo);
-
-    // Set cursor visibility based on the provided argument
-    cursorInfo.bVisible = (isVisible != 0);
-
-    // Apply the new cursor information
-    SetConsoleCursorInfo(hConsoleOutput, &cursorInfo);
-}
-
 
 /* Function that runs a fast scan on all channels. This can detect shorts or other major issues rapidly to disable the channels
 */
@@ -693,53 +693,20 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     strcpy(outpath, tokens[1]);
     if(validate_outpath(outpath) != 0){return 1;}
 
-    // Set aquisiton values for a coarse run
-    //TODO make sure that this doesnt crash the program somehow, when run back to back
-    //set aquisition parameters
-    int detChan = -1;
-    double bias_scan_start_offset = -1000.0;
-    double bias_scan_steps = 250.0;         
-    double bias_scan_step_size = 8.000;     // very coarse
-    double bias_scan_wait_time = 1.00;      // 1 ms is very fast
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
-
     // Loop over all channels and scan 
 
     char message[16] = "";
-
-    for(detChan = 0; detChan < 32; detChan++){
-        //start the run
-        if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
-
-        sprintf(message, "chan %d:  \t", detChan); // configure buffer bar message
-
-        // do buffering bar
-        int width = 40; 
-        DWORD bufferTime = (DWORD)(bias_scan_steps * bias_scan_wait_time) / 100; //milliseconds 
-        for(int percent = 0; percent <= 100; percent++){
-            printBufferingBar(width, percent, message); // TODO this loop either runs too fast or too slow. 
-            Sleep(bufferTime);  // Sleep 1% of the total time in ms
-        }
-        printf("\n"); 
-        
-        //TODO assess how to sync timing more effectively (EXTREMELY NECCESARY)
-        if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;}     
+    for(int detChan = 0; detChan < 32; detChan++){
+        if(run_bias_scan(detChan, -1000.0, 250.0, 8.0, 1.0, 0) == 1){return 1;}    
     }
 
     // Dynamically allocate space for traces (we only need one maybe)
     // and save traces to unscaled file
 
-    // TODO Create standalone biasscanner fucntion that runs internally to these large functions
-
     //read output
     unsigned long biasLen = 0;
     if(CHECK_ERROR(xiaGetSpecialRunData(0, "bias_scan_trace_length", &biasLen)) == 1){return 1;} //get the bias scan length
     
-    
-    //TODO This is cringe way to do this -- REFACTOR!  
     unsigned long** biasScans = (unsigned long **)malloc(32 * sizeof(unsigned long*));
     if(biasScans==NULL){printf("Failed to allocate memory for Bias Scan traces\n"); return 1;};     
     
@@ -795,8 +762,6 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     free(biasScans);
 
     printf("Performance Scan Completed Successfully\n");
-
-    // reset bias can aquisition values to defaults (maybe)
 
     return 0;
 }
