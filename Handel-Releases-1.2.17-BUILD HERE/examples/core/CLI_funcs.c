@@ -910,11 +910,11 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
     
     unsigned long runDataActive = 0;
-    unsigned long specRunDataActive = 0;
     if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
     if(verbose){printf("run active: %lu\n", runDataActive);}
 
-    while(runDataActive != 0){
+    //run_active = 5 when running a bias scan and 4 when it ends
+    while(runDataActive != 4){
         if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
         if(verbose){printf("run active: %lu, elapsed time: %ld\n", runDataActive, time(NULL) - time_before);}
     }
