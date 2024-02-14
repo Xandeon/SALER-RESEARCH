@@ -862,3 +862,52 @@ int validate_outpath(const char* outpath){
 
     return 0;
 }
+
+
+/* internal run bias scan function. This will run in any environment and will be included
+internally to any function that runs bias scans
+
+    detChan = channel to scan
+    bias_scan_start_offset       microvolts
+    bias_scan_steps               # 
+    bias_scan_step_size          microvolts
+    bias_scan_wait_time          microseconds
+
+    in general the bias_scan_steps * bias_scan_step_size = |bias_scan_start_offset| * 2, for symmetric scans
+    wait time governs how long in between steps. This allows the sensor to settle
+
+    relay must be on to go through STJ, relay must be off to go through resistor
+*/
+unsigned long* run_bias_scan(
+                            const int detChan, 
+                            const double bias_scan_start_offset, 
+                            const double bias_scan_steps, 
+                            const double bias_scan_step_size, 
+                            const double bias_scan_wait_time
+                            ){
+    //Set Aquisition Values      
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return NULL;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return NULL;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return NULL;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return NULL;}
+
+    
+    //start the run
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
+
+    
+    
+
+
+
+    //This line has to run
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
+
+
+
+    return NULL;
+}
+
+
+
+
