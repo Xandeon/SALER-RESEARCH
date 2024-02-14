@@ -58,7 +58,7 @@ void printBufferingBar(int width, int percent, const char* message);
 int validate_runstate(struct ProgramState* runState);
 int validate_outpath(const char* outpath);
 
-// Handel Accessing Functions
+// Handel Accessing Functions, for CLI
 int initialize_system(const char* filepath, struct ProgramState* runState);
 int start_hardware(struct ProgramState* runState);
 int get_trace(char** tokens, struct ProgramState* runState);
@@ -67,7 +67,11 @@ int set_relay(char** tokens, struct ProgramState* runState);
 int get_bias_scan(char** tokens, struct ProgramState* runState);
 int performance_scan(char** tokens, struct ProgramState* runState);
 
-#endif // CLI_FUNCS_H
 
+//internal XIA module-like elements
+unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
+                                const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose);
+
+#endif // CLI_FUNCS_H
 
 

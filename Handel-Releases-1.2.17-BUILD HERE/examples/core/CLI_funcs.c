@@ -168,7 +168,11 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
 /* Test Command
 */
 void testComm(void){
-    printf("test comm working\n");
+    printf("test command\n");
+    //put functions here for fast testing
+
+    (void) run_bias_scan(0, -1000.0, 500.0, 4.0, 25.0, 1);
+
     return;
 }
 
@@ -878,31 +882,42 @@ internally to any function that runs bias scans
 
     relay must be on to go through STJ, relay must be off to go through resistor
 */
-unsigned long* run_bias_scan(
-                            const int detChan, 
-                            const double bias_scan_start_offset, 
-                            const double bias_scan_steps, 
-                            const double bias_scan_step_size, 
-                            const double bias_scan_wait_time
-                            ){
-    //Set Aquisition Values      
+unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
+                            const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose)
+{   
+
+    //short input validation
+
+    if(verbose){
+        printf("Running Bias Scan on Channel %d\n", detChan);
+        printf("Setting Aquisition Values: \n\t-start offset: %lf\n\t-scan steps: %lf\n\t-step size: %lf\n\t-wait time: %lf\n",
+                                        bias_scan_start_offset, bias_scan_steps, bias_scan_start_offset, bias_scan_wait_time);
+    }
+    
+    //Set Aquisition Values     
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return NULL;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return NULL;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return NULL;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return NULL;}
 
-    
     //start the run
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
-
+    if(verbose){printf("Starting bias scan\n");}
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
+    
+    unsigned long runDataActive;
+    unsigned long specRunDataActive;
+    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", runDataActive))==1){return NULL;}
+    if(verbose){printf("run active: %lu", runDataActive);}
     
     
-
-
+    DWORD bufferTime = (DWORD) bias_scan_steps*bias_scan_wait_time + bias_scan_wait_time*10;
+    Sleep(bufferTime);
 
     //This line has to run
+    if(verbose){printf("Ending bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
 
+    // allocate memory for output. decide if we are gonna do a custom object
 
 
     return NULL;
