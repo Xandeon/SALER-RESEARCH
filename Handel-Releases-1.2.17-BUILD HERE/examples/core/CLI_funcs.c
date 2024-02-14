@@ -892,7 +892,7 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
 
     if(verbose){
         printf("Running Bias Scan on Channel %d\n", detChan);
-        printf("Setting Aquisition Values: \n\t-start offset: %lf\n\t-scan steps: %lf\n\t-step size: %lf\n\t-wait time: %lf\n",
+        printf("Setting Aquisition Values: \n\t-start offset: %.2f\n\t-scan steps: %.2f\n\t-step size: %.2f\n\t-wait time: %.2f\n",
                                         bias_scan_start_offset, bias_scan_steps, bias_scan_start_offset, bias_scan_wait_time);
     }
     
@@ -903,10 +903,10 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return NULL;}
 
     //start the run
-    double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-3;
+    double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-4;
     double timeout = est_runtime * 2;
 
-    if(verbose){printf("Starting bias scan, Estimated Runtime: %lf\n", est_runtime);}
+    if(verbose){printf("Starting bias scan, Estimated Runtime: %.3f\n", est_runtime);}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
     
     // poll the system waiting for the bias scan to finish or reach timeout condition
@@ -943,16 +943,10 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     }
     printf("\n");
     
-    //DWORD bufferTime = (DWORD) bias_scan_steps*bias_scan_wait_time + bias_scan_wait_time*10;
-    //Sleep(bufferTime);
-
     //This line has to run before the channel can be used for anything else. Sets "run_active" = 0
     if(verbose){printf("Ending bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
-    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active))==1){return NULL;}
-    if(verbose){printf("run_active: %lu\n", run_active);}
-
 
     // allocate memory for output. decide if we are gonna do a custom object
 
