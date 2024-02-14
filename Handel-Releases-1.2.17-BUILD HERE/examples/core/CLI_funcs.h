@@ -67,6 +67,7 @@ int set_pulser(char** tokens, struct ProgramState* runState);
 int set_relay(char** tokens, struct ProgramState* runState);
 int get_bias_scan(char** tokens, struct ProgramState* runState);
 int performance_scan(char** tokens, struct ProgramState* runState);
+int trace_all(char** tokens, struct ProgramState* runstate);
 
 
 //internal XIA module-like elements

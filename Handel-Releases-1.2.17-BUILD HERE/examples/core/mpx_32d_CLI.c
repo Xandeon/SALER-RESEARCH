@@ -26,6 +26,7 @@ int main(){
     char* format_relay[1] = {"%s"};
     char* format_biasscan[2] = {"%d", "%s"};
     char* format_perfscan[1] = {"%s"};
+    char* format_traceall[1] = {"%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -65,6 +66,11 @@ int main(){
                 "\t\t-[tracewait] - nanoseconds, not sure where this applies yet.\n"
                 "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
                 get_trace, 5, format_gettrace},
+        {"traceall", "runs a simultaneous trace on all channels",
+                "'traceall' will run a trace on all channels and save to a user specified filepath\n"
+                "\tUsage: traceall [save_file_path.csv]\n"
+                "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
+                trace_all, 1, format_traceall},
         {"pulser", "enables or disables the pulser",
                 "'pulser' will enable or disable the pulser output. This is used for testing without STJ's\n"
                 "\tUsage: pulser [on/off]\n",

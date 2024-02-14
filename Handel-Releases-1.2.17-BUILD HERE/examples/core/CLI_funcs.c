@@ -12,9 +12,10 @@
     - add quickstart function in new branch
     - make all functions work for any ammount of detected channel
     - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
-    - Fix issue with ending bias scans too early
+    - Fix issue with ending bias scans too early // DONE
     - shorten all default help strings to 80 chars to fit default cmd
     - add traceall function, make sure to sync all traces
+    - rewrite ADC trace function
 */
 
 
@@ -858,7 +859,6 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 
     //start the run
     double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-4;
-    double timeout = est_runtime * 2;
 
     if(verbose){printf("Starting bias scan, Estimated Runtime: %.2f seconds\n", est_runtime);}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
@@ -902,6 +902,93 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     return 0;
 }
 
+
+/* runs a simulataneous trace on all channels
+*/
+int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s"}
+
+    if(validate_runstate(runstate)!=0){return 1;} 
+    
+    // Validate user specified file path
+    char outpath[CLI_MAX_FILEPATH_LENGTH];
+    strcpy(outpath, tokens[1]);
+    if(validate_outpath(outpath)!=0){return 1;}
+    
+    //set aquisition values
+
+    //xiaSetAquistionValues:
+    //double trace_trigger_enable = 0.0;
+    //trace_trigger_position = 0.0;
+    //trace_trigger_type = 0.0;
+    //trigger_gap_time = 0.0;
+    //trigger_peaking_time = 0.0;
+    //trigger_threshold = 0.0;
+
+    // xiaSetParameter:
+    //TRACEPRETRIG = 50;
+    //TRACELEN = 4096; // default
+
+    //start the simulataneous run
+    if(CHECK_ERROR(xiaDoSpecialRun(-1, "adc_trace", (void*)NULL)) == 1){return 1;} //do the run
+    
+    //read output into array
+    int numChannels = 32;
+    int no_error = 0;
+    unsigned long adc_len = 0;
+    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len)) == 1){return 1;} //get the trace length
+    
+    unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
+
+    if(traces==NULL){printf("Failed to allocate memory for traces\n"); goto cleanup;};     
+    
+    int i = 0;
+
+    for(i = 0; i < numChannels; i++){
+        traces[i] = (unsigned long *)malloc(adc_len * sizeof(unsigned long));
+        if(traces[i]==NULL){
+            printf("Failed to allocate memory for traces\n"); 
+            goto cleanup;
+        }
+        if(CHECK_ERROR(xiaGetSpecialRunData(i, "adc_trace", (void *) traces[i])) == 1){ // get the trace into the array
+            goto cleanup;
+        }
+    }
+
+    // File Saving ---------------------------------------------------------------------------------------------------------
+
+    // Open the file for writing
+    FILE *file = fopen(outpath, "w");
+    
+    // Check if the file was successfully opened
+    if (file == NULL) {
+        perror("Error opening file");
+        goto cleanup; // Return an error code
+    }
+
+    // write scaling information
+
+    // Write array of traces to output
+    for (size_t k = 0; k < adc_len; k++) {
+        for(size_t j = 0; j < 32; j++){
+            fprintf(file, "%lu,", traces[j][k]);
+        }    
+        fprintf(file, "\n");
+    }
+
+    // Close the file
+    fclose(file);
+
+    no_error = 1;
+
+cleanup:  
+    printf("cleaning up\n");
+    for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
+        free(traces[j]);
+    }
+    free(traces);
+
+    return no_error ? 0 : 1;
+}
 
 
 
