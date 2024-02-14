@@ -931,7 +931,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     //start the simulataneous run
     double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} //do the run
-    if(CHECK_ERROR(xiaDoSpecialRun(1, "adc_trace", &info)) == 1){return 1;} //do the run
     
     //wait for run to complete
     unsigned long run_active;
