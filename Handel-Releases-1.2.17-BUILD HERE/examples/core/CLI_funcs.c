@@ -845,6 +845,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     }
     
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run in case one is active 
+    //TODO do this automatically whenever something fails in thie function
 
     //Set Aquisition Values     
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
@@ -887,11 +888,11 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
         printBufferingBar(40, est_progress, progress_bar_msg);
         
         //time out condition
-        if(elapsed_time > timeout){
-            printf("\nThis is taking longer than it should. Something may have gone wrong.\n"
-            "If odd behavior is observed check the log output.\n");
-            return 1;
-        }
+        // if(elapsed_time > timeout){
+        //     printf("\nThis is taking longer than it should. Something may have gone wrong.\n"
+        //     "If odd behavior is observed check the log output.\n");
+        //     return 1;
+        // }
     }
     printf("\n");
 
@@ -900,7 +901,6 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     //This line has to run before the channel can be used for anything else. Sets "run_active" = 0
     if(verbose){printf("Ending bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run 
-    //TODO do this automatically whenever something fails in thie function
     
     return 0;
 }
