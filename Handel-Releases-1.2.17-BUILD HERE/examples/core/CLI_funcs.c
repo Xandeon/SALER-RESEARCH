@@ -621,7 +621,7 @@ int get_bias_scan(char** tokens, struct ProgramState* runState){
 
     //do the bias scan TODO pass these vals from user
     printf("Performing bias scan on channel %d:\n", detChan);
-    if(run_bias_scan(detChan, -1000.0, 500.0, 40, 25.0, 1) == 1){return 1;}
+    if(run_bias_scan(detChan, -1000.0, 500.0, 4.0, 25.0, 1) == 1){return 1;}
 
     //read output
     unsigned long biasLen = 0;
