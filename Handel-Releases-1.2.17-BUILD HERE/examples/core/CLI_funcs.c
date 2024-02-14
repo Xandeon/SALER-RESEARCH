@@ -844,6 +844,8 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
                                         bias_scan_start_offset, bias_scan_steps, bias_scan_step_size, bias_scan_wait_time);
     }
     
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run in case one is active 
+
     //Set Aquisition Values     
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
@@ -897,7 +899,8 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     
     //This line has to run before the channel can be used for anything else. Sets "run_active" = 0
     if(verbose){printf("Ending bias scan\n");}
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run 
+    //TODO do this automatically whenever something fails in thie function
     
     return 0;
 }
