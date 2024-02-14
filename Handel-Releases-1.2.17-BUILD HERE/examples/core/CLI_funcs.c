@@ -877,7 +877,7 @@ internally to any function that runs bias scans
     bias_scan_start_offset       microvolts
     bias_scan_steps               # 
     bias_scan_step_size          microvolts
-    bias_scan_wait_time          microseconds
+    bias_scan_wait_time          milliseconds
 
     in general the bias_scan_steps * bias_scan_step_size = |bias_scan_start_offset| * 2, for symmetric scans
     wait time governs how long in between steps. This allows the sensor to settle
@@ -888,7 +888,9 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
                             const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose)
 {   
 
-    //short input validation
+    // TODO short input validation
+
+    // TODO create a timeout variable
 
     if(verbose){
         printf("Running Bias Scan on Channel %d\n", detChan);
@@ -903,34 +905,42 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return NULL;}
 
     //start the run
-
-    time_t time_before = time(NULL);
-
-    if(verbose){printf("Starting bias scan\n");}
+    double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-3;
+    double timeout = est_runtime * 2;
+    if(verbose){printf("Starting bias scan, Estimated Runtime: %lf\n", est_runtime);}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
     
-    unsigned long runDataActive = 0;
-    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
-    if(verbose){printf("run active: %lu\n", runDataActive);}
+    // poll the system waiting for the bias scan to finish or reach timeout condition
 
+    LARGE_INTEGER frequency;
+    LARGE_INTEGER start_time, end_time;
+    double elapsed_time = 0;
+
+    QueryPerformanceFrequency(&frequency); // gets TPS
+    QueryPerformanceCounter(&start_time);  // gets counter value
+
+    unsigned long run_active = 0;
+    
     //run_active = 5 when running a bias scan and 4 when it ends
-    while(runDataActive != 4){
-        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
-        if(verbose){printf("run active: %lu, elapsed time: %ld\n", runDataActive, time(NULL) - time_before);}
+    while(run_active != 4){
+        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active))==1){return NULL;}
+        QueryPerformanceCounter(&end_time);
+        elapsed_time = (double)(end_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
+
+        if(verbose){printf("run_active: %lu, elapsed time: %.3f seconds\n", run_active, elapsed_time);}
     }
 
-    time_t time_now = time(NULL);
-    if(verbose){printf("internal run duration: %ld seconds\n", time_now - time_before);}
+    if(verbose){printf("internal run duration: %.3f seconds\n", elapsed_time);}
     
     //DWORD bufferTime = (DWORD) bias_scan_steps*bias_scan_wait_time + bias_scan_wait_time*10;
     //Sleep(bufferTime);
 
-    //This line has to run
+    //This line has to run before the channel can be used for anything else. Sets "run_active" = 0
     if(verbose){printf("Ending bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
-    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
-    if(verbose){printf("run active: %lu\n", runDataActive);}
+    if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active))==1){return NULL;}
+    if(verbose){printf("run_active: %lu\n", run_active);}
 
 
     // allocate memory for output. decide if we are gonna do a custom object
