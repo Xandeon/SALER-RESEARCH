@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <Windows.h>
+#include <time.h>
 
 // XIA Libraries
 #include "handel.h"
@@ -902,6 +903,9 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return NULL;}
 
     //start the run
+
+    time_t time_before = time(NULL);
+
     if(verbose){printf("Starting bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
     
@@ -909,10 +913,17 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     unsigned long specRunDataActive = 0;
     if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
     if(verbose){printf("run active: %lu\n", runDataActive);}
+
+    while(runDataActive != 0){
+        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &runDataActive))==1){return NULL;}
+        if(verbose){printf("run active: %lu, elapsed time: %ld\n", runDataActive, time(NULL) - time_before);}
+    }
+
+    time_t time_now = time(NULL);
+    if(verbose){printf("internal run duration: %ld seconds\n", time_now - time_before);}
     
-    
-    DWORD bufferTime = (DWORD) bias_scan_steps*bias_scan_wait_time + bias_scan_wait_time*10;
-    Sleep(bufferTime);
+    //DWORD bufferTime = (DWORD) bias_scan_steps*bias_scan_wait_time + bias_scan_wait_time*10;
+    //Sleep(bufferTime);
 
     //This line has to run
     if(verbose){printf("Ending bias scan\n");}
