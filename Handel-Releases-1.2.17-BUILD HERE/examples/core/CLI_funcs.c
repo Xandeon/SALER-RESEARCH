@@ -890,8 +890,6 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
 
     // TODO short input validation
 
-    // TODO create a timeout variable
-
     if(verbose){
         printf("Running Bias Scan on Channel %d\n", detChan);
         printf("Setting Aquisition Values: \n\t-start offset: %lf\n\t-scan steps: %lf\n\t-step size: %lf\n\t-wait time: %lf\n",
@@ -907,6 +905,7 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     //start the run
     double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-3;
     double timeout = est_runtime * 2;
+
     if(verbose){printf("Starting bias scan, Estimated Runtime: %lf\n", est_runtime);}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
     
@@ -915,22 +914,34 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     LARGE_INTEGER frequency;
     LARGE_INTEGER start_time, end_time;
     double elapsed_time = 0;
+    unsigned long run_active = 0;
+    double progress_ratio = 0;
+    int est_progress = 0;
+    char progress_bar_msg[256] = "";
 
     QueryPerformanceFrequency(&frequency); // gets TPS
     QueryPerformanceCounter(&start_time);  // gets counter value
 
-    unsigned long run_active = 0;
-    
     //run_active = 5 when running a bias scan and 4 when it ends
     while(run_active != 4){
         if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active))==1){return NULL;}
         QueryPerformanceCounter(&end_time);
         elapsed_time = (double)(end_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
 
-        if(verbose){printf("run_active: %lu, elapsed time: %.3f seconds\n", run_active, elapsed_time);}
+        //Estimate Progress for progress bar. This will never be a perfect estimation
+        progress_ratio = elapsed_time / (est_runtime * 1.5);
+        est_progress = (int) 100 * progress_ratio;
+        sprintf(progress_bar_msg, "Chan %d, Elapsed Time: %.3f", detChan, elapsed_time);
+        printBufferingBar(40, est_progress, progress_bar_msg);
+        
+        //time out condition
+        if(elapsed_time > timeout){
+            printf("\nThis is taking longer than it should. Something may have gone wrong.\n"
+            "If odd behavior is observed check the log output.\n");
+            return NULL;
+        }
     }
-
-    if(verbose){printf("internal run duration: %.3f seconds\n", elapsed_time);}
+    printf("\n");
     
     //DWORD bufferTime = (DWORD) bias_scan_steps*bias_scan_wait_time + bias_scan_wait_time*10;
     //Sleep(bufferTime);
