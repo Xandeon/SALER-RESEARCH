@@ -70,7 +70,7 @@ int performance_scan(char** tokens, struct ProgramState* runState);
 
 
 //internal XIA module-like elements
-unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
+int run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
                                 const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose);
 
 #endif // CLI_FUNCS_H

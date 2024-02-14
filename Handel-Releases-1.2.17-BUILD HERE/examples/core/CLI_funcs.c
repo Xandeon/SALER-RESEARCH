@@ -899,7 +899,7 @@ internally to any function that runs bias scans
 
     relay must be on to go through STJ, relay must be off to go through resistor
 */
-unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
+int run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
                             const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose)
 {   
 
@@ -912,17 +912,17 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     }
     
     //Set Aquisition Values     
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return NULL;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return NULL;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return NULL;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return NULL;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
 
     //start the run
     double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-4;
     double timeout = est_runtime * 2;
 
     if(verbose){printf("Starting bias scan, Estimated Runtime: %.3f\n", est_runtime);}
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return NULL;}
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
     
     // poll the system waiting for the bias scan to finish or reach timeout condition
 
@@ -941,7 +941,7 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
 
     //run_active = 5 when running a bias scan and 4 when it ends
     while(run_active != 4){
-        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active))==1){return NULL;}
+        if(CHECK_ERROR(xiaGetRunData(detChan, "run_active", &run_active))==1){return 1;}
         QueryPerformanceCounter(&end_time);
         elapsed_time = (double)(end_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
 
@@ -955,7 +955,7 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
         if(elapsed_time > timeout){
             printf("\nThis is taking longer than it should. Something may have gone wrong.\n"
             "If odd behavior is observed check the log output.\n");
-            return NULL;
+            return 1;
         }
     }
     printf("\n");
@@ -966,11 +966,7 @@ unsigned long* run_bias_scan(const int detChan, const double bias_scan_start_off
     if(verbose){printf("Ending bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run
     
-
-    // allocate memory for output. decide if we are gonna do a custom object
-
-
-    return NULL;
+    return 0;
 }
 
 
