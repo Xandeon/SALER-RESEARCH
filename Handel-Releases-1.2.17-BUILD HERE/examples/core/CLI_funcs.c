@@ -929,7 +929,8 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     //TRACELEN = 4096; // default
 
     //start the simulataneous run
-    if(CHECK_ERROR(xiaDoSpecialRun(-1, "adc_trace", (void*)NULL)) == 1){return 1;} //do the run
+    double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
+    if(CHECK_ERROR(xiaDoSpecialRun(-1, "adc_trace", &info)) == 1){return 1;} //do the run
     
     //read output into array
     int numChannels = 32;
