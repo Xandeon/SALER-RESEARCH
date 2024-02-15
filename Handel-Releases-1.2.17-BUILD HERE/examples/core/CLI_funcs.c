@@ -938,6 +938,8 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     unsigned long run_active = 10;
     double offset = 128.0;
+    double set_run_time = 150000.0; // 150 microseconds is the approximate trace duration
+    double info[2] = {0.0, set_run_time}; // 150 microseconds is the approximate trace duration
 
     printf("Adjusting Offset to %.2f\n", offset);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){return 1;}
@@ -947,7 +949,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     }
 
     printf("Starting Trace Run ... ");
-    double info[2] = {0.0, 150000.0}; // 150 microseconds is the approximate trace duration
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
 
@@ -990,11 +991,10 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // Get the current time
     time_t t = time(NULL);
     struct tm *current_time = localtime(&t);
-    fprintf(file, "datetime: %s\n", asctime(current_time));
-
+    fprintf(file, "%s", asctime(current_time));
     fprintf(file, "trace type\t adc_trace\n");
     fprintf(file, "TRACELEN\t %d\n", TRACELEN);
-    fprintf(file, "time\t %.2f\n", info[2]);
+    fprintf(file, "time    \t %.2f\n", set_run_time);
     fprintf(file, "adc_offset\t %.2f\n", offset);
     fprintf(file, "trace_trigger_position\t %.2f\n\n", trace_trigger_position);
 
