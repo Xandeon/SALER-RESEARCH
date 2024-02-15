@@ -961,7 +961,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     printf("Success\n");
 
     double realtime = 0.0;
-    if(CHECK_ERROR(xiaGetRunData(0, "realtime", &realtime))==1){return 1;}
+    if(CHECK_ERROR(xiaGetRunData(0, "runtime", &realtime))==1){return 1;}
     printf("realtime: %.3f\n", realtime);
 
     //read output into array -------------------------------------------------------------------------------------------
