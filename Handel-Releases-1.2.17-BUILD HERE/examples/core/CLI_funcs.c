@@ -918,7 +918,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     
     //set aquisition values --------------------------------------------------------------------------------------------
 
-    //TRACELEN = 4096; // default
+    int TRACELEN = 4096;                    // default
     double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
     double trace_trigger_position = 50.0;
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
@@ -947,7 +947,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     }
 
     printf("Starting Trace Run ... ");
-    double info[2] = {0.0, 150000.0}; // 150 microseconds
+    double info[2] = {0.0, 150000.0}; // 150 microseconds is the approximate trace duration
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
 
@@ -987,6 +987,16 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     // TODO write scaling information
 
+    // Get the current time
+    time_t t = time(NULL);
+    struct tm *current_time = localtime(&t);
+    fprintf(file, "datetime: %s\n", asctime(current_time));
+
+    fprintf(file, "trace type\t adc_trace\n");
+    fprintf(file, "TRACELEN\t %d\n", TRACELEN);
+    fprintf(file, "time\t %.2f\n", info[2]);
+    fprintf(file, "adc_offset\t %.2f\n", offset);
+    fprintf(file, "trace_trigger_position\t %.2f\n\n", trace_trigger_position);
 
     // Write array of traces to output
     for (size_t j = 0; j < numChannels; j++) {
