@@ -13,7 +13,7 @@ if len(sys.argv) != 2:
 data_file = sys.argv[1]
 
 try:
-    data = pd.read_csv("trace_example_output.adc")
+    data = pd.read_csv(data_file)
     traces = np.array([data[column].values for column in data.columns])
 
     for trace in traces:
