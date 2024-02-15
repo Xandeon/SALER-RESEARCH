@@ -914,32 +914,42 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     strcpy(outpath, tokens[1]);
     if(validate_outpath(outpath)!=0){return 1;}
     
-    //set aquisition values
+    //set aquisition values --------------------------------------------------------------------------------------------
 
-    //xiaSetAquistionValues:
-    //double trace_trigger_enable = 0.0;
-    //trace_trigger_position = 0.0;
-    //trace_trigger_type = 0.0;
-    //trigger_gap_time = 0.0;
-    //trigger_peaking_time = 0.0;
-    //trigger_threshold = 0.0;
-
-    // xiaSetParameter:
-    //TRACEPRETRIG = 50;
     //TRACELEN = 4096; // default
-
-    //start the simulataneous run
-    double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
-    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} //do the run
+    double trace_trigger_enable = 0.0;      // 0 = disable, 1 = enable
+    double trace_trigger_position = 50.0;
+    double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
+    double trigger_gap_time = 0.0;          
+    double trigger_peaking_time = 0.100;
+    double trigger_threshold = 1000;
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_position))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_type))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trigger_gap_time))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trigger_peaking_time))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trigger_threshold))==1){return 1;}
     
-    //wait for run to complete
-    unsigned long run_active;
-    while(run_active != 0){
-        if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
-        printf("run_active: %lu\n", run_active);
-    }
+    // TODO fix sampling speed issues
 
-    //read output into array
+    //start the simulataneous run --------------------------------------------------------------------------------------
+    printf("Performing diagnostic run\n");
+    double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} //do the prerun
+
+    double offset = 128.0;
+    printf("Adjusting Offset to %.2f", offset);
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){return 1;}
+
+    printf("Starting Trace Run ... ");
+    info[0] = 0.0;
+    info[1] = 1000.0 * 150;
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
+    printf("Success\n");
+
+
+    //read output into array -------------------------------------------------------------------------------------------
+
     int numChannels = 32;
     int no_error = 0;
     unsigned long adc_len = 0;
@@ -962,7 +972,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
         }
     }
 
-    // File Saving ---------------------------------------------------------------------------------------------------------
+    // File Saving ------------------------------------------------------------------------------------------------------
 
     // Open the file for writing
     FILE *file = fopen(outpath, "w");
@@ -989,7 +999,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     no_error = 1;
 
 cleanup:  
-    printf("cleaning up\n");
     for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
         free(traces[j]);
     }
