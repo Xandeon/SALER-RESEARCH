@@ -16,6 +16,7 @@
     - shorten all default help strings to 80 chars to fit default cmd
     - add traceall function, make sure to sync all traces
     - rewrite ADC trace function
+    - 
 */
 
 
@@ -917,7 +918,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     //set aquisition values --------------------------------------------------------------------------------------------
 
     //TRACELEN = 4096; // default
-    double trace_trigger_enable = 0.0;      // 0 = disable, 1 = enable
+    double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
     double trace_trigger_position = 50.0;
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
     double trigger_gap_time = 0.0;          
@@ -945,15 +946,9 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     }
 
     printf("Starting Trace Run ... ");
-    double info[2] = {0.0, 1000.0 * 150};
+    double info[2] = {0.0, 5000.0}; // 5 microseconds
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
-
-    printf("info: %.3f, %.3f\n", info[0], info[1]);
-
-    double realtime = 0.0;
-    if(CHECK_ERROR(xiaGetRunData(0, "runtime", &realtime))==1){return 1;}
-    printf("realtime: %.3f\n", realtime);
 
     //read output into array -------------------------------------------------------------------------------------------
 
@@ -989,12 +984,17 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
         goto cleanup; // Return an error code
     }
 
-    // write scaling information
+    // TODO write scaling information
 
     // Write array of traces to output
     for (size_t k = 0; k < adc_len; k++) {
         for(size_t j = 0; j < 32; j++){
-            fprintf(file, "%lu,", traces[j][k]);
+
+            if(j == 31){
+                fprintf(file, "%lu", traces[j][k]);
+            }else{
+                fprintf(file, "%lu,", traces[j][k]);
+            }                       
         }    
         fprintf(file, "\n");
     }
