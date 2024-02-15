@@ -947,7 +947,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     }
 
     printf("Starting Trace Run ... ");
-    double info[2] = {0.0, 5000.0}; // 5 microseconds
+    double info[2] = {0.0, 150000.0}; // 150 microseconds
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
 
