@@ -49,13 +49,14 @@ try:
     for trace in traces:
         x_values = np.arange(len(trace))
         axs[0].plot(x_values, trace, linewidth=0.5)
-        axs[1].plot(x_values[20:-20], clean_data(trace)[20:-20], linewidth=0.5)
+        axs[1].plot(x_values[30:-30], clean_data(trace)[30:-30], linewidth=0.5)
 
     axs[0].set_title("Simultaneous Trace Run Raw")
     axs[0].set_ylabel("ADC Counts")
 
     axs[1].set_title("Smoothed Traces")
     axs[1].set_ylabel("ADC Counts")
+    axs[1].set_xlabel("Unscaled Time")
 
     
     plt.tight_layout()
