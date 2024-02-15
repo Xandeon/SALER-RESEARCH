@@ -1003,6 +1003,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     no_error = 1;
 
+
 cleanup:  
     for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
         free(traces[j]);
