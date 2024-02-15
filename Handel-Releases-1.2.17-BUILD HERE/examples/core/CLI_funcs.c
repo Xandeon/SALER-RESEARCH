@@ -16,6 +16,7 @@
     - shorten all default help strings to 80 chars to fit default cmd
     - add traceall function, make sure to sync all traces
     - rewrite ADC trace function
+        - adjust the offset in the new version
     - 
 */
 
