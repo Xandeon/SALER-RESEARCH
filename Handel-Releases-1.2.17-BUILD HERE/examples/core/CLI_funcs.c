@@ -933,6 +933,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // TODO fix sampling speed issues
 
     //start the simulataneous run --------------------------------------------------------------------------------------
+    //TODO make this fucking work
     printf("Performing diagnostic run\n");
     double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} //do the prerun
