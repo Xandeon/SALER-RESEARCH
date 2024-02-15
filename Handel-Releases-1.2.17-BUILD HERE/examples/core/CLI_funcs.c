@@ -924,11 +924,11 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     double trigger_peaking_time = 0.100;
     double trigger_threshold = 1000;
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_position))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_type))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trigger_gap_time))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trigger_peaking_time))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
     
     // TODO fix sampling speed issues
 
