@@ -934,15 +934,15 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     //start the simulataneous run --------------------------------------------------------------------------------------
     //TODO make this fucking work
-    printf("Performing diagnostic run\n");
+    // printf("Performing diagnostic run\n");
     double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
-    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} //do the prerun
+    // if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} //do the prerun
 
     unsigned long run_active = 10;
-    while(run_active != 2){
-        if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
-        printf("run_active: %lu\n", run_active);
-    }
+    // while(run_active != 2){
+    //     if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
+    //     printf("run_active: %lu\n", run_active);
+    // }
 
     double offset = 128.0;
     printf("Adjusting Offset to %.2f\n", offset);
@@ -987,7 +987,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     // File Saving ------------------------------------------------------------------------------------------------------
 
-    // Open the file for writing
     FILE *file = fopen(outpath, "w");
     
     // Check if the file was successfully opened
