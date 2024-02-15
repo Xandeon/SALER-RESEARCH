@@ -990,8 +990,11 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // Write array of traces to output
     for (size_t k = -1; k < adc_len; k++) {
         for(size_t j = 0; j < numChannels; j++){
-            if(k == -1){fprintf(file, (j == numChannels-1 ? "ch%d\n" : "ch%d,"), j);}
-            else{fprintf(file, (j == numChannels - 1 ? "%lu\n" : "%lu,"), traces[j][k]);}          
+            if(k == -1){
+                fprintf(file, (j == numChannels-1 ? "ch%d\n" : "ch%d,"), j);
+            }else{
+                fprintf(file, (j == numChannels-1 ? "%lu\n" : "%lu,"), traces[j][k]);
+            }          
         }    
     }
 
