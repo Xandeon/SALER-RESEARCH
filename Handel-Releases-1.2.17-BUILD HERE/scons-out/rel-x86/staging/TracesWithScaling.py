@@ -41,7 +41,9 @@ if len(sys.argv) != 2:
 data_file = sys.argv[1]
 
 try:
-    data = pd.read_csv(data_file, skiprows=7)
+    metadata_length = 7
+    metadata = pd.read_csv(data_file, nrows=metadata_length-1)
+    data = pd.read_csv(data_file, skiprows=metadata_length)
     traces = np.array([data[column].values for column in data.columns])
 
     fig, axs = plt.subplots(2, 1, figsize=(8, 6))
