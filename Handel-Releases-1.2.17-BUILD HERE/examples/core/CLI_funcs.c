@@ -924,13 +924,16 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
     double trigger_gap_time = 0.0;          
     double trigger_peaking_time = 0.100;
-    double trigger_threshold = 1000;
+    double trigger_threshold = 0.0;
+    double energy_threshold = 100.0;
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+
     
     // TODO fix sampling speed issues
 
@@ -938,8 +941,8 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     unsigned long run_active = 10;
     double offset = 128.0;
-    double set_run_time = 150000.0; // 150 microseconds is the approximate trace duration
-    double info[2] = {0.0, set_run_time}; // 150 microseconds is the approximate trace duration
+    double set_run_time = 50.0; // 150 microseconds is the approximate trace duration (possibly)
+    double info[2] = {0.0, set_run_time}; 
 
     printf("Adjusting Offset to %.2f\n", offset);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){return 1;}
