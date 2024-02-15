@@ -960,6 +960,9 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
 
+    double realtime = 0.0;
+    if(CHECK_ERROR(xiaGetRunData(0, "realtime", &realtime))==1){return 1;}
+    printf("realtime: %.3f\n", realtime);
 
     //read output into array -------------------------------------------------------------------------------------------
 
