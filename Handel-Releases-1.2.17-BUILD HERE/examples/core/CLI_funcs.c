@@ -933,32 +933,23 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // TODO fix sampling speed issues
 
     //start the simulataneous run --------------------------------------------------------------------------------------
-    //TODO make this fucking work
-    // printf("Performing diagnostic run\n");
-    double info[2] = {0.0, 1000.0 * 150}; // defaults - TODO figure out what these are
-    // if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} //do the prerun
 
     unsigned long run_active = 10;
-    // while(run_active != 2){
-    //     if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
-    //     printf("run_active: %lu\n", run_active);
-    // }
-
     double offset = 128.0;
+
     printf("Adjusting Offset to %.2f\n", offset);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){return 1;}
 
-    run_active = 10;
     while(run_active != 0){
         if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
-        printf("run_active: %lu\n", run_active);
     }
 
     printf("Starting Trace Run ... ");
-    info[0] = 0.0;
-    info[1] = 1000.0 * 150;
+    double info[2] = {0.0, 1000.0 * 150};
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
+
+    printf("info: %.3f, %.3f\n", info[0], info[1]);
 
     double realtime = 0.0;
     if(CHECK_ERROR(xiaGetRunData(0, "runtime", &realtime))==1){return 1;}
