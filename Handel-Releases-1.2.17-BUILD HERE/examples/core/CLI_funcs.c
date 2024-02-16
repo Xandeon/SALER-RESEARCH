@@ -948,7 +948,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len)) == 1){return 1;} // this stops the run
     
     int debug = 0;
-    while(run_active != 0 || debug != 20){
+    while(run_active != 0 && debug != 20){
         if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
         printf("run_active: %li\n", run_active);
         debug++;
