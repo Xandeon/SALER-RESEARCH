@@ -944,18 +944,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     unsigned long adc_len = 0;
 
     printf("Adjusting Offset to %.2f\n", offset);
-    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
-    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len)) == 1){return 1;} // this stops the run
-    
-    // int debug = 0;
-    // while(run_active != 0 && debug != 20){
-    //     if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
-    //     printf("run_active: %li\n", run_active);
-    //     debug++;
-    // }
-    
-    // return 1; // debug
-
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){printf("crash here\n");return 1;}
     
     while(run_active != 0){
@@ -963,8 +951,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     }
 
     printf("Starting Trace Run ... ");
-    info[0] = 0.0;
-    info[1] = sampling_interval; // info is overwritten in xiaDoSpecialRun 
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
 
