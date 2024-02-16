@@ -920,12 +920,12 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     int TRACELEN = 4096;                    // default
     double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
-    double trace_trigger_position = 50.0;
+    double trace_trigger_position = 30.0;
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
     double trigger_gap_time = 0.0;          
     double trigger_peaking_time = 0.100;
     double trigger_threshold = 0.0;
-    double energy_threshold = 100.0;
+    double energy_threshold = 100.0;        // eV's maybe
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
@@ -941,7 +941,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     unsigned long run_active = 10;
     double offset = 128.0;
-    double set_run_time = 50.0; // 150 microseconds is the approximate trace duration (possibly)
+    double set_run_time = 500.0; // 150 microseconds is the approximate trace duration (possibly) THIS MIGHT BE THE SAMPLING INTERVAL
     double info[2] = {0.0, set_run_time}; 
 
     printf("Adjusting Offset to %.2f\n", offset);
