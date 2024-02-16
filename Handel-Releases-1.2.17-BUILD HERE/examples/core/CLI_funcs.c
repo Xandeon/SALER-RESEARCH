@@ -907,16 +907,23 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 
 
 /* runs a simulataneous trace on all channels
+    USAGE: traceall [save_file_path] [sampling_interval] [trace_trigger_enable] [trace_trigger_position]...
+                    ...[trigger_gap_time] [trigger_peaking_time] [trigger_threshold] [energy_threshold]
+    USER Inputs:
+        - [save_file_path]              output path
+        For the following use -1 to default.
+        - [sampling_interval]           sampling interval in nanoseconds: Default: 500 ns
+        - [trace_trigger_enable]        0 or 1                            Default: 0
+        - [trace_trigger_position]      0-255 ADC units.                  Default: 50
+        - [trigger_gap_time]            microseconds                      Default: 0.0
+        - [trigger_peaking_time]        microseconds                      Default: 0.100 us
+        - [trigger_threshold]           eV's, 0 disables filter           Default: 0.0
+        - [energy_threshold]            eV's                              Default: 100
+        
 */
-int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s"}
+int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf"};
 
-    /*USER Inputs
-        - [save_file_path] output path
-        - [trigger_enable] 0 or 1
-        - []
-    */
-
-
+    //Validate and cast all user inputs
 
     if(validate_runstate(runstate)!=0){return 1;} 
     
@@ -931,7 +938,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
     double trace_trigger_position = 30.0;
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
-    double trigger_gap_time = 1.0;          
+    double trigger_gap_time = 0.0;          
     double trigger_peaking_time = 0.100;
     double trigger_threshold = 1.0;
     double energy_threshold = 100.0;        // eV's maybe
