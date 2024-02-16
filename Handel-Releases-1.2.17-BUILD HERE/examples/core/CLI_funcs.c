@@ -8,15 +8,18 @@
 
 
 /* TODO
-    - refactor error checking 
+    - refactor error checking --- CHECK_ERROR = 1 if error
     - add quickstart function in new branch
-    - make all functions work for any ammount of detected channel
-    - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
-    - Fix issue with ending bias scans too early // DONE
+    - make all functions work for any amount of detected channel
+    NOT GOING TO HAPPEN - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
+    DONE - Fix issue with ending bias scans too early 
     - shorten all default help strings to 80 chars to fit default cmd
     - add traceall function, make sure to sync all traces
     - rewrite ADC trace function
         - adjust the offset in the new version
+    - 
+    -refactor all functions to have an internal version and a CLI wrapper version
+    -improve modularity for CLI
     - 
 */
 
@@ -913,7 +916,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
         - [save_file_path]              output path
         For the following use -1 to default.
         - [sampling_interval]           sampling interval in nanoseconds: Default: 500 ns
-        - [trace_trigger_enable]        0 or 1                            Default: 0
+        - [trace_trigger_enable]        0 or 1                            Default: 1
         - [trace_trigger_position]      0-255 ADC units.                  Default: 50
         - [trigger_gap_time]            microseconds                      Default: 0.0
         - [trigger_peaking_time]        microseconds                      Default: 0.100 us
@@ -933,15 +936,80 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     if(validate_outpath(outpath)!=0){return 1;}
     
     //set aquisition values --------------------------------------------------------------------------------------------
-    // TODO give all of these user controls
+    // Initialiaze Defaults
     int TRACELEN = 4096;                    // default
-    double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
-    double trace_trigger_position = 30.0;
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
+
+    // user controllable
+    double sampling_interval = 500.0;       //nanoseconds
+    double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
+    double trace_trigger_position = 50.0;
     double trigger_gap_time = 0.0;          
     double trigger_peaking_time = 0.100;
     double trigger_threshold = 1.0;
     double energy_threshold = 100.0;        // eV's maybe
+
+    //Validate and cast all user inputs, TODO replace this garbage with a better implementation after minimum functionality works
+    //this is genuinly the biggest piece of shit i have written in a long time. I hate it so fucking much i just need it to work 
+    //please god spare me for this sin
+
+    // TODO put all this doubles in an array and just loop over it
+
+    // AquisiitionValues[8] init with defaults
+    // AquisiitionMins[8]
+    // AquistiionMaxes[8]
+
+    // so ez please god im sorry
+
+    if(!strcmp(tokens[2], "-1")){
+        if(sscanf(tokens[2], "%lf", &sampling_interval) != 1){
+            printf("sampling_interval: %s is not a valid value type. Please enter and value in nanoseconds", tokens[2]);
+            return 1;
+        }
+    }
+    
+    if(!strcmp(tokens[3], "-1")){
+        if(sscanf(tokens[3], "%lf", &trace_trigger_enable) != 1){
+            printf("trace_trigger_enable: %s is not a valid value type. Please enter and value 0 or 1\n", tokens[3]);
+            return 1;
+        }
+    }
+
+    if(!strcmp(tokens[4], "-1")){
+        if(sscanf(tokens[4], "%lf", &trace_trigger_position) != 1){
+            printf("trace_trigger_position: %s is not a valid value type. Please enter and value 0 or 255\n", tokens[4]);
+            return 1;
+        }
+    }
+
+    if(!strcmp(tokens[5], "-1")){
+        if(sscanf(tokens[5], "%lf", &trigger_gap_time) != 1){
+            printf("channel#: %s is not a valid value type. \n", tokens[5]);
+            return 1;
+        }
+    }
+
+    if(!strcmp(tokens[6], "-1")){
+        if(sscanf(tokens[6], "%lf", &trigger_peaking_time) != 1){
+            printf("trigger_peaking_time: %s is not a valid value type.\n", tokens[6]);
+            return 1;
+        }
+    }
+
+    if(!strcmp(tokens[7], "-1")){
+        if(sscanf(tokens[7], "%lf", &trigger_threshold) != 1){
+            printf("trigger_peaking_time: %s is not a valid value type.\n", tokens[7]);
+            return 1;
+        }
+    }
+
+    if(!strcmp(tokens[8], "-1")){
+        if(sscanf(tokens[8], "%lf", &energy_threshold) != 1){
+            printf("energy_threshold: %s is not a valid value type.\n", tokens[8]);
+            return 1;
+        }
+    }
+
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
@@ -954,7 +1022,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     unsigned long run_active = 10;
     double offset = 128.0;
-    double sampling_interval = 500.0; 
     double info[2] = {0.0, sampling_interval}; 
     unsigned long adc_len = 0;
 
