@@ -910,6 +910,14 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 */
 int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s"}
 
+    /*USER Inputs
+        - [save_file_path] output path
+        - [trigger_enable] 0 or 1
+        - []
+    */
+
+
+
     if(validate_runstate(runstate)!=0){return 1;} 
     
     // Validate user specified file path
@@ -923,7 +931,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
     double trace_trigger_position = 30.0;
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
-    double trigger_gap_time = 0.0;          
+    double trigger_gap_time = 1.0;          
     double trigger_peaking_time = 0.100;
     double trigger_threshold = 1.0;
     double energy_threshold = 100.0;        // eV's maybe
