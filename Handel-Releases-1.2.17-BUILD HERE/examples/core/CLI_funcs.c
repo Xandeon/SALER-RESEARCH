@@ -939,17 +939,21 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     unsigned long run_active = 10;
     double offset = 128.0;
-    double sampling_interval = 500.0; // 150 microseconds is the approximate trace duration (possibly) THIS MIGHT BE THE SAMPLING INTERVAL
+    double sampling_interval = 500.0; 
     double info[2] = {0.0, sampling_interval}; 
 
     printf("Adjusting Offset to %.2f\n", offset);
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
+    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", (void*)NULL)) == NULL){return 1;}
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){return 1;}
-
+    
     while(run_active != 0){
         if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
     }
 
     printf("Starting Trace Run ... ");
+    info[0] = 0.0;
+    info[1] = sampling_interval; // info is overwritten in xiaDoSpecialRun 
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
     printf("Success\n");
 
