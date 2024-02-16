@@ -1047,11 +1047,12 @@ cleanup:
     *it has been configured to accept an arbitrary number of channels for the 128 channel chips
 */
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
-    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned short), numChannels, file);}
+    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned long), numChannels, file);}
 }
 
 
 /*  open file in append mode
+
 
     FILE *file = fopen(filename, "ab");
     if (file == NULL){
