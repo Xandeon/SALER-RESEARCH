@@ -1015,6 +1015,17 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // Close the file
     fclose(file);
 
+
+    // Write binary file
+    FILE* binfile = fopen("temp_trace.bin", "ab");
+    if (file == NULL) {
+        perror("Error opening file");
+        goto cleanup; // Return an error code
+    }
+    write_trace_to_binary(traces, numChannels, binfile);
+    fclose(binfile);
+
+
     no_error = 1;
 
 
@@ -1027,5 +1038,27 @@ cleanup:
     return no_error ? 0 : 1;
 }
 
+/*Appends 32* traces to a binary file in columns. The columns are each 512 bits wide. Each trace is 4096 rows
+    -provided file needs to be opened in "ab" mode
+    -The output file grows by ~262.144 kB per call
+    -It is probably reasonable to put about 530.6 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
+
+    *it has been configured to accept an arbitrary number of channels for the 128 channel chips
+*/
+void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
+    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned short), numChannels, file);}
+}
 
 
+/*  open file in append mode
+
+    FILE *file = fopen(filename, "ab");
+    if (file == NULL){
+        perror("Error opening file\n");
+        return 1;
+    }
+
+
+    fclose(file);
+    
+*/

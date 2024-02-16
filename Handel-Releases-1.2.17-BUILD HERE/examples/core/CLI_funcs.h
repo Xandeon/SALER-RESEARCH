@@ -74,6 +74,9 @@ int trace_all(char** tokens, struct ProgramState* runstate);
 int run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
                                 const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose);
 
+//utilities
+void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file);
+
 #endif // CLI_FUNCS_H
 
 
