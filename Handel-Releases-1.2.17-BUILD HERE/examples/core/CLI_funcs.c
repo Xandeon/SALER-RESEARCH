@@ -949,6 +949,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     
     while(run_active != 0){
         if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
+        printf("run_active: %li\n", run_active);
     }
     
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){return 1;}
