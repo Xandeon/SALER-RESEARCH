@@ -941,10 +941,11 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     double offset = 128.0;
     double sampling_interval = 500.0; 
     double info[2] = {0.0, sampling_interval}; 
+    unsigned long adc_len = 0;
 
     printf("Adjusting Offset to %.2f\n", offset);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
-    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", (void*)NULL)) == NULL){return 1;}
+    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len)) == NULL){return 1;} // this stops the run
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){return 1;}
     
     while(run_active != 0){
@@ -961,7 +962,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     int numChannels = 32;
     int no_error = 0;
-    unsigned long adc_len = 0;
     if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len)) == 1){return 1;} //get the trace length
     
     unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
