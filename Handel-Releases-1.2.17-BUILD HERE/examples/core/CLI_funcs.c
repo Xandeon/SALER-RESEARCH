@@ -1039,7 +1039,7 @@ cleanup:
     return no_error ? 0 : 1;
 }
 
-/*Appends 32* traces to a binary file in columns. The columns are each 512 bits wide. Each trace is 4096 rows
+/*Appends 32* traces to a binary file back to back. Each trace is 8192 bytes. Each new trace cycle starts at 8192 * numChannels bytes
     -provided file needs to be opened in "ab" mode
     -The output file grows by 262144 bytes or 256 kB per call
     -It is probably reasonable to put about 524.288 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
@@ -1047,7 +1047,7 @@ cleanup:
     *it has been configured to accept an arbitrary number of channels for the 128 channel chips
 */
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
-    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[k][0], sizeof(uint16_t), numChannels, file);}
+    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(uint16_t), numChannels, file);}
 }
 
 
