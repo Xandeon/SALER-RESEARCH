@@ -27,6 +27,7 @@
 #include <string.h>
 #include <Windows.h>
 #include <time.h>
+#include <stdint.h>
 
 // XIA Libraries
 #include "handel.h"
@@ -1040,13 +1041,13 @@ cleanup:
 
 /*Appends 32* traces to a binary file in columns. The columns are each 512 bits wide. Each trace is 4096 rows
     -provided file needs to be opened in "ab" mode
-    -The output file grows by ~262.144 kB per call
-    -It is probably reasonable to put about 530.6 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
+    -The output file grows by 262144 bytes or 256 kB per call
+    -It is probably reasonable to put about 524.288 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
 
     *it has been configured to accept an arbitrary number of channels for the 128 channel chips
 */
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
-    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned short), numChannels, file);}
+    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[k][0], sizeof(uint16_t), numChannels, file);}
 }
 
 
