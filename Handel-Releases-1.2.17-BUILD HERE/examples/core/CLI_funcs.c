@@ -917,14 +917,14 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     if(validate_outpath(outpath)!=0){return 1;}
     
     //set aquisition values --------------------------------------------------------------------------------------------
-
+    // TODO give all of these user controls
     int TRACELEN = 4096;                    // default
     double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
     double trace_trigger_position = 30.0;
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
     double trigger_gap_time = 0.0;          
     double trigger_peaking_time = 0.100;
-    double trigger_threshold = 0.0;
+    double trigger_threshold = 10000.0;
     double energy_threshold = 100.0;        // eV's maybe
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
