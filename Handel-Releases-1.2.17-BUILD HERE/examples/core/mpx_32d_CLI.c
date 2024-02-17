@@ -27,6 +27,7 @@ int main(){
     char* format_biasscan[2] = {"%d", "%s"};
     char* format_perfscan[1] = {"%s"};
     char* format_traceall[8] = {"%s", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf"};
+    char* format_tracecont[5] = {"%s", "%s", "%lf", "%lf", "%d"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -74,13 +75,24 @@ int main(){
                 "\t\t- [save_file_path] : WILL OVERWRITE EXISTING FILE, or create new file\n"            
                 "\t\t  For the following inputs use '-1' to use default for each value:\n" 
                 "\t\t- [sampling_interval]           sampling interval in nanoseconds: Default: 500 ns\n" 
-                "\t\t- [trace_trigger_enable]        0 or 1                            Default: 1\n      (RECOMMENDED)"    
+                "\t\t- [trace_trigger_enable]        0 or 1                            Default: 1        (RECOMMENDED)\n"    
                 "\t\t- [trace_trigger_position]      0-255 ADC units.                  Default: 50\n" 
                 "\t\t- [trigger_gap_time]            microseconds                      Default: 0.0      (RECOMMENDED)\n" 
                 "\t\t- [trigger_peaking_time]        microseconds                      Default: 0.100 us (RECOMMENDED)\n" 
                 "\t\t- [trigger_threshold]           eV's, 0 disables filter           Default: 0.0      (RECOMMENDED)\n" 
                 "\t\t- [energy_threshold]            eV's                              Default: 100      (RECOMMENDED)\n", 
                 trace_all, 8, format_traceall},
+        {"tracecont", "continuously runs a trace on all channels",
+                "'tracecont' will run all 32 channels simultaneously for a specified number of trace captures\n"
+                "\tUSAGE: tracecont [conf_file_path.txt] [bin_file_path.bin] [sampling_interval] [trace_trigger_position] [num_traces]\n"
+                "\tUSER Inputs:\n"
+                "\t\t- [conf_file_path.txt]    output path for configuration/scaling information\n"
+                "\t\t- [bin_file_path.bin]    output path for continuous trace output stream\n"
+                "\t\tFor the following use -d to default.\n"
+                "\t\t- [sampling_interval]           sampling interval in nanoseconds    Default: 500 ns\n"
+                "\t\t- [trace_trigger_position]      0-255 ADC units.                    Default: 50\n"
+                "\t\t- [num_traces]                  Number of traces to stop after      Default: 1}\n",
+                continuous_trace_all, 5, format_tracecont},
         {"pulser", "enables or disables the pulser",
                 "'pulser' will enable or disable the pulser output. This is used for testing without STJ's\n"
                 "\tUsage: pulser [on/off]\n",

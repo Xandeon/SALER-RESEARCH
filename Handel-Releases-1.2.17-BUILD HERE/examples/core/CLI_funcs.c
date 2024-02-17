@@ -21,7 +21,9 @@
     - 
     -refactor all functions to have an internal version and a CLI wrapper version
     -improve modularity for CLI
-    - 
+        -functionalize the input validation for trace functions
+    -todo put all the functionality of get_trace, trace_all, and trace_cont under the same scope. 
+        -of course this will improve the modularity but also the file size, and DRY violations
 */
 
 
@@ -925,9 +927,9 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
         - [energy_threshold]            eV's                              Default: 100
         
 */
-int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf"};
+int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf"};
 
-    if(validate_runstate(runstate)!=0){return 1;} 
+    if(validate_runstate(runState)!=0){return 1;} 
     
     char outpath[CLI_MAX_FILEPATH_LENGTH];
     strcpy(outpath, tokens[1]);
@@ -1077,7 +1079,8 @@ cleanup:
     return no_error ? 0 : 1;
 }
 
-/*Appends 32* traces to a binary file back to back. Each trace is 8192 bytes. Each new trace cycle starts at 8192 * numChannels bytes
+/*Appends 32* traces to a binary file in columns. Each column is 16 bits wide and 4096 rows deep. Subsequent trace captures are appended directly after the
+    4096th row. Scaling information is written in human readable file.
     -provided file needs to be opened in "ab" mode
     -The output file grows by 262144 bytes or 256 kB per call
     -It is probably reasonable to put about 524.288 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
@@ -1085,26 +1088,202 @@ cleanup:
     *it has been configured to accept an arbitrary number of channels for the 128 channel chips
 */
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
-    //for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned short), numChannels, file);}
-
+   
     for (size_t k = 0; k < 4096; k++) {
         for(size_t j = 0; j < numChannels; j++){
             fwrite(&traces[j][k], sizeof(unsigned short), 1, file);
         }    
     }
 
-
 }
 
-/*  open file in append mode
 
-    // Write binary file
+/* This will take traces on all 32 channels and continuously append them to a binary output file
+
+    USAGE: tracecont [conf_file_path.txt] [bin_file_path.bin] [sampling_interval] [trace_trigger_position] [num_traces]
+    USER Inputs:
+        - [conf_file_path.txt]    output path for configuration/scaling information
+        - [bin_file_path.bin]    output path for continuous trace output stream
+        
+        For the following use -d to default.
+        - [sampling_interval]           sampling interval in nanoseconds    Default: 500 ns
+        - [trace_trigger_position]      0-255 ADC units.                    Default: 50
+        - [num_traces]                  Number of traces to stop after      Default: 1
+
+*/
+int continuous_trace_all(char** tokens, struct ProgramState* runState){ // format = {"%s", "%s", "%lf", "%lf", "d"}
+
+    if(validate_runstate(runState)!=0){return 1;} 
+    
+    // Validate all user inputs ----------------------------------------------------------------------------------------------
+    char outpath_info[CLI_MAX_FILEPATH_LENGTH];
+    strcpy(outpath_info, tokens[1]);
+    if(validate_outpath(outpath_info)!=0){return 1;}
+
+    char outpath_bin[CLI_MAX_FILEPATH_LENGTH];
+    strcpy(outpath_bin, tokens[2]);
+    if(validate_outpath(outpath_bin)!=0){return 1;}
+
+    //todo somehow functionalize this input validation this is redundant, THIS WHOLE THING IS TOO CUSTOM
+    char* aquisition_names[2] = {"sampling_interval", "trace_trigger_position"}; 
+    double aquisition_values[2] = {500.0, 50.0};   //init to default values
+    double aquisition_min[2] = {50.0, 0};
+    double aquisition_max[2] = {1000000.0, 255.0};
+
+    int token_offset = 2;
+    double temp_value = 0;
+    for(int l = 0; l < 7; l++){
+        if(strcmp(tokens[l+token_offset], "-1") != 0){
+            if(sscanf(tokens[l+token_offset], "%lf", &temp_value) != 1){
+                printf("%s is not a valid value type for %s. Please enter a correct value type.\n"); return 1;
+            }
+            if(temp_value < aquisition_min[l] || temp_value > aquisition_max[l]){
+                printf("%.2f is not in range [%.2f, %.2f] for %s\n", temp_value, aquisition_min[l], aquisition_max[l], aquisition_names[l]); 
+                return 1;
+            }
+            aquisition_values[l] = temp_value;
+        
+        }
+            
+        printf("Setting aquisition value '%s' to %.2f \n", aquisition_names[l], aquisition_values[l]);
+
+        //todo this is too custom for a funcitonalized version
+        if(l > 0){ // this is because the sampling interval is pass into xiaDoSpecialRun()
+            if(CHECK_ERROR(xiaSetAcquisitionValues(-1, aquisition_names[l], &aquisition_values[l]))==1){return 1;}
+        }
+
+    }
+
+    int num_traces = 1; //init to default 1
+    if(sscanf(tokens[5], "%d", &num_traces) != 1){
+        printf("channel#: %s is not an integer. Please enter a valid integer value \n", tokens[5]);
+        return 1;
+    }
+    
+    // Finish setting up  by doing offset adjustment----------------------
+    unsigned long run_active = 10;
+    double offset = 128.0;
+
+    printf("Adjusting Offset to %.2f\n", offset);
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset))==1){printf("crash here\n");return 1;}
+    
+    while(run_active != 0){
+        if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
+    }
+
+    // write the config file ---------------------------------------------------------------------
+
+    FILE *file = fopen(outpath_info, "w");
+    
+    // Check if the file was successfully opened
+    if (file == NULL) {
+        perror("Error opening file");
+        goto cleanup; // Return an error code
+    }
+
+    // Get the current time
+    fprintf(file, "config for continuous trace run.");
+    time_t t = time(NULL);
+    struct tm *current_time = localtime(&t);
+    fprintf(file, "datetime               %s", asctime(current_time));
+    fprintf(file, "trace_type             adc_trace\n");
+    fprintf(file, "samples                %d\n", 4096);
+    fprintf(file, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
+    fprintf(file, "ADC_offset             %.2f\n", offset);
+    fprintf(file, "trigger_position       %.2f\n\n", aquisition_values[1]);
+
+    // Close the file
+    fclose(file);
+
+
+    //start the run ------------------------------------------------------ 
+    //for now this will only save one trace in memory at a time
+
+    double info[2] = {0.0, aquisition_values[0]}; // need to reset each loop
+
+    int numChannels = 32;
+    int no_error = 0;
+    int traces_complete = 0;
+    unsigned long adc_len = 4096;
+    int i = 0; // defined outside for cleanup protocol
+
+    //allocate trace memory
+    unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
+    if(traces==NULL){printf("Failed to allocate memory for traces\n"); goto cleanup;};     
+    for(i = 0; i < numChannels; i++){
+        traces[i] = (unsigned long *)malloc(adc_len * sizeof(unsigned long));
+        if(traces[i]==NULL){
+            printf("Failed to allocate memory for traces\n"); 
+            goto cleanup;
+        }
+    }
+
     FILE* binfile = fopen("temp_trace.bin", "ab");
     if (file == NULL) {
         perror("Error opening file");
         goto cleanup; // Return an error code
     }
-    write_trace_to_binary(traces, numChannels, binfile);
+
+    //start the continuous run
+    printf("Starting the continuous run to capture %d traces\n", num_traces);
+    int safety_max = 2048;
+    while(traces_complete < num_traces && traces_complete < safety_max){
+        info[0] = 0.0;
+        info[1] = aquisition_values[0]; 
+        if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){goto cleanup;} //do the run;
+
+        if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len))==1){goto cleanup;} //get the trace length
+
+        //put traces in memory
+        for(int f = 0; f < numChannels; f++){
+            if(CHECK_ERROR(xiaGetSpecialRunData(f, "adc_trace", (void *) traces[f]))==1){goto cleanup;}
+        }
+
+        //write traces to binary output file
+        write_trace_to_binary(traces, numChannels, binfile);
+
+        traces_complete++;
+    }
+
     fclose(binfile);
-    
+
+    no_error = 1;
+
+cleanup:  
+    for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
+        free(traces[j]);
+    }
+    free(traces);
+ 
+    return no_error ? 0 : 1;
+}
+
+
+/* place holder function that sets up defaults. needs to be built out a little more
 */
+int set_trigger_defaults(void){
+
+    double trigger_gap_time = 0.0;
+    double trigger_peaking_time = 0.1;
+    double trigger_threshold = 0.0;
+    double energy_threshold = 100.0;
+    double trace_trigger_type = 1.0;
+
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
+
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACETYPE", 0))==1){return 1;}       // trace type like 'adc_trace' or 'scaled_energy'
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACEWAIT", 4))==1){return 1;}       // not a clue what this does but it works
+    if(CHECK_ERROR(xiaSetParameter(0, "TRIGENA", 1))==1){return 1;}         // Trigger enable, seems like it should be tied to trace_trigger_enable
+    if(CHECK_ERROR(xiaSetParameter(0, "TRIGGERS", 0))==1){return 1;} 
+
+    return 0;
+}
+
+

@@ -67,7 +67,8 @@ int set_pulser(char** tokens, struct ProgramState* runState);
 int set_relay(char** tokens, struct ProgramState* runState);
 int get_bias_scan(char** tokens, struct ProgramState* runState);
 int performance_scan(char** tokens, struct ProgramState* runState);
-int trace_all(char** tokens, struct ProgramState* runstate);
+int trace_all(char** tokens, struct ProgramState* runState);
+int continuous_trace_all(char** tokens, struct ProgramState* runState);
 
 
 //internal XIA module-like elements
@@ -76,6 +77,8 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 
 //utilities
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file);
+int set_trigger_defaults(void);
+
 
 #endif // CLI_FUNCS_H
 
