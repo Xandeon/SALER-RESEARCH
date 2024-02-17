@@ -88,10 +88,10 @@ int main(){
                 "\tUSER Inputs:\n"
                 "\t\t- [conf_file_path.txt]    output path for configuration/scaling information\n"
                 "\t\t- [bin_file_path.bin]    output path for continuous trace output stream\n"
-                "\t\tFor the following use -d to default.\n"
+                "\t\tFor the following use -1 to default.\n"
                 "\t\t- [sampling_interval]           sampling interval in nanoseconds    Default: 500 ns\n"
                 "\t\t- [trace_trigger_position]      0-255 ADC units.                    Default: 50\n"
-                "\t\t- [num_traces]                  Number of traces to stop after      Default: 1}\n",
+                "\t\t- [num_traces]                  Number of traces to stop after      Default: 1\n",
                 continuous_trace_all, 5, format_tracecont},
         {"pulser", "enables or disables the pulser",
                 "'pulser' will enable or disable the pulser output. This is used for testing without STJ's\n"

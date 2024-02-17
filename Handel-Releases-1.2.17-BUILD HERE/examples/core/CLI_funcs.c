@@ -917,7 +917,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
                     ...[trigger_gap_time] [trigger_peaking_time] [trigger_threshold] [energy_threshold]
     USER Inputs:
         - [save_file_path]              output path
-        For the following use -d to default.
+        For the following use -1 to default.
         - [sampling_interval]           sampling interval in nanoseconds: Default: 500 ns
         - [trace_trigger_enable]        0 or 1                            Default: 1
         - [trace_trigger_position]      0-255 ADC units.                  Default: 50
@@ -1132,7 +1132,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
 
     int token_offset = 2;
     double temp_value = 0;
-    for(int l = 0; l < 7; l++){
+    for(int l = 0; l < 2; l++){
         if(strcmp(tokens[l+token_offset], "-1") != 0){
             if(sscanf(tokens[l+token_offset], "%lf", &temp_value) != 1){
                 printf("%s is not a valid value type for %s. Please enter a correct value type.\n"); return 1;
