@@ -72,14 +72,14 @@ int main(){
                 "\t       ...[trigger_gap_time] [trigger_peaking_time] [trigger_threshold] [energy_threshold]\n"
                 "\tUSER Inputs:\n"
                 "\t\t- [save_file_path] : WILL OVERWRITE EXISTING FILE, or create new file\n"            
-                "\t\t  For the following use '-1' to use default value:\n" 
+                "\t\t  For the following inputs use '-d' to use default for each value:\n" 
                 "\t\t- [sampling_interval]           sampling interval in nanoseconds: Default: 500 ns\n" 
-                "\t\t- [trace_trigger_enable]        0 or 1                            Default: 1\n" 
+                "\t\t- [trace_trigger_enable]        0 or 1                            Default: 1\n      (RECOMMENDED)"    
                 "\t\t- [trace_trigger_position]      0-255 ADC units.                  Default: 50\n" 
-                "\t\t- [trigger_gap_time]            microseconds                      Default: 0.0\n" 
-                "\t\t- [trigger_peaking_time]        microseconds                      Default: 0.100 us\n" 
-                "\t\t- [trigger_threshold]           eV's, 0 disables filter           Default: 0.0\n" 
-                "\t\t- [energy_threshold]            eV's                              Default: 100\n", 
+                "\t\t- [trigger_gap_time]            microseconds                      Default: 0.0      (RECOMMENDED)\n" 
+                "\t\t- [trigger_peaking_time]        microseconds                      Default: 0.100 us (RECOMMENDED)\n" 
+                "\t\t- [trigger_threshold]           eV's, 0 disables filter           Default: 0.0      (RECOMMENDED)\n" 
+                "\t\t- [energy_threshold]            eV's                              Default: 100      (RECOMMENDED)\n", 
                 trace_all, 8, format_traceall},
         {"pulser", "enables or disables the pulser",
                 "'pulser' will enable or disable the pulser output. This is used for testing without STJ's\n"

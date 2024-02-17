@@ -914,7 +914,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
                     ...[trigger_gap_time] [trigger_peaking_time] [trigger_threshold] [energy_threshold]
     USER Inputs:
         - [save_file_path]              output path
-        For the following use -1 to default.
+        For the following use -d to default.
         - [sampling_interval]           sampling interval in nanoseconds: Default: 500 ns
         - [trace_trigger_enable]        0 or 1                            Default: 1
         - [trace_trigger_position]      0-255 ADC units.                  Default: 50
@@ -1033,12 +1033,12 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // Get the current time
     time_t t = time(NULL);
     struct tm *current_time = localtime(&t);
-    fprintf(file, "%s", asctime(current_time));
-    fprintf(file, "trace type\t adc_trace\n");
-    fprintf(file, "TRACELEN\t %d\n", TRACELEN);
-    fprintf(file, "time    \t %.2f\n", aquisition_values[0]);
-    fprintf(file, "adc_offset\t %.2f\n", offset);
-    fprintf(file, "trace_trigger_position\t %.2f\n\n", aquisition_values[2]);
+    fprintf(file, "datetime             %s", asctime(current_time));
+    fprintf(file, "trace type           adc_trace\n");
+    fprintf(file, "samples              %d\n", TRACELEN);
+    fprintf(file, "sampling interval    %.2f\n", aquisition_values[0]);
+    fprintf(file, "ADC offset           %.2f\n", offset);
+    fprintf(file, "trigger position     %.2f\n\n", aquisition_values[2]);
 
     // Write array of traces to output
     for (size_t j = 0; j < numChannels; j++) {
