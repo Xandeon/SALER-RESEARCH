@@ -959,10 +959,10 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
         
         }
             
-        printf("Setting Aquisition Value %s to %.2f", aquisition_names[l], aquisition_values[l]);
+        printf("Setting Aquisition Value %s to %.2f \n", aquisition_names[l], aquisition_values[l]);
 
         if(l > 0){ // this is because the sampling interval is pass into xiaDoSpecialRun()
-            if(CHECK_ERROR(xiaSetAcquisitionValues(-1, aquisition_names[l], &aquisition_values))==1){return 1;}
+            if(CHECK_ERROR(xiaSetAcquisitionValues(-1, aquisition_names[l], &aquisition_values[l]))==1){return 1;}
         }
 
     }
