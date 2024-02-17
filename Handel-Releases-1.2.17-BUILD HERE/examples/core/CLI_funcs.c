@@ -1130,7 +1130,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     double aquisition_min[2] = {50.0, 0};
     double aquisition_max[2] = {1000000.0, 255.0};
 
-    int token_offset = 2;
+    int token_offset = 3;
     double temp_value = 0;
     for(int l = 0; l < 2; l++){
         if(strcmp(tokens[l+token_offset], "-1") != 0){
@@ -1262,6 +1262,8 @@ cleanup:
 /* place holder function that sets up defaults. needs to be built out a little more
 */
 int set_trigger_defaults(void){
+
+    printf("Initializing Trigger Defaults\n");
 
     double trigger_gap_time = 0.0;
     double trigger_peaking_time = 0.1;
