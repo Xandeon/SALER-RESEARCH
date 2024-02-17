@@ -1033,12 +1033,12 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // Get the current time
     time_t t = time(NULL);
     struct tm *current_time = localtime(&t);
-    fprintf(file, "datetime             %s", asctime(current_time));
-    fprintf(file, "trace type           adc_trace\n");
-    fprintf(file, "samples              %d\n", TRACELEN);
-    fprintf(file, "sampling interval    %.2f\n", aquisition_values[0]);
-    fprintf(file, "ADC offset           %.2f\n", offset);
-    fprintf(file, "trigger position     %.2f\n\n", aquisition_values[2]);
+    fprintf(file, "datetime              %s", asctime(current_time));
+    fprintf(file, "trace_type            adc_trace\n");
+    fprintf(file, "samples               %d\n", TRACELEN);
+    fprintf(file, "sampling_nterval_ns   %.2f\n", aquisition_values[0]);
+    fprintf(file, "ADC_offset            %.2f\n", offset);
+    fprintf(file, "trigger_position      %.2f\n\n", aquisition_values[2]);
 
     // Write array of traces to output
     for (size_t j = 0; j < numChannels; j++) {

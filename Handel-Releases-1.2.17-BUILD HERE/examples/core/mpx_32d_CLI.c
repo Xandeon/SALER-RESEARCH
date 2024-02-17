@@ -72,7 +72,7 @@ int main(){
                 "\t       ...[trigger_gap_time] [trigger_peaking_time] [trigger_threshold] [energy_threshold]\n"
                 "\tUSER Inputs:\n"
                 "\t\t- [save_file_path] : WILL OVERWRITE EXISTING FILE, or create new file\n"            
-                "\t\t  For the following inputs use '-d' to use default for each value:\n" 
+                "\t\t  For the following inputs use '-1' to use default for each value:\n" 
                 "\t\t- [sampling_interval]           sampling interval in nanoseconds: Default: 500 ns\n" 
                 "\t\t- [trace_trigger_enable]        0 or 1                            Default: 1\n      (RECOMMENDED)"    
                 "\t\t- [trace_trigger_position]      0-255 ADC units.                  Default: 50\n" 
