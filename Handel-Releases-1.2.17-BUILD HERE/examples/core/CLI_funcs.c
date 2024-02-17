@@ -947,7 +947,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     int token_offset = 2;
     double temp_value = 0;
     for(int l = 0; l < 7; l++){
-         if(!strcmp(tokens[l+token_offset], "-1")){
+        if(strcmp(tokens[l+token_offset], "-1") != 0){
             if(sscanf(tokens[l+token_offset], "%lf", &temp_value) != 1){
                 printf("%s is not a valid value type for %s. Please enter a correct value type.\n"); return 1;
             }
@@ -955,13 +955,15 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
                 printf("%.2f is not in range [%.2f, %.2f]\n", temp_value, aquisition_min[l], aquisition_max[l]); return 1;
             }
             aquisition_values[l] = temp_value;
+        
+        }
             
-            printf("Setting Aquisition Value %s to %.2f", aquisition_names[l], aquisition_values[l]);
+        printf("Setting Aquisition Value %s to %.2f", aquisition_names[l], aquisition_values[l]);
 
-            if(l > 0){ // this is because the sampling interval is pass into xiaDoSpecialRun()
-                if(CHECK_ERROR(xiaSetAcquisitionValues(-1, aquisition_names[l], &aquisition_values))==1){return 1;}
-            }
-         }
+        if(l > 0){ // this is because the sampling interval is pass into xiaDoSpecialRun()
+            if(CHECK_ERROR(xiaSetAcquisitionValues(-1, aquisition_names[l], &aquisition_values))==1){return 1;}
+        }
+
     }
 
     double info[2] = {0.0, aquisition_values[0]}; 
