@@ -11,10 +11,11 @@
     - refactor error checking --- CHECK_ERROR = 1 if error
     - add quickstart function in new branch
     - make all functions work for any amount of detected channel
+        -halfway done:  traceall
     NOT GOING TO HAPPEN - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
     DONE - Fix issue with ending bias scans too early 
     - shorten all default help strings to 80 chars to fit default cmd
-    - add traceall function, make sure to sync all traces
+    DONE - add traceall function, make sure to sync all traces
     - rewrite ADC trace function
         - adjust the offset in the new version
     - 
