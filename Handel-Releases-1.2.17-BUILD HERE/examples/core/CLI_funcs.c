@@ -952,7 +952,8 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
                 printf("%s is not a valid value type for %s. Please enter a correct value type.\n"); return 1;
             }
             if(temp_value < aquisition_min[l] || temp_value > aquisition_max[l]){
-                printf("%.2f is not in range [%.2f, %.2f]\n", temp_value, aquisition_min[l], aquisition_max[l]); return 1;
+                printf("%.2f is not in range [%.2f, %.2f] for %s\n", temp_value, aquisition_min[l], aquisition_max[l], aquisition_names[l]); 
+                return 1;
             }
             aquisition_values[l] = temp_value;
         
