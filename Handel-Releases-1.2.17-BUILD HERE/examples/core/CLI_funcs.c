@@ -968,7 +968,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     }
 
-    //TODO understand these. I am just copying prospect sto see if i can get triggering working
+    //TODO understand these. These make triggering work
     if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
@@ -1055,6 +1055,16 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // Close the file
     fclose(file);
 
+
+    FILE* binfile = fopen("temp_trace.bin", "ab");
+    if (file == NULL) {
+        perror("Error opening file");
+        goto cleanup; // Return an error code
+    }
+    write_trace_to_binary(traces, numChannels, binfile);
+    fclose(binfile);
+
+
     no_error = 1;
 
 
@@ -1075,7 +1085,15 @@ cleanup:
     *it has been configured to accept an arbitrary number of channels for the 128 channel chips
 */
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
-    for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned short), numChannels, file);}
+    //for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned short), numChannels, file);}
+
+    for (size_t k = 0; k < 4096; k++) {
+        for(size_t j = 0; j < numChannels; j++){
+            fwrite(&traces[j][k], sizeof(unsigned short), 1, file);
+        }    
+    }
+
+
 }
 
 /*  open file in append mode
