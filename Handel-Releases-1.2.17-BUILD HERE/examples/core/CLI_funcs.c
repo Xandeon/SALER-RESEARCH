@@ -1182,19 +1182,20 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     }
 
     // Get the current time
-    fprintf(file, "config for continuous trace run.");
+    fprintf(file, "binary_file %s\n", outpath_bin);
     time_t t = time(NULL);
     struct tm *current_time = localtime(&t);
     fprintf(file, "datetime               %s", asctime(current_time));
+    fprintf(file, "binary_file_name       %s\n", outpath_bin);
     fprintf(file, "trace_type             adc_trace\n");
-    fprintf(file, "samples                %d\n", 4096);
+    fprintf(file, "samples_per_trace      %d\n", 4096);
+    fprintf(file, "num_traces             %.d\n", num_traces);
     fprintf(file, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
     fprintf(file, "ADC_offset             %.2f\n", offset);
-    fprintf(file, "trigger_position       %.2f\n\n", aquisition_values[1]);
+    fprintf(file, "trigger_position       %.2f\n", aquisition_values[1]);
 
     // Close the file
     fclose(file);
-
 
     //start the run ------------------------------------------------------ 
     //for now this will only save one trace in memory at a time
@@ -1218,7 +1219,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
         }
     }
 
-    FILE* binfile = fopen("temp_trace.bin", "ab");
+    FILE* binfile = fopen(outpath_bin, "ab");
     if (file == NULL) {
         perror("Error opening file");
         goto cleanup; // Return an error code
