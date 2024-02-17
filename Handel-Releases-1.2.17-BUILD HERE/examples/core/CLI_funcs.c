@@ -940,7 +940,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     char* aquisition_names[7] = {"sampling_interval", "trace_trigger_enable", "trace_trigger_position",
                                  "trigger_gap_time", "trigger_peaking_time", "trigger_threshold", "energy_threshold"}; 
-    double aquisition_values[7] = {500.0, 1.0, 50.0, 0.0, 0.100, 1.0, 100.0};   //init to default values
+    double aquisition_values[7] = {400.0, 1.0, 50.0, 0.0, 0.100, 1.0, 100.0};   //init to default values
     double aquisition_min[7] = {50.0, 0, 0, 0.0, 0.0, 0.0, 0.0};
     double aquisition_max[7] = {1000000.0, 1, 255.0, 100.0, 100.0, 100000.0, 100000.0};
 
@@ -959,7 +959,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
         
         }
             
-        printf("Setting Aquisition Value %s to %.2f \n", aquisition_names[l], aquisition_values[l]);
+        printf("Setting aquisition value '%s' to %.2f \n", aquisition_names[l], aquisition_values[l]);
 
         if(l > 0){ // this is because the sampling interval is pass into xiaDoSpecialRun()
             if(CHECK_ERROR(xiaSetAcquisitionValues(-1, aquisition_names[l], &aquisition_values[l]))==1){return 1;}
@@ -1045,16 +1045,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     // Close the file
     fclose(file);
 
-
-    // Write binary file
-    FILE* binfile = fopen("temp_trace.bin", "ab");
-    if (file == NULL) {
-        perror("Error opening file");
-        goto cleanup; // Return an error code
-    }
-    write_trace_to_binary(traces, numChannels, binfile);
-    fclose(binfile);
-
     no_error = 1;
 
 
@@ -1078,17 +1068,15 @@ void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
     for (size_t k = 0; k < 4096; k++) {fwrite(&traces[0][k], sizeof(unsigned short), numChannels, file);}
 }
 
-
 /*  open file in append mode
 
-
-    FILE *file = fopen(filename, "ab");
-    if (file == NULL){
-        perror("Error opening file\n");
-        return 1;
+    // Write binary file
+    FILE* binfile = fopen("temp_trace.bin", "ab");
+    if (file == NULL) {
+        perror("Error opening file");
+        goto cleanup; // Return an error code
     }
-
-
-    fclose(file);
+    write_trace_to_binary(traces, numChannels, binfile);
+    fclose(binfile);
     
 */
