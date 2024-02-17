@@ -935,7 +935,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     //set aquisition values --------------------------------------------------------------------------------------------
     // Defaults
     int TRACELEN = 4096;                    // default
-    double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
+    double trace_trigger_type = 1.0;        // 0 - fast peak / threshold trigger
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
 
     char* aquisition_names[7] = {"sampling_interval", "trace_trigger_enable", "trace_trigger_position",
