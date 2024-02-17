@@ -926,104 +926,50 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 */
 int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf"};
 
-    //Validate and cast all user inputs
-
     if(validate_runstate(runstate)!=0){return 1;} 
     
-    // Validate user specified file path
     char outpath[CLI_MAX_FILEPATH_LENGTH];
     strcpy(outpath, tokens[1]);
     if(validate_outpath(outpath)!=0){return 1;}
     
     //set aquisition values --------------------------------------------------------------------------------------------
-    // Initialiaze Defaults
+    // Defaults
     int TRACELEN = 4096;                    // default
     double trace_trigger_type = 0.0;        // 0 - fast peak / threshold trigger
-
-    // user controllable
-    double sampling_interval = 500.0;       //nanoseconds
-    double trace_trigger_enable = 1.0;      // 0 = disable, 1 = enable
-    double trace_trigger_position = 50.0;
-    double trigger_gap_time = 0.0;          
-    double trigger_peaking_time = 0.100;
-    double trigger_threshold = 1.0;
-    double energy_threshold = 100.0;        // eV's maybe
-
-    //Validate and cast all user inputs, TODO replace this garbage with a better implementation after minimum functionality works
-    //this is genuinly the biggest piece of shit i have written in a long time. I hate it so fucking much i just need it to work 
-    //please god spare me for this sin
-
-    // TODO put all this doubles in an array and just loop over it
-
-    // AquisiitionValues[8] init with defaults
-    // AquisiitionMins[8]
-    // AquistiionMaxes[8]
-
-    // so ez please god im sorry
-
-    if(!strcmp(tokens[2], "-1")){
-        if(sscanf(tokens[2], "%lf", &sampling_interval) != 1){
-            printf("sampling_interval: %s is not a valid value type. Please enter and value in nanoseconds", tokens[2]);
-            return 1;
-        }
-    }
-    
-    if(!strcmp(tokens[3], "-1")){
-        if(sscanf(tokens[3], "%lf", &trace_trigger_enable) != 1){
-            printf("trace_trigger_enable: %s is not a valid value type. Please enter and value 0 or 1\n", tokens[3]);
-            return 1;
-        }
-    }
-
-    if(!strcmp(tokens[4], "-1")){
-        if(sscanf(tokens[4], "%lf", &trace_trigger_position) != 1){
-            printf("trace_trigger_position: %s is not a valid value type. Please enter and value 0 or 255\n", tokens[4]);
-            return 1;
-        }
-    }
-
-    if(!strcmp(tokens[5], "-1")){
-        if(sscanf(tokens[5], "%lf", &trigger_gap_time) != 1){
-            printf("channel#: %s is not a valid value type. \n", tokens[5]);
-            return 1;
-        }
-    }
-
-    if(!strcmp(tokens[6], "-1")){
-        if(sscanf(tokens[6], "%lf", &trigger_peaking_time) != 1){
-            printf("trigger_peaking_time: %s is not a valid value type.\n", tokens[6]);
-            return 1;
-        }
-    }
-
-    if(!strcmp(tokens[7], "-1")){
-        if(sscanf(tokens[7], "%lf", &trigger_threshold) != 1){
-            printf("trigger_peaking_time: %s is not a valid value type.\n", tokens[7]);
-            return 1;
-        }
-    }
-
-    if(!strcmp(tokens[8], "-1")){
-        if(sscanf(tokens[8], "%lf", &energy_threshold) != 1){
-            printf("energy_threshold: %s is not a valid value type.\n", tokens[8]);
-            return 1;
-        }
-    }
-
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+
+    char* aquisition_names[7] = {"sampling_interval", "trace_trigger_enable", "trace_trigger_position",
+                                 "trigger_gap_time", "trigger_peaking_time", "trigger_threshold", "energy_threshold"}; 
+    double aquisition_values[7] = {500.0, 1.0, 50.0, 0.0, 0.100, 1.0, 100.0};   //init to default values
+    double aquisition_min[7] = {50.0, 0, 0, 0.0, 0.0, 0.0, 0.0};
+    double aquisition_max[7] = {1000000.0, 1, 255.0, 100.0, 100.0, 100000.0, 100000.0};
+
+    int token_offset = 2;
+    double temp_value = 0;
+    for(int l = 0; l < 7; l++){
+         if(!strcmp(tokens[l+token_offset], "-1")){
+            if(sscanf(tokens[l+token_offset], "%lf", &temp_value) != 1){
+                printf("%s is not a valid value type for %s. Please enter a correct value type.\n"); return 1;
+            }
+            if(temp_value < aquisition_min[l] || temp_value > aquisition_max[l]){
+                printf("%.2f is not in range [%.2f, %.2f]\n", temp_value, aquisition_min[l], aquisition_max[l]); return 1;
+            }
+            aquisition_values[l] = temp_value;
+            
+            printf("Setting Aquisition Value %s to %.2f", aquisition_names[l], aquisition_values[l]);
+
+            if(l > 0){ // this is because the sampling interval is pass into xiaDoSpecialRun()
+                if(CHECK_ERROR(xiaSetAcquisitionValues(-1, aquisition_names[l], &aquisition_values))==1){return 1;}
+            }
+         }
+    }
+
+    double info[2] = {0.0, aquisition_values[0]}; 
 
     //start the simulataneous run --------------------------------------------------------------------------------------
 
     unsigned long run_active = 10;
     double offset = 128.0;
-    double info[2] = {0.0, sampling_interval}; 
-    unsigned long adc_len = 0;
 
     printf("Adjusting Offset to %.2f\n", offset);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){printf("crash here\n");return 1;}
@@ -1040,13 +986,14 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
 
     int numChannels = 32;
     int no_error = 0;
+    unsigned long adc_len = 0;
     if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len)) == 1){return 1;} //get the trace length
     
     unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
 
     if(traces==NULL){printf("Failed to allocate memory for traces\n"); goto cleanup;};     
     
-    int i = 0;
+    int i = 0; // defined outside for cleanup protocol
 
     for(i = 0; i < numChannels; i++){
         traces[i] = (unsigned long *)malloc(adc_len * sizeof(unsigned long));
@@ -1069,7 +1016,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
         goto cleanup; // Return an error code
     }
 
-    // TODO write scaling information
+    // TODO write scaling information -- sampling interval
 
     // Get the current time
     time_t t = time(NULL);
@@ -1077,9 +1024,9 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     fprintf(file, "%s", asctime(current_time));
     fprintf(file, "trace type\t adc_trace\n");
     fprintf(file, "TRACELEN\t %d\n", TRACELEN);
-    fprintf(file, "time    \t %.2f\n", sampling_interval);
+    fprintf(file, "time    \t %.2f\n", aquisition_values[0]);
     fprintf(file, "adc_offset\t %.2f\n", offset);
-    fprintf(file, "trace_trigger_position\t %.2f\n\n", trace_trigger_position);
+    fprintf(file, "trace_trigger_position\t %.2f\n\n", aquisition_values[2]);
 
     // Write array of traces to output
     for (size_t j = 0; j < numChannels; j++) {
@@ -1105,7 +1052,6 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     write_trace_to_binary(traces, numChannels, binfile);
     fclose(binfile);
 
-
     no_error = 1;
 
 
@@ -1114,7 +1060,7 @@ cleanup:
         free(traces[j]);
     }
     free(traces);
-
+ 
     return no_error ? 0 : 1;
 }
 
