@@ -935,7 +935,7 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
     //set aquisition values --------------------------------------------------------------------------------------------
     // Defaults
     int TRACELEN = 4096;                    // default
-    double trace_trigger_type = 1.0;        // 0 - fast peak / threshold trigger
+    double trace_trigger_type = 1.0;        // 0.0 is DISABLED, 1 - fast peak / threshold trigger
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
 
     char* aquisition_names[7] = {"sampling_interval", "trace_trigger_enable", "trace_trigger_position",
@@ -966,6 +966,16 @@ int trace_all(char** tokens, struct ProgramState* runstate){    // format = {"%s
         }
 
     }
+
+    //TODO understand these. I am just copying prospect sto see if i can get triggering working
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACEPRETRIG", 50))==1){return 1;}   // this seems to be 'trace_trigger_position'
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACETYPE", 0))==1){return 1;}       // trace type like 'adc_trace' or 'scaled_energy'
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACEWAIT", 4))==1){return 1;}       // not a clue what this does
+    if(CHECK_ERROR(xiaSetParameter(0, "TRIGENA", 1))==1){return 1;}         // Trigger enable, seems like it should be tied to trace_trigger_enable
+    if(CHECK_ERROR(xiaSetParameter(0, "TRIGGERS", 0))==1){return 1;} 
 
     double info[2] = {0.0, aquisition_values[0]}; 
 
