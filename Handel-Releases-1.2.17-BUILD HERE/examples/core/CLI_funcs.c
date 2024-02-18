@@ -1225,26 +1225,74 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
         goto cleanup; // Return an error code
     }
 
+
+    LARGE_INTEGER start_time;
+    LARGE_INTEGER trace_time;
+    LARGE_INTEGER memory_time;
+    LARGE_INTEGER write_time;
+    LARGE_INTEGER frequency;
+
+    double elapsed;
+
+    double total_trace_time;
+    double total_memory_time;
+    double total_write_time;
+
     //start the continuous run
     printf("Starting the continuous run to capture %d traces\n", num_traces);
     int safety_max = 2048;
     while(traces_complete < num_traces && traces_complete < safety_max){
+
+        printf("Trace Capture: %d, ", traces_complete+1);
+
+        // do the trace --------------------------------------------------------------------------------
+        QueryPerformanceFrequency(&frequency);
+        QueryPerformanceCounter(&start_time);
+
         info[0] = 0.0;
         info[1] = aquisition_values[0]; 
         if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){goto cleanup;} //do the run;
 
-        if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len))==1){goto cleanup;} //get the trace length
+        QueryPerformanceCounter(&trace_time);
+        elapsed = (double) (trace_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
+        total_trace_time += elapsed; 
+        printf("capture time: %.6f, ", elapsed);
+        
+        //store the trace in memory ---------------------------------------------------------------------
+
+        QueryPerformanceCounter(&start_time);
 
         //put traces in memory
         for(int f = 0; f < numChannels; f++){
             if(CHECK_ERROR(xiaGetSpecialRunData(f, "adc_trace", (void *) traces[f]))==1){goto cleanup;}
         }
 
-        //write traces to binary output file
+        QueryPerformanceCounter(&memory_time);
+        elapsed = (double) (memory_time.QuadPart - start_time.QuadPart) / frequency.QuadPart; 
+        total_memory_time += elapsed;
+
+        printf("memory time: %.6f, ", elapsed);
+
+        //write traces to binary output file ------------------------------------------------------------
+
+        QueryPerformanceCounter(&start_time);
+
         write_trace_to_binary(traces, numChannels, binfile);
+
+        QueryPerformanceCounter(&write_time);
+        elapsed = (double) (write_time.QuadPart - start_time.QuadPart) / frequency.QuadPart; 
+        total_write_time += elapsed;
+
+        printf("disk time: %.6f\n", elapsed);
 
         traces_complete++;
     }
+
+    printf("Final Times: \n\n");
+    printf("\t- Average trace capture time:  %.6f s\n", total_trace_time / num_traces);
+    printf("\t- Average memory time:         %.6f s\n", total_memory_time / num_traces);
+    printf("\t- Average write  time:         %.6f s\n", total_write_time / num_traces);
+    printf("\t- Average total time:          %.6f s\n\n", (total_trace_time + total_memory_time + total_write_time)/num_traces);
 
     fclose(binfile);
 
