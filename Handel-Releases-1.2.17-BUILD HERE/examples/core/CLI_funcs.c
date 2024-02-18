@@ -1231,12 +1231,10 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     LARGE_INTEGER memory_time;
     LARGE_INTEGER write_time;
     LARGE_INTEGER frequency;
-
-    double elapsed;
-
-    double total_trace_time;
-    double total_memory_time;
-    double total_write_time;
+    double elapsed = 0;
+    double total_trace_time = 0;
+    double total_memory_time = 0;
+    double total_write_time = 0;
 
     QueryPerformanceFrequency(&frequency);
 
