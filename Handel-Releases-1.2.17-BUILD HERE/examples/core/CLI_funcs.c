@@ -1182,7 +1182,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     }
 
     // Get the current time
-    fprintf(file, "binary_file %s\n", outpath_bin);
+    fprintf(file, "binary_file            %s\n", outpath_bin);
     time_t t = time(NULL);
     struct tm *current_time = localtime(&t);
     fprintf(file, "datetime               %s", asctime(current_time));
@@ -1289,11 +1289,12 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
         traces_complete++;
     }
 
-    printf("Final Times: \n\n");
+    printf("\nFinal Times: \n\n");
     printf("\t- Average trace capture time:  %.6f s\n", total_trace_time / num_traces);
     printf("\t- Average memory time:         %.6f s\n", total_memory_time / num_traces);
-    printf("\t- Average write  time:         %.6f s\n", total_write_time / num_traces);
+    printf("\t- Average disk time:           %.6f s\n", total_write_time / num_traces);
     printf("\t- Average total time:          %.6f s\n\n", (total_trace_time + total_memory_time + total_write_time)/num_traces);
+    printf("\t Traces / Second: %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
 
     fclose(binfile);
 
