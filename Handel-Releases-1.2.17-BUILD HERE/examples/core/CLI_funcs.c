@@ -1291,8 +1291,8 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     printf("\t- Average trace capture time:  %.6f s\n", total_trace_time / num_traces);
     printf("\t- Average memory time:         %.6f s\n", total_memory_time / num_traces);
     printf("\t- Average disk time:           %.6f s\n", total_write_time / num_traces);
-    printf("\t- Average total time:          %.6f s\n\n", (total_trace_time + total_memory_time + total_write_time)/num_traces);
-    printf("\t Traces / Second: %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
+    printf("\t- Average total time:          %.6f s\n", (total_trace_time + total_memory_time + total_write_time)/num_traces);
+    printf("\t- Average Traces/s:            %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
 
     fclose(binfile);
 
