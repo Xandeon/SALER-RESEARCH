@@ -1122,7 +1122,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
 
     char outpath_bin[CLI_MAX_FILEPATH_LENGTH];
     strcpy(outpath_bin, tokens[2]);
-    if(validate_outpath(outpath_bin)!=0){return 1;}
+    if(validate_outpath(outpath_bin)!=0){return 1;} // todo fix issues using validate outpath twice
 
     //todo somehow functionalize this input validation this is redundant, THIS WHOLE THING IS TOO CUSTOM
     char* aquisition_names[2] = {"sampling_interval", "trace_trigger_position"}; 
