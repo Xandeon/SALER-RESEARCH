@@ -1238,6 +1238,8 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     double total_memory_time;
     double total_write_time;
 
+    QueryPerformanceFrequency(&frequency);
+
     //start the continuous run
     printf("Starting the continuous run to capture %d traces\n", num_traces);
     int safety_max = 2048;
@@ -1246,7 +1248,6 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
         printf("Trace Capture: %d, ", traces_complete+1);
 
         // do the trace --------------------------------------------------------------------------------
-        QueryPerformanceFrequency(&frequency);
         QueryPerformanceCounter(&start_time);
 
         info[0] = 0.0;
