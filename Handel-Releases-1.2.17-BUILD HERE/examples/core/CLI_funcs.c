@@ -1241,7 +1241,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     //start the continuous run
     printf("Starting the continuous run to capture %d traces\n", num_traces);
     int safety_max = 2048;
-    while(traces_complete < num_traces && traces_complete < safety_max){
+    while(traces_complete < num_traces){
 
         printf("Trace Capture: %d, ", traces_complete+1);
 
