@@ -344,7 +344,7 @@ int CHECK_ERROR_KILL(int status){
 }
 
 
-// XIA Calling Commands ----------------------------------------------------------------------------------
+// XIA Handel API Calling functions ----------------------------------------------------------------------------------
 
 
 /* Sets up Handel Logging output
@@ -860,11 +860,11 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run in case one is active 
     //TODO do this automatically whenever something fails in thie function
 
-    //Set Aquisition Values     
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
+    //Set Aquisition Values HOTFIX, TODO Get user input in biasscan funtion    
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_start_offset", &bias_scan_start_offset))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_steps", &bias_scan_steps))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_step_size", &bias_scan_step_size))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(detChan, "bias_scan_wait_time", &bias_scan_wait_time))==1){return 1;}
 
     //start the run
     double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-4;
@@ -944,8 +944,8 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     char* aquisition_names[7] = {"sampling_interval", "trace_trigger_enable", "trace_trigger_position",
                                  "trigger_gap_time", "trigger_peaking_time", "trigger_threshold", "energy_threshold"}; 
     double aquisition_values[7] = {500.0, 1.0, 50.0, 0.0, 0.100, 0.0, 100.0};   //init to default values
-    double aquisition_min[7] = {50.0, 0, 0, 0.0, 0.0, 0.0, 0.0};
-    double aquisition_max[7] = {1000000.0, 1, 255.0, 100.0, 100.0, 100000.0, 100000.0};
+    double aquisition_min[7] = {20.0, 0, 0, 0.0, 0.0, 0.0, 0.0};
+    double aquisition_max[7] = {1000000.0, 1, 255.0, 100.0, 100.0, 100000.0, 100000.0}; 
 
     int token_offset = 2;
     double temp_value = 0;
@@ -1314,17 +1314,17 @@ int set_trigger_defaults(void){
 
     printf("Initializing Trigger Defaults\n");
 
-    double trigger_gap_time = 0.0;
-    double trigger_peaking_time = 0.1;
-    double trigger_threshold = 0.0;
-    double energy_threshold = 100.0;
-    double trace_trigger_type = 1.0;
+    //double trigger_gap_time = 0.0;
+    //double trigger_peaking_time = 0.1;
+    //double trigger_threshold = 0.0;
+    //double energy_threshold = 100.0;
+    //double trace_trigger_type = 1.0;
 
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
 
     if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}

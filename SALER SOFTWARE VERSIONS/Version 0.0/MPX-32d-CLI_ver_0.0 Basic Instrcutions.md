@@ -45,7 +45,7 @@ python PerfScanFastPlot.py [perfscan-file-path.csv]
    ```
 2. **Use the `traceall` command** to get the settings right. The only settings you may need to modify and test are the `sampling_interval`, and `trace_trigger_position`. The sampling interval is in nanoseconds, and the trace trigger position is in ADC units 0-255. 128 will center the trace. A recommended value is 50. Leave the rest as default with -1.
    ```
-   traceall [filepath.csv] [sampling_interval] -1 [trace_trigger_position] -1 -1 -1 -1 -1
+   traceall [filepath.csv] [sampling_interval] -1 [trace_trigger_position] -1 -1 -1 -1 
    ```
    Here is a recommended setting:
    ```
