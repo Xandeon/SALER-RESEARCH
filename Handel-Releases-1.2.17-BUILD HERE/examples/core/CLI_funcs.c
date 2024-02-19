@@ -851,7 +851,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 
     // TODO short input validation
 
-    if(verbose){
+    if(verbose==1){
         printf("Running Bias Scan on Channel %d\n", detChan);
         printf("Setting Aquisition Values: \n\t-start offset: %.2f\n\t-scan steps: %.2f\n\t-step size: %.2f\n\t-wait time: %.2f\n",
                                         bias_scan_start_offset, bias_scan_steps, bias_scan_step_size, bias_scan_wait_time);
@@ -869,7 +869,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     //start the run
     double est_runtime = bias_scan_wait_time * bias_scan_steps * 10e-4;
 
-    if(verbose){printf("Starting bias scan, Estimated Runtime: %.2f seconds\n", est_runtime);}
+    if(verbose==1){printf("Starting bias scan, Estimated Runtime: %.2f seconds\n", est_runtime);}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "begin_bias_scan", (void*)NULL)) == 1){return 1;}
     
     // poll the system waiting for the bias scan to finish or reach timeout condition
@@ -905,7 +905,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
     setCursorVisibility(1); // restore cursor
     
     //This line has to run before the channel can be used for anything else. Sets "run_active" = 0
-    if(verbose){printf("Ending bias scan\n");}
+    if(verbose==1){printf("Ending bias scan\n");}
     if(CHECK_ERROR(xiaDoSpecialRun(detChan, "end_bias_scan", (void*)NULL)) == 1){return 1;} //stop the run 
     
     return 0;
