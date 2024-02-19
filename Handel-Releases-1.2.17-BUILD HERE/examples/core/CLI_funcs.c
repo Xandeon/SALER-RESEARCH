@@ -984,7 +984,7 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     //start the simulataneous run --------------------------------------------------------------------------------------
 
     unsigned long run_active = 10;
-    double offset = 128.0;
+    double offset = 512.0;
 
     printf("Adjusting Offset to %.2f\n", offset);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset)) == 1){printf("crash here\n");return 1;}
@@ -1162,7 +1162,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     
     // Finish setting up  by doing offset adjustment----------------------
     unsigned long run_active = 10;
-    double offset = 128.0;
+    double offset = 512.0;
 
     printf("Adjusting Offset to %.2f\n", offset);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset))==1){printf("crash here\n");return 1;}
