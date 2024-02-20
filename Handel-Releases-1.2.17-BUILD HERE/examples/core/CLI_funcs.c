@@ -1024,7 +1024,6 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
 
 
     // HOTFIX print these values to config output
-    printf("HOTFIX DEBUG getting config values");
     double trigger_gap_time = 0.0;
     double trigger_peaking_time = 0.1;
     double trigger_threshold = 0.0;
@@ -1050,17 +1049,16 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     // Get the current time
     time_t t = time(NULL);
     struct tm *current_time = localtime(&t);
-    fprintf(file, "datetime              %s", asctime(current_time));
-    fprintf(file, "trace_type            adc_trace\n");
-    fprintf(file, "samples               %d\n", TRACELEN);
-    fprintf(file, "sampling_nterval_ns   %.2f\n", aquisition_values[0]);
-    fprintf(file, "ADC_offset            %.2f\n", offset);
-    fprintf(file, "trigger_position      %.2f\n\n", aquisition_values[2]);
-
+    fprintf(file, "datetime               %s", asctime(current_time));
+    fprintf(file, "trace_type             adc_trace\n");
+    fprintf(file, "samples                %d\n", TRACELEN);
+    fprintf(file, "sampling_nterval_ns    %.2f\n", aquisition_values[0]);
+    fprintf(file, "ADC_offset             %.2f\n", offset);
+    fprintf(file, "trigger_position       %.2f\n", aquisition_values[2]);
     fprintf(file, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
     fprintf(file, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   //HOTFIX
     fprintf(file, "trigger_threshold      %.2f\n", trigger_threshold);  //HOTFIX
-    fprintf(file, "energy_threshold       %.2f\n", energy_threshold);   //HOTFIX
+    fprintf(file, "energy_threshold       %.2f\n\n", energy_threshold);   //HOTFIX
 
 
     // Write array of traces to output
