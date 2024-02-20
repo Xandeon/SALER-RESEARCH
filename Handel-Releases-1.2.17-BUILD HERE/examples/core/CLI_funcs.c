@@ -1192,15 +1192,12 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
 
     // write the config file ---------------------------------------------------------------------
 
-
     
     // HOTFIX print these values to config output
-    printf("HOTFIX DEBUG getting config values");
     double trigger_gap_time = 0.0;
     double trigger_peaking_time = 0.1;
     double trigger_threshold = 0.0;
     double energy_threshold = 100.0;
-
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_threshold", &trigger_threshold))==1){return 1;}
