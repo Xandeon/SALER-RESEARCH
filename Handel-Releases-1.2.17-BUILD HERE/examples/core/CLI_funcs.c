@@ -1425,7 +1425,7 @@ void get_UTC_time_stamp(char* timestring){
     int second = system_time.wSecond;
     int millisecond = system_time.wMilliseconds;
 
-    sprintf(timestring, "%04d-%02d-%02d %02d:%02d:%02d.%03d UTC\n", year, month, day, hour, minute, second, millisecond);
+    sprintf(timestring, "%04d-%02d-%02d %02d:%02d:%02d.%03d UTC", year, month, day, hour, minute, second, millisecond);
 
     return;
 
