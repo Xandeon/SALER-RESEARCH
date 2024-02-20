@@ -240,7 +240,7 @@ void testComm(void){
     // Print the date and time with milliseconds
     printf("%04d-%02d-%02d %02d:%02d:%02d.%07d\n", year, month, day, hour, minute, second, millisecond);
 
-    printf("\n\n-----------------------------------------------");
+    printf("\n\n-----------------------------------------------\n");
     return;
 }
 
@@ -1347,6 +1347,32 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     printf("\t- Average disk time:           %.6f s\n", total_write_time / num_traces);
     printf("\t- Average total time:          %.6f s\n", (total_trace_time + total_memory_time + total_write_time)/num_traces);
     printf("\t- Average Traces/s:            %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
+
+    //Parameters that JACK asked for
+    unsigned long CODEREV = 0;
+    unsigned long FIPPIREV = 0;
+    unsigned long SYSREV = 0;
+    unsigned long BANK0TRACETRIG = 0;
+    unsigned long BANK1TRACETRIG = 0;
+    unsigned long BANK2TRACETRIG = 0;
+    unsigned long BANK3TRACETRIG = 0;
+
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "CODEREV", &CODEREV))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "FIPPIREV", &FIPPIREV))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "SYSREV", &SYSREV))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK0TRACETRIG", &BANK0TRACETRIG))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK1TRACETRIG", &BANK1TRACETRIG))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK2TRACETRIG", &BANK2TRACETRIG))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK3TRACETRIG", &BANK3TRACETRIG))==1){return 1;}
+
+    printf("Diagnostics for Jack: \n");
+    printf("CODEREV: %lu\n", CODEREV);
+    printf("FIPPIREV: %lu\n", FIPPIREV);
+    printf("SYSREV: %lu\n", SYSREV);
+    printf("BANK0TRACETRIG: %lu\n", BANK0TRACETRIG);
+    printf("BANK1TRACETRIG: %lu\n", BANK1TRACETRIG);
+    printf("BANK2TRACETRIG: %lu\n", BANK2TRACETRIG);
+    printf("BANK3TRACETRIG: %lu\n", BANK3TRACETRIG);
 
     fclose(binfile);
 
