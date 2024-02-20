@@ -217,6 +217,28 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
+    SYSTEMTIME system_time;
+    FILETIME file_time;
+    ULONGLONG milliseconds;
+
+    GetSystemTime(&system_time); // Get system time with millisecond precision
+    SystemTimeToFileTime(&system_time, &file_time); // Convert system time to file time
+
+    // Convert FILETIME to milliseconds
+    milliseconds = ((ULONGLONG)file_time.dwHighDateTime << 32) | file_time.dwLowDateTime;
+    milliseconds /= 10000; // Convert 100-nanosecond intervals to milliseconds
+
+    // Extract date and time components
+    int year = system_time.wYear;
+    int month = system_time.wMonth;
+    int day = system_time.wDay;
+    int hour = system_time.wHour;
+    int minute = system_time.wMinute;
+    int second = system_time.wSecond;
+    int millisecond = system_time.wMilliseconds;
+
+    // Print the date and time with milliseconds
+    printf("%04d-%02d-%02d %02d:%02d:%02d.%03d\n", year, month, day, hour, minute, second, millisecond);
 
     printf("\n\n-----------------------------------------------");
     return;
@@ -1223,14 +1245,12 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     fprintf(file, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
     fprintf(file, "ADC_offset             %.2f\n", offset);
     fprintf(file, "trigger_position       %.2f\n", aquisition_values[1]);
-    fprintf(file, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
-    fprintf(file, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   //HOTFIX
-    fprintf(file, "trigger_threshold      %.2f\n", trigger_threshold);  //HOTFIX
-    fprintf(file, "energy_threshold       %.2f\n", energy_threshold);   //HOTFIX
+    fprintf(file, "trigger_gap_time       %.2f\n", trigger_gap_time);      
+    fprintf(file, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   
+    fprintf(file, "trigger_threshold      %.2f\n", trigger_threshold);  
+    fprintf(file, "energy_threshold       %.2f\n\n", energy_threshold);   
+    fprintf(file, "Trace capture times:\n\n");   
 
-
-    // Close the file
-    fclose(file);
 
     //start the run ------------------------------------------------------ 
     //for now this will only save one trace in memory at a time
@@ -1329,6 +1349,8 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     printf("\t- Average Traces/s:            %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
 
     fclose(binfile);
+
+    fclose(file);
 
     no_error = 1;
 
