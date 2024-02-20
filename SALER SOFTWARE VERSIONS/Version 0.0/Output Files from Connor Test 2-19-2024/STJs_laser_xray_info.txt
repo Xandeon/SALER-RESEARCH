@@ -1,0 +1,9 @@
+binary_file            STJs_laser_xray_traces_test.bin
+datetime               Mon Feb 19 15:50:16 2024
+binary_file_name       STJs_laser_xray_traces_test.bin
+trace_type             adc_trace
+samples_per_trace      4096
+num_traces             100
+sampling_interval_ns   50.00
+ADC_offset             128.00
+trigger_position       50.00

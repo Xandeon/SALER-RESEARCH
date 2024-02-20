@@ -76,6 +76,7 @@ There is an example of how to read the output into a pandas dataframe in python 
 
 Where each column represents a trace on that channel at the same time as all the other columns. Each column is 2 bytes (16 bits) wide and represents an 'unsigned int' or 'uint16'. Every 4096 rows a new trace capture is appended directly to the last.
 
+##4096 is no longer true and the file size is different. this is dependant on TRACELEN
 ___
 
 Benjamin Waters | SALER Research | Colorado School of Mines | Febuary 2024

@@ -937,7 +937,7 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     
     //set aquisition values --------------------------------------------------------------------------------------------
     // Defaults
-    int TRACELEN = 4096;                    // default
+    int TRACELEN = 8192;                    // default HOTFIX CHANGE
     double trace_trigger_type = 1.0;        // 0.0 is DISABLED, 1 - fast peak / threshold trigger
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
 
@@ -971,6 +971,7 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     }
 
     //TODO understand these. These make triggering work
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", TRACELEN))==1){return 1;} // HOTFIX CHANGE
     if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
@@ -1021,6 +1022,19 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
         }
     }
 
+
+    // HOTFIX print these values to config output
+    printf("HOTFIX DEBUG getting config values");
+    double trigger_gap_time = 0.0;
+    double trigger_peaking_time = 0.1;
+    double trigger_threshold = 0.0;
+    double energy_threshold = 100.0;
+
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+
     // File Saving ------------------------------------------------------------------------------------------------------
 
     FILE *file = fopen(outpath, "w");
@@ -1043,6 +1057,12 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     fprintf(file, "ADC_offset            %.2f\n", offset);
     fprintf(file, "trigger_position      %.2f\n\n", aquisition_values[2]);
 
+    fprintf(file, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
+    fprintf(file, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   //HOTFIX
+    fprintf(file, "trigger_threshold      %.2f\n", trigger_threshold);  //HOTFIX
+    fprintf(file, "energy_threshold       %.2f\n", energy_threshold);   //HOTFIX
+
+
     // Write array of traces to output
     for (size_t j = 0; j < numChannels; j++) {
         fprintf(file, (j == numChannels - 1 ? "ch%d\n" : "ch%d,"), j);
@@ -1063,7 +1083,7 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
         perror("Error opening file");
         goto cleanup; // Return an error code
     }
-    write_trace_to_binary(traces, numChannels, binfile);
+    write_trace_to_binary(traces, numChannels, TRACELEN, binfile);
     fclose(binfile);
 
 
@@ -1079,17 +1099,18 @@ cleanup:
     return no_error ? 0 : 1;
 }
 
-/*Appends 32* traces to a binary file in columns. Each column is 16 bits wide and 4096 rows deep. Subsequent trace captures are appended directly after the
-    4096th row. Scaling information is written in human readable file.
+/*Appends 32* traces to a binary file in columns. Each column is 16 bits wide and TRACELEN rows deep. Subsequent trace captures are appended directly after the
+    TRACELENth row. Scaling information is written in human readable file.
     -provided file needs to be opened in "ab" mode
     -The output file grows by 262144 bytes or 256 kB per call
     -It is probably reasonable to put about 524.288 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
 
     *it has been configured to accept an arbitrary number of channels for the 128 channel chips
 */
-void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file){
-   
-    for (size_t k = 0; k < 4096; k++) {
+void write_trace_to_binary(unsigned long** traces, int numChannels, int TRACELEN, FILE* file){
+    
+    //HOTFIX Changed to tracelen instead of hardcoded 4096
+    for (size_t k = 0; k < TRACELEN; k++) {
         for(size_t j = 0; j < numChannels; j++){
             fwrite(&traces[j][k], sizeof(unsigned short), 1, file);
         }    
@@ -1127,7 +1148,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     //todo somehow functionalize this input validation this is redundant, THIS WHOLE THING IS TOO CUSTOM
     char* aquisition_names[2] = {"sampling_interval", "trace_trigger_position"}; 
     double aquisition_values[2] = {500.0, 50.0};   //init to default values
-    double aquisition_min[2] = {50.0, 0};
+    double aquisition_min[2] = {20.0, 0};
     double aquisition_max[2] = {1000000.0, 255.0};
 
     int token_offset = 3;
@@ -1153,7 +1174,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
         }
 
     }
-
+    int TRACELEN = 8192;                    // default HOTFIX CHANGE
     int num_traces = 1; //init to default 1
     if(sscanf(tokens[5], "%d", &num_traces) != 1){
         printf("channel#: %s is not an integer. Please enter a valid integer value \n", tokens[5]);
@@ -1173,6 +1194,20 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
 
     // write the config file ---------------------------------------------------------------------
 
+
+    
+    // HOTFIX print these values to config output
+    printf("HOTFIX DEBUG getting config values");
+    double trigger_gap_time = 0.0;
+    double trigger_peaking_time = 0.1;
+    double trigger_threshold = 0.0;
+    double energy_threshold = 100.0;
+
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+
     FILE *file = fopen(outpath_info, "w");
     
     // Check if the file was successfully opened
@@ -1188,11 +1223,16 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     fprintf(file, "datetime               %s", asctime(current_time));
     fprintf(file, "binary_file_name       %s\n", outpath_bin);
     fprintf(file, "trace_type             adc_trace\n");
-    fprintf(file, "samples_per_trace      %d\n", 4096);
-    fprintf(file, "num_traces             %.d\n", num_traces);
+    fprintf(file, "samples_per_trace      %d\n", TRACELEN);
+    fprintf(file, "num_traces             %d\n", num_traces);
     fprintf(file, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
     fprintf(file, "ADC_offset             %.2f\n", offset);
     fprintf(file, "trigger_position       %.2f\n", aquisition_values[1]);
+    fprintf(file, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
+    fprintf(file, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   //HOTFIX
+    fprintf(file, "trigger_threshold      %.2f\n", trigger_threshold);  //HOTFIX
+    fprintf(file, "energy_threshold       %.2f\n", energy_threshold);   //HOTFIX
+
 
     // Close the file
     fclose(file);
@@ -1276,7 +1316,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
 
         QueryPerformanceCounter(&start_time);
 
-        write_trace_to_binary(traces, numChannels, binfile);
+        write_trace_to_binary(traces, numChannels, TRACELEN, binfile);
 
         QueryPerformanceCounter(&write_time);
         elapsed = (double) (write_time.QuadPart - start_time.QuadPart) / frequency.QuadPart; 
@@ -1326,6 +1366,7 @@ int set_trigger_defaults(void){
     //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
     //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
 
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", 8192))==1){return 1;} // HOTFIX CHANGE
     if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
