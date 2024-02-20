@@ -78,7 +78,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 //utilities
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file);
 int set_trigger_defaults(void);
-
+void get_UTC_time_stamp(char* timestring);
 
 #endif // CLI_FUNCS_H
 

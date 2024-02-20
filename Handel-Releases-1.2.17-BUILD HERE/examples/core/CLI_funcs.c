@@ -217,28 +217,9 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    SYSTEMTIME system_time;
-    FILETIME file_time;
-    ULONGLONG milliseconds;
-
-    GetSystemTime(&system_time); // Get system time with millisecond precision
-    SystemTimeToFileTime(&system_time, &file_time); // Convert system time to file time
-
-    // Convert FILETIME to milliseconds
-    milliseconds = ((ULONGLONG)file_time.dwHighDateTime << 32) | file_time.dwLowDateTime;
-    milliseconds /= 10000;
-
-    // Extract date and time components
-    int year = system_time.wYear;
-    int month = system_time.wMonth;
-    int day = system_time.wDay;
-    int hour = system_time.wHour;
-    int minute = system_time.wMinute;
-    int second = system_time.wSecond;
-    int millisecond = system_time.wMilliseconds;
-
-    // Print the date and time with milliseconds
-    printf("%04d-%02d-%02d %02d:%02d:%02d.%03d\n", year, month, day, hour, minute, second, millisecond);
+    char timestring[100] = "";
+    get_UTC_time_stamp(timestring);
+    printf("%s\n", timestring);
 
     printf("\n\n-----------------------------------------------\n");
     return;
@@ -1418,6 +1399,36 @@ int set_trigger_defaults(void){
     if(CHECK_ERROR(xiaSetParameter(0, "TRIGGERS", 0))==1){return 1;} 
 
     return 0;
+}
+
+
+/* Gets the UTC time with millisecond precision
+*/
+void get_UTC_time_stamp(char* timestring){
+
+    SYSTEMTIME system_time;
+    FILETIME file_time;
+    ULONGLONG milliseconds;
+
+    GetSystemTime(&system_time); 
+    SystemTimeToFileTime(&system_time, &file_time); 
+
+    // Convert FILETIME to milliseconds
+    milliseconds = ((ULONGLONG)file_time.dwHighDateTime << 32) | file_time.dwLowDateTime;
+    milliseconds /= 10000; // 100 ns intervals to milliseconds
+
+    int year = system_time.wYear;
+    int month = system_time.wMonth;
+    int day = system_time.wDay;
+    int hour = system_time.wHour;
+    int minute = system_time.wMinute;
+    int second = system_time.wSecond;
+    int millisecond = system_time.wMilliseconds;
+
+    sprintf(timestring, "%04d-%02d-%02d %02d:%02d:%02d.%03d UTC\n", year, month, day, hour, minute, second, millisecond);
+
+    return;
+
 }
 
 
