@@ -1052,7 +1052,7 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     fprintf(file, "datetime               %s", asctime(current_time));
     fprintf(file, "trace_type             adc_trace\n");
     fprintf(file, "samples                %d\n", TRACELEN);
-    fprintf(file, "sampling_nterval_ns    %.2f\n", aquisition_values[0]);
+    fprintf(file, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
     fprintf(file, "ADC_offset             %.2f\n", offset);
     fprintf(file, "trigger_position       %.2f\n", aquisition_values[2]);
     fprintf(file, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
@@ -1243,14 +1243,13 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     int numChannels = 32;
     int no_error = 0;
     int traces_complete = 0;
-    unsigned long adc_len = 4096;
     int i = 0; // defined outside for cleanup protocol
 
     //allocate trace memory
     unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
     if(traces==NULL){printf("Failed to allocate memory for traces\n"); goto cleanup;};     
     for(i = 0; i < numChannels; i++){
-        traces[i] = (unsigned long *)malloc(adc_len * sizeof(unsigned long));
+        traces[i] = (unsigned long *)malloc(TRACELEN * sizeof(unsigned long)); //hotfix change
         if(traces[i]==NULL){
             printf("Failed to allocate memory for traces\n"); 
             goto cleanup;
