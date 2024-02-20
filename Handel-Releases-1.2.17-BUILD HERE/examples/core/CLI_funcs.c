@@ -226,7 +226,6 @@ void testComm(void){
 
     // Convert FILETIME to milliseconds
     milliseconds = ((ULONGLONG)file_time.dwHighDateTime << 32) | file_time.dwLowDateTime;
-    milliseconds /= 10000; // Convert 100-nanosecond intervals to milliseconds
 
     // Extract date and time components
     int year = system_time.wYear;
@@ -1357,13 +1356,13 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     unsigned long BANK2TRACETRIG = 0;
     unsigned long BANK3TRACETRIG = 0;
 
-    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "CODEREV", &CODEREV))==1){return 1;}
-    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "FIPPIREV", &FIPPIREV))==1){return 1;}
-    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "SYSREV", &SYSREV))==1){return 1;}
-    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK0TRACETRIG", &BANK0TRACETRIG))==1){return 1;}
-    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK1TRACETRIG", &BANK1TRACETRIG))==1){return 1;}
-    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK2TRACETRIG", &BANK2TRACETRIG))==1){return 1;}
-    if(CHECK_ERROR(xiaGetAcquisitionValues(-1, "BANK3TRACETRIG", &BANK3TRACETRIG))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "CODEREV", &CODEREV))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "FIPPIREV", &FIPPIREV))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "SYSREV", &SYSREV))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "BANK0TRACETRIG", &BANK0TRACETRIG))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "BANK1TRACETRIG", &BANK1TRACETRIG))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "BANK2TRACETRIG", &BANK2TRACETRIG))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "BANK3TRACETRIG", &BANK3TRACETRIG))==1){return 1;}
 
     printf("Diagnostics for Jack: \n");
     printf("CODEREV: %lu\n", CODEREV);
