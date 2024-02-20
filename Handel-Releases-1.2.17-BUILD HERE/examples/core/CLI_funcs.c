@@ -238,7 +238,7 @@ void testComm(void){
     int millisecond = system_time.wMilliseconds;
 
     // Print the date and time with milliseconds
-    printf("%04d-%02d-%02d %02d:%02d:%02d.%03d\n", year, month, day, hour, minute, second, millisecond);
+    printf("%04d-%02d-%02d %02d:%02d:%02d.%07d\n", year, month, day, hour, minute, second, millisecond);
 
     printf("\n\n-----------------------------------------------");
     return;
