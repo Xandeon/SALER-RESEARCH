@@ -217,10 +217,6 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    char timestring[100] = "";
-    get_UTC_time_stamp(timestring);
-    printf("%s\n", timestring);
-
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1270,6 +1266,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     double total_trace_time = 0;
     double total_memory_time = 0;
     double total_write_time = 0;
+    char UTC_timestring[100] = "";
 
     QueryPerformanceFrequency(&frequency);
 
@@ -1286,6 +1283,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
         info[0] = 0.0;
         info[1] = aquisition_values[0]; 
         if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){goto cleanup;} //do the run;
+        get_UTC_time_stamp(UTC_timestring);
 
         QueryPerformanceCounter(&trace_time);
         elapsed = (double) (trace_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
@@ -1310,6 +1308,8 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
         //write traces to binary output file ------------------------------------------------------------
 
         QueryPerformanceCounter(&start_time);
+
+        fprintf(file, "%s\n", UTC_timestring);   
 
         write_trace_to_binary(traces, numChannels, TRACELEN, binfile);
 
