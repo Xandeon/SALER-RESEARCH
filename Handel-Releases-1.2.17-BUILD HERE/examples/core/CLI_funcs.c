@@ -234,8 +234,8 @@ void testComm(void){
         if(i % output_columns == 0){
             printf("\n| ");
         }
-        
-        printf("%-*s%-*lu | ", 17, tempName, 5, tempValue);
+
+        printf("%-*s%-*lu 0x%-*x | ", 17, tempName, 5, tempValue, 10, tempValue);
     }
 
     printf("\n\n-----------------------------------------------\n");
