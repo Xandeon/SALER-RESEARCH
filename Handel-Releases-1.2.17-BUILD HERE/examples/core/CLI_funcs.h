@@ -18,7 +18,7 @@
 
 
 //struct which holds run time information. Basically a class, but there should only be
-//one instance of this main struct
+//one instance of this main struct. It is intrinsically coupled to the Interface with Handel
  
 struct ProgramState{
     int hardware_init;                       // 0 = not initialized, 1 = initialized
@@ -40,25 +40,6 @@ struct Command{
 };
 
 
-//command functions 
-
-void testComm(void);
-void doNothing(void);
-void helpBasic(const struct Command* comms, int numCommands);
-
-// internal functions
-void printProgramState(const struct ProgramState* runState);
-char** parse_input_string(const char* input);
-int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands, struct ProgramState* runState);
-char* loadIniFile(const char *filePath);
-int writeADCToFile(const char *filename, const unsigned long *array, size_t length);
-int CHECK_ERROR(int status);
-int CHECK_ERROR_KILL(int status);
-void printBufferingBar(int width, int percent, const char* message);
-void setCursorVisibility(int isVisible);
-int validate_runstate(struct ProgramState* runState);
-int validate_outpath(const char* outpath);
-
 // Handel Accessing Functions, for CLI
 int initialize_system(const char* filepath, struct ProgramState* runState);
 int start_hardware(struct ProgramState* runState);
@@ -71,14 +52,52 @@ int trace_all(char** tokens, struct ProgramState* runState);
 int continuous_trace_all(char** tokens, struct ProgramState* runState);
 
 
-//internal XIA module-like elements
+//utilities
+int set_trigger_defaults(void);
+
+
+//REFACTOR ABOVE INTO THESE SECTIONS: ----------------------------------------------------------------------------------- REFACTOR DOWN
+
+
+//CLI Managing Functions
+//command functions 
+void testComm(void);
+void doNothing(void);
+void helpBasic(const struct Command* comms, int numCommands);
+void printProgramState(const struct ProgramState* runState);
+char** parse_input_string(const char* input);
+int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands, struct ProgramState* runState);
+char* loadIniFile(const char *filePath); // TODO could be renamed
+int validate_runstate(struct ProgramState* runState);
+
+
+//CLI wrapper functions for Handel Accessing Functions
+
+int CLI_dsp_dump(struct ProgramState* runState);
+
+//Handel Accessing Internal Functions
+
+int dsp_dump(void);
+
+
 int run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
                                 const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose);
 
+
 //utilities
+
+int writeADCToFile(const char *filename, const unsigned long *array, size_t length); // TODO rename to write array to file 
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file);
-int set_trigger_defaults(void);
 void get_UTC_time_stamp(char* timestring);
+int CHECK_ERROR(int status);
+int CHECK_ERROR_KILL(int status);
+void printBufferingBar(int width, int percent, const char* message);
+void setCursorVisibility(int isVisible);
+int validate_outpath(const char* outpath);
+
+
+
+
 
 #endif // CLI_FUNCS_H
 

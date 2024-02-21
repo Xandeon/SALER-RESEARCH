@@ -217,26 +217,6 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-// solution 1
-
-    int detChan = 0;
-    char tempName[50] = "";
-    unsigned long numParams = 0;
-    unsigned long tempValue = 0;
-    unsigned long output_columns = 3;
-
-    printf("DSP Parameters:\n");
-    if(CHECK_ERROR(xiaGetNumParams(detChan, &numParams))==1){return 1;}
-    for(unsigned long i = 0; i < numParams; i++){
-        if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
-        if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
-        
-        if(i % output_columns == 0){
-            printf("\n| ");
-        }
-
-        printf("%-*s%-*lu 0x%-*x | ", 17, tempName, 7, tempValue, 4, tempValue);
-    }
 
     printf("\n\n-----------------------------------------------\n");
     return;
@@ -1124,6 +1104,7 @@ cleanup:
     -It is probably reasonable to put about 524.288 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
 
     *it has been configured to accept an arbitrary number of channels for the 128 channel chips
+    TODO Rewrite docs
 */
 void write_trace_to_binary(unsigned long** traces, int numChannels, int TRACELEN, FILE* file){
     
@@ -1453,3 +1434,38 @@ void get_UTC_time_stamp(char* timestring){
 }
 
 
+
+/* CLI Wrapper for dsp dump
+*/
+int CLI_dsp_dump(struct ProgramState* runState){
+    if(validate_runstate(runState)!=1){return 1;}
+    return dsp_dump();
+}
+
+
+/* dumps the DSP parameters in an unorganized table
+*/
+int dsp_dump(void){
+
+    int detChan = 0;
+    char tempName[50] = "";
+    unsigned long numParams = 0;
+    unsigned long tempValue = 0;
+    unsigned long output_columns = 3;
+
+    printf("DSP Parameters:\n");
+    if(CHECK_ERROR(xiaGetNumParams(detChan, &numParams))==1){return 1;}
+    for(unsigned long i = 0; i < numParams; i++){
+        if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
+        if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
+        
+        if(i % output_columns == 0){
+            printf("\n| ");
+        }
+
+        printf("%-*s%-*lu 0x%-*x | ", 17, tempName, 7, tempValue, 4, tempValue);
+    }
+
+    return 0;
+
+}
