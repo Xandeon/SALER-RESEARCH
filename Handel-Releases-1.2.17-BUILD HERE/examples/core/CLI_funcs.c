@@ -1467,6 +1467,7 @@ int dsp_dump(void){
 
         printf("%-*s%-*lu 0x%-*x | ", 17, tempName, 7, tempValue, 4, tempValue);
     }
+    printf("\n\n");
 
     return 0;
 
