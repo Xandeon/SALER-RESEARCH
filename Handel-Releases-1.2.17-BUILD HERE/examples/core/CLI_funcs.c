@@ -276,7 +276,7 @@ void testComm(void){
 
     if(CHECK_ERROR(xiaGetParamData(0, "values", (void *)values))==1){goto cleanup;}
 
-    if(CHECK_ERROR(xiaGetParamData(0, "access", (void *)access))==1){goto cleanup;}
+    //if(CHECK_ERROR(xiaGetParamData(0, "access", (void *)access))==1){goto cleanup;}
 
     if(CHECK_ERROR(xiaGetParamData(0, "lower_bounds", (void *)lowBounds))==1){goto cleanup;}
 
