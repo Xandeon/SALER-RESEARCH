@@ -219,93 +219,18 @@ void testComm(void){
 
 // solution 1
 
-    // int detChan = 0;
-    // char tempName[50] = "";
-    // unsigned long numParams = 0;
-    // unsigned long tempValue = 0;
+    int detChan = 0;
+    char tempName[50] = "";
+    unsigned long numParams = 0;
+    unsigned long tempValue = 0;
 
-    // printf("DSP Parameters:");
-    // if(CHECK_ERROR(xiaGetNumParams(detChan, &numParams))==1){return 1;}
-    // for(unsigned long i = 0; i < numParams; i++){
-    //     if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
-    //     if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
-    //     printf("\t%s\t\t%lu\n", tempName, tempValue);
-    // }
-
-// solution 2
-
-    int no_error = 0;
-    unsigned short numParams = 0;
-    unsigned short i;
-    unsigned short *values = NULL;
-    unsigned short *access = NULL;
-    unsigned short *lowBounds = NULL;
-    unsigned short *highBounds = NULL;
-    char **names = NULL;
-
-    // Do memory Allocation
-    if(CHECK_ERROR(xiaGetNumParams(0, &numParams))==1){return 1;}
-
-    names = (char **)malloc(numParams * sizeof(char *));
-    if (names == NULL){
-        printf("Issue allocating memory for parameter names\n");
-        goto cleanup;
+    printf("DSP Parameters:\n");
+    if(CHECK_ERROR(xiaGetNumParams(detChan, &numParams))==1){return 1;}
+    for(unsigned long i = 0; i < numParams; i++){
+        if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
+        if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
+        printf("\t%-*s%lu\n", 20, tempName, tempValue);
     }
-
-    for(i = 0; i < numParams; i++){
-        names[i] = (char *)malloc(MAXITEM_LEN * sizeof(char));
-        if (names[i] == NULL){
-            printf("Issue allocating memory for parameter names\n");
-            goto cleanup;
-        }
-    }
-
-    values = (unsigned short *)malloc(numParams * sizeof(unsigned short));
-    if (values == NULL){printf("Issue allocating memory for parameter values\n"); goto cleanup;}
-    
-    access = (unsigned short *)malloc(numParams * sizeof(unsigned short));
-    if (access == NULL) {printf("Issue allocating memory for parameter access\n"); goto cleanup;}
-
-    lowBounds = (unsigned short *)malloc(numParams * sizeof(unsigned short));
-    if (lowBounds == NULL){printf("Issue allocating memory for parameter low bounds\n"); goto cleanup;}
-
-    highBounds = (unsigned short *)malloc(numParams * sizeof(unsigned short));
-    if (highBounds == NULL){printf("Issue allocating memory for parameter high Bounds\n"); goto cleanup;}
-    
-    // if(CHECK_ERROR(xiaGetParamData(0, "names", (void *)names))==1){goto cleanup;}
-
-    if(CHECK_ERROR(xiaGetParamData(0, "values", (void *)values))==1){goto cleanup;}
-
-    //if(CHECK_ERROR(xiaGetParamData(0, "access", (void *)access))==1){goto cleanup;}
-
-    //if(CHECK_ERROR(xiaGetParamData(0, "lower_bounds", (void *)lowBounds))==1){goto cleanup;}
-
-    //if(CHECK_ERROR(xiaGetParamData(0, "upper_bounds", (void *)highBounds))==1){goto cleanup;}
-
-
-    for (i = 0; i < numParams; i++) {
-        printf("%s = %u: %u %u %u\n", names[i], values[i], access[i], lowBounds[i], highBounds[i]);
-    }
-
-    no_error = 1;
-
-cleanup:
-
-    for (i = 0; i < numParams; i++) {
-        free((void *)names[i]);
-    }
-    free((void *)names);
-    names = NULL;
-    free((void *)values);
-    values = NULL;
-    free((void *)access);
-    access = NULL;
-    free((void *)lowBounds);
-    lowBounds = NULL;
-    free((void *)highBounds);
-    highBounds = NULL;
-
-//     return no_error ? 0 : 1;
 
     printf("\n\n-----------------------------------------------\n");
     return;
