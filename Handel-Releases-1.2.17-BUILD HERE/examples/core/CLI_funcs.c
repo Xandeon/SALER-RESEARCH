@@ -1438,8 +1438,10 @@ void get_UTC_time_stamp(char* timestring){
 /* CLI Wrapper for dsp dump
 */
 int CLI_dsp_dump(struct ProgramState* runState){
-    if(validate_runstate(runState)!=1){return 1;}
-    return dsp_dump();
+    if(validate_runstate(runState)!=0){return 1;}
+    dsp_dump();
+    return 0;
+
 }
 
 
