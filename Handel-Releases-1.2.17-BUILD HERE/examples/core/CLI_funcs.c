@@ -223,6 +223,7 @@ void testComm(void){
     char tempName[50] = "";
     unsigned long numParams = 0;
     unsigned long tempValue = 0;
+    unsigned long output_columns = 3;
 
     printf("DSP Parameters:\n");
     if(CHECK_ERROR(xiaGetNumParams(detChan, &numParams))==1){return 1;}
@@ -230,11 +231,11 @@ void testComm(void){
         if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
         if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
         
-        if(i % 3 == 0){
-            printf("\n|");
+        if(i % output_columns == 0){
+            printf("\n| ");
         }
         
-        printf("%-*s%-*lu|", 17, tempName, 5, tempValue);
+        printf("%-*s%-*lu | ", 17, tempName, 5, tempValue);
     }
 
     printf("\n\n-----------------------------------------------\n");
