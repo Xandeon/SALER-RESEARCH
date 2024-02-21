@@ -229,7 +229,12 @@ void testComm(void){
     for(unsigned long i = 0; i < numParams; i++){
         if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
         if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
-        printf("  %-*s%lu\n", 20, tempName, tempValue);
+        
+        if(i % 3 == 0){
+            printf("\n|");
+        }
+        
+        printf("%-*s%lu|", 20, tempName, tempValue);
     }
 
     printf("\n\n-----------------------------------------------\n");
