@@ -234,7 +234,7 @@ void testComm(void){
             printf("\n|");
         }
         
-        printf("%-*s%lu|", 20, tempName, tempValue);
+        printf("%-*s%-*lu|", 17, tempName, 5, tempValue);
     }
 
     printf("\n\n-----------------------------------------------\n");
