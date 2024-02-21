@@ -272,7 +272,7 @@ void testComm(void){
     highBounds = (unsigned short *)malloc(numParams * sizeof(unsigned short));
     if (highBounds == NULL){printf("Issue allocating memory for parameter high Bounds\n"); goto cleanup;}
     
-    if(CHECK_ERROR(xiaGetParamData(0, "names", (void *)names))==1){goto cleanup;}
+    // if(CHECK_ERROR(xiaGetParamData(0, "names", (void *)names))==1){goto cleanup;}
 
     if(CHECK_ERROR(xiaGetParamData(0, "values", (void *)values))==1){goto cleanup;}
 
