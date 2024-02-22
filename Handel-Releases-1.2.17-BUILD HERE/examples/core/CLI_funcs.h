@@ -98,7 +98,6 @@ int validate_outpath(const char* outpath);
 
 
 
-
 #endif // CLI_FUNCS_H
 
 

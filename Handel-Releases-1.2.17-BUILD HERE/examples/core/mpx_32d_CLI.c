@@ -113,7 +113,7 @@ int main(){
                 "\t\t-[save_file_path.txt] : WILL OVERWRITE EXISTING FILE, or create new file\n",
                 performance_scan, 1, format_perfscan},
         {"dspdump", "Dumps the DSP parameters in an unorganized table",
-                "'dspdump' will print otu the DSP parameters in an unorganized table\n",
+                "'dspdump' will print out the DSP parameters in an unorganized table\n",
                 CLI_dsp_dump, 0, NULL}
     };
 
