@@ -1504,6 +1504,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "energy_threshold", &def_energy_threshold))){return 1;}
 
     char* names[5] = {"sampling_interval", "TRACELEN", "trace_trigger_position", "trigger_threshold", "energy_threshold"};
+    char* units[5] = {"nanoseconds", "", "ADC Units (value*16)", "eV", "eV"};
     double default_values[5] = {0.0, def_tracelen, def_trace_trigger_position, def_trigger_threshold, def_energy_threshold};
     double mins[5] = {20.0, 512.0, 0.0, 0.0, 0.0};
     double maxs[5] = {1000000.0, 8192, 255.0, 100000.0, 100000.0};
@@ -1522,7 +1523,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     printf("Using Aquisition Values:\n");
     for(int i = 0; i < 5; i++){
-        printf("\t%-*s%.2f\n", 25, names[i], aquisition_values[i]);
+        printf("\t%-*s%-.2f%s\n", 25, names[i], 20, aquisition_values[i], units[i]);
     }
 
     set_trace_aquisition_values(aquisition_values[1], aquisition_values[2], aquisition_values[3], aquisition_values[4]);
@@ -1592,9 +1593,6 @@ int trace(const double* info){
     overwrite_info[1] = info[1];
     printf("info: %.2f, %.2f\n", overwrite_info[0], overwrite_info[1]);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
-
-    //trace must be read out to stop special run
-    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace", (unsigned long*)NULL))==0){return 1;}
 
     return 0;
 }
