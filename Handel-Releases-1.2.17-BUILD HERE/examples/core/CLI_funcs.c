@@ -1523,7 +1523,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     printf("Using Aquisition Values:\n");
     for(int i = 0; i < 5; i++){
-        printf("\t%-*s%-.2f%s\n", 25, names[i], 20, aquisition_values[i], units[i]);
+        printf("\t%-*s%-.2f%s\n", 25, names[i], 10, aquisition_values[i], units[i]);
     }
 
     set_trace_aquisition_values(aquisition_values[1], aquisition_values[2], aquisition_values[3], aquisition_values[4]);
