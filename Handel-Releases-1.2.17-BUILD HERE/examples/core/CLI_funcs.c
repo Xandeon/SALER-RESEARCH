@@ -1492,27 +1492,21 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     // input validation and casting
 
-    char* names[5] = {"sampling_interval", "TRACELEN", "trace_trigger_position", "trigger_threshold", "energy_threshold"};
+    printf("Getting ini defaults\n");
 
     double def_tracelen = 4096; 
     double def_trace_trigger_position = 0;
     double def_trigger_threshold = 0;
     double def_energy_threshold = 0;
 
-    printf("Getting ini defaults\n");
-
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trace_trigger_position", &def_trace_trigger_position))){return 1;}
-    printf("2\n");
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_threshold", &def_trigger_threshold))){return 1;}
-    printf("3\n");
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "energy_threshold", &def_energy_threshold))){return 1;}
-    printf("4\n");
 
+    char* names[5] = {"sampling_interval", "TRACELEN", "trace_trigger_position", "trigger_threshold", "energy_threshold"};
     double default_values[5] = {0.0, def_tracelen, def_trace_trigger_position, def_trigger_threshold, def_energy_threshold};
-
     double mins[5] = {20.0, 512.0, 0.0, 0.0, 0.0};
     double maxs[5] = {1000000.0, 8192, 255.0, 100000.0, 100000.0};
-    
     double aquisition_values[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
 
     printf("Validating user inputs\n");
@@ -1526,7 +1520,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         printf("sampling_interval must be a multiple of 20 nanoseconds\n"); return 1;
     }
 
-    printf("Setting aquisition values:\n");
+    printf("Using Aquisition Values:\n");
     for(int i = 0; i < 5; i++){
         printf("\t%-*s%.2f\n", 25, names[i], aquisition_values[i]);
     }
@@ -1578,13 +1572,14 @@ int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_po
 int trace(const double* info){
 
     double overwrite_info[2];
-
     overwrite_info[0] = info[0];
     overwrite_info[1] = info[1];
-
     printf("info: %.2f, %.2f\n", overwrite_info[0], overwrite_info[1]);
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
 
-    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} 
+    //trace must be read out to stop special run
+    unsigned long adc_len = 0;
+    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_len", &adc_len))==0){return 1;}
 
     return 0;
 }
