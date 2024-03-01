@@ -217,9 +217,6 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    double info[2] = {0.0, 40.0};
-    trace(info);
-
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1505,14 +1502,14 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     char* names[5] = {"sampling_interval", "TRACELEN", "trace_trigger_position", "trigger_threshold", "energy_threshold"};
     char* units[5] = {"nanoseconds", "", "ADC Units (value*16)", "eV", "eV"};
-    double default_values[5] = {0.0, def_tracelen, def_trace_trigger_position, def_trigger_threshold, def_energy_threshold};
+    double default_values[5] = {20.0, def_tracelen, def_trace_trigger_position, def_trigger_threshold, def_energy_threshold};
     double mins[5] = {20.0, 512.0, 0.0, 0.0, 0.0};
     double maxs[5] = {1000000.0, 8192, 255.0, 100000.0, 100000.0};
     double aquisition_values[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
 
     printf("Validating user inputs\n");
-
-    for(int i = 0; i < 5; i++){
+    int i = 0;
+    for(i = 0; i < 5; i++){
         if(ValidateUserInput(tokens[i+3], names[i], &aquisition_values[i], default_values[i], mins[i], maxs[i])!=0){return 1;}
     }
 
@@ -1522,8 +1519,8 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     }
 
     printf("Using Aquisition Values:\n");
-    for(int i = 0; i < 5; i++){
-        printf("\t%-*s%-*.2f%s\n", 25, names[i], 10, aquisition_values[i], units[i]);
+    for(i = 0; i < 5; i++){
+        printf(" - %-*s%-*.2f%s\n", 25, names[i], 10, aquisition_values[i], units[i]);
     }
 
     set_trace_aquisition_values(aquisition_values[1], aquisition_values[2], aquisition_values[3], aquisition_values[4]);
@@ -1539,12 +1536,42 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
     }
 
-    printf("Starting Trace Capture for %d traces\n", num_traces);
     
+    //allocate trace memory
+    int numChannels = 32; // todo set dynamically
+    int no_error = 1;
+    unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
+    if(traces==NULL){printf("Failed to allocate memory for traces\n"); goto cleanup;};     
+    for(i = 0; i < numChannels; i++){
+        traces[i] = (unsigned long *)malloc(aquisition_values[1] * sizeof(unsigned long)); //hotfix change
+        if(traces[i]==NULL){
+            printf("Failed to allocate memory for traces\n"); 
+            goto cleanup;
+        }
+    }
+
+    printf("Starting Trace Capture for %d traces\n", num_traces);
 
 
 
-    return 0;
+    /*
+    
+        main trace loop
+    
+    */
+
+
+    no_error = 0;
+
+cleanup:  
+    for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
+        free(traces[j]);
+        traces[j] = NULL;
+    }
+    free(traces);
+    traces = NULL;
+ 
+    return no_error;
 }
 
 
