@@ -1614,6 +1614,9 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 
 }
 
+
+/* Assumes correct value/range validation outside
+*/
 int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
     if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", tracelen))==1){return 1;}
