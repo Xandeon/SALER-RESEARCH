@@ -1498,7 +1498,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     unsigned long def_trigger_threshold = 0;
     unsigned long def_energy_threshold = 0;
 
-    if(CHECK_ERROR(xiaGetParameter(0, "TRACELEN", &def_tracelen))!=0){return 1;}
+    if(CHECK_ERROR(xiaGetParameter(0, "TRACELEN", def_tracelen))!=0){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trace_trigger_position", &def_trace_trigger_position))){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_threshold", &def_trigger_threshold))){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "energy_threshold", &def_energy_threshold))){return 1;}
