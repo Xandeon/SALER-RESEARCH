@@ -1553,13 +1553,27 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     printf("Starting Trace Capture for %d traces\n", num_traces);
 
 
+    /*
+        open files
+    */
 
     /*
+        set upt timing variables
     
+    */
+
+
+    /*
+        
         main trace loop
     
     */
 
+    /*
+    
+            close files
+
+    */
 
     no_error = 0;
 
