@@ -1525,7 +1525,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     printf("Setting aquisition values:\n");
     for(int i = 0; i < 5; i++){
-        printf("\t%-*s%.2f\n", names[i], 25, aquisition_values[i]);
+        printf("\t%-*s%.2f\n", 25, names[i], aquisition_values[i]);
     }
 
     printf("Starting Trace Capture for %d traces\n", num_traces);
@@ -1552,7 +1552,7 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
             return 1;
         }
         if(temp_value < min || temp_value > max){
-            printf("%.2f is out of valid range [%.2f, %.2f] for %s", temp_value, min, max, name);
+            printf("%.2f is out of valid range [%.2f, %.2f] for %s\n", temp_value, min, max, name);
             return 1;
         }
     }
