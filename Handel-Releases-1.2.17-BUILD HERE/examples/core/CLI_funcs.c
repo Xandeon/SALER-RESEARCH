@@ -1493,17 +1493,17 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     char* names[5] = {"sampling_interval", "TRACELEN", "trace_trigger_position", "trigger_threshold", "energy_threshold"};
 
-    unsigned long def_tracelen = 0; 
-    unsigned long def_trace_trigger_position = 0;
-    unsigned long def_trigger_threshold = 0;
-    unsigned long def_energy_threshold = 0;
+    unsigned short def_tracelen = 0; 
+    double def_trace_trigger_position = 0;
+    double def_trigger_threshold = 0;
+    double def_energy_threshold = 0;
 
     if(CHECK_ERROR(xiaGetParameter(0, "TRACELEN", def_tracelen))!=0){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trace_trigger_position", &def_trace_trigger_position))){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_threshold", &def_trigger_threshold))){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "energy_threshold", &def_energy_threshold))){return 1;}
     
-    double default_values[5] = {0.0, (double)def_tracelen, (double)def_trace_trigger_position, (double)def_trigger_threshold, (double)def_energy_threshold};
+    double default_values[5] = {0.0, (double)def_tracelen, def_trace_trigger_position, def_trigger_threshold, def_energy_threshold};
 
     double mins[5] = {20.0, 512.0, 0.0, 0.0, 0.0};
     double maxs[5] = {1000000.0, 8192, 255.0, 100000.0, 100000.0};
