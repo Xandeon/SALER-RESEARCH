@@ -217,7 +217,8 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    
+    set_trigger_defaults();
+
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1351,25 +1352,12 @@ cleanup:
 }
 
 
-/* place holder function that sets up defaults. needs to be built out a little more
+/* Sets defaults for trace triggering to work
 */
 int set_trigger_defaults(void){
 
     printf("Initializing Trigger Defaults\n");
 
-    //double trigger_gap_time = 0.0;
-    //double trigger_peaking_time = 0.1;
-    //double trigger_threshold = 0.0;
-    //double energy_threshold = 100.0;
-    //double trace_trigger_type = 1.0;
-
-    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
-    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
-    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
-    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
-    //if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_type", &trace_trigger_type))==1){return 1;}
-
-    if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", 8192))==1){return 1;} // HOTFIX CHANGE
     if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
     if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
@@ -1473,9 +1461,11 @@ int dsp_dump(void){
 
 */
 int CLI_trace(char** tokens, struct ProgramState* runState){    
-    //tokens[command, num_traces, filepath, sampleing interval, samples, trace trigger position, trigger threshold, energy threshold]
+    //tokens[command, num_traces, filepath, sampleing interval, tracelen, trace trigger position, trigger threshold, energy threshold]
 
     if(validate_runstate(runState)!=0){return 0;}
+
+    // mode setting and file path validation
 
     int num_traces = 0;
     if(sscanf(tokens[1], "%d", &num_traces) != 1){
@@ -1496,9 +1486,46 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         sprintf(outpath_binary, "%s.bin", tokens[2]);
         if(validate_outpath(outpath_binary)!=0){return 1;}
     }else{
-        printf("bad input: %d, for num_traces. num_traces must be an integer >= 1", num_traces); return 1;
+        printf("bad input: %d, for num_traces. num_traces must be an integer >= 1\n", num_traces); return 1;
     }
 
+    // input validation and casting
+
+    char* names[5] = {"sampling_interval", "TRACELEN", "trace_trigger_position", "trigger_threshold", "energy_threshold"};
+
+    unsigned long def_tracelen = 0; 
+    unsigned long def_trace_trigger_position = 0;
+    unsigned long def_trigger_threshold = 0;
+    unsigned long def_energy_threshold = 0;
+
+    if(CHECK_ERROR(xiaGetParameter(0, "TRACELEN", &def_tracelen))!=0){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trace_trigger_position", &def_trace_trigger_position))){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_threshold", &def_trigger_threshold))){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "energy_threshold", &def_energy_threshold))){return 1;}
+    
+    double default_values[5] = {0.0, (double)def_tracelen, (double)def_trace_trigger_position, (double)def_trigger_threshold, (double)def_energy_threshold};
+
+    double mins[5] = {20.0, 512.0, 0.0, 0.0, 0.0};
+    double maxs[5] = {1000000.0, 8192, 255.0, 100000.0, 100000.0};
+    
+    double aquisition_values[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
+
+    for(int i = 0; i < 5; i++){
+        ValidateUserInput(tokens[i+3], names[i], &aquisition_values[i], default_values[i], mins[i], maxs[i]);
+    }
+
+    //special validation for samping interval
+    if((int)aquisition_values[0] % 20 != 0){
+        printf("sampling_interval must be a multiple of 20 nanoseconds\n"); return 1;
+    }
+
+    printf("Setting aquisition values:\n");
+    for(int i = 0; i < 5; i++){
+        printf("\t%-*s%.2f\n", names[i], 25, aquisition_values[i]);
+    }
+
+    printf("Starting Trace Capture for %d traces\n", num_traces);
+    
 
 
 
@@ -1531,8 +1558,18 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 
 }
 
-int trace(double samping_interval, int tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
+int set_trace_aquisition_values(int tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
+    if(CHECK_ERROR(xiaSetParameter(-1, "TRACELEN", tracelen))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+
+    return 0;
+}
+
+int trace(double* info){
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} 
     return 0;
 }
 
