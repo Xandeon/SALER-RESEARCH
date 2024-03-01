@@ -217,6 +217,9 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
+    double info[2] = {0.0, 40.0};
+    trace(info);
+
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1562,9 +1565,9 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 
 }
 
-int set_trace_aquisition_values(int tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
+int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
-    if(CHECK_ERROR(xiaSetParameter(-1, "TRACELEN", tracelen))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", tracelen))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
@@ -1572,8 +1575,17 @@ int set_trace_aquisition_values(int tracelen, double trace_trigger_position, dou
     return 0;
 }
 
-int trace(double* info){
+int trace(const double* info){
+
+    double overwrite_info[2];
+
+    overwrite_info[0] = info[0];
+    overwrite_info[1] = info[1];
+
+    printf("info: %.2f, %.2f\n", overwrite_info[0], overwrite_info[1]);
+
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;} 
+
     return 0;
 }
 
