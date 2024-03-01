@@ -28,6 +28,7 @@ int main(){
     char* format_perfscan[1] = {"%s"};
     char* format_traceall[8] = {"%s", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf"};
     char* format_tracecont[5] = {"%s", "%s", "%lf", "%lf", "%d"};
+    char* format_newtrace[7] = {"%d", "%s", "%lf","%lf","%lf","%lf","%lf"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -114,7 +115,8 @@ int main(){
                 performance_scan, 1, format_perfscan},
         {"dspdump", "Dumps the DSP parameters in an unorganized table",
                 "'dspdump' will print out the DSP parameters in an unorganized table\n",
-                CLI_dsp_dump, 0, NULL}
+                CLI_dsp_dump, 0, NULL},
+        {"newtrace", " no description yet", "no usage yet", CLI_trace, 7, format_newtrace}
     };
 
 

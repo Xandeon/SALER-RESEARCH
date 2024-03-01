@@ -217,7 +217,7 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-
+    
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -807,6 +807,9 @@ int validate_outpath(const char* outpath){
     if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
         // File exists and is not a directory
         printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO evaluate overwrite crash?
+        
+        while(getchar() != '\n');
+        
         if(scanf("%c", &choice) != 1){
             printf("Invalid choice input. Please try again.\n");
             return 1;
@@ -1216,7 +1219,7 @@ int continuous_trace_all(char** tokens, struct ProgramState* runState){ // forma
     fprintf(file, "binary_file            %s\n", outpath_bin);
     time_t t = time(NULL);
     struct tm *current_time = localtime(&t);
-    fprintf(file, "datetime               %s", asctime(current_time));
+    fprintf(file, "datetime               %s", asctime(current_time)); 
     fprintf(file, "binary_file_name       %s\n", outpath_bin);
     fprintf(file, "trace_type             adc_trace\n");
     fprintf(file, "samples_per_trace      %d\n", TRACELEN);
@@ -1446,3 +1449,107 @@ int dsp_dump(void){
     return 0;
 
 }
+
+
+
+
+
+
+
+// PROTOTYPING AREA --------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+/* CLI_trace performs a trace capture task based on user input
+
+
+*/
+int CLI_trace(char** tokens, struct ProgramState* runState){    
+    //tokens[command, num_traces, filepath, sampleing interval, samples, trace trigger position, trigger threshold, energy threshold]
+
+    if(validate_runstate(runState)!=0){return 0;}
+
+    int num_traces = 0;
+    if(sscanf(tokens[1], "%d", &num_traces) != 1){
+        printf("%s is not a valid value type for num_traces. Please enter an integer >= 1.\n", tokens[1]); return 1;
+    }
+
+    if(num_traces == 1){ 
+        char outpath_csv[CLI_MAX_FILEPATH_LENGTH];
+        sprintf(outpath_csv, "%s.csv", tokens[2]);
+        if(validate_outpath(outpath_csv)!=0){return 1;}
+
+    }else if(num_traces > 1){    
+        char outpath_info[CLI_MAX_FILEPATH_LENGTH];
+        sprintf(outpath_info, "%s.txt", tokens[2]);
+        if(validate_outpath(outpath_info)!=0){return 1;}
+
+        char outpath_binary[CLI_MAX_FILEPATH_LENGTH];
+        sprintf(outpath_binary, "%s.bin", tokens[2]);
+        if(validate_outpath(outpath_binary)!=0){return 1;}
+    }else{
+        printf("bad input: %d, for num_traces. num_traces must be an integer >= 1", num_traces); return 1;
+    }
+
+
+
+
+    return 0;
+}
+
+
+/* Logic for casting the user input or using the default setting. Assumes that default_value, min, and max, are correctly set
+   outside of the function.
+*/
+int ValidateUserInput(const char* input, char* name, double* output, double default_value, double min, double max){
+
+    double temp_value = 0.0;
+    
+    if(strcmp(input, "-1") == 0){
+        temp_value = default_value;
+    }else{
+        if(sscanf(input, "%lf", &temp_value) != 1){
+            printf("%s is not a valid value type for %s. Please enter a valid type\n", input, name); 
+            return 1;
+        }
+        if(temp_value < min || temp_value > max){
+            printf("%.2f is out of valid range [%.2f, %.2f] for %s", temp_value, min, max, name);
+            return 1;
+        }
+    }
+
+    *output = temp_value;
+    return 0;
+
+}
+
+int trace(double samping_interval, int tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
+
+    return 0;
+}
+
+int write_trace_block_to_CSV(FILE* file, char* header, char* timestamp, unsigned long** traces, int tracelen, int numChannels){
+
+    return 0;
+}
+
+int write_trace_block_to_binary(FILE* config_file, FILE* binary_file, char* timestamp, unsigned long** traces, int tracelen, int numChannels){
+
+    return 0;
+}
+
+
+
+
+
+
+
+
