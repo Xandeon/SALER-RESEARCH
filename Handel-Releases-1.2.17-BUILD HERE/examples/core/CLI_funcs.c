@@ -1081,13 +1081,13 @@ int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s
     fclose(file);
 
 
-    FILE* binfile = fopen("temp_trace.bin", "ab");
-    if (file == NULL) {
-        perror("Error opening file");
-        goto cleanup; // Return an error code
-    }
-    write_trace_to_binary(traces, numChannels, TRACELEN, binfile);
-    fclose(binfile);
+    // FILE* binfile = fopen("temp_trace.bin", "ab");
+    // if (file == NULL) {
+    //     perror("Error opening file");
+    //     goto cleanup; // Return an error code
+    // }
+    // write_trace_to_binary(traces, numChannels, TRACELEN, binfile);
+    // fclose(binfile);
 
 
     no_error = 1;
@@ -1525,6 +1525,19 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         printf("\t%-*s%.2f\n", 25, names[i], aquisition_values[i]);
     }
 
+    set_trace_aquisition_values(aquisition_values[1], aquisition_values[2], aquisition_values[3], aquisition_values[4]);
+
+    // Finish setting up by doing offset adjustment to 512 units
+    unsigned long run_active = 10;
+    double offset = 512.0;
+
+    printf("Adjusting Offset to %.2f\n", offset);
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset))==1){printf("crash here\n");return 1;}
+    
+    while(run_active != 0){
+        if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
+    }
+
     printf("Starting Trace Capture for %d traces\n", num_traces);
     
 
@@ -1579,7 +1592,7 @@ int trace(const double* info){
 
     //trace must be read out to stop special run
     unsigned long adc_len = 0;
-    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_len", &adc_len))==0){return 1;}
+    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len))==0){return 1;}
 
     return 0;
 }
