@@ -1582,6 +1582,9 @@ int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_po
     return 0;
 }
 
+
+/* Assumes correct settings outside, Assumes output will be read immediately after calling
+*/
 int trace(const double* info){
 
     double overwrite_info[2];
@@ -1591,8 +1594,7 @@ int trace(const double* info){
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
 
     //trace must be read out to stop special run
-    unsigned long adc_len = 0;
-    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace_length", &adc_len))==0){return 1;}
+    if(CHECK_ERROR(xiaGetSpecialRunData(0, "adc_trace", (unsigned long*)NULL))==0){return 1;}
 
     return 0;
 }
