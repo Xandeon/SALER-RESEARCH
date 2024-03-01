@@ -217,8 +217,6 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    set_trigger_defaults();
-
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1498,11 +1496,17 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     double def_trigger_threshold = 0;
     double def_energy_threshold = 0;
 
+    printf("Getting ini defaults\n");
+
     if(CHECK_ERROR(xiaGetParameter(0, "TRACELEN", def_tracelen))!=0){return 1;}
+    printf("1\n");
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trace_trigger_position", &def_trace_trigger_position))){return 1;}
+    printf("2\n");
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_threshold", &def_trigger_threshold))){return 1;}
+    printf("3\n");
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "energy_threshold", &def_energy_threshold))){return 1;}
-    
+    printf("4\n");
+
     double default_values[5] = {0.0, (double)def_tracelen, def_trace_trigger_position, def_trigger_threshold, def_energy_threshold};
 
     double mins[5] = {20.0, 512.0, 0.0, 0.0, 0.0};
@@ -1510,8 +1514,10 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     
     double aquisition_values[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
 
+    printf("Validating user inputs\n");
+
     for(int i = 0; i < 5; i++){
-        ValidateUserInput(tokens[i+3], names[i], &aquisition_values[i], default_values[i], mins[i], maxs[i]);
+        if(ValidateUserInput(tokens[i+3], names[i], &aquisition_values[i], default_values[i], mins[i], maxs[i])!=0){return 1;}
     }
 
     //special validation for samping interval
