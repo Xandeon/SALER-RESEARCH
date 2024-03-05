@@ -1543,7 +1543,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     //Allocate memory for traces
 
     printf("Allocating Memory\n");
-    int numChannels = 32; 
+    int numChannels = 32; // TODO set dynamically
     int no_error = 1;
     unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
     if(traces==NULL){printf("Failed to allocate memory for traces\n"); goto cleanup;};     
@@ -1611,7 +1611,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     double TRACELEN = aquisition_values[1];
     for(int traces_complete = 0; traces_complete < num_traces; traces_complete++){
 
-        printf("Trace Capture: %d, ", traces_complete+1);
+        printf("Trace capture: %d, ", traces_complete+1);
 
         // do the trace --------------------------------------------------------------------------------
         QueryPerformanceCounter(&start_time);
@@ -1716,9 +1716,9 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 
 /* Assumes correct value/range validation outside, TODO replace with function that takes a list of names and values, to be used anywhere
 */
-int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
+int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
-    if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", tracelen))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", (unsigned short) TRACELEN))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(0, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(0, "trigger_threshold", &trigger_threshold))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(0, "energy_threshold", &energy_threshold))==1){return 1;}
@@ -1734,7 +1734,7 @@ int trace(const double* info){
     double overwrite_info[2];
     overwrite_info[0] = info[0];
     overwrite_info[1] = info[1];
-    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &overwrite_info)) == 1){return 1;}
 
     return 0;
 }
