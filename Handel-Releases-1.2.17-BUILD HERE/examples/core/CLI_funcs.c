@@ -808,7 +808,7 @@ int validate_outpath(const char* outpath){
         printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO evaluate overwrite crash?
         
         
-        if(scanf("%c", &choice) != 1){
+        if(scanf("%c%*c", &choice) != 1){
             printf("Invalid choice input. Please try again.\n");
             return 1;
         }else{
