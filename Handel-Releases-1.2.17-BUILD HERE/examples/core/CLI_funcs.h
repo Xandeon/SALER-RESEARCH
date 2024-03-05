@@ -40,6 +40,18 @@ struct Command{
 };
 
 
+
+//CLI Managing Functions
+//command functions 
+void testComm(void);
+void doNothing(void);
+void helpBasic(const struct Command* comms, int numCommands);
+void printProgramState(const struct ProgramState* runState);
+char** parse_input_string(const char* input);
+int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands, struct ProgramState* runState);
+char* loadIniFile(const char *filePath); // TODO could be renamed
+int validate_runstate(struct ProgramState* runState);
+
 // Handel Accessing Functions, for CLI
 int initialize_system(const char* filepath, struct ProgramState* runState);
 int start_hardware(struct ProgramState* runState);
@@ -56,26 +68,25 @@ int set_trigger_defaults(void);
 //REFACTOR ABOVE INTO THESE SECTIONS: ----------------------------------------------------------------------------------- REFACTOR DOWN
 
 
-//CLI Managing Functions
-//command functions 
-void testComm(void);
-void doNothing(void);
-void helpBasic(const struct Command* comms, int numCommands);
-void printProgramState(const struct ProgramState* runState);
-char** parse_input_string(const char* input);
-int findAndRunCommand(const char** tokens, const struct Command* comms, int numCommands, struct ProgramState* runState);
-char* loadIniFile(const char *filePath); // TODO could be renamed
-int validate_runstate(struct ProgramState* runState);
-
-
 //CLI wrapper functions for Handel Accessing Functions
 
 int CLI_dsp_dump(struct ProgramState* runState);
+int CLI_trace(char** tokens, struct ProgramState* runState);
 
-//Handel Accessing Internal Functions
+//Handle accessing and Internal Functions + utils
 
 int dsp_dump(void);
 
+//traces
+
+int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, double trigger_threshold, double energy_threshold);
+int trace(const double* info);
+
+int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int TRACELEN, int numChannels);
+int append_trace_block_to_binary(FILE* file, unsigned long** traces, int TRACELEN, int numChannels);
+int append_time_stamp_to_CSV(FILE* file, char* timestamp);
+
+//bias scans 
 
 int run_bias_scan(const int detChan, const double bias_scan_start_offset, const double bias_scan_steps, 
                                 const double bias_scan_step_size, const double bias_scan_wait_time, const int verbose);
@@ -83,7 +94,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 
 //utilities
 
-int writeADCToFile(const char *filename, const unsigned long *array, size_t length); // TODO rename to write array to file 
+int writeADCToFile(const char *filename, const unsigned long *array, size_t length); // Deprecate
 void write_trace_to_binary(unsigned long** traces, int numChannels, FILE* file);
 void get_UTC_time_stamp(char* timestring);
 int CHECK_ERROR(int status);
@@ -91,23 +102,14 @@ int CHECK_ERROR_KILL(int status);
 void printBufferingBar(int width, int percent, const char* message);
 void setCursorVisibility(int isVisible);
 int validate_outpath(const char* outpath);
+int ValidateUserInput(const char* input, char* name, double* output, double default_value, double min, double max);
+
 
 
 // PROTOTPYING AREA (TO BE SORTED)
 
-int ValidateUserInput(const char* input, char* name, double* output, double default_value, double min, double max);
 
-int CLI_trace(char** tokens, struct ProgramState* runState);
 
-int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, double trigger_threshold, double energy_threshold);
-
-int trace(const double* info);
-
-int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int TRACELEN, int numChannels);
-
-int append_trace_block_to_binary(FILE* file, unsigned long** traces, int TRACELEN, int numChannels);
-
-int append_time_stamp_to_CSV(FILE* file, char* timestamp);
 
 #endif // CLI_FUNCS_H
 

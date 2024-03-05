@@ -14,6 +14,7 @@
     - shorten all default help strings to 80 chars to fit default cmd
     -refactor all functions to have an internal version and a CLI wrapper version
     -improve modularity for CLI IN PROGRESS
+    -TODO combine print buffer bar and set cursor visiblity if it is easy
 */
 
 
@@ -1209,6 +1210,7 @@ int CLI_dsp_dump(struct ProgramState* runState){
 }
 
 /* dumps the DSP parameters in an unorganized table
+# TODO return this as a string
 */
 int dsp_dump(void){
 
