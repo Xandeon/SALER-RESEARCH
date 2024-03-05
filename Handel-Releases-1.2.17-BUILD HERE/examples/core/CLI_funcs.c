@@ -1469,24 +1469,20 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         printf("%s is not a valid value type for num_traces. Please enter an integer >= 1.\n", tokens[1]); return 1;
     }
 
-    char outpath_info[CLI_MAX_FILEPATH_LENGTH] = "dummy";
-    char outpath_binary[CLI_MAX_FILEPATH_LENGTH] = "dummy";
-
-    if(num_traces == 1){ 
-        sprintf(outpath_info, "%s.csv", tokens[2]);
-        if(validate_outpath(outpath_info)!=0){return 1;}
-
-    }else if(num_traces > 1){    
-        sprintf(outpath_info, "%s.txt", tokens[2]);
-        if(validate_outpath(outpath_info)!=0){return 1;}
-
-        sprintf(outpath_binary, "%s.bin", tokens[2]);
-        if(validate_outpath(outpath_binary)!=0){return 1;}
-    }else{
+    if(num_traces < 1){    
         printf("bad input: %d, for num_traces. num_traces must be an integer >= 1\n", num_traces); return 1;
     }
 
     // input validation and casting
+    
+    char outpath_info[CLI_MAX_FILEPATH_LENGTH] = "dummy";
+    char outpath_binary[CLI_MAX_FILEPATH_LENGTH] = "dummy";
+    
+    sprintf(outpath_info, "%s.csv", tokens[2]);
+    if(validate_outpath(outpath_info)!=0){return 1;}
+
+    sprintf(outpath_binary, "%s.bin", tokens[2]);
+    if(validate_outpath(outpath_binary)!=0){return 1;}
 
     printf("Getting ini defaults\n");
 
@@ -1547,6 +1543,8 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
 
     //Allocate memory for traces
+
+    printf("Allocating Memory\n");
     int numChannels = 32; 
     int no_error = 1;
     unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
@@ -1560,7 +1558,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     }
 
     // open output files 
-    FILE *info_file = fopen(outpath_info, "a");
+    FILE* info_file = fopen(outpath_info, "a");
     
     if (info_file == NULL) {
         perror("Error opening file");
@@ -1582,15 +1580,15 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
     if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
 
-    fprintf(outpath_info, "trace_type             adc_trace\n");
-    fprintf(outpath_info, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
-    fprintf(outpath_info, "samples                %d\n", aquisition_values[1]);
-    fprintf(outpath_info, "ADC_offset             %.2f\n", offset);
-    fprintf(outpath_info, "trigger_position       %.2f\n", aquisition_values[2]);
-    fprintf(outpath_info, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
-    fprintf(outpath_info, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   //HOTFIX
-    fprintf(outpath_info, "trigger_threshold      %.2f\n", aquisition_values[3]);  //HOTFIX
-    fprintf(outpath_info, "energy_threshold       %.2f\n", aquisition_values[4]);   //HOTFIX
+    fprintf(info_file, "trace_type             adc_trace\n");
+    fprintf(info_file, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
+    fprintf(info_file, "samples                %d\n", aquisition_values[1]);
+    fprintf(info_file, "ADC_offset             %.2f\n", offset);
+    fprintf(info_file, "trigger_position       %.2f\n", aquisition_values[2]);
+    fprintf(info_file, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
+    fprintf(info_file, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   //HOTFIX
+    fprintf(info_file, "trigger_threshold      %.2f\n", aquisition_values[3]);  //HOTFIX
+    fprintf(info_file, "energy_threshold       %.2f\n", aquisition_values[4]);   //HOTFIX
 
 
     //set up timing variables
@@ -1649,13 +1647,13 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         QueryPerformanceCounter(&start_time);
 
         if(num_traces == 1){
-            if(append_time_stamp_to_CSV(outpath_info, UTC_timestring)!=0){goto cleanup;}
-            if(append_trace_block_to_CSV(outpath_info, traces, TRACELEN, numChannels)!=0){goto cleanup;}
-            if(append_trace_block_to_binary(outpath_binary, traces, TRACELEN, numChannels)!=0){goto cleanup;}
+            if(append_time_stamp_to_CSV(info_file, UTC_timestring)!=0){goto cleanup;}
+            if(append_trace_block_to_CSV(info_file, traces, TRACELEN, numChannels)!=0){goto cleanup;}
+            if(append_trace_block_to_binary(binfile, traces, TRACELEN, numChannels)!=0){goto cleanup;}
         }else{
 
-            if(append_time_stamp_to_CSV(outpath_info, UTC_timestring)!=0){goto cleanup;}
-            if(append_trace_block_to_binary(outpath_binary, traces, TRACELEN, numChannels)!=0){goto cleanup;} 
+            if(append_time_stamp_to_CSV(info_file, UTC_timestring)!=0){goto cleanup;}
+            if(append_trace_block_to_binary(binfile, traces, TRACELEN, numChannels)!=0){goto cleanup;} 
         }
 
         QueryPerformanceCounter(&write_time);
