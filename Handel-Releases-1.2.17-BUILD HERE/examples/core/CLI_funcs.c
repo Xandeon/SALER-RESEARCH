@@ -1471,8 +1471,8 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         printf("%s is not a valid value type for num_traces. Please enter an integer >= 1.\n", tokens[1]); return 1;
     }
 
-    char outpath_info[CLI_MAX_FILEPATH_LENGTH] = "";
-    char outpath_binary[CLI_MAX_FILEPATH_LENGTH] = "";
+    char outpath_info[CLI_MAX_FILEPATH_LENGTH] = "dummy";
+    char outpath_binary[CLI_MAX_FILEPATH_LENGTH] = "dummy";
 
     if(num_traces == 1){ 
         char outpath_info[CLI_MAX_FILEPATH_LENGTH];
