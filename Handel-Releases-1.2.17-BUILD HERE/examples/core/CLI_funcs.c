@@ -46,6 +46,10 @@
 #include "error_messager.h" // Custom error message library
 #include "CLI_funcs.h"
 
+
+// CLI Operation Functions -------------------------------------------------------------------------------------
+
+
 /*Prints generic help string or looks up a functions usage
 */
 void helpBasic(const struct Command* comms, int numCommands){
@@ -278,7 +282,7 @@ char* loadIniFile(const char *filePath) {
     return ini;
 }
 
-
+// DEPRECATED SOON
 // Function to write an array of unsigned longs to a file with each number on a new line
 // THIS IMPLEMENTATION IS ONLY FOR "unsigned long" VALUE TYPE
 int writeADCToFile(const char *filename, const unsigned long *array, size_t length) {
@@ -416,130 +420,92 @@ int start_hardware(struct ProgramState* runState){
 }
 
 
-/* Do a adc run and save to a file
+/* Validates if the system is turned on
+ this should be used in CLI wrapper functions not the more internal functions
 */
-int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%lf", "%lf", "%s"}
+int validate_runstate(struct ProgramState* runState){
 
-    // CLI usage: gettrace [channel#] [trace_type] [?] [tracewait] [save_file_path.txt] 
-    // [channel#]     : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
-    /* [trace_type]   : a valid trace type:
-                -adc_trace
-                -adc_average
-                -fast_filter
-                -baseline_samples
-                -baseline_average
-                -subtracted_baseline_samples
-                -scaled_baseline_samples
-                -variance
-                -raw_energy
-                -subtracted_raw_energy
-                -scaled_energy
-                // May in the future limit this to things we actually use
-       [?] - literally unknown, no documentation, overrides to zero
-       [tracewait] - nanoseconds, min = 0,
-    */
-    // [save_file_path.txt] : storage location. Will overwrite existing files
-
-    // Validate system is initialized and started
-    if(validate_runstate(runState) != 0){return 1;}
-
-
-    // variable initialization
-    int detChan = 0; // default to channel zero
-    // trace types
-    const int numTypes = 11;
-    const char* traces[11] = {
-        "adc_trace",
-        "adc_average",
-        "fast_filter",
-        "baseline_samples",
-        "baseline_average",
-        "subtracted_baseline_samples",
-        "scaled_baseline_samples",
-        "variance",
-        "raw_energy",
-        "subtracted_raw_energy",
-        "scaled_energy"
-    };
-    char* trace_type = NULL;
-
-    //Input Validation ----------------------------------------------------------------------------
-
-    if(sscanf(tokens[1], "%d", &detChan) != 1){
-        printf("channel#: %s is not an integer. Please enter and integer value -1 or 0 to 31\n", tokens[1]);
+    if(runState->hardware_init == 0){
+        printf("The system had not been initialized, run 'init' first\n");
         return 1;
     }
 
-    if(!(detChan == -1 || (detChan >= 0 && detChan <= CLI_NUM_CHANNELS - 1))){
-        printf("channel#: %d is not in range -1 to 31. Please enter and integer value -1 or 0 - 31\n", detChan);
+    //make sure that hardware is started
+    if(runState->hardware_started == 0){
+        printf("The hardware has not been started, run 'start' first\n");
         return 1;
     }
 
-    int trace_found = 0;
-    for(int i = 0; i < numTypes; i++){
-        if(strcmp(tokens[2], traces[i]) == 0){
-            trace_type = traces[i];
-            trace_found = 1;
-            break;
-        }
-    }
-
-    if(trace_found != 1){
-        printf("trace_type: %s is not a valid trace type\n", tokens[2]);
-        printf("valid trace_types: \n");
-        for(int i = 0; i < numTypes; i++){
-            printf(" - %s\n", traces[i]);
-        }
-        return 1;
-    }
-
-    //Validate "info inputs" -- TODO needs min-max range
-    
-    double info[2] = {0.0, 1000.0 * 150}; // defaults
-
-    if(sscanf(tokens[3], "%lf", &info[0]) != 1){
-        printf("channel#: %s is not a valid float\n", tokens[3]);
-        return 1;
-    }
-
-    if(sscanf(tokens[4], "%lf", &info[1]) != 1){
-        printf("channel#: %s is not a valid float\n", tokens[4]);
-        return 1;
-    }
-
-    //validate user specified filepath
-    char outpath[CLI_MAX_FILEPATH_LENGTH];
-    strcpy(outpath, tokens[5]);
-    if(validate_outpath(outpath) != 0){return 1;}
-
-    // Run and save the trace ------------------------------------------------------------------------------------
-
-    printf("Running ---> detChan: %d, trace_type: %s ... ", detChan, trace_type);
-
-    //xia funcs
-    unsigned long adcLen = 0;
-    unsigned long *adc = NULL;
-
-    if(CHECK_ERROR(xiaDoSpecialRun(detChan, trace_type, &info)) == 1){return 1;} //do the run
-    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace_length", &adcLen)) == 1){return 1;} //get the trace length
-    adc = (unsigned long *)malloc(adcLen * sizeof(unsigned long));
-    if(adc==NULL){printf("Failed to allocate memory for ADC trace\n"); return 1;};  
-    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace", (void *) adc)) == 1){return 1;} // get the trace into an array
-
-    //Save the output
-    int write_success = 0;
-    write_success = writeADCToFile(outpath, adc, adcLen);
-    if(write_success != 0){
-        printf("Failed to write adc to txt file\n");
-        return 1;
-    }
-            
-    printf("Success \n"); 
-
-    free(adc); // free the adc for now. Later on this will need to be stored in a channel info struct
-    
     return 0;
 }
+
+/* Validates the output file path provided by the user and prompts to overwrite or not
+*/
+int validate_outpath(const char* outpath){
+    
+    char choice;
+    DWORD fileAttributes = GetFileAttributesA(outpath);
+
+    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        // File exists and is not a directory
+        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO evaluate overwrite crash?
+        
+        
+        if(scanf("%c%*c", &choice) != 1){
+            printf("Invalid choice input. Please try again.\n");
+            return 1;
+        }else{
+            if(choice == 'y' || choice == 'Y'){
+
+                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
+                
+                if (!DeleteFileA(outpath)) {
+                    printf("Failed to remove existing file. Overwrite aborted.\n");
+                    return 1;
+                }
+
+            }else if(choice == 'n' || choice == 'N'){
+                printf("Please try again with new filename choice\n");
+                return 1;
+            }else{
+                printf("Invalid choice input. Please try again.\n");
+                return 1;
+            }
+        }
+
+    } else {
+        // File doesn't exist or is a directory
+        printf("Creating new output file: %s\n", outpath);
+    }
+
+    return 0;
+}
+
+/* Logic for casting the user input or using the default setting. Assumes that default_value, min, and max, are correctly set
+   outside of the function. This works for numeric values
+*/
+int ValidateUserInput(const char* input, char* name, double* output, double default_value, double min, double max){
+
+    double temp_value = 0.0;
+    
+    if(strcmp(input, "-1") == 0){
+        temp_value = default_value;
+    }else{
+        if(sscanf(input, "%lf", &temp_value) != 1){
+            printf("%s is not a valid value type for %s. Please enter a valid type\n", input, name); 
+            return 1;
+        }
+        if(temp_value < min || temp_value > max){
+            printf("%.2f is out of valid range [%.2f, %.2f] for %s\n", temp_value, min, max, name);
+            return 1;
+        }
+    }
+
+    *output = temp_value;
+    return 0;
+
+}
+
 
 /* turns the pulser on and off. On our setup the jumper pin has been set to extern so we can
  test with an arbitrary waveform generator.
@@ -631,6 +597,10 @@ int set_relay(char** tokens, struct ProgramState* runState){
 
     return 0;
 }
+
+
+// BIAS SCAN SYSTEMS -----------------------------------------------------------------------------------------------------------
+
 
 /* Do a bias scan and save to a file
 */
@@ -777,67 +747,6 @@ int performance_scan(char** tokens, struct ProgramState* runState){
     return 0;
 }
 
-/* Validates if the system is turned on
- this should be used in CLI wrapper functions not the more internal functions
-*/
-int validate_runstate(struct ProgramState* runState){
-
-    if(runState->hardware_init == 0){
-        printf("The system had not been initialized, run 'init' first\n");
-        return 1;
-    }
-
-    //make sure that hardware is started
-    if(runState->hardware_started == 0){
-        printf("The hardware has not been started, run 'start' first\n");
-        return 1;
-    }
-
-    return 0;
-}
-
-/* Validates the output file path provided by the user and prompts to overwrite or not
-*/
-int validate_outpath(const char* outpath){
-    
-    char choice;
-    DWORD fileAttributes = GetFileAttributesA(outpath);
-
-    if (fileAttributes != INVALID_FILE_ATTRIBUTES && !(fileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-        // File exists and is not a directory
-        printf("File %s already exists. Do you want to overwrite? [y/n]>", outpath);        // TODO evaluate overwrite crash?
-        
-        
-        if(scanf("%c%*c", &choice) != 1){
-            printf("Invalid choice input. Please try again.\n");
-            return 1;
-        }else{
-            if(choice == 'y' || choice == 'Y'){
-
-                printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
-                
-                if (!DeleteFileA(outpath)) {
-                    printf("Failed to remove existing file. Overwrite aborted.\n");
-                    return 1;
-                }
-
-            }else if(choice == 'n' || choice == 'N'){
-                printf("Please try again with new filename choice\n");
-                return 1;
-            }else{
-                printf("Invalid choice input. Please try again.\n");
-                return 1;
-            }
-        }
-
-    } else {
-        // File doesn't exist or is a directory
-        printf("Creating new output file: %s\n", outpath);
-    }
-
-    return 0;
-}
-
 
 /* internal run bias scan function. This will run in any environment and will be included
 internally to any function that runs bias scans
@@ -920,6 +829,132 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 }
 
 
+// Trace Capture Systems --------------------------------------------------------------------------------------------------------
+
+/* Do a adc run and save to a file
+*/
+int get_trace(char** tokens, struct ProgramState* runState){ // format = {"%d", "%s", "%lf", "%lf", "%s"}
+
+    // CLI usage: gettrace [channel#] [trace_type] [?] [tracewait] [save_file_path.txt] 
+    // [channel#]     : -1 for all channels, 0-31 for a specific channel (need to check for up to 128 chans)
+    /* [trace_type]   : a valid trace type:
+                -adc_trace
+                -adc_average
+                -fast_filter
+                -baseline_samples
+                -baseline_average
+                -subtracted_baseline_samples
+                -scaled_baseline_samples
+                -variance
+                -raw_energy
+                -subtracted_raw_energy
+                -scaled_energy
+                // May in the future limit this to things we actually use
+       [?] - literally unknown, no documentation, overrides to zero
+       [tracewait] - nanoseconds, min = 0,
+    */
+    // [save_file_path.txt] : storage location. Will overwrite existing files
+
+    // Validate system is initialized and started
+    if(validate_runstate(runState) != 0){return 1;}
+
+
+    // variable initialization
+    int detChan = 0; // default to channel zero
+    // trace types
+    const int numTypes = 11;
+    const char* traces[11] = {
+        "adc_trace",
+        "adc_average",
+        "fast_filter",
+        "baseline_samples",
+        "baseline_average",
+        "subtracted_baseline_samples",
+        "scaled_baseline_samples",
+        "variance",
+        "raw_energy",
+        "subtracted_raw_energy",
+        "scaled_energy"
+    };
+    char* trace_type = NULL;
+
+    //Input Validation ----------------------------------------------------------------------------
+
+    if(sscanf(tokens[1], "%d", &detChan) != 1){
+        printf("channel#: %s is not an integer. Please enter and integer value -1 or 0 to 31\n", tokens[1]);
+        return 1;
+    }
+
+    if(!(detChan == -1 || (detChan >= 0 && detChan <= CLI_NUM_CHANNELS - 1))){
+        printf("channel#: %d is not in range -1 to 31. Please enter and integer value -1 or 0 - 31\n", detChan);
+        return 1;
+    }
+
+    int trace_found = 0;
+    for(int i = 0; i < numTypes; i++){
+        if(strcmp(tokens[2], traces[i]) == 0){
+            trace_type = traces[i];
+            trace_found = 1;
+            break;
+        }
+    }
+
+    if(trace_found != 1){
+        printf("trace_type: %s is not a valid trace type\n", tokens[2]);
+        printf("valid trace_types: \n");
+        for(int i = 0; i < numTypes; i++){
+            printf(" - %s\n", traces[i]);
+        }
+        return 1;
+    }
+
+    //Validate "info inputs" -- TODO needs min-max range
+    
+    double info[2] = {0.0, 1000.0 * 150}; // defaults
+
+    if(sscanf(tokens[3], "%lf", &info[0]) != 1){
+        printf("channel#: %s is not a valid float\n", tokens[3]);
+        return 1;
+    }
+
+    if(sscanf(tokens[4], "%lf", &info[1]) != 1){
+        printf("channel#: %s is not a valid float\n", tokens[4]);
+        return 1;
+    }
+
+    //validate user specified filepath
+    char outpath[CLI_MAX_FILEPATH_LENGTH];
+    strcpy(outpath, tokens[5]);
+    if(validate_outpath(outpath) != 0){return 1;}
+
+    // Run and save the trace ------------------------------------------------------------------------------------
+
+    printf("Running ---> detChan: %d, trace_type: %s ... ", detChan, trace_type);
+
+    //xia funcs
+    unsigned long adcLen = 0;
+    unsigned long *adc = NULL;
+
+    if(CHECK_ERROR(xiaDoSpecialRun(detChan, trace_type, &info)) == 1){return 1;} //do the run
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace_length", &adcLen)) == 1){return 1;} //get the trace length
+    adc = (unsigned long *)malloc(adcLen * sizeof(unsigned long));
+    if(adc==NULL){printf("Failed to allocate memory for ADC trace\n"); return 1;};  
+    if(CHECK_ERROR(xiaGetSpecialRunData(detChan, "adc_trace", (void *) adc)) == 1){return 1;} // get the trace into an array
+
+    //Save the output
+    int write_success = 0;
+    write_success = writeADCToFile(outpath, adc, adcLen);
+    if(write_success != 0){
+        printf("Failed to write adc to txt file\n");
+        return 1;
+    }
+            
+    printf("Success \n"); 
+
+    free(adc); // free the adc for now. Later on this will need to be stored in a channel info struct
+    
+    return 0;
+}
 /* runs a simulataneous trace on all channels
     USAGE: traceall [save_file_path] [sampling_interval] [trace_trigger_enable] [trace_trigger_position]...
                     ...[trigger_gap_time] [trigger_peaking_time] [trigger_threshold] [energy_threshold]
@@ -935,6 +970,7 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
         - [energy_threshold]            eV's                              Default: 100
         
 */
+
 int trace_all(char** tokens, struct ProgramState* runState){    // format = {"%s", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf", "%lf"};
 
     if(validate_runstate(runState)!=0){return 1;} 
@@ -1104,27 +1140,6 @@ cleanup:
  
     return no_error ? 0 : 1;
 }
-
-/*Appends 32* traces to a binary file in columns. Each column is 16 bits wide and TRACELEN rows deep. Subsequent trace captures are appended directly after the
-    TRACELENth row. Scaling information is written in human readable file.
-    -provided file needs to be opened in "ab" mode
-    -The output file grows by 262144 bytes or 256 kB per call
-    -It is probably reasonable to put about 524.288 MB (2048 pulses) in memory (outside of this function) and do a massive write to reduce disk slowdowns
-
-    *it has been configured to accept an arbitrary number of channels for the 128 channel chips
-    TODO Rewrite docs
-*/
-void write_trace_to_binary(unsigned long** traces, int numChannels, int TRACELEN, FILE* file){
-    
-    //HOTFIX Changed to tracelen instead of hardcoded 4096
-    for (size_t k = 0; k < TRACELEN; k++) {
-        for(size_t j = 0; j < numChannels; j++){
-            fwrite(&traces[j][k], sizeof(unsigned short), 1, file);
-        }    
-    }
-
-}
-
 
 /* This will take traces on all 32 channels and continuously append them to a binary output file
 
@@ -1355,109 +1370,7 @@ cleanup:
     return no_error ? 0 : 1;
 }
 
-
-/* Sets defaults for trace triggering to work
-*/
-int set_trigger_defaults(void){
-
-    printf("Initializing Trigger Defaults\n");
-
-    if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
-    if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
-    if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
-    if(CHECK_ERROR(xiaSetParameter(0, "TRACETYPE", 0))==1){return 1;}       // trace type like 'adc_trace' or 'scaled_energy'
-    if(CHECK_ERROR(xiaSetParameter(0, "TRACEWAIT", 4))==1){return 1;}       // not a clue what this does but it works
-    if(CHECK_ERROR(xiaSetParameter(0, "TRIGENA", 1))==1){return 1;}         // Trigger enable, seems like it should be tied to trace_trigger_enable
-    if(CHECK_ERROR(xiaSetParameter(0, "TRIGGERS", 0))==1){return 1;} 
-
-    return 0;
-}
-
-
-/* Gets the UTC time with millisecond precision
-*/
-void get_UTC_time_stamp(char* timestring){
-
-    SYSTEMTIME system_time;
-    FILETIME file_time;
-    ULONGLONG milliseconds;
-
-    GetSystemTime(&system_time); 
-    SystemTimeToFileTime(&system_time, &file_time); 
-
-    // Convert FILETIME to milliseconds
-    milliseconds = ((ULONGLONG)file_time.dwHighDateTime << 32) | file_time.dwLowDateTime;
-    milliseconds /= 10000; // 100 ns intervals to milliseconds
-
-    int year = system_time.wYear;
-    int month = system_time.wMonth;
-    int day = system_time.wDay;
-    int hour = system_time.wHour;
-    int minute = system_time.wMinute;
-    int second = system_time.wSecond;
-    int millisecond = system_time.wMilliseconds;
-
-    sprintf(timestring, "%04d-%02d-%02d %02d:%02d:%02d.%03d UTC", year, month, day, hour, minute, second, millisecond);
-
-    return;
-
-}
-
-
-/* CLI Wrapper for dsp dump
-*/
-int CLI_dsp_dump(struct ProgramState* runState){
-    if(validate_runstate(runState)!=0){return 1;}
-    dsp_dump();
-    return 0;
-
-}
-
-
-/* dumps the DSP parameters in an unorganized table
-*/
-int dsp_dump(void){
-
-    int detChan = 0;
-    char tempName[50] = "";
-    unsigned long numParams = 0;
-    unsigned long tempValue = 0;
-    unsigned long output_columns = 3;
-
-    printf("DSP Parameters:\n");
-    if(CHECK_ERROR(xiaGetNumParams(detChan, &numParams))==1){return 1;}
-    for(unsigned long i = 0; i < numParams; i++){
-        if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
-        if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
-        
-        if(i % output_columns == 0){
-            printf("\n| ");
-        }
-
-        printf("%-*s%-*lu 0x%-*x | ", 17, tempName, 7, tempValue, 4, tempValue);
-    }
-    printf("\n\n");
-
-    return 0;
-
-}
-
-
-
-
-
-
-
-// PROTOTYPING AREA --------------------------------------
-
-
-
-
-
-
-
-
-
+// new versions: 
 
 /* CLI_trace performs a trace capture task based on user input
     
@@ -1707,33 +1620,6 @@ cleanup:
     return no_error;
 }
 
-
-/* Logic for casting the user input or using the default setting. Assumes that default_value, min, and max, are correctly set
-   outside of the function. This works for numeric values
-*/
-int ValidateUserInput(const char* input, char* name, double* output, double default_value, double min, double max){
-
-    double temp_value = 0.0;
-    
-    if(strcmp(input, "-1") == 0){
-        temp_value = default_value;
-    }else{
-        if(sscanf(input, "%lf", &temp_value) != 1){
-            printf("%s is not a valid value type for %s. Please enter a valid type\n", input, name); 
-            return 1;
-        }
-        if(temp_value < min || temp_value > max){
-            printf("%.2f is out of valid range [%.2f, %.2f] for %s\n", temp_value, min, max, name);
-            return 1;
-        }
-    }
-
-    *output = temp_value;
-    return 0;
-
-}
-
-
 /* Assumes correct value/range validation outside, TODO replace with function that takes a list of names and values, to be used anywhere
 */
 int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, double trigger_threshold, double energy_threshold){
@@ -1746,7 +1632,6 @@ int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, 
     return 0;
 }
 
-
 /* Assumes correct settings outside, Assumes output will be read immediately after calling
 */
 int trace(const double* info){
@@ -1755,6 +1640,23 @@ int trace(const double* info){
     overwrite_info[0] = info[0];
     overwrite_info[1] = info[1];
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &overwrite_info)) == 1){return 1;}
+
+    return 0;
+}
+
+/* Sets defaults for trace triggering to work
+*/
+int set_trigger_defaults(void){
+
+    printf("Initializing Trigger Defaults\n");
+
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))==1){return 1;}
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACETYPE", 0))==1){return 1;}       // trace type like 'adc_trace' or 'scaled_energy'
+    if(CHECK_ERROR(xiaSetParameter(0, "TRACEWAIT", 4))==1){return 1;}       // not a clue what this does but it works
+    if(CHECK_ERROR(xiaSetParameter(0, "TRIGENA", 1))==1){return 1;}         // Trigger enable, seems like it should be tied to trace_trigger_enable
+    if(CHECK_ERROR(xiaSetParameter(0, "TRIGGERS", 0))==1){return 1;} 
 
     return 0;
 }
@@ -1789,6 +1691,52 @@ int append_trace_block_to_binary(FILE* file, unsigned long** traces, int TRACELE
     return 0;
 }
 
+/* TODO combine this and append_trace_to_binary
+*/
+void write_trace_to_binary(unsigned long** traces, int numChannels, int TRACELEN, FILE* file){
+    
+    //HOTFIX Changed to tracelen instead of hardcoded 4096
+    for (size_t k = 0; k < TRACELEN; k++) {
+        for(size_t j = 0; j < numChannels; j++){
+            fwrite(&traces[j][k], sizeof(unsigned short), 1, file);
+        }    
+    }
+
+}
+
+
+// Various Utilities XIA or Miscellaneous --------------------------------------------------------------------------------------
+
+
+/* Gets the UTC time with millisecond precision
+*/
+void get_UTC_time_stamp(char* timestring){
+
+    SYSTEMTIME system_time;
+    FILETIME file_time;
+    ULONGLONG milliseconds;
+
+    GetSystemTime(&system_time); 
+    SystemTimeToFileTime(&system_time, &file_time); 
+
+    // Convert FILETIME to milliseconds
+    milliseconds = ((ULONGLONG)file_time.dwHighDateTime << 32) | file_time.dwLowDateTime;
+    milliseconds /= 10000; // 100 ns intervals to milliseconds
+
+    int year = system_time.wYear;
+    int month = system_time.wMonth;
+    int day = system_time.wDay;
+    int hour = system_time.wHour;
+    int minute = system_time.wMinute;
+    int second = system_time.wSecond;
+    int millisecond = system_time.wMilliseconds;
+
+    sprintf(timestring, "%04d-%02d-%02d %02d:%02d:%02d.%03d UTC", year, month, day, hour, minute, second, millisecond);
+
+    return;
+
+}
+
 /* Append time stamp to file
 */
 int append_time_stamp_to_CSV(FILE* file, char* timestamp){
@@ -1802,6 +1750,54 @@ int append_time_stamp_to_CSV(FILE* file, char* timestamp){
     return 0;
 }
 
+/* CLI Wrapper for dsp dump
+*/
+int CLI_dsp_dump(struct ProgramState* runState){
+    if(validate_runstate(runState)!=0){return 1;}
+    dsp_dump();
+    return 0;
+
+}
+
+/* dumps the DSP parameters in an unorganized table
+*/
+int dsp_dump(void){
+
+    int detChan = 0;
+    char tempName[50] = "";
+    unsigned long numParams = 0;
+    unsigned long tempValue = 0;
+    unsigned long output_columns = 3;
+
+    printf("DSP Parameters:\n");
+    if(CHECK_ERROR(xiaGetNumParams(detChan, &numParams))==1){return 1;}
+    for(unsigned long i = 0; i < numParams; i++){
+        if(CHECK_ERROR(xiaGetParamName(detChan, i, tempName))==1){return 1;}
+        if(CHECK_ERROR(xiaGetParameter(detChan, tempName, &tempValue))==1){return 1;}
+        
+        if(i % output_columns == 0){
+            printf("\n| ");
+        }
+
+        printf("%-*s%-*lu 0x%-*x | ", 17, tempName, 7, tempValue, 4, tempValue);
+    }
+    printf("\n\n");
+
+    return 0;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+// PROTOTYPING AREA --------------------------------------
 
 
 
