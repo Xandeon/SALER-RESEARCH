@@ -1734,7 +1734,6 @@ int trace(const double* info){
     double overwrite_info[2];
     overwrite_info[0] = info[0];
     overwrite_info[1] = info[1];
-    printf("info: %.2f, %.2f\n", overwrite_info[0], overwrite_info[1]);
     if(CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &info)) == 1){return 1;}
 
     return 0;
