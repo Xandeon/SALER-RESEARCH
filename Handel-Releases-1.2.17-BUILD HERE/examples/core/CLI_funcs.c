@@ -815,7 +815,7 @@ int validate_outpath(const char* outpath){
             if(choice == 'y' || choice == 'Y'){
                 printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
             }else if(choice == 'n' || choice == 'N'){
-                printf("Please input a new filepath for 'trace' command\n");
+                printf("Please try again with new filename choice\n");
                 return 1;
             }else{
                 printf("Invalid choice input. Please try again.\n");
@@ -1668,7 +1668,10 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     printf("\t- Average memory time:         %.6f s\n", total_memory_time / num_traces);
     printf("\t- Average disk time:           %.6f s\n", total_write_time / num_traces);
     printf("\t- Average total time:          %.6f s\n", (total_trace_time + total_memory_time + total_write_time)/num_traces);
-    printf("\t- Average Traces/s:            %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
+
+    if(num_traces > 1){
+        printf("\t- Average Traces/s:            %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
+    }
 
     no_error = 0;
 
