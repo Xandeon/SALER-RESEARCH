@@ -1453,21 +1453,6 @@ int dsp_dump(void){
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* CLI_trace performs a trace capture task based on user input
     will write a human readable csv and binary file for 1 trace
     will write a human readable info txt file and binary file for >1 trace
@@ -1578,10 +1563,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         }
     }
 
-    /*
-        open files
-    */
-
+    // open output files 
     FILE *info_file = fopen(outpath_info, "a");
     
     if (info_file == NULL) {
@@ -1595,6 +1577,25 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         perror("Error opening file");
         goto cleanup; 
     }
+
+    //write info header ------------------------------------------------------------------------------------
+
+    //get internal info for header
+    double trigger_gap_time = 0.0;
+    double trigger_peaking_time = 0.1;
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_gap_time", &trigger_gap_time))==1){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_peaking_time", &trigger_peaking_time))==1){return 1;}
+
+    fprintf(outpath_info, "trace_type             adc_trace\n");
+    fprintf(outpath_info, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
+    fprintf(outpath_info, "samples                %d\n", aquisition_values[1]);
+    fprintf(outpath_info, "ADC_offset             %.2f\n", offset);
+    fprintf(outpath_info, "trigger_position       %.2f\n", aquisition_values[2]);
+    fprintf(outpath_info, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
+    fprintf(outpath_info, "trigger_peaking_time   %.2f\n", trigger_peaking_time);   //HOTFIX
+    fprintf(outpath_info, "trigger_threshold      %.2f\n", aquisition_values[3]);  //HOTFIX
+    fprintf(outpath_info, "energy_threshold       %.2f\n", aquisition_values[4]);   //HOTFIX
+
 
     //set up timing variables
     LARGE_INTEGER start_time;
@@ -1615,7 +1616,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     printf("Starting Trace Capture for %d traces\n", num_traces);
     
     double info[2] = {0.0, aquisition_values[0]};
-
+    double TRACELEN = aquisition_values[1];
     for(int traces_complete = 0; traces_complete < num_traces; traces_complete++){
 
         printf("Trace Capture: %d, ", traces_complete+1);
@@ -1651,21 +1652,14 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
         QueryPerformanceCounter(&start_time);
 
-        fprintf(info_file, "%s\n", UTC_timestring);   
-
-        /*
-            file writing logic goes here
-    
-        */
-
         if(num_traces == 1){
-            //csv logic
-                printf(" (CSV MODE) ");
-            //binary logic
+            if(append_time_stamp_to_CSV(outpath_info, UTC_timestring)!=0){goto cleanup;}
+            if(append_trace_block_to_CSV(outpath_info, traces, TRACELEN, numChannels)!=0){goto cleanup;}
+            if(append_trace_block_to_binary(outpath_binary, traces, TRACELEN, numChannels)!=0){goto cleanup;}
         }else{
-            //info logic
-                printf(" (BIN MODE) "); 
-            //binary logic
+
+            if(append_time_stamp_to_CSV(outpath_info, UTC_timestring)!=0){goto cleanup;}
+            if(append_trace_block_to_binary(outpath_binary, traces, TRACELEN, numChannels)!=0){goto cleanup;} 
         }
 
         QueryPerformanceCounter(&write_time);
@@ -1756,15 +1750,15 @@ int trace(const double* info){
 /* Appends a trace block to the end of a file in human readable csv format. Assumes that the header has been written prior to calling, 
    assumes that trace sizes are consistent across whole file,
 */
-int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int tracelen, int numChannels){
+int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int TRACELEN, int numChannels){
 
     int result = 0;
-    for (size_t k = 0; k < tracelen; k++) {
+    for (size_t k = 0; k < TRACELEN; k++) {
         for(size_t j = 0; j < numChannels; j++){
             result = fprintf(file, (j == numChannels-1 ? "%lu\n" : "%lu,"), traces[j][k]);
 
             if(result < 0){
-                printf("Error writing to output file\n");
+                printf("Error writing to trace to csv/txt output file\n");
                 return 1;
             }       
         }    
@@ -1773,15 +1767,36 @@ int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int tracelen, 
     return 0;
 }
 
-/* Appends a trace block to the end of a bina
+/* Appends a trace block to the end of a binary, this writes the traces continously, in order from chan 0 to numChannels
+    each block will be (2 bytes) * (numChannels) * (TRACELEN) bytes long
 */
-int append_trace_block_to_binary(FILE* file, unsigned long** traces, int tracelen, int numChannels){
+int append_trace_block_to_binary(FILE* file, unsigned long** traces, int TRACELEN, int numChannels){
+
+    int result = 0;
+    for (size_t j = 0; j < numChannels; j++) {
+        for(size_t k = 0; k < TRACELEN; k++){
+            result = fwrite(&traces[j], sizeof(unsigned short), TRACELEN, file);
+
+            if(result < 0){
+                printf("Error writing to timestamp to output file\n");
+                return 1;
+            } 
+        }    
+    }
 
     return 0;
 }
 
-int append_time_stamp_to_info_file(FILE* file, char* timestamp){
+/* Append time stamp to file
+*/
+int append_time_stamp_to_CSV(FILE* file, char* timestamp){
+    int result = 0;
+    result = fprintf(file, "%s\n", timestamp);
 
+    if(result < 0){
+        printf("Error writing to timestamp to output file\n");
+        return 1;
+    }     
     return 0;
 }
 

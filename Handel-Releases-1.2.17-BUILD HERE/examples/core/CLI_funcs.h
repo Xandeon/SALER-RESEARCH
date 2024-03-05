@@ -108,7 +108,11 @@ int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_po
 
 int trace(const double* info);
 
+int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int TRACELEN, int numChannels);
 
+int append_trace_block_to_binary(FILE* file, unsigned long** traces, int TRACELEN, int numChannels);
+
+int append_time_stamp_to_CSV(FILE* file, char* timestamp);
 
 #endif // CLI_FUNCS_H
 
