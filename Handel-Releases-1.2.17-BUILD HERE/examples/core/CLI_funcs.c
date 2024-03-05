@@ -1526,8 +1526,6 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     printf("trigger_threshold set to %.2f by Handel\n", aquisition_values[3]);
     printf("energy_threshold set to %.2f by Handel\n", aquisition_values[4]);
 
-
-    printf("Setting trigger defaults\n");
     set_trigger_defaults();
 
     // Finish setting up by doing offset adjustment to 512 units
@@ -1721,9 +1719,9 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
     if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", tracelen))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(0, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(0, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(0, "energy_threshold", &energy_threshold))==1){return 1;}
 
     return 0;
 }
@@ -1766,17 +1764,7 @@ int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int TRACELEN, 
 */
 int append_trace_block_to_binary(FILE* file, unsigned long** traces, int TRACELEN, int numChannels){
 
-    int result = 0;
-    for (size_t j = 0; j < numChannels; j++) {
-        for(size_t k = 0; k < TRACELEN; k++){
-            result = fwrite(&traces[j], sizeof(unsigned short), TRACELEN, file);
-
-            if(result < 0){
-                printf("Error writing to timestamp to output file\n");
-                return 1;
-            } 
-        }    
-    }
+    write_trace_to_binary(traces, numChannels, TRACELEN, file);
 
     return 0;
 }
