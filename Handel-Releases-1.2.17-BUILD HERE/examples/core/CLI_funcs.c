@@ -1455,7 +1455,8 @@ int dsp_dump(void){
 
 
 /* CLI_trace performs a trace capture task based on user input
-
+    will write a human readable csv and binary file for 1 trace
+    will write a human readable info txt file and binary file for >1 trace
 
 */
 int CLI_trace(char** tokens, struct ProgramState* runState){    
@@ -1470,10 +1471,13 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         printf("%s is not a valid value type for num_traces. Please enter an integer >= 1.\n", tokens[1]); return 1;
     }
 
+    char outpath_info[CLI_MAX_FILEPATH_LENGTH] = "";
+    char outpath_binary[CLI_MAX_FILEPATH_LENGTH] = "";
+
     if(num_traces == 1){ 
-        char outpath_csv[CLI_MAX_FILEPATH_LENGTH];
-        sprintf(outpath_csv, "%s.csv", tokens[2]);
-        if(validate_outpath(outpath_csv)!=0){return 1;}
+        char outpath_info[CLI_MAX_FILEPATH_LENGTH];
+        sprintf(outpath_info, "%s.csv", tokens[2]);
+        if(validate_outpath(outpath_info)!=0){return 1;}
 
     }else if(num_traces > 1){    
         char outpath_info[CLI_MAX_FILEPATH_LENGTH];
@@ -1513,7 +1517,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         if(ValidateUserInput(tokens[i+3], names[i], &aquisition_values[i], default_values[i], mins[i], maxs[i])!=0){return 1;}
     }
 
-    //special validation for samping interval
+    //special validation for samping interval,
     if((int)aquisition_values[0] % 20 != 0){
         printf("sampling_interval must be a multiple of 20 nanoseconds\n"); return 1;
     }
@@ -1525,20 +1529,30 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     set_trace_aquisition_values(aquisition_values[1], aquisition_values[2], aquisition_values[3], aquisition_values[4]);
 
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "trigger_threshold", &aquisition_values[3]))){return 1;}
+    if(CHECK_ERROR(xiaGetAcquisitionValues(0, "energy_threshold", &aquisition_values[4]))){return 1;}
+
+    printf("trigger_threshold set to %.2f by Handel\n", aquisition_values[3]);
+    printf("energy_threshold set to %.2f by Handel\n", aquisition_values[4]);
+
+
+    printf("Setting trigger defaults\n");
+    set_trigger_defaults();
+
     // Finish setting up by doing offset adjustment to 512 units
     unsigned long run_active = 10;
     double offset = 512.0;
 
     printf("Adjusting Offset to %.2f\n", offset);
-    if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset))==1){printf("crash here\n");return 1;}
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &offset))==1){printf("There was an issue adjusting the ADC offset.\n");return 1;}
     
     while(run_active != 0){
         if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
     }
 
-    
-    //allocate trace memory
-    int numChannels = 32; // todo set dynamically
+
+    //Allocate memory for traces
+    int numChannels = 32; 
     int no_error = 1;
     unsigned long** traces = (unsigned long **)malloc(numChannels * sizeof(unsigned long*));
     if(traces==NULL){printf("Failed to allocate memory for traces\n"); goto cleanup;};     
@@ -1550,34 +1564,119 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
         }
     }
 
-    printf("Starting Trace Capture for %d traces\n", num_traces);
-
-
     /*
         open files
     */
 
-    /*
-        set upt timing variables
+    FILE *info_file = fopen(outpath_info, "a");
     
-    */
+    if (info_file == NULL) {
+        perror("Error opening file");
+        goto cleanup; 
+    }
 
+    FILE* binfile = fopen(outpath_binary, "ab");
 
-    /*
+    if (binfile == NULL) {
+        perror("Error opening file");
+        goto cleanup; 
+    }
+
+    //set up timing variables
+    LARGE_INTEGER start_time;
+    LARGE_INTEGER trace_time;
+    LARGE_INTEGER memory_time;
+    LARGE_INTEGER write_time;
+    LARGE_INTEGER frequency;
+    double elapsed = 0;
+    double total_trace_time = 0;
+    double total_memory_time = 0;
+    double total_write_time = 0;
+    char UTC_timestring[100] = "";
+
+    QueryPerformanceFrequency(&frequency);
+    
+    //main trace loop ----------------------------------------------------------------------------------
+
+    printf("Starting Trace Capture for %d traces\n", num_traces);
+    
+    double info[2] = {0.0, aquisition_values[0]};
+
+    for(int traces_complete = 0; traces_complete < num_traces; traces_complete++){
+
+        printf("Trace Capture: %d, ", traces_complete+1);
+
+        // do the trace --------------------------------------------------------------------------------
+        QueryPerformanceCounter(&start_time);
+
+        if(trace(info)!=0){goto cleanup;}
+        get_UTC_time_stamp(UTC_timestring);
+
+        QueryPerformanceCounter(&trace_time);
+        elapsed = (double) (trace_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
+        total_trace_time += elapsed; 
+
+        printf("capture time: %.6f, ", elapsed);
         
-        main trace loop
-    
-    */
+        //store the trace in memory ---------------------------------------------------------------------
 
-    /*
-    
-            close files
+        QueryPerformanceCounter(&start_time);
 
-    */
+        //put traces in memory
+        for(int f = 0; f < numChannels; f++){
+            if(CHECK_ERROR(xiaGetSpecialRunData(f, "adc_trace", (void *) traces[f]))==1){goto cleanup;}
+        }
+
+        QueryPerformanceCounter(&memory_time);
+        elapsed = (double) (memory_time.QuadPart - start_time.QuadPart) / frequency.QuadPart; 
+        total_memory_time += elapsed;
+
+        printf("memory time: %.6f, ", elapsed);
+
+        //write traces to binary output file ------------------------------------------------------------
+
+        QueryPerformanceCounter(&start_time);
+
+        fprintf(info_file, "%s\n", UTC_timestring);   
+
+        /*
+            file writing logic goes here
+    
+        */
+
+        if(num_traces == 1){
+            //csv logic
+                printf(" (CSV MODE) ");
+            //binary logic
+        }else{
+            //info logic
+                printf(" (BIN MODE) "); 
+            //binary logic
+        }
+
+        QueryPerformanceCounter(&write_time);
+        elapsed = (double) (write_time.QuadPart - start_time.QuadPart) / frequency.QuadPart; 
+        total_write_time += elapsed;
+
+        printf("disk time: %.6f\n", elapsed);
+    }
+    
+    //Print out timing report
+
+    printf("\nFinal Times: \n\n");
+    printf("\t- Average trace capture time:  %.6f s\n", total_trace_time / num_traces);
+    printf("\t- Average memory time:         %.6f s\n", total_memory_time / num_traces);
+    printf("\t- Average disk time:           %.6f s\n", total_write_time / num_traces);
+    printf("\t- Average total time:          %.6f s\n", (total_trace_time + total_memory_time + total_write_time)/num_traces);
+    printf("\t- Average Traces/s:            %.6f\n\n", 1 / ((total_trace_time + total_memory_time + total_write_time)/num_traces));
 
     no_error = 0;
 
 cleanup:  
+
+    fclose(info_file);
+    fclose(binfile);
+
     for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
         free(traces[j]);
         traces[j] = NULL;
@@ -1590,7 +1689,7 @@ cleanup:
 
 
 /* Logic for casting the user input or using the default setting. Assumes that default_value, min, and max, are correctly set
-   outside of the function.
+   outside of the function. This works for numeric values
 */
 int ValidateUserInput(const char* input, char* name, double* output, double default_value, double min, double max){
 
@@ -1615,7 +1714,7 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 }
 
 
-/* Assumes correct value/range validation outside
+/* Assumes correct value/range validation outside, TODO replace with function that takes a list of names and values, to be used anywhere
 */
 int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
@@ -1641,17 +1740,37 @@ int trace(const double* info){
     return 0;
 }
 
-int write_trace_block_to_CSV(FILE* file, char* header, char* timestamp, unsigned long** traces, int tracelen, int numChannels){
+/* Appends a trace block to the end of a file in human readable csv format. Assumes that the header has been written prior to calling, 
+   assumes that trace sizes are consistent across whole file,
+*/
+int append_trace_block_to_CSV(FILE* file, unsigned long** traces, int tracelen, int numChannels){
+
+    int result = 0;
+    for (size_t k = 0; k < tracelen; k++) {
+        for(size_t j = 0; j < numChannels; j++){
+            result = fprintf(file, (j == numChannels-1 ? "%lu\n" : "%lu,"), traces[j][k]);
+
+            if(result < 0){
+                printf("Error writing to output file\n");
+                return 1;
+            }       
+        }    
+    }
 
     return 0;
 }
 
-int write_trace_block_to_binary(FILE* config_file, FILE* binary_file, char* timestamp, unsigned long** traces, int tracelen, int numChannels){
+/* Appends a trace block to the end of a bina
+*/
+int append_trace_block_to_binary(FILE* file, unsigned long** traces, int tracelen, int numChannels){
 
     return 0;
 }
 
+int append_time_stamp_to_info_file(FILE* file, char* timestamp){
 
+    return 0;
+}
 
 
 
