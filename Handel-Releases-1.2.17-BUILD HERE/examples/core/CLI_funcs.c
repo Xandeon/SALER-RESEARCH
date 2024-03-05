@@ -1473,16 +1473,13 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     char outpath_binary[CLI_MAX_FILEPATH_LENGTH] = "dummy";
 
     if(num_traces == 1){ 
-        char outpath_info[CLI_MAX_FILEPATH_LENGTH];
         sprintf(outpath_info, "%s.csv", tokens[2]);
         if(validate_outpath(outpath_info)!=0){return 1;}
 
     }else if(num_traces > 1){    
-        char outpath_info[CLI_MAX_FILEPATH_LENGTH];
         sprintf(outpath_info, "%s.txt", tokens[2]);
         if(validate_outpath(outpath_info)!=0){return 1;}
 
-        char outpath_binary[CLI_MAX_FILEPATH_LENGTH];
         sprintf(outpath_binary, "%s.bin", tokens[2]);
         if(validate_outpath(outpath_binary)!=0){return 1;}
     }else{
