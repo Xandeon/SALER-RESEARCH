@@ -43,13 +43,10 @@ struct Command{
 // Handel Accessing Functions, for CLI
 int initialize_system(const char* filepath, struct ProgramState* runState);
 int start_hardware(struct ProgramState* runState);
-int get_trace(char** tokens, struct ProgramState* runState);
 int set_pulser(char** tokens, struct ProgramState* runState);
 int set_relay(char** tokens, struct ProgramState* runState);
 int get_bias_scan(char** tokens, struct ProgramState* runState);
 int performance_scan(char** tokens, struct ProgramState* runState);
-int trace_all(char** tokens, struct ProgramState* runState);
-int continuous_trace_all(char** tokens, struct ProgramState* runState);
 
 
 //utilities
@@ -94,7 +91,6 @@ int CHECK_ERROR_KILL(int status);
 void printBufferingBar(int width, int percent, const char* message);
 void setCursorVisibility(int isVisible);
 int validate_outpath(const char* outpath);
-
 
 
 // PROTOTPYING AREA (TO BE SORTED)
