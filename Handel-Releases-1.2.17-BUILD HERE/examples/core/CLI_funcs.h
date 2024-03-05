@@ -104,7 +104,7 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 
 int CLI_trace(char** tokens, struct ProgramState* runState);
 
-int set_trace_aquisition_values(unsigned short tracelen, double trace_trigger_position, double trigger_threshold, double energy_threshold);
+int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, double trigger_threshold, double energy_threshold);
 
 int trace(const double* info);
 
