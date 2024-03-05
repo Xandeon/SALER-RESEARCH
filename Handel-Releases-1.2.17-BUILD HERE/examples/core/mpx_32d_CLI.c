@@ -116,7 +116,19 @@ int main(){
         {"dspdump", "Dumps the DSP parameters in an unorganized table",
                 "'dspdump' will print out the DSP parameters in an unorganized table\n",
                 CLI_dsp_dump, 0, NULL},
-        {"newtrace", " no description yet", "no usage yet", CLI_trace, 7, format_newtrace}
+        {"newtrace", "performs a trace capture task based on user input",
+                "'newtrace' performs a variety of trace capture task based on user input\n"
+                "\t- [num_traces] : the number of traces to capture\n"
+                "\t\t- num_traces = 1, Will write a human readable csv and binary file\n"
+                "\t\t- num_traces > 1, Will write a human readable csv for configuration info and timestamps and binary file of traces\n"
+                "\t- [filepath] : the output path for both files. Do not include file extension\n"
+                "\tFor the following, use -1 to use the default value.\n"
+                "\t- [sampling_interval] : sampling interval in nanoseconds                Default: 20\n"
+                "\t- [samples] : # of samples, also known as TRACELEN                      Default: 8192\n"
+                "\t- [trace_trigger_position] : 0-255 ADC units, Recommended: 30 to 50     Default: 50\n"
+                "\t- [trigger_threshold] : Not well understood,  Recommended: default      Default: 0\n"
+                "\t- [energy_threshold] : Energy threshold (eV) for Triggering             Default: ~100\n",
+                CLI_trace, 7, format_newtrace}
     };
 
 

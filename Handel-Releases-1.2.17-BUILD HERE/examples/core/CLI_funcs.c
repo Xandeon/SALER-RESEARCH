@@ -1461,14 +1461,21 @@ int dsp_dump(void){
 
 /* CLI_trace performs a trace capture task based on user input
     
-    [num_traces] : the number of traces to capture
-    
-        1, Will write a human readable csv and binary file for 1 trace
-        2, Will write a human readable info txt file and binary file for >1 trace
+    - [num_traces] : the number of traces to capture
+        - num_traces = 1, Will write a human readable csv and binary file 
+        - num_traces > 1, Will write a human readable csv for configuration info and timestamps and binary file of traces
+    - [filepath] : the output path for both files. Do not include file extension
+
+    For the following, use -1 to use the default value. 
+
+    - [sampling_interval] : sampling interval in nanoseconds                Default: 20 
+    - [samples] : # of samples, also known as TRACELEN                      Default: 8192
+    - [trace_trigger_position] : 0-255 ADC units, Recommended: 30 to 50     Default: 50
+    - [trigger_threshold] : Not well understood,  Recommended: default      Default: 0 
+    - [energy_threshold] : Energy threshold (eV) for Triggering             Default: ~100
 
 */
 int CLI_trace(char** tokens, struct ProgramState* runState){    
-    //tokens[command, num_traces, filepath, sampleing interval, tracelen, trace trigger position, trigger threshold, energy threshold]
 
     if(validate_runstate(runState)!=0){return 0;}
 
@@ -1496,7 +1503,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     printf("Getting ini defaults\n");
 
-    double def_tracelen = 4096; 
+    double def_tracelen = 8192; 
     double def_trace_trigger_position = 0;
     double def_trigger_threshold = 0;
     double def_energy_threshold = 0;
