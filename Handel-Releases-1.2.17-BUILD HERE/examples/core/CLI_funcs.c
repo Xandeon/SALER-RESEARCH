@@ -813,7 +813,14 @@ int validate_outpath(const char* outpath){
             return 1;
         }else{
             if(choice == 'y' || choice == 'Y'){
+
                 printf("Overwriting output file: %s\n", outpath); // TODO delete files longer than the new output
+                
+                if (!DeleteFileA(outpath)) {
+                    printf("Failed to remove existing file. Overwrite aborted.\n");
+                    return 1;
+                }
+
             }else if(choice == 'n' || choice == 'N'){
                 printf("Please try again with new filename choice\n");
                 return 1;
@@ -1453,8 +1460,11 @@ int dsp_dump(void){
 
 
 /* CLI_trace performs a trace capture task based on user input
-    will write a human readable csv and binary file for 1 trace
-    will write a human readable info txt file and binary file for >1 trace
+    
+    [num_traces] : the number of traces to capture
+    
+        1, Will write a human readable csv and binary file for 1 trace
+        2, Will write a human readable info txt file and binary file for >1 trace
 
 */
 int CLI_trace(char** tokens, struct ProgramState* runState){    
