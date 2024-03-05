@@ -1590,7 +1590,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
 
     fprintf(info_file, "trace_type             adc_trace\n");
     fprintf(info_file, "sampling_interval_ns   %.2f\n", aquisition_values[0]);
-    fprintf(info_file, "samples                %d\n", aquisition_values[1]);
+    fprintf(info_file, "samples                %d\n", (int)aquisition_values[1]);
     fprintf(info_file, "ADC_offset             %.2f\n", offset);
     fprintf(info_file, "trigger_position       %.2f\n", aquisition_values[2]);
     fprintf(info_file, "trigger_gap_time       %.2f\n", trigger_gap_time);      //HOTFIX 
