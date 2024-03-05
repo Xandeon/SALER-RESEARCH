@@ -1454,6 +1454,20 @@ int dsp_dump(void){
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* CLI_trace performs a trace capture task based on user input
     will write a human readable csv and binary file for 1 trace
     will write a human readable info txt file and binary file for >1 trace
