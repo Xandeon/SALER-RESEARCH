@@ -8,22 +8,12 @@
 
 
 /* TODO
-    - refactor error checking --- CHECK_ERROR = 1 if error
     - add quickstart function in new branch
     - make all functions work for any amount of detected channel
         -halfway done:  traceall
-    NOT GOING TO HAPPEN - add subroutine for mplcursor in python plotting scripts to allow users to click to enlarge plots in subplot arrays
-    DONE - Fix issue with ending bias scans too early 
     - shorten all default help strings to 80 chars to fit default cmd
-    DONE - add traceall function, make sure to sync all traces
-    - rewrite ADC trace function
-        - adjust the offset in the new version
-    - 
     -refactor all functions to have an internal version and a CLI wrapper version
-    -improve modularity for CLI
-        -functionalize the input validation for trace functions
-    -todo put all the functionality of get_trace, trace_all, and trace_cont under the same scope. 
-        -of course this will improve the modularity but also the file size, and DRY violations
+    -improve modularity for CLI IN PROGRESS
 */
 
 
@@ -56,7 +46,7 @@ void helpBasic(const struct Command* comms, int numCommands){
     printf("\nAll commands: --------------------------------------------------------------------------- \n\n");
 
     for (int i = 0; i < numCommands; i++) {
-        printf("\t-> %s\t\t  |  \t%s\n", comms[i].name, comms[i].description);
+        printf("\t-> %-*s  |  %s\n", 10, comms[i].name, comms[i].description);
     }
 
     //notes for user
@@ -1707,7 +1697,6 @@ void write_trace_to_binary(unsigned long** traces, int numChannels, int TRACELEN
 
 // Various Utilities XIA or Miscellaneous --------------------------------------------------------------------------------------
 
-
 /* Gets the UTC time with millisecond precision
 */
 void get_UTC_time_stamp(char* timestring){
@@ -1786,12 +1775,6 @@ int dsp_dump(void){
     return 0;
 
 }
-
-
-
-
-
-
 
 
 

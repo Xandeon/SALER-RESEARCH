@@ -97,7 +97,6 @@ int validate_outpath(const char* outpath);
 
 
 
-
 // PROTOTPYING AREA (TO BE SORTED)
 
 int ValidateUserInput(const char* input, char* name, double* output, double default_value, double min, double max);
