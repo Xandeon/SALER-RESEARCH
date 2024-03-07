@@ -1279,9 +1279,8 @@ channel_parameter_dump(int detChan, int numChannels){
         return 1;
     }
 
-    const int numValues = 31;
+    const int numValues = 41;
     const char *acquisitionNames[] = {
-        "alias",
         "peaking_time",
         "dynamic_range",
         "minimum_gap_time",
@@ -1327,14 +1326,9 @@ channel_parameter_dump(int detChan, int numChannels){
 
 
     printf("Aquisition Values for Channel: %d\n", detChan);
-
-    //get alias
-    char* alias = NULL;
-    if(xiaGetAcquisitionValues(detChan, acquisitionNames[0], (void*)alias)==1){return 1;};
-    printf("%-*s %s\n", 30, acquisitionNames[0], alias);
     
     double tempvalue = 0.0;
-    for(int i = 1; i < numValues; i++){
+    for(int i = 0; i < numValues; i++){
         if(xiaGetAcquisitionValues(detChan, acquisitionNames[i], &tempvalue)==1){return 1;};
         printf("%-*s %.2lf\n", 30, acquisitionNames[i], tempvalue);
     }
