@@ -1325,7 +1325,7 @@ int channel_parameter_dump(int detChan, int numChannels){
     
     double tempvalue = 0.0;
     for(int i = 0; i < numValues; i++){
-        if(xiaGetAcquisitionValues(detChan, acquisitionNames[i], &tempvalue)==1){return 1;};
+        if(CHECK_ERROR(xiaGetAcquisitionValues(detChan, acquisitionNames[i], &tempvalue))==1){return 1;};
         printf("%-*s %.2lf\n", 30, acquisitionNames[i], tempvalue);
     }
 
@@ -1342,20 +1342,19 @@ int display_channel_enable_settings(){
 
     printf("Getting Channel Enable Bits\n");
 
-    unsigned long BANK0CHANENA = 0;
-    unsigned long BANK1CHANENA = 0;
-    unsigned long BANK2CHANENA = 0;
-    unsigned long BANK3CHANENA = 0;
+    char bank_name[13] = "";
+    unsigned long BANKnCHANENA = 0;
+
+    // unsigned long num_detectors = 0;
+    // if
+
+    printf("chan 0-31: ");
+    for(int i = 0; i < 4; i++){
+        sprintf(bank_name, "BANK%dCHANENA", i);
+        if(CHECK_ERROR(xiaGetParameter(0, bank_name, &BANKnCHANENA))==1){return 1;}
+        printBinary(BANKnCHANENA);
+    }
     
-    if(xiaGetParameter(0, "BANK0CHANENA", &BANK0CHANENA)==1){return 1;}
-    if(xiaGetParameter(0, "BANK1CHANENA", &BANK1CHANENA)==1){return 1;}
-    if(xiaGetParameter(0, "BANK2CHANENA", &BANK2CHANENA)==1){return 1;}
-    if(xiaGetParameter(0, "BANK3CHANENA", &BANK3CHANENA)==1){return 1;}
-
-    printf("chan 0-7: ");
-
-    printBinary(BANK0CHANENA);
-
     return 0;
 }
 
