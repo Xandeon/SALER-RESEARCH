@@ -1350,7 +1350,7 @@ int display_channel_enable_settings(){
     for(int i = 0; i < 4; i++){
         sprintf(bank_name, "BANK%dCHANENA", i);
         if(CHECK_ERROR(xiaGetParameter(0, bank_name, &BANKnCHANENA))==1){return 1;}
-        printf("chan %d-%d: ",i*8,((i+1)*8)-1);
+        printf("chan %-*d-%-*d: ", 2, i*8, 2, ((i+1)*8)-1);
         printf(" 0x%x ", BANKnCHANENA);
         printBinary(BANKnCHANENA);
         printf("\n");
