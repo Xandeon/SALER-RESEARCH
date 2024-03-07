@@ -212,6 +212,9 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
+    channel_parameter_dump(0, 32);
+
+
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1243,6 +1246,80 @@ int dsp_dump(void){
 
 
 // PROTOTYPING AREA --------------------------------------
+
+
+/* gets the parameters for a specific channel, Not the same as global params which can be seen with DSP dump
+// assumes system is initialized
+*/
+channel_parameter_dump(int detChan, int numChannels){
+
+    if(detChan < 0 || detChan > numChannels - 1){
+        printf("Invalid channel: %d, please pick a channel between 0 and %d", detChan, numChannels - 1);
+    }
+
+    const int numValues = 31;
+    const char *acquisitionNames[] = {
+        "alias",
+        "peaking_time",
+        "dynamic_range",
+        "minimum_gap_time",
+        "preamp_gain",
+        "number_mca_channels",
+        "calibration_energy",
+        "preset_type",
+        "preset_value",
+        "num_map_pixels_per_buffer",
+        "num_map_pixels",
+        "preamp_type",
+        "decay_time",
+        "mca_bin_width",
+        "detector_polarity",
+        "reset_delay",
+        "gap_time",
+        "trigger_peaking_time",
+        "trigger_gap_time",
+        "trigger_threshold",
+        "energy_threshold",
+        "baseline_average",
+        "maxwidth",
+        "peak_mode",
+        "trace_trigger_enable",
+        "trace_trigger_type",
+        "trace_trigger_position",
+        "mapping_mode",
+        "bias_scan_start_offset",
+        "bias_scan_steps",
+        "bias_scan_step_size",
+        "bias_scan_wait_time",
+        "bias_dac_set_zero",
+        "bias_dac_zero",
+        "bias_set_dac",
+        "bias_dac_enable",
+        "list_mode_variant",
+        "pmt_trigger_mode",
+        "pmt_dynode_threshold",
+        "pmt_dynode_sum_threshold",
+        "pmt_multiplicity_length",
+        "pmt_multiplicity_requirement"
+    };
+
+
+    printf("Aquisition Values for Channel: %d\n", detChan);
+
+    //get alias
+    char* alias = NULL;
+    if(xiaGetAcquisitionValues(detChan, acquisitionNames[0], &alias)==1){return 1;};
+    printf("%-*s %s\n", 30, acquisitionNames[0], alias);
+    
+    double tempvalue = 0.0;
+    for(int i = 1; i < numValues; i++){
+        if(xiaGetAcquisitionValues(detChan, acquisitionNames[i], &tempvalue)==1){return 1;};
+        printf("%-*s %.2lf\n", 30, acquisitionNames[i], tempvalue);
+    }
+
+    return 0;
+}
+
 
 
 

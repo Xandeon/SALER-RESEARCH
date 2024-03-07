@@ -109,6 +109,10 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 // PROTOTPYING AREA (TO BE SORTED)
 
 
+channel_parameter_dump(int detChan, int numChannels);
+
+
+
 
 
 #endif // CLI_FUNCS_H
