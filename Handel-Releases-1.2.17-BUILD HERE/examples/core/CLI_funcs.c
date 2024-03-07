@@ -1359,11 +1359,25 @@ int display_channel_enable_settings(){
     return 0;
 }
 
+
+/* prints out an 8 bit binary number
+*/
 void printBinary(unsigned long num){
-    if (num > 1) {
-        printBinary(num >> 1); // Shift right to get next bit
+    int bits_printed = 0; 
+
+    // Print leading zeros if necessary
+    for (int i = 7; i > 0; i--) {
+        if ((num >> i) & 1) {
+            break; // Stop printing leading zeros
+        }
+        printf("0");
+        bits_printed++;
     }
-    printf("%d", num & 1); // Print the least significant bit
+
+    // Print the remaining bits
+    for (int i = bits_printed; i < 8; i++) {
+        printf("%d", (num >> (7 - i)) & 1);
+    }
 }
 
 
