@@ -1250,6 +1250,8 @@ int dsp_dump(void){
 
 CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
 
+    if(validate_runstate(runState)!=0){return 1;}
+
     int detChan = 0;
     if(sscanf(tokens[1], "%d", &detChan) != 1){
         printf("%s is not a valid integer value typre\n"); 
@@ -1258,7 +1260,10 @@ CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
     
     //get numchannels from program state.
     int numChannels = 32;
-    channel_parameter_dump(detChan, numChannels);
+    if(channel_parameter_dump(detChan, numChannels)!=0){
+        printf("There was an error obtaining the aquisition values for channel %d\n", detChan);
+        return 1;
+    };
 
     return 0;
 }
@@ -1270,7 +1275,8 @@ CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
 channel_parameter_dump(int detChan, int numChannels){
 
     if(detChan < 0 || detChan > numChannels - 1){
-        printf("Invalid channel: %d, please pick a channel between 0 and %d", detChan, numChannels - 1);
+        printf("Invalid channel: %d, please pick a channel between 0 and %d\n", detChan, numChannels - 1);
+        return 1;
     }
 
     const int numValues = 31;
