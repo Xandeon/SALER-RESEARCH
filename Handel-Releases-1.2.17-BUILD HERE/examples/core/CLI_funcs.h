@@ -109,6 +109,8 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 // PROTOTPYING AREA (TO BE SORTED)
 
 
+CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState);
+
 channel_parameter_dump(int detChan, int numChannels);
 
 

@@ -26,6 +26,7 @@ int main(){
     char* format_biasscan[2] = {"%d", "%s"};
     char* format_perfscan[1] = {"%s"};
     char* format_newtrace[7] = {"%d", "%s", "%lf","%lf","%lf","%lf","%lf"};
+    char* format_chandump[1] = {"%d"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -79,6 +80,11 @@ int main(){
         {"dspdump", "Dumps the DSP parameters in an unorganized table",
                 "'dspdump' will print out the DSP parameters in an unorganized table\n",
                 CLI_dsp_dump, 0, NULL},
+        {"chandump", "Dumps the aquisition values for a specified channel",
+                "'chandump' Dumps the aquisition values for a specified channel\n"
+                "\tUsage: chandump [channel_number]\n"
+                "\t\t[channel_number] : channel number up to the number of channesls in system.\n",
+                CLI_channel_parameter_dump, 1, format_chandump}
     };
 
 

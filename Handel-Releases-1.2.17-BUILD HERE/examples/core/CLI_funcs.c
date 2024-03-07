@@ -8,6 +8,9 @@
 
 
 /* TODO
+
+    - include number of channels, and enable info for easy access
+
     - add quickstart function in new branch
     - make all functions work for any amount of detected channel
         -halfway done:  traceall
@@ -211,9 +214,6 @@ int findAndRunCommand(const char** tokens,const struct Command* comms, int numCo
 void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
-
-    channel_parameter_dump(0, 32);
-
 
     printf("\n\n-----------------------------------------------\n");
     return;
@@ -1248,6 +1248,22 @@ int dsp_dump(void){
 // PROTOTYPING AREA --------------------------------------
 
 
+CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
+
+    int detChan = 0;
+    if(sscanf(tokens[1], "%d", &detChan) != 1){
+        printf("%s is not a valid integer value typre\n"); 
+        return 1;
+    }
+    
+    //get numchannels from program state.
+    int numChannels = 32;
+    channel_parameter_dump(detChan, numChannels);
+
+    return 0;
+}
+
+
 /* gets the parameters for a specific channel, Not the same as global params which can be seen with DSP dump
 // assumes system is initialized
 */
@@ -1308,7 +1324,7 @@ channel_parameter_dump(int detChan, int numChannels){
 
     //get alias
     char* alias = NULL;
-    if(xiaGetAcquisitionValues(detChan, acquisitionNames[0], &alias)==1){return 1;};
+    if(xiaGetAcquisitionValues(detChan, acquisitionNames[0], (void*)alias)==1){return 1;};
     printf("%-*s %s\n", 30, acquisitionNames[0], alias);
     
     double tempvalue = 0.0;
@@ -1319,6 +1335,9 @@ channel_parameter_dump(int detChan, int numChannels){
 
     return 0;
 }
+
+
+
 
 
 
