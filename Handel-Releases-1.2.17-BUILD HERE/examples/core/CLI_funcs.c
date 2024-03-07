@@ -1345,16 +1345,17 @@ int display_channel_enable_settings(){
     char bank_name[13] = "";
     unsigned long BANKnCHANENA = 0;
 
-    // unsigned long num_detectors = 0;
-    // if
+    //TODO make this loop over detectors
 
-    printf("chan 0-31: ");
     for(int i = 0; i < 4; i++){
         sprintf(bank_name, "BANK%dCHANENA", i);
         if(CHECK_ERROR(xiaGetParameter(0, bank_name, &BANKnCHANENA))==1){return 1;}
+        printf("chan %d-%d: ",i*8,((i+1)*8)-1);
+        printf(" 0x%x ", BANKnCHANENA);
         printBinary(BANKnCHANENA);
+        printf("\n");
     }
-    
+
     return 0;
 }
 
@@ -1367,7 +1368,7 @@ void printBinary(unsigned long num){
     // Print leading zeros if necessary
     for (int i = 7; i > 0; i--) {
         if ((num >> i) & 1) {
-            break; // Stop printing leading zeros
+            break; 
         }
         printf("0");
         bits_printed++;
