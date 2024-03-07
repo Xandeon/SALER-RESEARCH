@@ -71,11 +71,13 @@ int set_trigger_defaults(void);
 //CLI wrapper functions for Handel Accessing Functions
 
 int CLI_dsp_dump(struct ProgramState* runState);
+int CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState);
 int CLI_trace(char** tokens, struct ProgramState* runState);
 
 //Handle accessing and Internal Functions + utils
 
 int dsp_dump(void);
+int channel_parameter_dump(int detChan, int numChannels);
 
 //traces
 
@@ -109,10 +111,10 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 // PROTOTPYING AREA (TO BE SORTED)
 
 
-CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState);
+int display_channel_enable_settings();
 
-channel_parameter_dump(int detChan, int numChannels);
 
+void printBinary(unsigned long num);
 
 
 

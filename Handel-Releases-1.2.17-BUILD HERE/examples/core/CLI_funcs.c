@@ -215,6 +215,8 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
+    display_channel_enable_settings();
+
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1242,19 +1244,13 @@ int dsp_dump(void){
 }
 
 
-
-
-
-// PROTOTYPING AREA --------------------------------------
-
-
-CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
+int CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
 
     if(validate_runstate(runState)!=0){return 1;}
 
     int detChan = 0;
     if(sscanf(tokens[1], "%d", &detChan) != 1){
-        printf("%s is not a valid integer value typre\n"); 
+        printf("%s is not a valid integer value type\n"); 
         return 1;
     }
     
@@ -1272,7 +1268,7 @@ CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
 /* gets the parameters for a specific channel, Not the same as global params which can be seen with DSP dump
 // assumes system is initialized
 */
-channel_parameter_dump(int detChan, int numChannels){
+int channel_parameter_dump(int detChan, int numChannels){
 
     if(detChan < 0 || detChan > numChannels - 1){
         printf("Invalid channel: %d, please pick a channel between 0 and %d\n", detChan, numChannels - 1);
@@ -1337,6 +1333,36 @@ channel_parameter_dump(int detChan, int numChannels){
 }
 
 
+
+// PROTOTYPING AREA --------------------------------------
+
+/* displays which channels are currently enabled or disabled
+*/
+int display_channel_enable_settings(){
+
+    unsigned long BANK0CHANENA = 0;
+    unsigned long BANK1CHANENA = 0;
+    unsigned long BANK2CHANENA = 0;
+    unsigned long BANK3CHANENA = 0;
+    
+    if(xiaGetParameter(0, "BANK0CHANENA", &BANK0CHANENA)==1){return 1;}
+    if(xiaGetParameter(0, "BANK1CHANENA", &BANK1CHANENA)==1){return 1;}
+    if(xiaGetParameter(0, "BANK2CHANENA", &BANK2CHANENA)==1){return 1;}
+    if(xiaGetParameter(0, "BANK3CHANENA", &BANK3CHANENA)==1){return 1;}
+
+    printf("chan 0-7: ");
+
+    printBinary(BANK0CHANENA);
+
+    return 0;
+}
+
+void printBinary(unsigned long num){
+    if (num > 1) {
+        printBinary(num >> 1); // Shift right to get next bit
+    }
+    printf("%d", num & 1); // Print the least significant bit
+}
 
 
 
