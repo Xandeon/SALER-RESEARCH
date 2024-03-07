@@ -1340,6 +1340,8 @@ int channel_parameter_dump(int detChan, int numChannels){
 */
 int display_channel_enable_settings(){
 
+    printf("Getting Channel Enable Bits\n");
+
     unsigned long BANK0CHANENA = 0;
     unsigned long BANK1CHANENA = 0;
     unsigned long BANK2CHANENA = 0;
