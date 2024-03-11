@@ -1352,7 +1352,7 @@ int display_channel_enable_settings(){
         if(CHECK_ERROR(xiaGetParameter(0, bank_name, &BANKnCHANENA))==1){return 1;}
         printf("chan %-*d - %-*d: ", 2, i*8, 2, ((i+1)*8)-1);
         printf(" 0x%x ", BANKnCHANENA);
-        printBinary(BANKnCHANENA);
+        printBinary(BANKnCHANENA, 8);
         printf("\n");
     }
 
@@ -1360,26 +1360,24 @@ int display_channel_enable_settings(){
 }
 
 
-/* prints out an 8 bit binary number
-*/
-void printBinary(unsigned long num){
-    int bits_printed = 0; 
+/* prints out a binary number with specified number of bits */
+void printBinary(unsigned long num, int num_bits) {
+    int bits_printed = 0;
 
     // Print leading zeros if necessary
-    for (int i = 7; i > 0; i--) {
+    for (int i = num_bits - 1; i > 0; i--) {
         if ((num >> i) & 1) {
-            break; 
+            break;
         }
         printf("0");
         bits_printed++;
     }
 
     // Print the remaining bits
-    for (int i = bits_printed; i < 8; i++) {
-        printf("%d", (num >> (7 - i)) & 1);
+    for (int i = bits_printed; i < num_bits; i++) {
+        printf("%d", (num >> (num_bits - 1 - i)) & 1);
     }
 }
-
 
 
 
