@@ -218,8 +218,23 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    display_channel_enable_settings();
+    for(int i = 0; i < 32; i++){
+        printf("|");
+        for(int j = 0; j < 80; j++){
+            printf(" ");
+        }
+        printf("|\n");
+    }
 
+
+    for(int i = 0; i < 32; i++){
+
+        gotoXY(i * 2, i);
+        printf("@");
+
+    }
+
+    
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1380,6 +1395,19 @@ void printBinary(unsigned long num, int num_bits) {
     for (int i = bits_printed; i < num_bits; i++) {
         printf("%d", (num >> (num_bits - 1 - i)) & 1);
     }
+}
+
+
+
+void gotoXY(int x, int y){
+
+    COORD coord;
+
+    coord.X = x;
+    coord.Y = y;
+
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+
 }
 
 

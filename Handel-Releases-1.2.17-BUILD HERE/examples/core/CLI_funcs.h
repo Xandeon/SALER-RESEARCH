@@ -118,6 +118,10 @@ void printBinary(unsigned long num);
 
 
 
+void gotoXY(int x, int y);
+
+
+
 
 #endif // CLI_FUNCS_H
 
