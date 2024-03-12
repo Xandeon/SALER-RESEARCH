@@ -56,6 +56,9 @@ void helpBasic(const struct Command* comms, int numCommands){
     //notes for user
     setConsoleColor(CMD_COLOR_GREEN);
     printf("\nNotes: ---------------------------------------------------------------------------------- \n");
+    setConsoleColor(CMD_COLOR_RED);
+    printf("\n -CTRL-C will exit the program entirely\n");
+    setConsoleColor(CMD_COLOR_GREEN);
     printf("\n -Commands that don't take parameters won't throw errors if given paramters.\n");
     printf("\n -If traces are only showing noise (without STJ's) make sure you enable the pulser using command: 'pulser on'\n");
     setConsoleColor(CMD_COLOR_RESET);
