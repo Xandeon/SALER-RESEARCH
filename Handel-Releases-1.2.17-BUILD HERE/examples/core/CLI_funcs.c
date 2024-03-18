@@ -1499,21 +1499,21 @@ unsigned long* readBuffer(char buf){
 
     /* Prepare the buffer we will use to read back the data from the board. */
     sprintf(bufString, "list_buffer_len_%c", buf);
-    if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&bufferLen))==1){return 1;}
+    if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&bufferLen))==1){return NULL;}
 
     printf("Allocating list mode buffer, length = %lu.\n", bufferLen);
     buffer = (unsigned long *)malloc(bufferLen * sizeof(unsigned long));
     
     if (!buffer) {
         printf("Error allocating memory to read buffer %c\n", buf);
-        return 1;
+        return NULL;
     }
 
     printf("\tReading buffer '%c'.\n", buf);
 
     sprintf(bufString, "buffer_%c", buf);
   
-    if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)buffer))==1){free(buffer); return 1;}
+    if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)buffer))==1){free(buffer); return NULL;}
 
     return buffer;
 }
