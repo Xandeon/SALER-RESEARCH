@@ -1099,9 +1099,9 @@ cleanup:
 int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
     if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", (unsigned short) TRACELEN))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(0, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(0, "trigger_threshold", &trigger_threshold))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(0, "energy_threshold", &energy_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
 
     return 0;
 }
@@ -1377,7 +1377,6 @@ int display_channel_enable_settings(){
     return 0;
 }
 
-
 /* prints out a binary number with specified number of bits */
 void printBinary(unsigned long num, int num_bits) {
     int bits_printed = 0;
@@ -1397,8 +1396,6 @@ void printBinary(unsigned long num, int num_bits) {
     }
 }
 
-
-
 void gotoXY(int x, int y){
 
     COORD coord;
@@ -1411,7 +1408,7 @@ void gotoXY(int x, int y){
 }
 
 
-
+// ------------------ LISTMODE PROTOTYPE --------------------
 
 
 
