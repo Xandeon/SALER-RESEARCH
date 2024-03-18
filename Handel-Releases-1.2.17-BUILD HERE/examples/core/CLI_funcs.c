@@ -1434,13 +1434,16 @@ int listmode(void){
     if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
 
     unsigned long* a = NULL;
+    unsigned long* b = NULL;
     
     waitForBuffer('a');
     a = readBuffer('a');
 
-    printf("buffer read successfully\n");
-
     free(a);
+
+    waitForBuffer('b');
+    b = readBuffer('b');
+    free(b);
 
     
 
