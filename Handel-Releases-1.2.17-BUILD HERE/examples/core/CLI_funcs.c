@@ -1433,30 +1433,8 @@ int listmode(void){
     if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
 
 
-    //wait for buffer A to fill
-
-    int status;
-
-    char buf = 'a';             //temporary
-    char bufString[15];
-
-    unsigned short isFull = FALSE_;
-    unsigned long pixel = 0;
-
-    printf("\tWaiting for buffer '%c'.\n", buf);
-    sprintf(bufString, "buffer_full_%c", buf);
-
-    int loops = 0;
-    while (!isFull) {
-        if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&isFull))==1){return 1;}
-        if(CHECK_ERROR(xiaGetRunData(0, "current_pixel", (void *)&pixel))==1){return 1;}
-    
-        printf("\r\tCurrent pixel = %lu, iter = %d\n", pixel, loops);
-
-        loops++;
-        Sleep(1);
-    }
-
+    waitForBuffer('a');
+    waitForBuffer('b');
 
     //make sure the hardware actually stopped
 
@@ -1470,9 +1448,34 @@ int listmode(void){
         printf("Hardware stopped the run.\n");
     }
 
-    printf("Buffer A Successfully filled.\n");
 
     return 0;
+}
+
+
+int waitForBuffer(char buf){
+
+    char bufString[15];
+
+    unsigned short isFull = FALSE_;
+    unsigned long pixel = 0;
+
+    printf("\tWaiting for buffer '%c'.\n", buf);
+    sprintf(bufString, "buffer_full_%c", buf);
+
+    int loops = 0;
+    while (!isFull) {
+        if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&isFull))==1){return 1;}
+        if(CHECK_ERROR(xiaGetRunData(0, "current_pixel", (void *)&pixel))==1){return 1;}
+    
+        printf("\tCurrent pixel = %lu, iter = %d\n", pixel, loops);
+
+        loops++;
+        Sleep(1);
+    }
+
+    return 0;
+
 }
 
 

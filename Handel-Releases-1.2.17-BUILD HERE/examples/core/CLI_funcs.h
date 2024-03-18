@@ -110,15 +110,17 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 
 // PROTOTPYING AREA (TO BE SORTED)
 
-
 int display_channel_enable_settings();
-
 
 void printBinary(unsigned long num);
 
-
-
 void gotoXY(int x, int y);
+
+
+// Listmode prototype
+
+int listmode(void);
+int waitForBuffer(char buf);
 
 
 
