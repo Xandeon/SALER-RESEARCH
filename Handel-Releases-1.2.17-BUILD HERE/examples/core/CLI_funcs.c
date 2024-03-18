@@ -888,7 +888,7 @@ int CLI_trace(char** tokens, struct ProgramState* runState){
     char* names[5] = {"sampling_interval", "TRACELEN", "trace_trigger_position", "trigger_threshold", "energy_threshold"};
     char* units[5] = {"nanoseconds", "", "ADC Units (value*16)", "eV", "eV"};
     double default_values[5] = {20.0, def_tracelen, def_trace_trigger_position, def_trigger_threshold, def_energy_threshold};
-    double mins[5] = {20.0, 512.0, 0.0, 0.0, 0.0};
+    double mins[5] = {20.0, 64.0, 0.0, 0.0, 0.0};
     double maxs[5] = {1000000.0, 8192, 255.0, 100000.0, 100000.0};
     double aquisition_values[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
 
