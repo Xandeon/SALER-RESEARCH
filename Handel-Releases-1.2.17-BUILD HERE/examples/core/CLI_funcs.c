@@ -1415,10 +1415,7 @@ int listmode(void){
     double num_map_pixels = 10.0;           //total events to read in run. 0 for indefinite
     double num_map_pixels_per_buffer = 5.0; //number of events per buffer before switching
 
-    unsigned long run_active;
     int ignored = 0;
-
-    printf("Starting Listmode Variation 11\n");
 
     // Set Aquisition Values ----------------------------------------------------------------------
 
@@ -1431,7 +1428,51 @@ int listmode(void){
     printf("Applying the list mode acquisition values.\n");
     if(CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))==1){return 1;}
 
+    
+    printf("Starting the mapping run\n");
+    if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
 
+
+    //wait for buffer A to fill
+
+    int status;
+
+    char buf = 'a';             //temporary
+    char bufString[15];
+
+    unsigned short isFull = FALSE_;
+    unsigned long pixel = 0;
+
+
+    printf("\tWaiting for buffer '%c'.\n", buf);
+
+    sprintf(bufString, "buffer_full_%c", buf);
+
+    int loops = 0;
+    while (!isFull) {
+        if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&isFull))==1){return 1;}
+        if(CHECK_ERROR(xiaGetRunData(0, "current_pixel", (void *)&pixel))==1){return 1;}
+    
+        printf("\r\tCurrent pixel = %lu, iter = %d", pixel, loops);
+
+        loops++;
+        Sleep(1);
+    }
+
+
+    //make sure the hardware actually stopped
+
+    unsigned long runActive;
+    if(CHECK_ERROR(xiaGetRunData(0, "run_active", &runActive))==1){return 1;}
+
+    if (runActive) {
+        printf("Run still active, stopping the run.\n");
+        CHECK_ERROR(xiaStopRun(-1));
+    } else  {
+        printf("Hardware stopped the run.\n");
+    }
+
+    printf("Buffer A Successfully filled.\n");
 
     return 0;
 }
