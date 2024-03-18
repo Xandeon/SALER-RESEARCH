@@ -1436,10 +1436,10 @@ int listmode(void){
     unsigned long* a = NULL;
     unsigned long* b = NULL;
     
-    waitForBuffer('a');
-    a = readBuffer('a');
+    // waitForBuffer('a');
+    // a = readBuffer('a');
 
-    free(a);
+    // free(a);
 
     waitForBuffer('b');
     b = readBuffer('b');
