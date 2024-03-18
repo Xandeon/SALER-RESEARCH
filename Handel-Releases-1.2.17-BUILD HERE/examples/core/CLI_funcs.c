@@ -1412,8 +1412,9 @@ int listmode(void){
     double mappingMode = 3.0;
     double listModeVar = 11.0;
 
-    double num_map_pixels = 0;           //total events to read in run. 0 for indefinite
+    double num_map_pixels = 5000;           //total events to read in run. 0 for indefinite
     double num_map_pixels_per_buffer = -1; //number of events per buffer before switching, -1 for maximum
+                                            //calculated internally depending on tracelen
 
     int ignored = 0;
 
