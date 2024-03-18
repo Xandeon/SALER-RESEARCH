@@ -1412,8 +1412,8 @@ int listmode(void){
     double mappingMode = 3.0;
     double listModeVar = 11.0;
 
-    double num_map_pixels = 800.0;           //total events to read in run. 0 for indefinite
-    double num_map_pixels_per_buffer = 1600.0; //number of events per buffer before switching
+    double num_map_pixels = 1600.0;           //total events to read in run. 0 for indefinite
+    double num_map_pixels_per_buffer = 800.0; //number of events per buffer before switching
 
     int ignored = 0;
 
@@ -1432,9 +1432,16 @@ int listmode(void){
     printf("Starting the mapping run\n");
     if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
 
-
+    unsigned long* a = NULL;
+    
     waitForBuffer('a');
-    waitForBuffer('b');
+    a = readBuffer('a');
+
+    printf("buffer read successfully\n");
+
+    free(a);
+
+    
 
     //make sure the hardware actually stopped
 
@@ -1443,7 +1450,7 @@ int listmode(void){
 
     if (runActive) {
         printf("Run still active, stopping the run.\n");
-        CHECK_ERROR(xiaStopRun(-1));
+        if(CHECK_ERROR(xiaStopRun(-1))==1){return 1;}
     } else  {
         printf("Hardware stopped the run.\n");
     }
@@ -1478,6 +1485,34 @@ int waitForBuffer(char buf){
 
 }
 
+
+unsigned long* readBuffer(char buf){
+ 
+    char bufString[100];
+
+    unsigned long bufferLen = 0;
+    unsigned long *buffer = NULL;
+
+    /* Prepare the buffer we will use to read back the data from the board. */
+    sprintf(bufString, "list_buffer_len_%c", buf);
+    if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&bufferLen))==1){return 1;}
+
+    printf("Allocating list mode buffer, length = %lu.\n", bufferLen);
+    buffer = (unsigned long *)malloc(bufferLen * sizeof(unsigned long));
+    
+    if (!buffer) {
+        printf("Error allocating memory to read buffer %c\n", buf);
+        return 1;
+    }
+
+    printf("\tReading buffer '%c'.\n", buf);
+
+    sprintf(bufString, "buffer_%c", buf);
+  
+    if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)buffer))==1){free(buffer); return 1;}
+
+    return buffer;
+}
 
 
 
