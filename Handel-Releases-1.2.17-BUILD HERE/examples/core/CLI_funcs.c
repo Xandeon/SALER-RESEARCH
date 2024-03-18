@@ -1412,8 +1412,8 @@ int listmode(void){
     double mappingMode = 3.0;
     double listModeVar = 11.0;
 
-    double num_map_pixels = 10.0;           //total events to read in run. 0 for indefinite
-    double num_map_pixels_per_buffer = 5.0; //number of events per buffer before switching
+    double num_map_pixels = 800.0;           //total events to read in run. 0 for indefinite
+    double num_map_pixels_per_buffer = 1600.0; //number of events per buffer before switching
 
     int ignored = 0;
 
@@ -1443,9 +1443,7 @@ int listmode(void){
     unsigned short isFull = FALSE_;
     unsigned long pixel = 0;
 
-
     printf("\tWaiting for buffer '%c'.\n", buf);
-
     sprintf(bufString, "buffer_full_%c", buf);
 
     int loops = 0;
@@ -1453,7 +1451,7 @@ int listmode(void){
         if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&isFull))==1){return 1;}
         if(CHECK_ERROR(xiaGetRunData(0, "current_pixel", (void *)&pixel))==1){return 1;}
     
-        printf("\r\tCurrent pixel = %lu, iter = %d", pixel, loops);
+        printf("\r\tCurrent pixel = %lu, iter = %d\n", pixel, loops);
 
         loops++;
         Sleep(1);
