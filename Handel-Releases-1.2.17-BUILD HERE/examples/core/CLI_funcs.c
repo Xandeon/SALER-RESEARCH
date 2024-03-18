@@ -218,23 +218,9 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    for(int i = 0; i < 32; i++){
-        printf("|");
-        for(int j = 0; j < 80; j++){
-            printf(" ");
-        }
-        printf("|\n");
-    }
+    listmode();
 
 
-    for(int i = 0; i < 32; i++){
-
-        gotoXY(i * 2, i);
-        printf("@");
-
-    }
-
-    
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1412,6 +1398,49 @@ void gotoXY(int x, int y){
 
 
 // ------------------ LISTMODE PROTOTYPE --------------------
+
+
+
+/* assumes system is initialized and started, and correctly configured for trace capture
+ 
+    this iteration uses prototype values
+
+*/
+int listmode(void){
+
+
+    double mappingMode = 3.0;
+    double listModeVar = 11.0;
+
+    double num_map_pixels = 10.0;           //total events to read in run. 0 for indefinite
+    double num_map_pixels_per_buffer = 5.0; //number of events per buffer before switching
+
+    unsigned long run_active;
+    int ignored = 0;
+
+    printf("Starting Listmode Variation 11\n");
+
+    // Set Aquisition Values ----------------------------------------------------------------------
+
+    printf("Setting the acquisition values.\n");
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "mapping_mode", &mappingMode))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "list_mode_variant", &listModeVar))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "num_map_pixels", &num_map_pixels))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "num_map_pixels_per_buffer", &num_map_pixels_per_buffer))==1){return 1;}
+
+    printf("Applying the list mode acquisition values.\n");
+    if(CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))==1){return 1;}
+
+
+
+    return 0;
+}
+
+
+
+
+
+
 
 
 
