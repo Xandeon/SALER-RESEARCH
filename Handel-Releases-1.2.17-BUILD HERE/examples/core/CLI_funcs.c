@@ -1098,7 +1098,10 @@ cleanup:
 */
 int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, double trigger_threshold, double energy_threshold){
 
+    double trace_trigger_enable = 1.0;
+
     if(CHECK_ERROR(xiaSetParameter(0, "TRACELEN", (unsigned short) TRACELEN))==1){return 1;}
+    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_enable", &trace_trigger_enable))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trace_trigger_position", &trace_trigger_position))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "trigger_threshold", &trigger_threshold))==1){return 1;}
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
