@@ -422,7 +422,6 @@ static void ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned s
 
     unsigned short *us_data    = NULL;
 
-
     us_data   = (unsigned short *)data;
   
     for (i = 0, j = 0; i < (n_bytes / 2); i += 2, j++) {

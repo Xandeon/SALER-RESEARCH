@@ -121,7 +121,7 @@ void gotoXY(int x, int y);
 
 int listmode(void);
 int waitForBuffer(char buf);
-unsigned long* readBuffer(char buf);
+unsigned long* readBuffer(char buf, unsigned long* bufLen);
 
 
 

@@ -1400,6 +1400,10 @@ void gotoXY(int x, int y){
 // ------------------ LISTMODE PROTOTYPE --------------------
 
 
+int CLI_listmode(char** tokens, struct ProgramState runState){
+
+    return 0;
+}
 
 /* assumes system is initialized and started, and correctly configured for trace capture
  
@@ -1413,7 +1417,7 @@ int listmode(void){
     double listModeVar = 11.0;
 
     double num_map_pixels = 0;           //total events to read in run. 0 for indefinite
-    double num_map_pixels_per_buffer = 4000; //number of events per buffer before switching, -1 for maximum
+    double num_map_pixels_per_buffer = 10000; //number of events per buffer before switching, -1 for maximum
                                             //calculated internally depending on tracelen
 
     int ignored = 0;
@@ -1436,15 +1440,20 @@ int listmode(void){
     unsigned long* a = NULL;
     unsigned long* b = NULL;
     
+
+    unsigned long bufLen;
     waitForBuffer('a');
-    a = readBuffer('a');
+    a = readBuffer('a', &bufLen);
     free(a);
+    printf("Buflen out: %lu", bufLen);
+
+
 
     printf("Switching Buffers\n");
 
-    waitForBuffer('b');
-    b = readBuffer('b');
-    free(b);
+    // waitForBuffer('b');
+    // readBuffer('b');
+    // free(b);
 
     
     //make sure the hardware actually stopped
@@ -1491,8 +1500,9 @@ int waitForBuffer(char buf){
 
 }
 
-
-unsigned long* readBuffer(char buf){
+/* returns the buffer, passes back the buffer length ain the input variable bufLen
+*/
+unsigned long* readBuffer(char buf, unsigned long* bufLen){
  
     char bufString[100];
 
@@ -1502,6 +1512,7 @@ unsigned long* readBuffer(char buf){
     /* Prepare the buffer we will use to read back the data from the board. */
     sprintf(bufString, "list_buffer_len_%c", buf);
     if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&bufferLen))==1){return NULL;}
+    bufLen = bufferLen;
 
     printf("Allocating list mode buffer, length = %lu.\n", bufferLen);
     buffer = (unsigned long *)malloc(bufferLen * sizeof(unsigned long));
@@ -1523,6 +1534,7 @@ unsigned long* readBuffer(char buf){
 
     return buffer;
 }
+
 
 
 
