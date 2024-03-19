@@ -1437,25 +1437,18 @@ int listmode(void){
     printf("Starting the mapping run\n");
     if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
     
-    
+
     FILE* tempoutpath = fopen("ListmodeTestBytes.bin", "wb");
 
-    unsigned long* a = NULL;
-    unsigned long bufLen;
-    waitForBuffer('a');
-    a = readBuffer('a', &bufLen);
-    WriteBuffer(a, bufLen, tempoutpath);
-    //optional other processing, heatmap?
-    free(a);
+    processBuffer('a', tempoutpath);
+    printf("Switching Buffers\n");
+    processBuffer('b', tempoutpath);
 
     fclose(tempoutpath);
-
-    printf("Switching Buffers\n");
 
     // waitForBuffer('b');
     // readBuffer('b');
     // free(b);
-
     
     //make sure the hardware actually stopped
 
@@ -1472,6 +1465,28 @@ int listmode(void){
 
     return 0;
 }
+
+/* Does everything buffer related 
+*/
+int processBuffer(char buf, FILE* outpath){
+
+    unsigned long* buffer = NULL;
+    unsigned long bufLen;
+    waitForBuffer(buf);
+    buffer = readBuffer(buf, &bufLen);
+
+    if(!buffer){
+        printf("There was an issue reading the buffer\n");
+        return 1;
+    }
+
+    WriteBuffer(buffer, bufLen, outpath);
+    //optional other processing, heatmap?
+    free(buffer);
+
+    return 0;
+}
+
 
 
 int waitForBuffer(char buf){

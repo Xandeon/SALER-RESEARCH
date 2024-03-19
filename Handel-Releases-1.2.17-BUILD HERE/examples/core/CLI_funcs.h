@@ -120,6 +120,7 @@ void gotoXY(int x, int y);
 // Listmode prototype
 
 int listmode(void);
+int processBuffer(char buf, FILE* outpath);
 int waitForBuffer(char buf);
 unsigned long* readBuffer(char buf, unsigned long* bufLen);
 static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f);
