@@ -1440,6 +1440,8 @@ int listmode(void){
     a = readBuffer('a');
     free(a);
 
+    printf("Switching Buffers\n");
+
     if(CHECK_ERROR(xiaBoardOperation(0, "buffer_switch", (void*)NULL))==1){return 1;}
 
     waitForBuffer('b');
@@ -1517,7 +1519,9 @@ unsigned long* readBuffer(char buf){
   
     if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)buffer))==1){free(buffer); return NULL;}
 
-    if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", buf))==1){free(buffer); return NULL;}
+    if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", &buf))==1){free(buffer); return NULL;}
+
+    printf("Buffer %c read successfully", buf);
 
     return buffer;
 }
