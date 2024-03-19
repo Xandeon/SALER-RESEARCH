@@ -1436,17 +1436,17 @@ int listmode(void){
     unsigned long* a = NULL;
     unsigned long* b = NULL;
     
-    // waitForBuffer('a');
-    // a = readBuffer('a');
+    waitForBuffer('a');
+    a = readBuffer('a');
+    free(a);
 
-    // free(a);
+    if(CHECK_ERROR(xiaBoardOperation(0, "buffer_switch", (void*)NULL))==1){return 1;}
 
     waitForBuffer('b');
     b = readBuffer('b');
     free(b);
 
     
-
     //make sure the hardware actually stopped
 
     unsigned long runActive;
