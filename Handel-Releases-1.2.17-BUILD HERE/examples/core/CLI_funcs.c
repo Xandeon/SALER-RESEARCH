@@ -1512,7 +1512,7 @@ unsigned long* readBuffer(char buf, unsigned long* bufLen){
     /* Prepare the buffer we will use to read back the data from the board. */
     sprintf(bufString, "list_buffer_len_%c", buf);
     if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&bufferLen))==1){return NULL;}
-    bufLen = bufferLen;
+    *bufLen = bufferLen;
 
     printf("Allocating list mode buffer, length = %lu.\n", bufferLen);
     buffer = (unsigned long *)malloc(bufferLen * sizeof(unsigned long));
