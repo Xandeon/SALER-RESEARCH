@@ -1490,8 +1490,6 @@ int processBuffer(char buf, FILE* outpath){
     return 0;
 }
 
-
-
 int waitForBuffer(char buf){
 
     char bufString[15];
