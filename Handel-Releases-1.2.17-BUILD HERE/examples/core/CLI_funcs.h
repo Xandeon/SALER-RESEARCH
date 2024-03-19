@@ -122,7 +122,8 @@ void gotoXY(int x, int y);
 int listmode(void);
 int waitForBuffer(char buf);
 unsigned long* readBuffer(char buf, unsigned long* bufLen);
-
+static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f);
+static int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed);
 
 
 #endif // CLI_FUNCS_H

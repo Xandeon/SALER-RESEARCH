@@ -1437,13 +1437,23 @@ int listmode(void){
     printf("Starting the mapping run\n");
     if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
 
-    unsigned long* a = NULL;
+
     unsigned long* b = NULL;
     
+    FILE* tempoutpath = fopen("ListmodeTestBytes.bin", 'wb');
 
+    unsigned long* a = NULL;
     unsigned long bufLen;
     waitForBuffer('a');
     a = readBuffer('a', &bufLen);
+    WriteBuffer(a, bufLen, tempoutpath);
+
+    fclose(tempoutpath);
+
+    //loop goes here
+
+
+
     free(a);
     printf("Buflen out: %lu", bufLen);
 
@@ -1536,10 +1546,48 @@ unsigned long* readBuffer(char buf, unsigned long* bufLen){
 }
 
 
+/** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
+ */
+static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f){
+    
+    unsigned short* parsed;
+    size_t source_bytes = (size_t)buffer_len * sizeof(unsigned long);
+    size_t parsed_bytes = (size_t)buffer_len * sizeof(unsigned short);
+
+    parsed = malloc(parsed_bytes);
+    if (!parsed) {return 1;}
+    
+    ConvertBuffer(source_bytes, buffer, parsed);
+    
+    int result = 0;
+    result = fwrite(parsed, parsed_bytes, 1, f);
+    if(result < 0){
+        printf("Error writing buffer to output file\n");
+        return 1;
+    }
+
+    return 0;
+}
 
 
+/** Converts a list mode buffer to unsigned short as ProSpect does for writing
+ * binary files. The mapping data is expected as unsigned longs, of which we
+ * will pick off only the lower 16-bits.
+ */
+static int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed){
+    unsigned long i;
+    unsigned long j;
 
+    unsigned short *us_data = NULL;
 
+    us_data = (unsigned short *)data;
+  
+    for (i = 0, j = 0; i < (n_bytes / 2); i += 2, j++) {
+        parsed[j] = us_data[i];
+    }
+
+    return 0;
+}
 
 
 
