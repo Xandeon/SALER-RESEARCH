@@ -1440,15 +1440,18 @@ int listmode(void){
 
     FILE* tempoutpath = fopen("ListmodeTestBytes.bin", "wb");
 
-    processBuffer('a', tempoutpath);
-    printf("Switching Buffers\n");
-    processBuffer('b', tempoutpath);
+    int CollectBuffers = 10;
+    int numBuffers = 0;
+
+    while(numBuffers<CollectBuffers){
+        processBuffer('a', tempoutpath);
+        numBuffers++;
+        printf("Switching Buffers\n");
+        numBuffers++;
+        processBuffer('b', tempoutpath);
+    }
 
     fclose(tempoutpath);
-
-    // waitForBuffer('b');
-    // readBuffer('b');
-    // free(b);
     
     //make sure the hardware actually stopped
 
