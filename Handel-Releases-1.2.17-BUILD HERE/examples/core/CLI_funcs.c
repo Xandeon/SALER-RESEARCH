@@ -1436,28 +1436,19 @@ int listmode(void){
     
     printf("Starting the mapping run\n");
     if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
-
-
-    unsigned long* b = NULL;
     
-    FILE* tempoutpath = fopen("ListmodeTestBytes.bin", 'wb');
+    
+    FILE* tempoutpath = fopen("ListmodeTestBytes.bin", "wb");
 
     unsigned long* a = NULL;
     unsigned long bufLen;
     waitForBuffer('a');
     a = readBuffer('a', &bufLen);
     WriteBuffer(a, bufLen, tempoutpath);
+    //optional other processing, heatmap?
+    free(a);
 
     fclose(tempoutpath);
-
-    //loop goes here
-
-
-
-    free(a);
-    printf("Buflen out: %lu", bufLen);
-
-
 
     printf("Switching Buffers\n");
 
