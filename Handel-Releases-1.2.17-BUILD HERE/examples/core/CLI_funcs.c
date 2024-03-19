@@ -1469,6 +1469,7 @@ int waitForBuffer(char buf){
     char bufString[15];
 
     unsigned short isFull = FALSE_;
+    unsigned short isOverrun = FALSE_;
     unsigned long pixel = 0;
 
     printf("\tWaiting for buffer '%c'.\n", buf);
@@ -1477,9 +1478,10 @@ int waitForBuffer(char buf){
     int loops = 0;
     while (!isFull) {
         if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)&isFull))==1){return 1;}
+        if(CHECK_ERROR(xiaGetRunData(0, "buffer_overrun",(void*)&isOverrun))==1){return 1;}
         if(CHECK_ERROR(xiaGetRunData(0, "current_pixel", (void *)&pixel))==1){return 1;}
     
-        printf("\tCurrent pixel = %lu, iter = %d\n", pixel, loops);
+        printf("\tCurrent pixel = %lu, iter = %d, overflow = %hu\n", pixel, loops, isOverrun);
 
         loops++;
         Sleep(1);
@@ -1514,6 +1516,8 @@ unsigned long* readBuffer(char buf){
     sprintf(bufString, "buffer_%c", buf);
   
     if(CHECK_ERROR(xiaGetRunData(0, bufString, (void *)buffer))==1){free(buffer); return NULL;}
+
+    if(CHECK_ERROR(xiaBoardOperation(0,"buffer_done", (void *)buf))==1){free(buffer); return NULL;}
 
     return buffer;
 }
