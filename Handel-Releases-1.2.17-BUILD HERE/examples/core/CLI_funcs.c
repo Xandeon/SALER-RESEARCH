@@ -218,8 +218,6 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    listmode();
-
     printf("\n\n-----------------------------------------------\n");
     return;
 }
@@ -1455,6 +1453,25 @@ int toggle_channel(int detChan){
 
 int CLI_listmode(char** tokens, struct ProgramState* runState){
 
+    if(validate_runstate(runState)!=0){return 1;}
+
+    int numBuffers = 0;
+    if(sscanf(tokens[1], "%d", &numBuffers) != 1){
+        printf("%s is not a valid integer value type\n", tokens[1]); 
+        return 1;
+    }
+
+    if(numBuffers > 1){
+        printf("Number of Buffers must be greater than 1\n");
+        return 1;
+    }
+
+    char outpath_binary[CLI_MAX_FILEPATH_LENGTH] = ""; 
+    sprintf(outpath_binary, "%s.bin", tokens[2]);
+    if(validate_outpath(outpath_binary)!=0){return 1;}
+    
+    listmode(numBuffers, outpath_binary);
+    
     return 0;
 }
 
@@ -1463,7 +1480,7 @@ int CLI_listmode(char** tokens, struct ProgramState* runState){
     this iteration uses prototype values
 
 */
-int listmode(void){
+int listmode(int numBuffers, char* outfile_name){
 
 
     double mappingMode = 3.0;
@@ -1491,16 +1508,15 @@ int listmode(void){
     if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
     
 
-    FILE* tempoutpath = fopen("ListmodeTestBytes.bin", "wb");
+    FILE* tempoutpath = fopen(outfile_name, "wb");
 
-    int CollectBuffers = 10;
-    int numBuffers = 0;
+    int collected = 0;
 
-    while(numBuffers<CollectBuffers){
+    while(collected<numBuffers){
         processBuffer('a', tempoutpath);
-        numBuffers++;
+        collected++;
         printf("Switching Buffers\n");
-        numBuffers++;
+        collected++;
         processBuffer('b', tempoutpath);
     }
 

@@ -110,7 +110,6 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 
 // PROTOTPYING AREA (TO BE SORTED)
 
-
 void gotoXY(int x, int y);
 
 // Channel toggling
@@ -124,7 +123,8 @@ int toggle_channel(int detChan);
 
 // Listmode prototype
 
-int listmode(void);
+int CLI_listmode(char** tokens, struct ProgramState* runState);
+int listmode(int numBuffers, char* outfile_name);
 int processBuffer(char buf, FILE* outpath);
 int waitForBuffer(char buf);
 unsigned long* readBuffer(char buf, unsigned long* bufLen);

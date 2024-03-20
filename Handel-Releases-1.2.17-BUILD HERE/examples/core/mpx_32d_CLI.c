@@ -28,6 +28,7 @@ int main(){
     char* format_newtrace[7] = {"%d", "%s", "%lf","%lf","%lf","%lf","%lf"};
     char* format_chandump[1] = {"%d"};
     char* format_toggle[1] = {"%d"};
+    char* format_listmode[2] = {"%d", "%s"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -78,6 +79,13 @@ int main(){
                 "\t- [trigger_threshold] : Not well understood,  Recommended: default      Default: 0\n"
                 "\t- [energy_threshold] : Energy threshold (eV) for Triggering             Default: ~100\n",
                 CLI_trace, 7, format_newtrace},
+        {"listmode", "performs a listmode aquisition run for a specified number of buffers",
+                "'listmode', performs a listmode aquisition run for a specified number of buffers\n"
+                "'listmode', uses parameters set by calling 'trace'\n"
+                "\tUsage: listmode [numBuffers] [filepath]\n"
+                "\t\t - [numBuffers] : number of buffers to collect, WARNING there is no maximum\n"
+                "\t\t - [filepath] : the output path. Do not include file extension\n",
+                CLI_listmode, 2, format_listmode},
         {"dspdump", "Dumps the DSP parameters in an unorganized table",
                 "'dspdump' will print out the DSP parameters in an unorganized table\n",
                 CLI_dsp_dump, 0, NULL},
