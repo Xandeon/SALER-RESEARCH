@@ -218,31 +218,7 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    display_channel_enable_settings();
-
-    toggle_channel(-10);
-
-    display_channel_enable_settings();
-
-    toggle_channel(0);
-
-    display_channel_enable_settings();
-
-    toggle_channel(9);
-
-    display_channel_enable_settings();
-
-    toggle_channel(23);
-
-    display_channel_enable_settings();
-
-    toggle_channel(31);
-
-    display_channel_enable_settings();
-
-    toggle_channel(35);
-
-    display_channel_enable_settings();
+    listmode();
 
     printf("\n\n-----------------------------------------------\n");
     return;
