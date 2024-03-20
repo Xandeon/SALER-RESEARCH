@@ -1364,11 +1364,20 @@ int channel_parameter_dump(int detChan, int numChannels){
 
 // PROTOTYPING AREA --------------------------------------
 
+int CLI_display_channel_enable_settings(char** tokens, struct ProgramState* runState){
+
+    validate_runstate(runState);
+
+    display_channel_enable_settings();
+    
+    return 0;
+}
+
 /* displays which channels are currently enabled or disabled
 */
 int display_channel_enable_settings(){
 
-    printf("Getting Channel Enable Bits\n");
+    printf("Current channel enable bits: \n");
 
     char bank_name[13] = "";
     unsigned long BANKnCHANENA = 0;
@@ -1417,6 +1426,12 @@ void gotoXY(int x, int y){
 
 }
 
+
+int CLI_toggle_channel(char** tokens, struct ProgramState* runState){
+
+    return 0;
+}
+
 int toggle_channel(int detChan){
 
     int bank = 0;
@@ -1453,7 +1468,7 @@ int toggle_channel(int detChan){
 // ------------------ LISTMODE PROTOTYPE --------------------
 
 
-int CLI_listmode(char** tokens, struct ProgramState runState){
+int CLI_listmode(char** tokens, struct ProgramState* runState){
 
     return 0;
 }

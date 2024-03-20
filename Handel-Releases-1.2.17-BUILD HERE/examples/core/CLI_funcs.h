@@ -114,7 +114,7 @@ int ValidateUserInput(const char* input, char* name, double* output, double defa
 void gotoXY(int x, int y);
 
 // Channel toggling
-
+int CLI_display_channel_enable_settings(char** tokens, struct ProgramState* runState);
 int display_channel_enable_settings();
 
 void printBinary(unsigned long num);

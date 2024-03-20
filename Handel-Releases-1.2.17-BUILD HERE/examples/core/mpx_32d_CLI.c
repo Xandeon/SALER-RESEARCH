@@ -84,7 +84,10 @@ int main(){
                 "'chandump' Dumps the aquisition values for a specified channel\n"
                 "\tUsage: chandump [channel_number]\n"
                 "\t\t[channel_number] : channel number up to the number of channesls in system.\n",
-                CLI_channel_parameter_dump, 1, format_chandump}
+                CLI_channel_parameter_dump, 1, format_chandump},
+        {"dispena", "Displays the enable setting of each channel",
+                "'dispena' Displays the enable setting of each channel.\n",
+                CLI_display_channel_enable_settings, 0, NULL}
     };
 
 
