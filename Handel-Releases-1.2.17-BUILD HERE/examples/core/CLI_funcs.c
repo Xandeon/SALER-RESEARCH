@@ -1436,6 +1436,8 @@ int CLI_toggle_channel(char** tokens, struct ProgramState* runState){
         return 1;
     }
 
+    toggle_channel(detChan);
+
     return 0;
 }
 

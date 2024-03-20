@@ -119,6 +119,7 @@ int display_channel_enable_settings();
 
 void printBinary(unsigned long num);
 
+int CLI_toggle_channel(char** tokens, struct ProgramState* runState);
 int toggle_channel(int detChan);
 
 // Listmode prototype

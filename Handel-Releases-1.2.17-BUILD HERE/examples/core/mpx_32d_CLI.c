@@ -27,6 +27,7 @@ int main(){
     char* format_perfscan[1] = {"%s"};
     char* format_newtrace[7] = {"%d", "%s", "%lf","%lf","%lf","%lf","%lf"};
     char* format_chandump[1] = {"%d"};
+    char* format_toggle[1] = {"%d"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -87,7 +88,11 @@ int main(){
                 CLI_channel_parameter_dump, 1, format_chandump},
         {"dispena", "Displays the enable setting of each channel",
                 "'dispena' Displays the enable setting of each channel.\n",
-                CLI_display_channel_enable_settings, 0, NULL}
+                CLI_display_channel_enable_settings, 0, NULL},
+        {"toggle", "Toggles the enable setting for a specified channel.\n",
+                "'toggle' Toggles the enable setting for a specified channel.\n"
+                "\tUsage: toggle [channel_number]\n",
+                CLI_toggle_channel, 1, format_toggle}
     };
 
 
