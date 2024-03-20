@@ -1361,10 +1361,9 @@ int channel_parameter_dump(int detChan, int numChannels){
 }
 
 
-
 // PROTOTYPING AREA --------------------------------------
 
-int CLI_display_channel_enable_settings(char** tokens, struct ProgramState* runState){
+int CLI_display_channel_enable_settings(struct ProgramState* runState){
 
     if(validate_runstate(runState)!=0){return 1;}
 
@@ -1428,6 +1427,14 @@ void gotoXY(int x, int y){
 
 
 int CLI_toggle_channel(char** tokens, struct ProgramState* runState){
+
+    if(validate_runstate(runState)!=0){return 1;}
+
+    int detChan = 0;
+    if(sscanf(tokens[1], "%d", &detChan) != 1){
+        printf("%s is not a valid integer value type\n"); 
+        return 1;
+    }
 
     return 0;
 }
