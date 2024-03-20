@@ -1279,7 +1279,7 @@ int CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
 
     int detChan = 0;
     if(sscanf(tokens[1], "%d", &detChan) != 1){
-        printf("%s is not a valid integer value type\n"); 
+        printf("%s is not a valid integer value type\n", tokens[1]); 
         return 1;
     }
     
@@ -1432,7 +1432,7 @@ int CLI_toggle_channel(char** tokens, struct ProgramState* runState){
 
     int detChan = 0;
     if(sscanf(tokens[1], "%d", &detChan) != 1){
-        printf("%s is not a valid integer value type\n"); 
+        printf("%s is not a valid integer value type\n", tokens[1]); 
         return 1;
     }
 
