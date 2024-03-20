@@ -1366,7 +1366,7 @@ int channel_parameter_dump(int detChan, int numChannels){
 
 int CLI_display_channel_enable_settings(char** tokens, struct ProgramState* runState){
 
-    if(validate_runstate(runState)==1){return 1;}
+    if(validate_runstate(runState)!=0){return 1;}
 
     display_channel_enable_settings();
     
