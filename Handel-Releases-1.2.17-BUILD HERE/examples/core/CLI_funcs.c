@@ -1366,7 +1366,7 @@ int channel_parameter_dump(int detChan, int numChannels){
 
 int CLI_display_channel_enable_settings(char** tokens, struct ProgramState* runState){
 
-    validate_runstate(runState);
+    if(validate_runstate(runState)==1){return 1;}
 
     display_channel_enable_settings();
     
@@ -1388,7 +1388,7 @@ int display_channel_enable_settings(){
         sprintf(bank_name, "BANK%dCHANENA", i);
         if(CHECK_ERROR(xiaGetParameter(0, bank_name, &BANKnCHANENA))==1){return 1;}
         printf("chan %-*d - %-*d: ", 2, ((i+1)*8)-1, 2, i*8);
-        printf(" 0x%x ", BANKnCHANENA);
+        printf(" 0x%-*x ", 4, BANKnCHANENA);
         printBinary(BANKnCHANENA, 8);
         printf("\n");
     }
