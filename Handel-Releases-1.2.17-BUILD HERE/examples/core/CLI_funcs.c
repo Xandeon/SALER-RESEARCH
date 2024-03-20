@@ -1461,7 +1461,7 @@ int CLI_listmode(char** tokens, struct ProgramState* runState){
         return 1;
     }
 
-    if(numBuffers > 1){
+    if(numBuffers < 1){
         printf("Number of Buffers must be greater than 1\n");
         return 1;
     }
