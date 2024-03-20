@@ -1457,7 +1457,7 @@ int toggle_channel(int detChan){
         return 1;
     }
 
-    printf("Toggling Channel %d", detChan);
+    printf("Toggling Channel %d\n", detChan);
 
     char bank_name[13] = "";
     sprintf(bank_name, "BANK%dCHANENA", bank);
