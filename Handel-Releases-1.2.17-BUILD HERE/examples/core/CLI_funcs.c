@@ -218,8 +218,31 @@ void testComm(void){
     printf("Test Command-----------------------------------\n\n");
     //put functions here for fast testing
 
-    listmode();
+    display_channel_enable_settings();
 
+    toggle_channel(-10);
+
+    display_channel_enable_settings();
+
+    toggle_channel(0);
+
+    display_channel_enable_settings();
+
+    toggle_channel(9);
+
+    display_channel_enable_settings();
+
+    toggle_channel(23);
+
+    display_channel_enable_settings();
+
+    toggle_channel(31);
+
+    display_channel_enable_settings();
+
+    toggle_channel(35);
+
+    display_channel_enable_settings();
 
     printf("\n\n-----------------------------------------------\n");
     return;
@@ -831,7 +854,6 @@ int run_bias_scan(const int detChan, const double bias_scan_start_offset, const 
 
 // Trace Capture Systems --------------------------------------------------------------------------------------------------------
 
-
 /* CLI_trace performs a trace capture task based on user input
     
     - [num_traces] : the number of traces to capture
@@ -1271,7 +1293,6 @@ int CLI_channel_parameter_dump(char** tokens, struct ProgramState* runState){
     return 0;
 }
 
-
 /* gets the parameters for a specific channel, Not the same as global params which can be seen with DSP dump
 // assumes system is initialized
 */
@@ -1357,7 +1378,7 @@ int display_channel_enable_settings(){
     for(int i = 0; i < 4; i++){
         sprintf(bank_name, "BANK%dCHANENA", i);
         if(CHECK_ERROR(xiaGetParameter(0, bank_name, &BANKnCHANENA))==1){return 1;}
-        printf("chan %-*d - %-*d: ", 2, i*8, 2, ((i+1)*8)-1);
+        printf("chan %-*d - %-*d: ", 2, ((i+1)*8)-1, 2, i*8);
         printf(" 0x%x ", BANKnCHANENA);
         printBinary(BANKnCHANENA, 8);
         printf("\n");
@@ -1396,6 +1417,38 @@ void gotoXY(int x, int y){
 
 }
 
+int toggle_channel(int detChan){
+
+    int bank = 0;
+    if(detChan >= 0 && detChan < 8){
+        bank = 0;
+    }else if(detChan >=8 && detChan < 16){
+        bank = 1;
+    }else if(detChan >=16 && detChan < 24){
+        bank = 2;
+    }else if(detChan >=24 && detChan < 32){
+        bank = 3;
+    }else{
+        printf("Specified detChan: %d, is out of range 0-31\n", detChan);
+        return 1;
+    }
+
+    printf("Toggling Channel %d", detChan);
+
+    char bank_name[13] = "";
+    sprintf(bank_name, "BANK%dCHANENA", bank);
+    
+    unsigned long mask = 1 << detChan >> (bank * 8);
+    unsigned long current_setting = 0;
+
+    if(CHECK_ERROR(xiaGetParameter(detChan, bank_name, (void*)&current_setting))==1){return 1;}
+
+    unsigned long new_setting = current_setting ^ mask;
+
+    if(CHECK_ERROR(xiaSetParameter(detChan, bank_name, new_setting))==1){return 1;}
+
+    return 0;
+}
 
 // ------------------ LISTMODE PROTOTYPE --------------------
 
@@ -1552,7 +1605,6 @@ unsigned long* readBuffer(char buf, unsigned long* bufLen){
     return buffer;
 }
 
-
 /** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
  */
 static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f){
@@ -1575,7 +1627,6 @@ static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f)
 
     return 0;
 }
-
 
 /** Converts a list mode buffer to unsigned short as ProSpect does for writing
  * binary files. The mapping data is expected as unsigned longs, of which we
