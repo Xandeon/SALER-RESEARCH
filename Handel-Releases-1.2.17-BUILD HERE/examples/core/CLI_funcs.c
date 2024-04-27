@@ -1705,7 +1705,7 @@ int set_adc_gain(int detChan, int bank, double new_gain){
     //     //set one bank
     //     char bank_name[13] = "";
     //     sprintf(bank_name, "BANK%dADCGAIN", bank);
-    //     if(CHECK_ERROR(xiaSetParameter(detChan, bank_name, new_gain))==1){return 1;}
+           if(CHECK_ERROR(xiaSetParameter(detChan, "CHADCGAIN", new_gain))==1){return 1;}
     // }
 
     return 0;
