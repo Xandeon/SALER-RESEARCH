@@ -134,9 +134,11 @@ static int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned sh
 
 // Parameter Changing prototype
 
-
 int CLI_set_adc_gain(char** tokens, struct ProgramState* runState);
 int set_adc_gain(int detChan, int bank, double new_gain); // TODO add multiple detector support/ might be done with detchan
+
+
+int adjust_offset(double offset);
 
 
 #endif // CLI_FUNCS_H
