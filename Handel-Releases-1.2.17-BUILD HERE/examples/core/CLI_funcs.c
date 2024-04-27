@@ -1518,6 +1518,8 @@ int listmode(int numBuffers, char* outfile_name){
         printf("Starting the mapping run\n");
         if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
         
+        blockCollect = 0;
+
         while(collected<numBuffers){
             if(processBuffer('a', tempoutpath)==1){
                 printf("Resetting Buffers\n");
@@ -1527,12 +1529,13 @@ int listmode(int numBuffers, char* outfile_name){
             collected++;
             blockCollect++;
             printf("Switching Buffers\n");
-            blockCollect++;
             if(processBuffer('b', tempoutpath)==1){
                 printf("Resetting Buffers\n");
                 errorCount++;
                 goto reset;
             }
+            collected++;
+            blockCollect++;
 
             printf("----------------------------------------------- Buffers Collected: %d\n", collected);
 
