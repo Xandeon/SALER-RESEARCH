@@ -1545,6 +1545,11 @@ int listmode(int numBuffers, char* outfile_name){
         } else  {
             printf("Hardware stopped the run.\n");
         }
+
+        //free the buffers
+        if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", (void*)'a'))==1){return 1;}
+        if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", (void*)'b'))==1){return 1;}
+
         
     }
 
