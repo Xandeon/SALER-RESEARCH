@@ -1680,6 +1680,9 @@ int CLI_set_adc_gain(char** tokens, struct ProgramState* runState){
     
     set_adc_gain(0, (int)bank, new_gain);
     adjust_offset(512.0);
+
+    return 0;
+
 }
 
 
@@ -1700,8 +1703,10 @@ int set_adc_gain(int detChan, int bank, double new_gain){
         if(CHECK_ERROR(xiaSetParameter(detChan, bank_name, new_gain))==1){return 1;}
     }
 
-    return 0;
+    int ignored = 0;
+    if(CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))==1){return 1;}
 
+    return 0;
 }
 
 
@@ -1715,6 +1720,9 @@ int adjust_offset(double offset){
     while(run_active != 0){
         if(CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))==1){return 1;}
     }    
+
+    int ignored = 0;
+    if(CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))==1){return 1;}
 
     return 0;
 
