@@ -1685,20 +1685,28 @@ int CLI_set_adc_gain(char** tokens, struct ProgramState* runState){
 
 int set_adc_gain(int detChan, int bank, double new_gain){
 
-    printf("Bank: %d, newgain: %lf\n", bank, new_gain);
-    if(bank == -1){
-        //set all banks
-        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK0ADCGAIN", new_gain))==1){return 1;}
-        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK1ADCGAIN", new_gain))==1){return 1;}
-        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK2ADCGAIN", new_gain))==1){return 1;}
-        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK3ADCGAIN", new_gain))==1){return 1;}
 
-    }else{
-        //set one bank
-        char bank_name[13] = "";
-        sprintf(bank_name, "BANK%dADCGAIN", bank);
-        if(CHECK_ERROR(xiaSetParameter(detChan, bank_name, new_gain))==1){return 1;}
+    printf("Scaling Digital Gain by delta %.2f\n", new_gain);
+    if(CHECK_ERROR(xiaDoSpecialRun(0, "scale_digital_gain", &new_gain))==1){
+        printf("There was an issue adjusting the ADC offset.\n");
+        return 1;
     }
+
+
+    // printf("Bank: %d, newgain: %lf\n", bank, new_gain);
+    // if(bank == -1){
+    //     //set all banks
+    //     if(CHECK_ERROR(xiaSetParameter(detChan, "BANK0ADCGAIN", new_gain))==1){return 1;}
+    //     if(CHECK_ERROR(xiaSetParameter(detChan, "BANK1ADCGAIN", new_gain))==1){return 1;}
+    //     if(CHECK_ERROR(xiaSetParameter(detChan, "BANK2ADCGAIN", new_gain))==1){return 1;}
+    //     if(CHECK_ERROR(xiaSetParameter(detChan, "BANK3ADCGAIN", new_gain))==1){return 1;}
+
+    // }else{
+    //     //set one bank
+    //     char bank_name[13] = "";
+    //     sprintf(bank_name, "BANK%dADCGAIN", bank);
+    //     if(CHECK_ERROR(xiaSetParameter(detChan, bank_name, new_gain))==1){return 1;}
+    // }
 
     return 0;
 
