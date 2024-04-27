@@ -1518,6 +1518,8 @@ int listmode(int numBuffers, char* outfile_name){
         printf("Switching Buffers\n");
         collected++;
         processBuffer('b', tempoutpath);
+
+        printf("----------------------------------------------- Buffers Collected: %d\n", collected);
     }
 
     fclose(tempoutpath);
