@@ -1503,40 +1503,47 @@ int listmode(int numBuffers, char* outfile_name){
     printf("Applying the list mode acquisition values.\n");
     if(CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))==1){return 1;}
 
-    
-    printf("Starting the mapping run\n");
-    if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
-    
 
     FILE* tempoutpath = fopen(outfile_name, "wb");
+
+
+    // TODO, this double while loop is cursed and could be better implemented to write blocks.
+    // however it might also be the best solution for a single detector infinite run
 
     int collected = 0;
 
     while(collected<numBuffers){
-        processBuffer('a', tempoutpath);
-        collected++;
-        printf("Switching Buffers\n");
-        collected++;
-        processBuffer('b', tempoutpath);
 
-        printf("----------------------------------------------- Buffers Collected: %d\n", collected);
+        printf("Starting the mapping run\n");
+        if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
+        
+        while(collected<numBuffers){
+            if(processBuffer('a', tempoutpath)==1){break;}
+            collected++;
+            printf("Switching Buffers\n");
+            collected++;
+            if(processBuffer('b', tempoutpath)==1){break;}
+
+            printf("----------------------------------------------- Buffers Collected: %d\n", collected);
+        }
+
+        //make sure the hardware actually stopped
+
+        unsigned long runActive;
+        if(CHECK_ERROR(xiaGetRunData(0, "run_active", &runActive))==1){return 1;}
+
+        if (runActive) {
+            printf("Run still active, stopping the run.\n");
+            if(CHECK_ERROR(xiaStopRun(-1))==1){return 1;}
+        } else  {
+            printf("Hardware stopped the run.\n");
+        }
+        
     }
+
 
     fclose(tempoutpath);
     
-    //make sure the hardware actually stopped
-
-    unsigned long runActive;
-    if(CHECK_ERROR(xiaGetRunData(0, "run_active", &runActive))==1){return 1;}
-
-    if (runActive) {
-        printf("Run still active, stopping the run.\n");
-        if(CHECK_ERROR(xiaStopRun(-1))==1){return 1;}
-    } else  {
-        printf("Hardware stopped the run.\n");
-    }
-
-
     return 0;
 }
 
