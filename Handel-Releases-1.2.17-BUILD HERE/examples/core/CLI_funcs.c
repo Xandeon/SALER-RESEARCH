@@ -1516,19 +1516,24 @@ int listmode(int numBuffers, char* outfile_name){
 
         printf("Starting the mapping run\n");
         if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
-
-        int error = 0;
         
-        while(collected<numBuffers && error == 0){
-            if(processBuffer('a', tempoutpath)==1){error = 1;}
+        while(collected<numBuffers){
+            if(processBuffer('a', tempoutpath)==1){
+                printf("Resetting Buffers\n");
+                goto reset;
+            }
             collected++;
             printf("Switching Buffers\n");
             collected++;
-            if(processBuffer('b', tempoutpath)==1){error = 1;}
+            if(processBuffer('b', tempoutpath)==1){
+                printf("Resetting Buffers\n");
+                goto reset;
+            }
 
             printf("----------------------------------------------- Buffers Collected: %d\n", collected);
         }
 
+        reset:
         //make sure the hardware actually stopped
 
         unsigned long runActive;
