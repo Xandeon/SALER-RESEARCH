@@ -105,8 +105,8 @@ int main(){
         {"setgain", "Sets the gain on one or all internal banks",
                 "'setgain' sets the BANKnADCGAIN parameter.\n"
                 "\tUsage: setgain [bank(s)] [new_gain]\n"
-                "\t\t[bank(s)], : 0,1,2,3 for a specific bank -1 for all. Default: -1\n"
-                "\t\t[new_gain], : the new gain value. Warning the MAX setting is not known\n",
+                "\t\t[bank(s)] : 0,1,2,3 for a specific bank -1 for all. Default: -1\n"
+                "\t\t[new_gain] : the new gain value. Warning the MAX setting is not known\n",
                 CLI_set_adc_gain, 2, format_setgain}
     };
 

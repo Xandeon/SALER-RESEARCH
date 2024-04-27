@@ -1685,6 +1685,7 @@ int CLI_set_adc_gain(char** tokens, struct ProgramState* runState){
 
 int set_adc_gain(int detChan, int bank, double new_gain){
 
+    printf("Bank: %d, newgain: %lf\n", bank, new_gain);
     if(bank == -1){
         //set all banks
         if(CHECK_ERROR(xiaSetParameter(detChan, "BANK0ADCGAIN", new_gain))==1){return 1;}
