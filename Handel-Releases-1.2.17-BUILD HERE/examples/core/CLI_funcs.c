@@ -1676,7 +1676,7 @@ int CLI_set_adc_gain(char** tokens, struct ProgramState* runState){
     double new_gain = 0; 
 
     if(ValidateUserInput(tokens[1], "bank(s)", &bank, -1, -1, 3)==1){return 1;}
-    if(ValidateUserInput(tokens[2], "new_gain", &bank, 10, 1, 10000)==1){return 1;}
+    if(ValidateUserInput(tokens[2], "new_gain", &new_gain, 10, 1, 10000)==1){return 1;}
     
     set_adc_gain(0, (int)bank, new_gain);
 
