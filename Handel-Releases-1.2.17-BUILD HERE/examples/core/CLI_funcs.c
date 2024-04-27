@@ -1547,8 +1547,10 @@ int listmode(int numBuffers, char* outfile_name){
         }
 
         //free the buffers
-        if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", (void*)'a'))==1){return 1;}
-        if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", (void*)'b'))==1){return 1;}
+        char buf = 'a';
+        if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", (void*)&buf))==1){return 1;}
+        buf = 'b';
+        if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", (void*)&buf))==1){return 1;}
 
         
     }
