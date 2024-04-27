@@ -29,6 +29,7 @@ int main(){
     char* format_chandump[1] = {"%d"};
     char* format_toggle[1] = {"%d"};
     char* format_listmode[2] = {"%d", "%s"};
+    char* format_setgain[2] = {"%f", "%f"};
 
     // Command Dictionary
     struct Command CommandDictionary[] = {
@@ -97,12 +98,17 @@ int main(){
         {"dispena", "Displays the enable setting of each channel",
                 "'dispena' Displays the enable setting of each channel.\n",
                 CLI_display_channel_enable_settings, 0, NULL},
-        {"toggle", "Toggles the enable setting for a specified channel.\n",
+        {"toggle", "Toggles the enable setting for a specified channel.",
                 "'toggle' Toggles the enable setting for a specified channel.\n"
                 "\tUsage: toggle [channel_number]\n",
-                CLI_toggle_channel, 1, format_toggle}
+                CLI_toggle_channel, 1, format_toggle},
+        {"setgain", "Sets the gain on one or all internal banks",
+                "'setgain' sets the BANKnADCGAIN parameter.\n"
+                "\tUsage: setgain [bank(s)] [new_gain]\n"
+                "\t\t[bank(s)], : 0,1,2,3 for a specific bank -1 for all. Default: -1"
+                "\t\t[new_gain], : the new gain value. Warning the MAX setting is not known",
+                CLI_set_adc_gain, 2, format_setgain}
     };
-
 
     //Program state struct
     struct ProgramState runState = {

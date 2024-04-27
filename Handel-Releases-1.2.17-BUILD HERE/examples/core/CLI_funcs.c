@@ -1664,4 +1664,44 @@ static int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned sh
 }
 
 
+// Parameter Changer Prototype ------------------------------------------------------------
+
+
+// Usage: setgain [bank(s)] [new_gain]
+int CLI_set_adc_gain(char** tokens, struct ProgramState* runState){
+
+    if(validate_runstate(runState)!=0){return 1;}
+
+    double bank = 0;
+    double new_gain = 0; 
+
+    if(ValidateUserInput(tokens[2], "bank(s)", &bank, -1, -1, 3)==1){return 1;}
+    if(ValidateUserInput(tokens[3], "new_gain", &bank, 10, 1, 10000)==1){return 1;}
+    
+    set_adc_gain(0, (int)bank, new_gain);
+
+}
+
+
+int set_adc_gain(int detChan, int bank, double new_gain){
+
+    if(bank == -1){
+        //set all banks
+        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK0ADCGAIN", new_gain))==1){return 1;}
+        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK1ADCGAIN", new_gain))==1){return 1;}
+        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK2ADCGAIN", new_gain))==1){return 1;}
+        if(CHECK_ERROR(xiaSetParameter(detChan, "BANK3ADCGAIN", new_gain))==1){return 1;}
+
+    }else{
+        //set one bank
+        char bank_name[13] = "";
+        sprintf(bank_name, "BANK%dADCGAIN", bank);
+        if(CHECK_ERROR(xiaSetParameter(detChan, bank_name, new_gain))==1){return 1;}
+    }
+
+    return 0;
+
+}
+
+
 
