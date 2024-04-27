@@ -1494,18 +1494,7 @@ int listmode(int numBuffers, char* outfile_name){
 
     // Set Aquisition Values ----------------------------------------------------------------------
 
-    printf("Setting the acquisition values.\n");
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "mapping_mode", &mappingMode))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "list_mode_variant", &listModeVar))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "num_map_pixels", &num_map_pixels))==1){return 1;}
-    if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "num_map_pixels_per_buffer", &num_map_pixels_per_buffer))==1){return 1;}
-
-    printf("Applying the list mode acquisition values.\n");
-    if(CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))==1){return 1;}
-
-
     FILE* tempoutpath = fopen(outfile_name, "wb");
-
 
     // TODO, this double while loop is cursed and could be better implemented to write blocks.
     // however it might also be the best solution for a single detector infinite run
@@ -1513,6 +1502,15 @@ int listmode(int numBuffers, char* outfile_name){
     int collected = 0;
 
     while(collected<numBuffers){
+
+        printf("Setting the acquisition values.\n");
+        if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "mapping_mode", &mappingMode))==1){return 1;}
+        if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "list_mode_variant", &listModeVar))==1){return 1;}
+        if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "num_map_pixels", &num_map_pixels))==1){return 1;}
+        if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "num_map_pixels_per_buffer", &num_map_pixels_per_buffer))==1){return 1;}
+
+        printf("Applying the list mode acquisition values.\n");
+        if(CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))==1){return 1;}
 
         printf("Starting the mapping run\n");
         if(CHECK_ERROR(xiaStartRun(-1,0))==1){return 1;}
