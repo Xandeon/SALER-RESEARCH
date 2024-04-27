@@ -1550,7 +1550,7 @@ int listmode(int numBuffers, char* outfile_name){
         buf = 'b';
         if(CHECK_ERROR(xiaBoardOperation(0, "buffer_done", (void*)&buf))==1){return 1;}
 
-        
+        break;
     }
 
 
