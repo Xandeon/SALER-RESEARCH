@@ -1,0 +1,134 @@
+
+
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\md_win32.c, line = 1558, dxp_md_plx_io: Error caught in plxlib, ApiDmaChannelUnavailable
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\md_win32.c, line = 1562, dxp_md_plx_io: Unable to perform requested I/O: func = 2, addr = 0x4000000, len = 984256, (PLX driver reports status = 534)
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\stj.c, line = 3311, dxp__burst_read_buffer: Error doing 'burst' read (addr = 0x4000000, len = 984256) for ioChan = 0
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\stj.c, line = 1742, dxp_read_mem: Error reading mapping buffer for ioChan = 0
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\xerxes.c, line = 3123, dxp_read_memory: Error reading memory of type burst_map:0x4000000:984256 from detector channel 0
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\stj_psl.c, line = 4913, psl__GetBuffer: Error reading memory for buffer 'a' on detChan 0
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\stj_psl.c, line = 4776, psl__GetBufferA: Error reading Buffer A for detChan =  0
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\stj_psl.c, line = 1195, pslGetRunData: Error getting run data 'buffer_a' for detChan 0
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\handel_run_control.c, line = 394, xiaGetRunData: Unable get run data buffer_a for detChan 0
+
+
+ApiDmaChannelUnavailable
+
+PLX driver reports error 534
+
+--------------------------------------- handel_run_control.c:
+
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\handel_run_control.c, line = 394, xiaGetRunData: Unable get run data buffer_a for detChan 0
+
+
+        status = localFuncs.getRunData(detChan, name, value, defaults, m);                                              <---- Function that caused issue
+
+        if (status != XIA_SUCCESS)
+        {
+            sprintf(info_string, "Unable get run data %s for detChan %d", name, detChan);
+            xiaLogError("xiaGetRunData", info_string, status);                                                  <---- 1 (line 394)
+            return status;
+        }
+
+
+--------------------------------------- stj_psl.c: 
+
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\stj_psl.c, line = 1195, pslGetRunData: Error getting run data 'buffer_a' for detChan 0
+
+        status = runData[i].fn(detChan, value, defaults, m);
+
+        if (status != XIA_SUCCESS) {
+            sprintf(info_string, "Error getting run data '%s' for detChan %d", name,           //   name = 'buffer_a'
+                    detChan);
+            pslLogError("pslGetRunData", info_string, status); 
+            return status;
+        }
+
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\stj_psl.c, line = 4776, psl__GetBufferA: Error reading Buffer A for detChan =  0
+
+calls getBuffer()
+
+[ERROR] [402] Sat Apr 27 15:56:36 2024 src\stj_psl.c, line = 4913, psl__GetBuffer: Error reading memory for buffer 'a' on detChan 0
+
+    sprintf(memoryStr, "burst_map:%#lx:%lu", base, len);                                        <----- what is this
+
+    statusX = dxp_read_memory(&detChan, memoryStr, data);                                       <----- Error
+
+    if (statusX != DXP_SUCCESS) {
+        sprintf(info_string, "Error reading memory for buffer '%c' on detChan %d",
+                buf, detChan);
+        pslLogError("psl__GetBuffer", info_string, XIA_XERXES);
+        return XIA_XERXES;
+    }
+
+---------------------------------------- xerxes.c:
+
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\xerxes.c, line = 3123, dxp_read_memory: Error reading memory of type burst_map:0x4000000:984256 from detector channel 0
+
+buffer_a = 0x4000000
+buffer length = 984256
+
+burst_map:0x4000000:984256 = memoryStr from sprintf(memoryStr, "burst_map:%#lx:%lu", base, len);
+
+    status = chosen->btype->funcs->dxp_read_mem(&(chosen->ioChan), &modChan,                                <---- Fails on dxp_read_mem
+                                                chosen, type, &base, &offset, data);
+
+    if (status != DXP_SUCCESS) {
+
+        sprintf(info_string, "Error reading memory of type %s from detector channel %d",
+                name, *detChan);
+        dxp_log_error("dxp_read_memory", info_string, status);
+        return status;
+    }
+
+
+--------------------------------------- stj.c:
+
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\stj.c, line = 3311, dxp__burst_read_buffer: Error doing 'burst' read (addr = 0x4000000, len = 984256) for ioChan = 0
+
+    /* The TAR is written as part of the overall burst read command so there is                        <------- transfer address register
+     * no need to set it explicitly here.
+     */
+    ext_mem_addr = STJ_32_EXT_MEMORY | addr;
+
+    status = stj_md_io(&ioChan, &io_type, &ext_mem_addr, (void *)data, &len);                           <------ 
+
+    if (status != DXP_SUCCESS) {
+        sprintf(info_string, "Error doing 'burst' read (addr = %#lx, len = %u) for "
+                "ioChan = %d", ext_mem_addr, len, ioChan);
+        dxp_log_error("dxp__burst_read_block", info_string, status);
+        return status;
+    }
+
+[ERROR] [2] Sat Apr 27 15:56:36 2024 src\md_win32.c, line = 1562, dxp_md_plx_io: Unable to perform requested I/O: func = 2, addr = 0x4000000, len = 984256, (PLX driver reports status = 534)
+
+    case 2:
+        /* Burst read, normal, 2 dead words */
+        status = plx_read_block(h, *addr, *length, 2, buf);                                  <---------------- error here, not mentioned in log, returns status code 534
+        break;
+
+    default:
+        /* This should never occur */
+        status = DXP_MDUNKNOWN;
+        FAIL();
+        break;
+    }
+
+    if (status != PLX_SUCCESS) {
+        plx_print_error(status, ERROR_STRING);
+        dxp_md_log_error("dxp_md_plx_io", ERROR_STRING, DXP_MDIO);
+        sprintf(ERROR_STRING, "Unable to perform requested I/O: func = %u, addr = "
+                "%#lx, len = %u, (PLX driver reports status = %d)",
+                *function, *addr, *length, status);
+        dxp_md_log_error("dxp_md_plx_io", ERROR_STRING, DXP_MDIO);
+        return DXP_MDIO;
+    }
+
+--------------------------------------- xia_plx.c:
+
+Line 661 ----- XIA_EXPORT int XIA_API plx_read_block(HANDLE h, unsigned long addr,
+                                      unsigned long len, unsigned long n_dead,
+                                      unsigned long *data)
+
+Lots of DMA calls and types.
+
+
