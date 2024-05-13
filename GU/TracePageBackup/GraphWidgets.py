@@ -235,7 +235,7 @@ class DynamicGraphWidget(tk.Frame):
         self.initial_xlim = range
 
     def extern_update(self):
-        self.canvas.draw_idle()
+        self.draw_plot()
 
 if __name__ == '__main__':
     root = tk.Tk()
