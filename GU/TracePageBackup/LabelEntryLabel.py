@@ -75,8 +75,8 @@ class LabelEntryLabelWidget(ctk.CTkFrame):
 
         if temp_value > self.max_value:
             temp_value = self.max_value
-        if temp_value < 0:
-            temp_value = 0
+        if temp_value < self.min_value:
+            temp_value = self.min_value
         if self.step_size is not None:
             if temp_value % self.step_size != 0:
                 temp_value = math.ceil(temp_value / self.step_size) * self.step_size

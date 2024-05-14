@@ -237,6 +237,31 @@ class DynamicGraphWidget(tk.Frame):
     def extern_update(self):
         self.draw_plot()
 
+class StaticGraphWidget(tk.Frame):
+    def __init__(self,
+                 parent,
+                 figsize=(1, 1),
+                 dpi=100,
+                 axis_ticks=False):
+
+        super().__init__(parent)
+        self.parent = parent
+
+        self.figure = Figure(figsize=figsize, dpi=dpi)
+        self.ax = self.figure.add_subplot(111)
+
+        if not axis_ticks:
+            self.ax.set_xticks([])
+            self.ax.set_yticks([])
+
+        self.figure.tight_layout()
+
+        # Create and add canvas to the frame
+        self.canvas = FigureCanvasTkAgg(self.figure, self)
+        self.canvas_widget = self.canvas.get_tk_widget()
+        self.canvas_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+
 if __name__ == '__main__':
     root = tk.Tk()
     graph = DynamicGraphWidget(root, title='Dynamic Graph Widget Example', figsize=(6,  6), dpi=100, custom_tools=True, origin_lines=True)
