@@ -25,30 +25,38 @@ class TracePage(ctk.CTkFrame):
         self._trigger_position_text = tk.StringVar()
         self._trigger_position_text.set(f'{self._trigger_position}')
 
+        self._ff_thresh = 100
+        self._ff_rise = 0.1  # microseconds, trigger_peaking_time
+        self._ff_flat = 0.0  # gap time,     trigger_gap_time
+        self._ff_fall = 0.001  # Todo change to max width
+        self.ff_filter_time = [0]
+        self.ff_filter_points = [0]
+
+        self._sf_thresh = 100    # eV ?
+        self._sf_rise = 1.0      # peaking_time
+        self._sf_flat = 0.060    # gap_time, minimum_gap_time
+        self._sf_fall = 10.0     # decay_time
+        self.sf_filter_time = [0]
+        self.sf_filter_points = [0]
+
+        self.filter_preview_resolution = 1000
+        self.filter_preview_line_color = '#000057'
+
         # Main Frame configuration  -----------------
 
-        self.grid_rowconfigure(0, weight=1, minsize=100)
+        self.grid_rowconfigure(0, weight=1, minsize=35)
         self.grid_rowconfigure(1, weight=1, minsize=400)
         self.grid_rowconfigure(2, weight=1, minsize=150)
 
         self.grid_columnconfigure(0, weight=2, minsize=220)
         self.grid_columnconfigure(1, weight=1, minsize=100)
 
-        # ------------------------------------------------ Channel picker (0,0) ----------------------------------------
-
-        self.channel_picker = ctk.CTkFrame(self, fg_color='green', border_color='white', border_width=1, width=250,
-                                      height=150, corner_radius=0)
-        self.channel_picker.grid(row=0, column=0, padx=10, pady=10)
-        self.cp_label = ctk.CTkLabel(self.channel_picker, width=200, height=150, text="Channel Picker",
-                                font=ctk.CTkFont(size=20, weight="bold"))
-        self.cp_label.grid(row=0, column=0)
-
         # ------------------------------------------------ Tool Bar (1,0) ----------------------------------------------
 
         # tcb
         self.trace_side_bar = ctk.CTkScrollableFrame(self, fg_color='blue', border_color='white', border_width=1,
-                                                corner_radius=0, width=220)
-        self.trace_side_bar.grid(row=1, column=0, rowspan=2, sticky='nsew')
+                                                corner_radius=0, width=230)
+        self.trace_side_bar.grid(row=0, column=0, rowspan=3, sticky='nsew')
 
         # ---------------------------------------- Trace Settings
 
@@ -119,6 +127,7 @@ class TracePage(ctk.CTkFrame):
         self.tcb_frame5 = ctk.CTkFrame(self.trace_side_bar, fg_color='#B2C248')
         self.tcb_frame5.grid(row=9, column=0, sticky='nsew')
 
+        # todo load filter settings from ini
         # fast filter settings
         self.fast_filter_frame = ctk.CTkFrame(self.tcb_frame5, fg_color='#DC143C', border_color='red', border_width=2, width=120)
         self.fast_filter_frame.grid(row=0, column=0, sticky='nsew')
@@ -127,20 +136,20 @@ class TracePage(ctk.CTkFrame):
                                                 command=self.toggle_fast_filter_settings)
         self.fast_filter_enable.grid(row=0, column=0, padx=0.5, sticky='w')
 
-        self.ff_thresh_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Threshold:', '', def_value=0.0, min_value=0.0,
-                                                   max_value=1000.0, fg_color='purple', state=self.fast_filter_enable.get())
+        self.ff_thresh_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Threshold:', '', def_value=self._ff_thresh, min_value=0.0,
+                                                   max_value=1000.0, fg_color='purple', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_thresh_lel.grid(row=1, column=0, sticky='nsew')
 
-        self.ff_rise_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Fast \u03C4', 'us', def_value=0.0, min_value=0.0,
-                                                 max_value=1000.0, fg_color='green', state=self.fast_filter_enable.get())
+        self.ff_rise_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Rise \u03C4', 'us', def_value=self._ff_rise, min_value=0.0,
+                                                 max_value=1000.0, fg_color='green', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_rise_lel.grid(row=2, column=0, sticky='nsew')
 
-        self.ff_flat_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Flat \u03C4', 'us', def_value=0.0, min_value=0.0,
-                                                 max_value=1000.0, fg_color='purple', state=self.fast_filter_enable.get())
+        self.ff_flat_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Flat \u03C4', 'us', def_value=self._ff_flat, min_value=0.0,
+                                                 max_value=1000.0, fg_color='purple', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_flat_lel.grid(row=3, column=0, sticky='nsew')
 
-        self.ff_fall_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Fall \u03C4', 'us', def_value=0.0, min_value=0.0,
-                                                 max_value=1000.0, fg_color='#6495ED', state=self.fast_filter_enable.get())
+        self.ff_fall_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Fall \u03C4', 'us', def_value=self._ff_fall, min_value=0.0,
+                                                 max_value=1000.0, fg_color='#6495ED', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_fall_lel.grid(row=4, column=0, sticky='nsew')
 
         self.ff_preview_label = ctk.CTkLabel(self.fast_filter_frame, text='Preview:')
@@ -149,6 +158,8 @@ class TracePage(ctk.CTkFrame):
         # static graph for preview todo update preview from settings
         self.ff_preview_graph = StaticGraphWidget(self.fast_filter_frame)
         self.ff_preview_graph.grid(row=6, column=0, padx=1, pady=1, sticky='nsew')
+        self.fast_filter_preview_line, = self.ff_preview_graph.ax.plot(self.ff_filter_time, self.ff_filter_points, color=self.filter_preview_line_color, linewidth=1.5)
+        self.update_fast_filter_preview()
 
 
         # slow filter settings
@@ -159,20 +170,20 @@ class TracePage(ctk.CTkFrame):
                                                 command=self.toggle_slow_filter_settings)
         self.slow_filter_enable.grid(row=0, column=0, padx=0.5, sticky='w')
 
-        self.sf_thresh_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Threshold:', '', def_value=0.0, min_value=0.0,
-                                                   max_value=1000.0, fg_color='orange', state=self.slow_filter_enable.get())
+        self.sf_thresh_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Threshold:', '', def_value=self._sf_thresh, min_value=0.0,
+                                                   max_value=1000.0, fg_color='orange', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_thresh_lel.grid(row=1, column=0, sticky='nsew')
 
-        self.sf_rise_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Slow \u03C4', 'us', def_value=0.0, min_value=0.0,
-                                                 max_value=1000.0, fg_color='brown', state=self.slow_filter_enable.get())
+        self.sf_rise_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Rise \u03C4', 'us', def_value=self._sf_rise, min_value=0.0,
+                                                 max_value=1000.0, fg_color='brown', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_rise_lel.grid(row=2, column=0, sticky='nsew')
 
-        self.sf_flat_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Flat \u03C4', 'us', def_value=0.0, min_value=0.0,
-                                                 max_value=1000.0, fg_color='pink', state=self.slow_filter_enable.get())
+        self.sf_flat_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Flat \u03C4', 'us', def_value=self._sf_flat, min_value=0.0,
+                                                 max_value=1000.0, fg_color='pink', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_flat_lel.grid(row=3, column=0, sticky='nsew')
 
-        self.sf_fall_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Fall \u03C4', 'us', def_value=0.0, min_value=0.0,
-                                                 max_value=1000.0, fg_color='#FF4500', state=self.slow_filter_enable.get())
+        self.sf_fall_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Fall \u03C4', 'us', def_value=self._sf_fall, min_value=0.0,
+                                                 max_value=1000.0, fg_color='#FF4500', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_fall_lel.grid(row=4, column=0, sticky='nsew')
 
         self.sf_preview_label = ctk.CTkLabel(self.slow_filter_frame, text='Preview:')
@@ -181,6 +192,9 @@ class TracePage(ctk.CTkFrame):
         # static graph for preview todo update preview from settings
         self.sf_preview_graph = StaticGraphWidget(self.slow_filter_frame)
         self.sf_preview_graph.grid(row=6, column=0, padx=1, pady=1, sticky='nsew')
+        self.slow_filter_preview_line, = self.sf_preview_graph.ax.plot(self.sf_filter_time, self.sf_filter_points, linewidth=1.5, color=self.filter_preview_line_color)
+        self.update_slow_filter_preview()
+
 
         # ------------------------------------------------- Trace Action Buttons ---------------------------------------
 
@@ -195,7 +209,6 @@ class TracePage(ctk.CTkFrame):
 
         self.save_trace_plot_button = ctk.CTkButton(self.trace_actions_frame, text='Save Graph (png)')
         self.save_trace_plot_button.grid(row=0, column=2, padx=2, pady=2, sticky='sw')
-
 
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
 
@@ -238,7 +251,7 @@ class TracePage(ctk.CTkFrame):
         self.graph_grid_switch.grid(row=0, column=0, padx=5, pady=2, sticky='w')
         self.graph_grid_switch.select()
 
-        self.trigger_position_line_show = ctk.CTkSwitch(self.generic_settings_frame, text='Trigger Pos', onvalue=True,
+        self.trigger_position_line_show = ctk.CTkSwitch(self.generic_settings_frame, text='Trigger Line', onvalue=True,
                                                         offvalue=False, command=self.toggle_trigger_pos_line)
         self.trigger_position_line_show.grid(row=1, column=0, padx=5, pady=2, sticky='w')
         self.trigger_position_line_show.select()
@@ -347,6 +360,71 @@ class TracePage(ctk.CTkFrame):
         self.trigger_position_line.set_visible(self.trigger_position_line_show.get())
         self.graph.canvas.draw_idle()
 
+    def update_fast_filter_settings(self, *args):
+        self._ff_thresh = self.ff_thresh_lel.get_numeric_var()
+        self._ff_rise = self.ff_rise_lel.get_numeric_var()
+        self._ff_flat = self.ff_flat_lel.get_numeric_var()
+        self._ff_fall = self.ff_fall_lel.get_numeric_var()
+        print(f"Fast Filter Settings Updated: Thresh={self._ff_thresh}, Rise={self._ff_rise}, Flat={self._ff_flat}, Fall={self._ff_fall}")
+        self.update_fast_filter_preview()
+
+    def update_slow_filter_settings(self, *args):
+        self._sf_thresh = self.sf_thresh_lel.get_numeric_var()
+        self._sf_rise = self.sf_rise_lel.get_numeric_var()
+        self._sf_flat = self.sf_flat_lel.get_numeric_var()
+        self._sf_fall = self.sf_fall_lel.get_numeric_var()
+        print(f"Slow Filter Settings Updated: Thresh={self._sf_thresh}, Rise={self._sf_rise}, Flat={self._sf_flat}, Fall={self._sf_fall}")
+        self.update_slow_filter_preview()
+
+    def update_fast_filter_preview(self):
+        self.ff_filter_time, self.ff_filter_points = trapezoidal_filter(self._ff_thresh, self._ff_rise, self._ff_flat,
+                                                                        self._ff_fall, num_points=self.filter_preview_resolution)
+        self.fast_filter_preview_line.set_data(self.ff_filter_time, self.ff_filter_points)
+        self.ff_preview_graph.ax.relim()
+        self.ff_preview_graph.ax.autoscale_view()
+        self.ff_preview_graph.canvas.draw_idle()
+
+    def update_slow_filter_preview(self):
+        self.sf_filter_time, self.sf_filter_points = trapezoidal_filter(self._sf_thresh, self._sf_rise, self._sf_flat,
+                                                                        self._sf_fall, num_points=self.filter_preview_resolution)
+        self.slow_filter_preview_line.set_data(self.sf_filter_time, self.sf_filter_points)
+        self.sf_preview_graph.ax.relim()
+        self.sf_preview_graph.ax.autoscale_view()
+        self.sf_preview_graph.canvas.draw_idle()
+
+
+def trapezoidal_filter(threshold, rise_time, flat_time, fall_time, num_points=100, min_time=0, max_time=40):
+    total_time = max_time - min_time
+    time = np.linspace(min_time, max_time, num_points)
+    filter_points = np.zeros(num_points)
+
+    # Calculate the times for rise, flat, and fall sections
+    rise_end = rise_time
+    flat_end = rise_end + flat_time
+    fall_end = flat_end + fall_time
+
+    if fall_end > total_time:
+        raise ValueError("The sum of rise_time, flat_time, and fall_time cannot exceed the total time range.")
+
+    # Calculate indices for rise, flat, and fall sections
+    rise_end_idx = int(rise_end / total_time * num_points)
+    flat_end_idx = int(flat_end / total_time * num_points)
+    fall_end_idx = int(fall_end / total_time * num_points)
+
+    # Generate the trapezoidal filter points
+    filter_points[:rise_end_idx] = np.linspace(0, threshold, rise_end_idx)
+    filter_points[rise_end_idx:flat_end_idx] = threshold
+    filter_points[flat_end_idx:fall_end_idx] = np.linspace(threshold, 0, fall_end_idx - flat_end_idx)
+
+    # Center the trapezoid in the filter points list
+    trapezoid_length = fall_end_idx
+    start_idx = (num_points - trapezoid_length) // 2
+    end_idx = start_idx + trapezoid_length
+
+    centered_filter_points = np.zeros(num_points)
+    centered_filter_points[start_idx:end_idx] = filter_points[:trapezoid_length]
+
+    return time, centered_filter_points
 
 if __name__ == "__main__":
     app_width_default = 1400
