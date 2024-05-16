@@ -5,6 +5,7 @@ import numpy as np
 import math
 from GraphWidgets import DynamicGraphWidget, StaticGraphWidget
 from LabelEntryLabel import LabelEntryLabelWidget
+from ChannelFilter import ChannelFilterWidget
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -44,9 +45,10 @@ class TracePage(ctk.CTkFrame):
 
         # Main Frame configuration  -----------------
 
-        self.grid_rowconfigure(0, weight=1, minsize=35)
-        self.grid_rowconfigure(1, weight=1, minsize=400)
-        self.grid_rowconfigure(2, weight=1, minsize=150)
+        self.grid_rowconfigure(0, weight=0, minsize=35)
+        self.grid_rowconfigure(1, weight=0, minsize=35)
+        self.grid_rowconfigure(2, weight=1, minsize=400)
+        self.grid_rowconfigure(3, weight=1, minsize=150)
 
         self.grid_columnconfigure(0, weight=2, minsize=220)
         self.grid_columnconfigure(1, weight=1, minsize=100)
@@ -56,7 +58,7 @@ class TracePage(ctk.CTkFrame):
         # tcb
         self.trace_side_bar = ctk.CTkScrollableFrame(self, fg_color='blue', border_color='white', border_width=1,
                                                 corner_radius=0, width=230)
-        self.trace_side_bar.grid(row=0, column=0, rowspan=3, sticky='nsew')
+        self.trace_side_bar.grid(row=0, column=0, rowspan=4, sticky='nsew')
 
         # ---------------------------------------- Trace Settings
 
@@ -210,17 +212,22 @@ class TracePage(ctk.CTkFrame):
         self.save_trace_plot_button = ctk.CTkButton(self.trace_actions_frame, text='Save Graph (png)')
         self.save_trace_plot_button.grid(row=0, column=2, padx=2, pady=2, sticky='sw')
 
+
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
 
+        # channel_filter
+        self.channel_search = ChannelFilterWidget(self, num_detectors=4)
+        self.channel_search.grid(row=1, column=1, padx=2, pady=2, sticky='ew')
+
         self.graph = DynamicGraphWidget(self, figsize=(10, 5), x_label='Samples', y_label='ADC Counts', title='Scope')
-        self.graph.grid(row=1, column=1, padx=2, pady=2)
+        self.graph.grid(row=2, column=1, padx=2, pady=2)
         self.graph.set_x_range((0, self._trace_length))
 
         self.trigger_position_line = self.graph.ax.axvline(self._trigger_position, color='red', linewidth=2, alpha=0.3)
 
         # ------------------------------------------------- Viewport Options -------------------------------------------
         self.sub_graph_grid_frame = ctk.CTkFrame(self, fg_color='magenta')
-        self.sub_graph_grid_frame.grid(row=2, column=1, padx=2, pady=2, sticky='nsew')
+        self.sub_graph_grid_frame.grid(row=3, column=1, padx=2, pady=2, sticky='nsew')
 
         self.viewport_options_frame = ctk.CTkFrame(self.sub_graph_grid_frame, fg_color='green')
         self.viewport_options_frame.grid(row=0, column=0, padx=2, pady=2, sticky='nsew')
