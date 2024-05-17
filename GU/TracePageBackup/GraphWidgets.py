@@ -73,8 +73,8 @@ class DynamicGraphWidget(tk.Frame):
 
         self.draw_plot()
 
-        self.initial_xlim = self.ax.get_xlim()  # initial x limit
-        self.initial_ylim = self.ax.get_ylim()  # initial y limit
+        self.home_xlim = self.ax.get_xlim()  # initial x limit
+        self.home_ylim = self.ax.get_ylim()  # initial y limit
 
         # Create and add canvas to the frame
         self.canvas = FigureCanvasTkAgg(self.figure, self)
@@ -105,9 +105,9 @@ class DynamicGraphWidget(tk.Frame):
     # movement functions -----------------------------------------------------------------------------------
 
     def home(self, event):
-        self.ax.set_xlim(self.initial_xlim)
-        self.ax.set_ylim(self.initial_ylim)
-        self.canvas.draw_idle()
+        self.ax.set_xlim(self.home_xlim)
+        self.ax.set_ylim(self.home_ylim)
+        self.canvas.draw()
 
     def pan_start(self, event):
         """ Record the starting point for the pan """
@@ -198,15 +198,15 @@ class DynamicGraphWidget(tk.Frame):
             self.ax.legend()
         self.ax.grid(self.grid_value)
 
-    def add_line(self, new_line: LineInfo):
-        if len(new_line.data_x) != len(new_line.data_y):
-            raise ValueError("data_x and data_y must have same length")
-        self.lines.append(new_line)
-        self.draw_plot()
-        # get the new limits
-        self.initial_xlim = self.ax.get_xlim()
-        self.initial_ylim = self.ax.get_ylim()
-        self.canvas.draw_idle()
+    # def add_line(self, new_line: LineInfo):
+    #     if len(new_line.data_x) != len(new_line.data_y):
+    #         raise ValueError("data_x and data_y must have same length")
+    #     self.lines.append(new_line)
+    #     self.draw_plot()
+    #     # get the new limits
+    #     self.initial_xlim = self.ax.get_xlim()
+    #     self.initial_ylim = self.ax.get_ylim()
+    #     self.canvas.draw_idle()
 
     def add_straight_line(self, new_line: StraightLine):
         self.straight_lines.append(new_line)
@@ -232,10 +232,41 @@ class DynamicGraphWidget(tk.Frame):
         if not isinstance(range, tuple) or not all(isinstance(item, int) for item in range):
             raise TypeError("Expected a tuple of integers")
         self.ax.set_xlim(range[0], range[1])
-        self.initial_xlim = range
+        self.home_xlim = range
 
     def extern_update(self):
         self.draw_plot()
+
+    # line management ------------------------------------------------------------------------------------------------
+
+    def plot_update(self):
+        self.home_xlim = self.ax.get_xlim()
+        self.home_ylim = self.ax.get_ylim()
+        self.canvas.draw()
+
+    def add_line(self, x_data, y_data, **kwargs):
+        line, = self.ax.plot(x_data, y_data, **kwargs)
+        self.lines.append(line)
+        self.ax.relim()
+        self.ax.set_xlim(auto=True)
+        self.ax.set_ylim(auto=True)
+        self.plot_update()
+
+
+    def remove_line(self, line):
+        if line in self.lines:
+            line.remove()
+            self.lines.remove(line)
+            self.canvas.draw()
+
+    def clear_lines(self):
+        while self.lines:
+            self.remove_line(self.lines[-1])
+        self.plot_update()
+
+    def get_lines(self):
+        return self.lines
+
 
 class StaticGraphWidget(tk.Frame):
     def __init__(self,
@@ -276,11 +307,11 @@ if __name__ == '__main__':
     vertical_line2 = LineInfo([3, 3], [-1, 1], linewidth=10, color='black', alpha=0.3, label='vert2')
     cross = LineInfo([0, 6.28], [-1, 1], color='yellow', alpha=0.2, linewidth=30, label='diag')
 
-    graph.add_line(sine_line)
-    graph.add_line(line2)
-    graph.add_line(vertical_line2)
-    graph.add_line(vertical_line1)
-    graph.add_line(cross)
+    # graph.add_line(sine_line)
+    # graph.add_line(line2)
+    # graph.add_line(vertical_line2)
+    # graph.add_line(vertical_line1)
+    # graph.add_line(cross)
 
     graph.set_grid_value(True)
 
