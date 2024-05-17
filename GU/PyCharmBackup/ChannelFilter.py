@@ -4,9 +4,15 @@ import tkinter as tk
 import customtkinter as ctk
 
 class ChannelFilterWidget(ctk.CTkFrame):
-    def __init__(self, parent, num_detectors, fg_color='grey'):
+    def __init__(self,
+                 parent,
+                 num_detectors,
+                 fg_color='grey',
+                 command=None
+                 ):
         super().__init__(parent, fg_color=fg_color)
         self.parent = parent
+        self.command = command
 
         # Vars
 
@@ -24,6 +30,8 @@ class ChannelFilterWidget(ctk.CTkFrame):
 
         self.all_channel_list = initialize_string_list(self.num_channels)
         self.valid_channel_list = self.all_channel_list
+        self.change_channels = False
+        self.change_select = False
         self.entry_box_current_index = 0
         self.entry_box_max_index = self.num_channels
 
@@ -60,6 +68,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
 
         self.channel_entry_box = ctk.CTkEntry(self, textvariable=self.selected_channel_text, width=40, height=25)
         self.channel_entry_box.grid(row=0, column=8, padx=2, pady=2, sticky='w')
+        #todo bind to return and focus out
 
         self.increase_button = ctk.CTkButton(self, text='>', width=25, height=25, command=self.increase_channel)
         self.increase_button.grid(row=0, column=9, padx=2, pady=2,  sticky='w')
@@ -92,11 +101,17 @@ class ChannelFilterWidget(ctk.CTkFrame):
         else:
             self.selected_channel_text.set(self.valid_channel_list[self.entry_box_current_index])
 
+        if self.command is not None:
+            self.command(self.change_channels, self.change_select)
+            self.change_channels = False
+            self.change_select = False
+
     def increase_channel(self):
         temp_index = self.entry_box_current_index + 1
         if temp_index <= self.entry_box_max_index:
             self.entry_box_current_index = temp_index
         self.all_switch.deselect()
+        self.change_select = True
         self.update_channel_entry_text()
 
     def decrease_channel(self):
@@ -104,6 +119,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
         if temp_index >= 0:
             self.entry_box_current_index = temp_index
         self.all_switch.deselect()
+        self.change_select = True
         self.update_channel_entry_text()
 
     def generate_valid_channels_list(self):
@@ -137,7 +153,9 @@ class ChannelFilterWidget(ctk.CTkFrame):
             except Exception as e:
                 print(f'{e}')
 
+        self.change_channels = True
         self.valid_channel_list = final_list
+
 
     def disable_chans(self, chan):
         pass

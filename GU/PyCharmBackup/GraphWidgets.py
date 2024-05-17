@@ -60,6 +60,10 @@ class DynamicGraphWidget(tk.Frame):
             self.ax.set_xticks([])
             self.ax.set_yticks([])
 
+        if self.origin_lines:
+            self.ax.axvline(0, color='black', linewidth=0.5)
+            self.ax.axhline(0, color='black', linewidth=0.5)
+
         self.ax.grid(self.grid_value)
 
         # Create and add canvas to the frame

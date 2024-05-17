@@ -131,6 +131,16 @@ class ButtonPlotWidget(ctk.CTkFrame):
     def get_lines(self):
         return self.lines
 
+    # Destroy method -----------------------------------------------------------------------------------------------
+
+    def destroy(self):
+        self.clear_lines()
+        # Destroy the canvas
+        self.canvas.get_tk_widget().destroy()
+        self.figure.clear()
+        self.figure.clf()
+        super().destroy()
+
 
 if __name__ == '__main__':
 
@@ -196,10 +206,6 @@ if __name__ == '__main__':
 
     dyn_graph = DynamicGraphWidget(dyn_graph_frame, figsize=(3.5, 3), annotate=False)
     dyn_graph.grid(row=0, column=0, padx=5, pady=5, sticky='nsew')
-
-
-
-
 
 
     root.mainloop()
