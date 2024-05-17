@@ -151,7 +151,6 @@ if __name__ == '__main__':
             dyn_graph.add_line(x_data, y_data, color=line.get_color(), label=line.get_label())
 
 
-
     root = tk.Tk()
     root.geometry('370x450')
     root.title('ButtonPlot Demo')

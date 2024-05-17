@@ -433,6 +433,7 @@ def trapezoidal_filter(threshold, rise_time, flat_time, fall_time, num_points=10
 
     return time, centered_filter_points
 
+
 if __name__ == "__main__":
     app_width_default = 1400
     app_height_default = 800
