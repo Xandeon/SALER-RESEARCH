@@ -17,11 +17,11 @@ class BiasScanPage(ctk.CTkFrame):
         super().__init__(parent)
         self.parent = parent
 
-
         # variables
         self.num_detectors = 4
         self.button_plots = []
-
+        self.plot_columns = 8
+        self.plot_figsize = (0.5, 0.5)
 
         # main grid config
         self.grid_rowconfigure(0, weight=0, minsize=50)
@@ -99,11 +99,12 @@ class BiasScanPage(ctk.CTkFrame):
         self.button_plots = []
 
         count = 0
-        for i in range(int(num_plots / 4)):
-            for j in range(4):
+        for i in range(int(num_plots / self.plot_columns)):
+            for j in range(self.plot_columns):
                 print(f'{i} , {j}')
                 # todo get init lines from total line array
                 button_plot = ButtonPlotWidget(self.scroll_frame,
+                                               figsize=self.plot_figsize,
                                                title=self.channel_selector.valid_channel_list[count],
                                                command=self.update_channel_selection_click)
                 button_plot.grid(row=i, column=j, padx=2, pady=1, sticky='nw')
@@ -126,9 +127,6 @@ class BiasScanPage(ctk.CTkFrame):
 
         if args[0]:
             self.refresh_button_plots()
-
-
-
 
 
 if __name__ == "__main__":

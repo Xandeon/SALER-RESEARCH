@@ -149,7 +149,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
                 for i in range(0, total_size, 32):
                     start_index = i + bank * bank_size
                     end_index = start_index + bank_size
-                    final_list.extend(range(start_index, end_index))
+                    final_list.extend(temp_list[start_index:end_index])
             except Exception as e:
                 print(f'{e}')
 
