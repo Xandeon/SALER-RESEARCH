@@ -1,5 +1,4 @@
-
-
+# Benjamin Waters | CSM SALER Research
 
 import customtkinter as ctk
 import tkinter as tk
@@ -7,6 +6,7 @@ from GraphWidgets import DynamicGraphWidget
 from ButtonPlot import ButtonPlotWidget
 from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
+from SliderEntry import SliderEntryWidget
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -17,11 +17,23 @@ class BiasScanPage(ctk.CTkFrame):
         super().__init__(parent)
         self.parent = parent
 
+
+        # data vars
+        self._zero = 0
+        self._bias = 0.5
+        self.data_domain = (-4, 4)
+
+
         # variables
         self.num_detectors = 4
         self.button_plots = []
         self.plot_columns = 8
         self.plot_figsize = (0.5, 0.5)
+
+        self.bias_color = '#0077BE'
+        self.bias_hover_color = '#00507B'
+        self.zero_color = '#8A9A5B'
+        self.zero_hover_color = '#68713D'
 
         # main grid config
         self.grid_rowconfigure(0, weight=0, minsize=50)
@@ -75,6 +87,33 @@ class BiasScanPage(ctk.CTkFrame):
         self.dyn_graph = DynamicGraphWidget(self, figsize=(6, 5), grid_value=True, annotate=True,
                                             title='Bias Scan', x_label='Voltage', y_label='Current', origin_lines=True)
         self.dyn_graph.grid(row=1, column=1, sticky='nsew')
+        self.dyn_graph.set_x_range(self.data_domain)
+        self.zero_line = self.dyn_graph.ax.axvline(0.0, color=self.zero_color, linewidth=2, alpha=0.7)
+        self.bias_line = self.dyn_graph.ax.axvline(1, color=self.bias_color, linewidth=2, alpha=0.7)
+
+        # ------------------------------------------- Channel and Plot options -------------------------------------
+
+        self.channel_options = ctk.CTkFrame(self, fg_color='blue')
+        self.channel_options.grid(row=2, column=1, sticky='nsew')
+
+        self.zero_slider = SliderEntryWidget(self.channel_options, label_text='Zero',
+                                             slider_from=self.data_domain[0],
+                                             slider_to=self.data_domain[1],
+                                             slider_step_size=0.04, entry_width=60,
+                                             command=self.update_zero)
+        self.zero_slider.set(self._zero)
+        self.zero_slider.configure_slider(button_color=self.zero_color, button_hover_color=self.zero_hover_color)
+        self.zero_slider.grid(row=0, column=0, padx=2, pady=2, sticky='nsew')
+
+        self.bias_slider = SliderEntryWidget(self.channel_options, label_text='Bias',
+                                             slider_from=self.data_domain[0],
+                                             slider_to=self.data_domain[1],
+                                             slider_step_size=0.04, entry_width=60,
+                                             command=self.update_bias)
+        self.bias_slider.set(self._bias)
+        self.bias_slider.configure_slider(button_color=self.bias_color, button_hover_color=self.bias_hover_color)
+        self.bias_slider.grid(row=0, column=2, padx=2, pady=2, sticky='nsew')
+
 
         # ------------------------------------------- Channel Selector System ---------------------------------------
 
@@ -106,12 +145,29 @@ class BiasScanPage(ctk.CTkFrame):
                 button_plot = ButtonPlotWidget(self.scroll_frame,
                                                figsize=self.plot_figsize,
                                                title=self.channel_selector.valid_channel_list[count],
+                                               title_size=9,
                                                command=self.update_channel_selection_click)
                 button_plot.grid(row=i, column=j, padx=2, pady=1, sticky='nw')
                 self.button_plots.append(button_plot)
                 count += 1
 
         self.button_plots[0].select()
+
+    def update_bias(self, *args):
+        self._bias = args[0]
+        self.update_bias_line()
+
+    def update_zero(self, *args):
+        self._zero = args[0]
+        self.update_zero_line()
+
+    def update_bias_line(self):
+        self.bias_line.set_xdata([self._bias, self._bias])
+        self.dyn_graph.canvas.draw_idle()
+
+    def update_zero_line(self):
+        self.zero_line.set_xdata([self._zero, self._zero])
+        self.dyn_graph.canvas.draw_idle()
 
     def update_channel_selection_click(self, *args):
         id = args[0]

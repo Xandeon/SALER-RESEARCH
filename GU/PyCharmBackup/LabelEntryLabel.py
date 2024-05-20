@@ -1,3 +1,5 @@
+# Benjamin Waters | CSM SALER Research
+
 
 import tkinter as tk
 import customtkinter as ctk

@@ -1,3 +1,4 @@
+# Benjamin Waters | CSM SALER Research
 
 import tkinter as tk
 import customtkinter as ctk
@@ -6,6 +7,7 @@ import math
 from GraphWidgets import DynamicGraphWidget, StaticGraphWidget
 from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
+from SliderEntry import SliderEntryWidget
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -23,8 +25,6 @@ class TracePage(ctk.CTkFrame):
         self._offset = 512
 
         self._trigger_position = 512
-        self._trigger_position_text = tk.StringVar()
-        self._trigger_position_text.set(f'{self._trigger_position}')
 
         self._ff_thresh = 100
         self._ff_rise = 0.1  # microseconds, trigger_peaking_time
@@ -105,22 +105,19 @@ class TracePage(ctk.CTkFrame):
         self.trigger_enable_switch.grid(row=5, column=0, padx=10, sticky='w')
         self.trigger_enable_switch.select()     # default on
 
-        # trigger position slider
+        # # trigger position slider
         self.trigger_position_label = ctk.CTkLabel(self.trace_side_bar, text='Trigger Position:', font=ctk.CTkFont(size=12))
         self.trigger_position_label.grid(row=6, column=0, padx=10, sticky='w')
 
-        self.tcb_frame4 = ctk.CTkFrame(self.trace_side_bar, fg_color='cyan')
-        self.tcb_frame4.grid(row=7, column=0, sticky='nsew')
-
-        self.trigger_position_slider = ctk.CTkSlider(self.tcb_frame4, width=150, from_=0, to=self._trace_length,
-                                                     number_of_steps=int(self._trace_length / 16),
+        self.trigger_position_sl = SliderEntryWidget(self.trace_side_bar,
+                                                     slider_width=150,
+                                                     slider_from=0,
+                                                     slider_to=self._trace_length,
+                                                     slider_step_size=16,
+                                                     entry_width=60,
                                                      command=self.update_trigger_position)
-        self.trigger_position_slider.grid(row=0, column=0, padx=5, sticky='w')
-        self.trigger_position_slider.set(self._trigger_position)
+        self.trigger_position_sl.grid(row=7, column=0, padx=2, pady=2, sticky='nsew')
 
-        self.trigger_position_entry = ctk.CTkEntry(self.tcb_frame4, width=45, textvariable=self._trigger_position_text)
-        self.trigger_position_entry.grid(row=0, column=1, padx=6, sticky='w')
-        self.trigger_position_entry.bind("<Return>", command=self.update_trigger_position2)
 
         # ------------------------------------------------- Filter Settings --------------------------------------------
         self.filter_settings_label = ctk.CTkLabel(self.trace_side_bar, text="Filter Settings:", font=ctk.CTkFont(size=12))
@@ -277,11 +274,8 @@ class TracePage(ctk.CTkFrame):
             self._trigger_position = self._trace_length
 
         # update slider attributes
-        self.trigger_position_slider.configure(to=self._trace_length, number_of_steps=int(self._trace_length / 16))
-        self.trigger_position_slider.set(self._trigger_position)
-
-        # update trigger position entry box
-        self._trigger_position_text.set(f'{self._trigger_position}')
+        self.trigger_position_sl.configure_slider(to=self._trace_length, number_of_steps=int(self._trace_length / 16))
+        self.trigger_position_sl.set(self._trigger_position)
 
         # update trigger position line
         self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
@@ -291,49 +285,14 @@ class TracePage(ctk.CTkFrame):
         self._offset = self.offset_lel.get_numeric_var()
         print(f'Offset value set to: {self._offset} units')
 
-    def update_trigger_position(self, value):
+    def update_trigger_position(self, *args):
         # slider method
-        self._trigger_position = int(value)
+        self._trigger_position = int(args[0])
         print(f'Trigger Position Changed to: {self._trigger_position}')
-
-        # update entry_box
-        self._trigger_position_text.set(f'{self._trigger_position}')
 
         # update trigger position line
         self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
         self.graph.canvas.draw_idle()
-
-    def update_trigger_position2(self, *args):
-        # entry box method
-        temp_value = self._trigger_position
-        try:
-            temp_value = int(self._trigger_position_text.get())
-        except Exception as e:
-            print(f"{e}")
-
-        # validate input
-        if temp_value > self._trace_length:
-            temp_value = self._trace_length
-        if temp_value < 0:
-            temp_value = 0
-        if temp_value % 16 != 0:
-            temp_value = math.ceil(temp_value / 16) * 16
-
-        self._trigger_position = int(temp_value)
-        print(f'Trigger Position Changed to: {self._trigger_position}')
-
-        # update_slider
-        self.trigger_position_slider.set(self._trigger_position)
-
-        # update entry_box
-        self._trigger_position_text.set(f'{self._trigger_position}')
-
-        # update trigger position line
-        self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
-        self.graph.canvas.draw_idle()
-
-        # focus away form entry box
-        self.focus()
 
     def toggle_fast_filter_settings(self):
         if self.slow_filter_enable.get() == 'normal' and self.fast_filter_enable.get() == 'normal':
