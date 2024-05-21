@@ -9,8 +9,9 @@ from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
 from SliderEntry import SliderEntryWidget
 
-ctk.set_appearance_mode("Dark")
-ctk.set_default_color_theme("blue")
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("themes/vibrant_red.json")
 
 
 class TracePage(ctk.CTkFrame):
@@ -56,26 +57,25 @@ class TracePage(ctk.CTkFrame):
         # ------------------------------------------------ Tool Bar (1,0) ----------------------------------------------
 
         # tcb
-        self.trace_side_bar = ctk.CTkScrollableFrame(self, fg_color='blue', border_color='white', border_width=1,
-                                                corner_radius=0, width=230)
+        self.trace_side_bar = ctk.CTkScrollableFrame(self, corner_radius=0, width=230)
         self.trace_side_bar.grid(row=0, column=0, rowspan=4, sticky='nsew')
 
         # ---------------------------------------- Trace Settings
 
-        self.trace_settings_label = ctk.CTkLabel(self.trace_side_bar, text='Trace Settings:', font=ctk.CTkFont(size=12))
+        self.trace_settings_label = ctk.CTkLabel(self.trace_side_bar, text='Trace Settings:')
         self.trace_settings_label.grid(row=0, column=0, padx=10, sticky='w')
 
         self.sampling_interval_lel = LabelEntryLabelWidget(self.trace_side_bar, "Sampling Interval", "ns",
                                                            def_value=20.0, min_value=20, max_value=100000, step_size=20,
-                                                           fg_color='purple', global_padding=1, entry_width=60,
+                                                           global_padding=1, entry_width=60,
                                                            command=self.update_sampling_interval)
         self.sampling_interval_lel.grid(row=1, column=0, sticky='nsew')
 
         # trace length setting
-        self.tcb_frame2 = ctk.CTkFrame(self.trace_side_bar, fg_color='red')
+        self.tcb_frame2 = ctk.CTkFrame(self.trace_side_bar)
         self.tcb_frame2.grid(row=2, column=0, sticky='nsew')
 
-        self.trace_length_label = ctk.CTkLabel(self.tcb_frame2, text='Trace Length:', font=ctk.CTkFont(size=12))
+        self.trace_length_label = ctk.CTkLabel(self.tcb_frame2, text='Trace Length:')
         self.trace_length_label.grid(row=0, column=0, padx=1)
 
         self.trace_length_options = ctk.CTkOptionMenu(self.tcb_frame2, values=['128', '256', '1024', '2048', '4096', '8192'],
@@ -83,7 +83,7 @@ class TracePage(ctk.CTkFrame):
         self.trace_length_options.grid(row=0, column=1, padx=5)
         self.trace_length_options.set('4096')
 
-        self.trace_length_units = ctk.CTkLabel(self.tcb_frame2, text='samples', font=ctk.CTkFont(size=12))
+        self.trace_length_units = ctk.CTkLabel(self.tcb_frame2, text='samples')
         self.trace_length_units.grid(row=0, column=2)
 
         # offset setting
@@ -91,13 +91,13 @@ class TracePage(ctk.CTkFrame):
                                                 def_value=512.0,
                                                 min_value=128,
                                                 max_value=8192-128,
-                                                step_size=128, fg_color='purple', entry_width=60,
+                                                step_size=128, entry_width=60,
                                                 command=self.update_offset)
         self.offset_lel.grid(row=3, column=0, sticky='nsew')
 
         # --------------------------------------------------- Trigger Settings
 
-        self.trigger_settings_label = ctk.CTkLabel(self.trace_side_bar, text='Trigger Settings:', font=ctk.CTkFont(size=12))
+        self.trigger_settings_label = ctk.CTkLabel(self.trace_side_bar, text='Trigger Settings:')
         self.trigger_settings_label.grid(row=4, column=0, padx=10, sticky='w')
 
         # enable button
@@ -106,7 +106,7 @@ class TracePage(ctk.CTkFrame):
         self.trigger_enable_switch.select()     # default on
 
         # # trigger position slider
-        self.trigger_position_label = ctk.CTkLabel(self.trace_side_bar, text='Trigger Position:', font=ctk.CTkFont(size=12))
+        self.trigger_position_label = ctk.CTkLabel(self.trace_side_bar, text='Trigger Position:')
         self.trigger_position_label.grid(row=6, column=0, padx=10, sticky='w')
 
         self.trigger_position_sl = SliderEntryWidget(self.trace_side_bar,
@@ -120,15 +120,15 @@ class TracePage(ctk.CTkFrame):
 
 
         # ------------------------------------------------- Filter Settings --------------------------------------------
-        self.filter_settings_label = ctk.CTkLabel(self.trace_side_bar, text="Filter Settings:", font=ctk.CTkFont(size=12))
+        self.filter_settings_label = ctk.CTkLabel(self.trace_side_bar, text="Filter Settings:")
         self.filter_settings_label.grid(row=8, column=0, padx=10, sticky='w')
 
-        self.tcb_frame5 = ctk.CTkFrame(self.trace_side_bar, fg_color='#B2C248')
+        self.tcb_frame5 = ctk.CTkFrame(self.trace_side_bar)
         self.tcb_frame5.grid(row=9, column=0, sticky='nsew')
 
         # todo load filter settings from ini
         # fast filter settings
-        self.fast_filter_frame = ctk.CTkFrame(self.tcb_frame5, fg_color='#DC143C', border_color='red', border_width=2, width=120)
+        self.fast_filter_frame = ctk.CTkFrame(self.tcb_frame5, width=120)
         self.fast_filter_frame.grid(row=0, column=0, sticky='nsew')
 
         self.fast_filter_enable = ctk.CTkSwitch(self.fast_filter_frame, text='Fast', onvalue='normal', offvalue='disabled',
@@ -136,19 +136,19 @@ class TracePage(ctk.CTkFrame):
         self.fast_filter_enable.grid(row=0, column=0, padx=0.5, sticky='w')
 
         self.ff_thresh_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Threshold:', '', def_value=self._ff_thresh, min_value=0.0,
-                                                   max_value=1000.0, fg_color='purple', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
+                                                   max_value=1000.0, state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_thresh_lel.grid(row=1, column=0, sticky='nsew')
 
         self.ff_rise_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Rise \u03C4', 'us', def_value=self._ff_rise, min_value=0.0,
-                                                 max_value=1000.0, fg_color='green', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
+                                                 max_value=1000.0, state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_rise_lel.grid(row=2, column=0, sticky='nsew')
 
         self.ff_flat_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Flat \u03C4', 'us', def_value=self._ff_flat, min_value=0.0,
-                                                 max_value=1000.0, fg_color='purple', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
+                                                 max_value=1000.0, state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_flat_lel.grid(row=3, column=0, sticky='nsew')
 
         self.ff_fall_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Fall \u03C4', 'us', def_value=self._ff_fall, min_value=0.0,
-                                                 max_value=1000.0, fg_color='#6495ED', state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
+                                                 max_value=1000.0, state=self.fast_filter_enable.get(), command=self.update_fast_filter_settings)
         self.ff_fall_lel.grid(row=4, column=0, sticky='nsew')
 
         self.ff_preview_label = ctk.CTkLabel(self.fast_filter_frame, text='Preview:')
@@ -162,7 +162,7 @@ class TracePage(ctk.CTkFrame):
 
 
         # slow filter settings
-        self.slow_filter_frame = ctk.CTkFrame(self.tcb_frame5, fg_color='#00008B', border_color='green', border_width=2, width=120)
+        self.slow_filter_frame = ctk.CTkFrame(self.tcb_frame5, width=120)
         self.slow_filter_frame.grid(row=0, column=1, sticky='nsew')
 
         self.slow_filter_enable = ctk.CTkSwitch(self.slow_filter_frame, text='Slow', onvalue='normal', offvalue='disabled',
@@ -170,19 +170,19 @@ class TracePage(ctk.CTkFrame):
         self.slow_filter_enable.grid(row=0, column=0, padx=0.5, sticky='w')
 
         self.sf_thresh_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Threshold:', '', def_value=self._sf_thresh, min_value=0.0,
-                                                   max_value=1000.0, fg_color='orange', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
+                                                   max_value=1000.0, state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_thresh_lel.grid(row=1, column=0, sticky='nsew')
 
         self.sf_rise_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Rise \u03C4', 'us', def_value=self._sf_rise, min_value=0.0,
-                                                 max_value=1000.0, fg_color='brown', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
+                                                 max_value=1000.0, state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_rise_lel.grid(row=2, column=0, sticky='nsew')
 
         self.sf_flat_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Flat \u03C4', 'us', def_value=self._sf_flat, min_value=0.0,
-                                                 max_value=1000.0, fg_color='pink', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
+                                                 max_value=1000.0, state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_flat_lel.grid(row=3, column=0, sticky='nsew')
 
         self.sf_fall_lel = LabelEntryLabelWidget(self.slow_filter_frame, 'Fall \u03C4', 'us', def_value=self._sf_fall, min_value=0.0,
-                                                 max_value=1000.0, fg_color='#FF4500', state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
+                                                 max_value=1000.0, state=self.slow_filter_enable.get(), command=self.update_slow_filter_settings)
         self.sf_fall_lel.grid(row=4, column=0, sticky='nsew')
 
         self.sf_preview_label = ctk.CTkLabel(self.slow_filter_frame, text='Preview:')
@@ -197,7 +197,7 @@ class TracePage(ctk.CTkFrame):
 
         # ------------------------------------------------- Trace Action Buttons ---------------------------------------
 
-        self.trace_actions_frame = ctk.CTkFrame(self, fg_color='#4B0082')
+        self.trace_actions_frame = ctk.CTkFrame(self)
         self.trace_actions_frame.grid(row=0, column=1, padx=2, pady=2, sticky='sw')
 
         self.capture_trace_button = ctk.CTkButton(self.trace_actions_frame, text='Capture Trace')
@@ -223,23 +223,23 @@ class TracePage(ctk.CTkFrame):
         self.trigger_position_line = self.graph.ax.axvline(self._trigger_position, color='red', linewidth=2, alpha=0.3)
 
         # ------------------------------------------------- Viewport Options -------------------------------------------
-        self.sub_graph_grid_frame = ctk.CTkFrame(self, fg_color='magenta')
+        self.sub_graph_grid_frame = ctk.CTkFrame(self)
         self.sub_graph_grid_frame.grid(row=3, column=1, padx=2, pady=2, sticky='nsew')
 
-        self.viewport_options_frame = ctk.CTkFrame(self.sub_graph_grid_frame, fg_color='green')
+        self.viewport_options_frame = ctk.CTkFrame(self.sub_graph_grid_frame)
         self.viewport_options_frame.grid(row=0, column=0, padx=2, pady=2, sticky='nsew')
 
-        self.viewport_settings_label = ctk.CTkLabel(self.viewport_options_frame, text='Viewport Settings:', font=ctk.CTkFont(size=12))
+        self.viewport_settings_label = ctk.CTkLabel(self.viewport_options_frame, text='Viewport Settings:')
         self.viewport_settings_label.grid(row=0, column=0, padx=5, sticky='w')
 
         # onion skins setting
-        self.onion_skins_switch = ctk.CTkSwitch(self.viewport_options_frame, text='Onion Skins', font=ctk.CTkFont(size=12))
+        self.onion_skins_switch = ctk.CTkSwitch(self.viewport_options_frame, text='Onion Skins')
         self.onion_skins_switch.grid(row=1, column=0, padx=5, sticky='w')
 
-        self.number_skins_frame = ctk.CTkFrame(self.viewport_options_frame, fg_color='blue')
+        self.number_skins_frame = ctk.CTkFrame(self.viewport_options_frame)
         self.number_skins_frame.grid(row=2, column=0, padx=5)
 
-        self.number_skins_label = ctk.CTkLabel(self.number_skins_frame, text='# of skins:', font=ctk.CTkFont(size=12))
+        self.number_skins_label = ctk.CTkLabel(self.number_skins_frame, text='# of skins:')
         self.number_skins_label.grid(row=0, column=0, padx=1, pady=1, sticky='w')
 
         self.number_skins_options = ctk.CTkOptionMenu(self.number_skins_frame, values=['1', '2', '3', '4', '5'], width=50, height=25)
@@ -247,7 +247,7 @@ class TracePage(ctk.CTkFrame):
         self.number_skins_options.set('1')
 
         # generic settings
-        self.generic_settings_frame = ctk.CTkFrame(self.viewport_options_frame, fg_color='red')
+        self.generic_settings_frame = ctk.CTkFrame(self.viewport_options_frame)
         self.generic_settings_frame.grid(row=1, column=1, rowspan=2, padx=2, pady=2, sticky='nsew')
 
         self.graph_grid_switch = ctk.CTkSwitch(self.generic_settings_frame, text='Grid', onvalue=True, offvalue=False,

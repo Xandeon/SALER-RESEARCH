@@ -7,10 +7,9 @@ class ChannelFilterWidget(ctk.CTkFrame):
     def __init__(self,
                  parent,
                  num_detectors,
-                 fg_color='grey',
                  command=None
                  ):
-        super().__init__(parent, fg_color=fg_color)
+        super().__init__(parent)
         self.parent = parent
         self.command = command
 

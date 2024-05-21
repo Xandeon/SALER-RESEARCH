@@ -15,10 +15,9 @@ class LabelEntryLabelWidget(ctk.CTkFrame):
                  step_size=None,
                  global_padding=1,
                  entry_width=45,
-                 fg_color='grey',
                  state='normal',
                  command=None):
-        super().__init__(parent, fg_color=fg_color)
+        super().__init__(parent)
         self.parent = parent
 
         self.numeric_var = def_value
@@ -28,6 +27,7 @@ class LabelEntryLabelWidget(ctk.CTkFrame):
         self.min_value = min_value
         self.max_value = max_value
         self.step_size = step_size
+        self.entry_width = entry_width
         self.command = command
 
         self.global_padding = global_padding
@@ -35,7 +35,7 @@ class LabelEntryLabelWidget(ctk.CTkFrame):
         self.front_label = ctk.CTkLabel(self, text=front)
         self.front_label.grid(row=0, column=0, padx=self.global_padding, pady=self.global_padding, sticky='w')
 
-        self.entry = ctk.CTkEntry(self, width=45, textvariable=self.numeric_var_text, state=state)
+        self.entry = ctk.CTkEntry(self, width=self.entry_width, textvariable=self.numeric_var_text, state=state)
         self.entry.grid(row=0, column=1, padx=self.global_padding, pady=self.global_padding, sticky='w')
         self.entry.bind("<Return>", command=self.on_return)
         self.entry.bind("<FocusOut>", command=self.on_focus_out)

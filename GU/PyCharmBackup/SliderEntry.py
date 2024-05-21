@@ -5,6 +5,9 @@ import customtkinter as ctk
 import math
 import numpy as np
 
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme('themes/vampire.json')
+
 class SliderEntryWidget(ctk.CTkFrame):
     def __init__(self, parent,
                  label_text=None,
@@ -134,6 +137,7 @@ class SliderEntryWidget(ctk.CTkFrame):
 
     def set(self, new_value):
         self.update_entry(override=new_value)
+
 
 
 def test_command(*args):
