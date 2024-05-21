@@ -5,8 +5,10 @@
 import tkinter as tk
 import customtkinter as ctk
 from matplotlib.figure import Figure
+import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 import numpy as np
+import os
 
 class CustomToolbar(NavigationToolbar2Tk):
     def __init__(self, *args, **kwargs):
@@ -26,7 +28,8 @@ class DynamicGraphWidget(tk.Frame):
                  legend=False,
                  custom_tools=False,
                  origin_lines=False,
-                 axis_ticks=True        # also disables grid
+                 axis_ticks=True,       # also disables grid
+                 theme_path=None
                  ):
 
         super().__init__(parent)
@@ -44,12 +47,23 @@ class DynamicGraphWidget(tk.Frame):
         self.origin_lines = origin_lines
         self.custom_tools = custom_tools
         self.axis_ticks = axis_ticks
+        self.theme_path = theme_path
 
         self.figure = Figure(figsize=figsize, dpi=dpi)
         self.ax = self.figure.add_subplot(111)
 
         self.home_xlim = self.ax.get_xlim()  # initial x limit
         self.home_ylim = self.ax.get_ylim()  # initial y limit
+
+        self.ax.grid(self.grid_value)
+
+        # Create and add canvas to the frame
+        self.canvas = FigureCanvasTkAgg(self.figure, self)
+        self.canvas_widget = self.canvas.get_tk_widget()
+        self.canvas_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+        if self.theme_path is not None:
+            self.load_style(self.theme_path)  # <----------- Theme
 
         if self.annotate:
             self.ax.set_title(self.title)
@@ -63,13 +77,6 @@ class DynamicGraphWidget(tk.Frame):
         if self.origin_lines:
             self.ax.axvline(0, color='black', linewidth=0.5)
             self.ax.axhline(0, color='black', linewidth=0.5)
-
-        self.ax.grid(self.grid_value)
-
-        # Create and add canvas to the frame
-        self.canvas = FigureCanvasTkAgg(self.figure, self)
-        self.canvas_widget = self.canvas.get_tk_widget()
-        self.canvas_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # set up custom bindings and actions
         self.toolbar = CustomToolbar(self.canvas, self)
@@ -203,6 +210,31 @@ class DynamicGraphWidget(tk.Frame):
         self.straight_lines.append(straight_line)
         self.canvas.draw()
 
+    # Style Fucntions
+
+    def load_style(self, style_path):
+        if not os.path.isfile(style_path):
+            raise FileNotFoundError(f"Style file not found: {style_path}")
+        plt.style.use(style_path)
+        self.apply_style()
+        self.canvas.draw_idle()
+
+    def apply_style(self):
+        # Retrieve current style parameters
+        style_dict = plt.rcParams
+
+        # Apply style to figure and axes
+        self.figure.set_facecolor(style_dict['figure.facecolor'])
+        self.ax.set_facecolor(style_dict['axes.facecolor'])
+        self.ax.title.set_size(style_dict['axes.titlesize'])
+        self.ax.xaxis.label.set_color(style_dict['axes.labelcolor'])
+        self.ax.yaxis.label.set_color(style_dict['axes.labelcolor'])
+        self.ax.xaxis.label.set_size(style_dict['axes.labelsize'])
+        self.ax.yaxis.label.set_size(style_dict['axes.labelsize'])
+        self.ax.spines['bottom'].set_color(style_dict['axes.edgecolor'])
+        self.ax.spines['left'].set_color(style_dict['axes.edgecolor'])
+        self.ax.tick_params(axis='x', colors=style_dict['xtick.color'])
+        self.ax.tick_params(axis='y', colors=style_dict['ytick.color'])
 
 
 class StaticGraphWidget(tk.Frame):
@@ -210,10 +242,13 @@ class StaticGraphWidget(tk.Frame):
                  parent,
                  figsize=(1, 1),
                  dpi=100,
-                 axis_ticks=False):
+                 axis_ticks=False,
+                 theme_path=None
+                 ):
 
         super().__init__(parent)
         self.parent = parent
+        self.theme_path = theme_path
 
         self.figure = Figure(figsize=figsize, dpi=dpi)
         self.ax = self.figure.add_subplot(111)
@@ -222,17 +257,47 @@ class StaticGraphWidget(tk.Frame):
             self.ax.set_xticks([])
             self.ax.set_yticks([])
 
-        self.figure.tight_layout()
+        #self.figure.tight_layout()
 
         # Create and add canvas to the frame
         self.canvas = FigureCanvasTkAgg(self.figure, self)
         self.canvas_widget = self.canvas.get_tk_widget()
         self.canvas_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
+        # load theme
+        if self.theme_path is not None:
+            self.load_style(self.theme_path)  # <----------- Theme
+
+
+    def load_style(self, style_path):
+        if not os.path.isfile(style_path):
+            raise FileNotFoundError(f"Style file not found: {style_path}")
+        plt.style.use(style_path)
+        self.apply_style()
+        self.canvas.draw_idle()
+
+    def apply_style(self):
+        # Retrieve current style parameters
+        style_dict = plt.rcParams
+
+        # Apply style to figure and axes
+        self.figure.set_facecolor(style_dict['figure.facecolor'])
+        self.ax.set_facecolor(style_dict['axes.facecolor'])
+        self.ax.title.set_size(style_dict['axes.titlesize'])
+        self.ax.xaxis.label.set_color(style_dict['axes.labelcolor'])
+        self.ax.yaxis.label.set_color(style_dict['axes.labelcolor'])
+        self.ax.xaxis.label.set_size(style_dict['axes.labelsize'])
+        self.ax.yaxis.label.set_size(style_dict['axes.labelsize'])
+        self.ax.spines['bottom'].set_color(style_dict['axes.edgecolor'])
+        self.ax.spines['left'].set_color(style_dict['axes.edgecolor'])
+        self.ax.tick_params(axis='x', colors=style_dict['xtick.color'])
+        self.ax.tick_params(axis='y', colors=style_dict['ytick.color'])
+
 
 if __name__ == '__main__':
     root = tk.Tk()
-    graph = DynamicGraphWidget(root, title='Dynamic Graph Widget Example', figsize=(6,  6), dpi=100, annotate=False, custom_tools=True, origin_lines=True)
+    graph = DynamicGraphWidget(root, title='Dynamic Graph Widget Example', figsize=(6,  6), dpi=100, annotate=False,
+                               custom_tools=False, origin_lines=True, theme_path='themes/basic_dark.mplstyle')
     graph.pack(fill=tk.BOTH, expand=True)
 
     test_x = np.linspace(0, 6.28, 8192)
@@ -252,6 +317,7 @@ if __name__ == '__main__':
     lines, straights = graph.get_lines()
     print(lines)
     print(straights)
+
 
     # graph.remove_line(lines[3])
     # graph.remove_line(straights[0])

@@ -55,17 +55,17 @@ class BiasScanPage(ctk.CTkFrame):
 
         self.start_offset_lel = LabelEntryLabelWidget(self.bias_scan_side_bar, "Start Offset", "V",
                                                       def_value=-5, min_value=-5, max_value=5, step_size=0.004,
-                                                      fg_color='green', global_padding=2)
+                                                      global_padding=2)
         self.start_offset_lel.grid(row=1, column=0, sticky='nsew')
 
         self.scan_steps_lel = LabelEntryLabelWidget(self.bias_scan_side_bar, "Scan Steps", "",
                                                       def_value=100, min_value=10, max_value=1000, step_size=1,
-                                                      fg_color='orange', global_padding=2)
+                                                      global_padding=2)
         self.scan_steps_lel.grid(row=2, column=0, sticky='nsew')
 
         self.step_size_lel = LabelEntryLabelWidget(self.bias_scan_side_bar, "Step Size", "V",
                                                       def_value=0.004, min_value=0.004, max_value=1, step_size=0.004,
-                                                      fg_color='pink', global_padding=2)
+                                                      global_padding=2)
         self.step_size_lel.grid(row=3, column=0, sticky='nsew')
 
         # ------------------------------------------- Bias Actions --------------------------------------------------
