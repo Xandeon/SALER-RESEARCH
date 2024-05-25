@@ -59,6 +59,7 @@ void queue_handel_api_task(HandelAPITask* task){
     }
 
     handelAPIqueue[queueTaskCount++] = *task;        // add task to queue
+    printf("Task Queued, queue: %d\n", queueTaskCount);
 
     WakeAllConditionVariable(&queueNotEmpty);       // wake up the task executer
 
@@ -77,12 +78,13 @@ void execute_handel_api_task(){
     for(int i = 0; i < queueTaskCount - 1; i++){
         handelAPIqueue[i] = handelAPIqueue[i+1];     // update the queue
     }
+    queueTaskCount--;
 
     WakeConditionVariable(&queueNotFull);       // notify queue function that queue is available
     LeaveCriticalSection(&queue_lock);
 
     task.function(task.argument);
-    totalTaskCount++;
+    totalTaskCount++; // tasks completed
 }
 
 
@@ -101,7 +103,13 @@ typedef struct{
 
 void get_buffer_status_task(void* arg){           
     
-    get_buffer_status_task_arguments* args = (get_buffer_status_task_arguments*)arg;
+    // Check if arg is null
+    if (arg == NULL) {
+        printf("Error: arg is NULL in get_buffer_status_task\n");
+        return;
+    }
+
+    get_buffer_status_task_arguments *args = (get_buffer_status_task_arguments*)arg;
 
     int detChan = args->detChan;
     char buf = args->buf;
@@ -119,13 +127,18 @@ void get_buffer_status_task(void* arg){
     SetEvent(args->event);  // signal the event completion
 }
 
+// --------------------------------------------- Thread Functions --------------------------------------------
+
+
 // listmode worker thread which queues the API Calling thread with requests for specific detectors
 DWORD WINAPI WorkerThread(LPVOID lpParam){
     int thread_id = *(int*) lpParam;
+
+    printf("Thread ID:%d opened successfully\n", thread_id);
     
     // structs will be local to the threads and only created and destroyed when the thread is
     get_buffer_status_task_arguments gbst_args;
-    gbst_args.detChan = thread_id*32;      // will need to get detChan from lpParam or (thread_id * 32)
+    gbst_args.detChan = thread_id * 32;      // will need to get detChan from lpParam or (thread_id * 32)
     gbst_args.buf = 'a'; 
     gbst_args.return_thread_id = thread_id;
     gbst_args.event = CreateEvent(NULL, FALSE, FALSE, NULL);
@@ -138,6 +151,7 @@ DWORD WINAPI WorkerThread(LPVOID lpParam){
 
     HandelAPITask gbst;
     gbst.function = get_buffer_status_task;
+    gbst.argument = &gbst_args;  // update the args
 
     // wait for condition variable
     
@@ -146,7 +160,8 @@ DWORD WINAPI WorkerThread(LPVOID lpParam){
         
         // ask main thread to get the buffer status and return to this thread
         gbst.argument = &gbst_args;  // update the args
-        queue_handel_api_task(&gbst);        
+        queue_handel_api_task(&gbst);      
+        printf("Thread ID:%d queued get_buffer_status_task\n", thread_id);  
 
         //wait for event to come back
         WaitForSingleObject(gbst_args.event, INFINITE);
