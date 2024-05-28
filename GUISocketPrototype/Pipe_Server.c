@@ -1,5 +1,5 @@
 
-// CHATGPT example
+// example
 
 #include <windows.h>
 #include <stdio.h>

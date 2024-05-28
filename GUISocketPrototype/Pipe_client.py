@@ -20,3 +20,4 @@ def send_command(command):
 # Example usage
 response = send_command("COMMAND_FROM_GUI")
 print("Response from backend:", response)
+
