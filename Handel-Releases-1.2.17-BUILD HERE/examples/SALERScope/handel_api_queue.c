@@ -1,0 +1,69 @@
+
+/* Benjamin Waters | CSM SALER Research | Created 5/28/2024
+
+*/
+
+#include "handel_api_queue.h"
+
+#include <stdio.h>
+
+CRITICAL_SECTION queue_lock;
+CONDITION_VARIABLE queueNotEmpty;
+CONDITION_VARIABLE queueNotFull;
+
+HandelAPITask handelAPIqueue[MAX_HANDEL_TASKS];
+int queueTaskCount = 0;
+int totalTaskCount = 0;
+
+
+void priority_queue_handel_api_task(HandelAPITask* task) {
+    EnterCriticalSection(&queue_lock);
+
+    while (queueTaskCount == MAX_HANDEL_TASKS) {
+        SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
+    }
+
+    for (int i = queueTaskCount; i > 0; i--) {
+        handelAPIqueue[i] = handelAPIqueue[i - 1];
+    }
+
+    handelAPIqueue[0] = *task;
+    queueTaskCount++;
+    WakeConditionVariable(&queueNotEmpty);
+
+    LeaveCriticalSection(&queue_lock);
+}
+
+void queue_handel_api_task(HandelAPITask* task, char* caller) {
+    EnterCriticalSection(&queue_lock);
+
+    while (queueTaskCount == MAX_HANDEL_TASKS) {
+        SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
+    }
+
+    handelAPIqueue[queueTaskCount++] = *task;
+    printf("[queue] added task from [%s], queue size: %d\n", caller, queueTaskCount);
+
+    WakeAllConditionVariable(&queueNotEmpty);
+    LeaveCriticalSection(&queue_lock);
+}
+
+void execute_handel_api_task() {
+    EnterCriticalSection(&queue_lock);
+
+    while (queueTaskCount == 0) {
+        SleepConditionVariableCS(&queueNotEmpty, &queue_lock, INFINITE);
+    }
+
+    HandelAPITask task = handelAPIqueue[0];
+    for (int i = 0; i < queueTaskCount - 1; i++) {
+        handelAPIqueue[i] = handelAPIqueue[i + 1];
+    }
+    queueTaskCount--;
+
+    WakeConditionVariable(&queueNotFull);
+    LeaveCriticalSection(&queue_lock);
+
+    task.function(task.argument);
+    totalTaskCount++;
+}

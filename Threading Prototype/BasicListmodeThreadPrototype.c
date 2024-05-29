@@ -20,7 +20,7 @@ typedef struct{                 // Queue Entries
 } HandelAPITask;
 
 #define MAX_HANDLE_TASKS 20
-HandelAPITask handelAPIqueue[MAX_HANDLE_TASKS];
+HandelAPITask handelAPIqueue[MAX_HANDEL_TASKS];
 int queueTaskCount = 0;     // current number of tasks
 int totalTaskCount = 0;     // total tasked called, used to create ID
 
@@ -34,7 +34,7 @@ void priority_queue_handel_api_task(HandelAPITask* task) {
     EnterCriticalSection(&queue_lock);
 
     // make sure the queue is not full
-    while (queueTaskCount == MAX_HANDLE_TASKS) {
+    while (queueTaskCount == MAX_HANDEL_TASKS) {
         SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
     }
 
@@ -50,16 +50,17 @@ void priority_queue_handel_api_task(HandelAPITask* task) {
     LeaveCriticalSection(&queue_lock);
 }
 
-void queue_handel_api_task(HandelAPITask* task){
+// caller is the thread name who made the queue call
+void queue_handel_api_task(HandelAPITask* task, char* caller){
     EnterCriticalSection(&queue_lock);
 
     // make sure queue is not full
-    while (queueTaskCount == MAX_HANDLE_TASKS){
+    while (queueTaskCount == MAX_HANDEL_TASKS){
         SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
     }
 
     handelAPIqueue[queueTaskCount++] = *task;        // add task to queue
-    printf("Task Queued, queue: %d\n", queueTaskCount);
+    printf("Task Queued from [%s], queue size: %d\n", caller, queueTaskCount);
 
     WakeAllConditionVariable(&queueNotEmpty);       // wake up the task executer
 
@@ -160,7 +161,7 @@ DWORD WINAPI WorkerThread(LPVOID lpParam){
         
         // ask main thread to get the buffer status and return to this thread
         gbst.argument = &gbst_args;  // update the args
-        queue_handel_api_task(&gbst);      
+        queue_handel_api_task(&gbst, "[caller_name]");      
         printf("Thread ID:%d queued get_buffer_status_task\n", thread_id);  
 
         //wait for event to come back

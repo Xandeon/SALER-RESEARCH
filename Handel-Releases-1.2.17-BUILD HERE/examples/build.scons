@@ -10,14 +10,22 @@ sample_code_env.Append(LIBS=['handel'])
 
 # =-=-=-=-= Currently Building: =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-sample_code_env.ComponentProgram('mpx_32d_CLI', ['core/mpx_32d_CLI.c', 
-    'core/CLI_funcs.c',
-    'core/SALER_XIA.c',
-    'core/error_messager.c', 
-    'core/color_console.c',
-    'core/project_splash.c'])
+sample_code_env.ComponentProgram('SALERScope', ['SALERScope/SALERScope.c', 
+                                                'SALERScope/tasks.c',
+                                                'SALERScope/handel_api_queue.c', 
+                                                'SALERScope/frontend_pipe_manager.c'])
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=
+
+
+# too build the mpx-32d-cli
+#sample_code_env.ComponentProgram('mpx_32d_CLI', ['core/mpx_32d_CLI.c', 
+#    'core/CLI_funcs.c',
+#    'core/SALER_XIA.c',
+#    'core/error_messager.c', 
+#    'core/color_console.c',
+#    'core/project_splash.c'])
+
 
 # sample_code_env.ComponentProgram('adc_trace_example', ['core/adc_trace_example.c', 'core/error_messager.c', 'core/color_console.c'])
 
