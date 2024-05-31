@@ -25,17 +25,17 @@ int queueTaskCount = 0;     // current number of tasks
 int totalTaskCount = 0;     // total tasked called, used to create ID
 
 
-CRITICAL_SECTION queue_lock;
+CRITICAL_SECTION api_queue_lock;
 CONDITION_VARIABLE queueNotEmpty;
 CONDITION_VARIABLE queueNotFull;
 
 
 void priority_queue_handel_api_task(HandelAPITask* task) {
-    EnterCriticalSection(&queue_lock);
+    EnterCriticalSection(&api_queue_lock);
 
     // make sure the queue is not full
     while (queueTaskCount == MAX_HANDEL_TASKS) {
-        SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
+        SleepConditionVariableCS(&queueNotFull, &api_queue_lock, INFINITE);
     }
 
     // shift tasks to the right to make space for the new task at the front
@@ -47,16 +47,16 @@ void priority_queue_handel_api_task(HandelAPITask* task) {
     queueTaskCount++;
     WakeConditionVariable(&queueNotEmpty);
 
-    LeaveCriticalSection(&queue_lock);
+    LeaveCriticalSection(&api_queue_lock);
 }
 
 // caller is the thread name who made the queue call
 void queue_handel_api_task(HandelAPITask* task, char* caller){
-    EnterCriticalSection(&queue_lock);
+    EnterCriticalSection(&api_queue_lock);
 
     // make sure queue is not full
     while (queueTaskCount == MAX_HANDEL_TASKS){
-        SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
+        SleepConditionVariableCS(&queueNotFull, &api_queue_lock, INFINITE);
     }
 
     handelAPIqueue[queueTaskCount++] = *task;        // add task to queue
@@ -64,15 +64,15 @@ void queue_handel_api_task(HandelAPITask* task, char* caller){
 
     WakeAllConditionVariable(&queueNotEmpty);       // wake up the task executer
 
-    LeaveCriticalSection(&queue_lock);
+    LeaveCriticalSection(&api_queue_lock);
 }
 
 void execute_handel_api_task(){
-    EnterCriticalSection(&queue_lock);
+    EnterCriticalSection(&api_queue_lock);
 
     // make sure there is at least one task in the queue
     while (queueTaskCount == 0) {
-        SleepConditionVariableCS(&queueNotEmpty, &queue_lock, INFINITE);
+        SleepConditionVariableCS(&queueNotEmpty, &api_queue_lock, INFINITE);
     }
 
     HandelAPITask task = handelAPIqueue[0];              // get the task
@@ -82,7 +82,7 @@ void execute_handel_api_task(){
     queueTaskCount--;
 
     WakeConditionVariable(&queueNotFull);       // notify queue function that queue is available
-    LeaveCriticalSection(&queue_lock);
+    LeaveCriticalSection(&api_queue_lock);
 
     task.function(task.argument);
     totalTaskCount++; // tasks completed
@@ -189,7 +189,7 @@ DWORD WINAPI WorkerThread(LPVOID lpParam){
 
 int main(void) {
     // Initialize critical section and condition variables
-    InitializeCriticalSection(&queue_lock);
+    InitializeCriticalSection(&api_queue_lock);
     InitializeConditionVariable(&queueNotEmpty);
     InitializeConditionVariable(&queueNotFull);
 
@@ -209,7 +209,7 @@ int main(void) {
             for (int j = 0; j < i; j++) {
                 CloseHandle(threads[j]);
             }
-            DeleteCriticalSection(&queue_lock);
+            DeleteCriticalSection(&api_queue_lock);
             return 1;
         }
     }
@@ -227,7 +227,7 @@ int main(void) {
     for (int i = 0; i < numThreads; i++) {
         CloseHandle(threads[i]);
     }
-    DeleteCriticalSection(&queue_lock);
+    DeleteCriticalSection(&api_queue_lock);
 
     return 0;
 }

@@ -1,7 +1,25 @@
 
 
-#include "tasks.h"
+//#include "tasks.h"
 #include <stdio.h>
+
+// XIA Libraries
+#include "handel.h"
+#include "handel_errors.h"
+#include "handel_generic.h"
+#include "md_generic.h" 
+
+
+#include "color_console.h"  // Custom library for changing console output colors
+#include "error_messager.h" // Custom error message library
+
+
+// ---------------------------------------- Test Task ------------------------------------
+
+typedef struct {
+    char* user_string;
+} TestTaskArgs;
+
 
 void test_task(void* arg) {
     if (arg == NULL) {
@@ -12,5 +30,27 @@ void test_task(void* arg) {
     TestTaskArgs* args = (TestTaskArgs*)arg;
     printf("test_task: user provide string: %s\n", args->user_string);
 
+}
+
+// Get detChan variable
+
+typedef struct{
+    int detChan;
+    char* name;
+    double value; // return value
+    int xia_status; 
+    int other_err;
+} get_aquisition_value_args;
+
+void get_aquisition_value_task(void* arg){
     
+    if(arg == NULL){printf("<get_aquisition_value_task>: arg is NULL\n"); return;}
+    get_aquisition_value_args* args = (get_aquisition_value_args*) arg;
+ 
+    int status = 0;
+    status = xiaGetAcquisitionValues(args->detChan, args->name, &(args->value));
+    CHECK_ERROR(status);
+
+    args->xia_status = status;
+
 }

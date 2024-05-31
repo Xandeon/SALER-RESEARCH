@@ -7,7 +7,7 @@
 
 #include <stdio.h>
 
-CRITICAL_SECTION queue_lock;
+CRITICAL_SECTION api_queue_lock;
 CONDITION_VARIABLE queueNotEmpty;
 CONDITION_VARIABLE queueNotFull;
 
@@ -17,10 +17,10 @@ int totalTaskCount = 0;
 
 
 void priority_queue_handel_api_task(HandelAPITask* task) {
-    EnterCriticalSection(&queue_lock);
+    EnterCriticalSection(&api_queue_lock);
 
     while (queueTaskCount == MAX_HANDEL_TASKS) {
-        SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
+        SleepConditionVariableCS(&queueNotFull, &api_queue_lock, INFINITE);
     }
 
     for (int i = queueTaskCount; i > 0; i--) {
@@ -31,28 +31,28 @@ void priority_queue_handel_api_task(HandelAPITask* task) {
     queueTaskCount++;
     WakeConditionVariable(&queueNotEmpty);
 
-    LeaveCriticalSection(&queue_lock);
+    LeaveCriticalSection(&api_queue_lock);
 }
 
 void queue_handel_api_task(HandelAPITask* task, char* caller) {
-    EnterCriticalSection(&queue_lock);
+    EnterCriticalSection(&api_queue_lock);
 
     while (queueTaskCount == MAX_HANDEL_TASKS) {
-        SleepConditionVariableCS(&queueNotFull, &queue_lock, INFINITE);
+        SleepConditionVariableCS(&queueNotFull, &api_queue_lock, INFINITE);
     }
 
     handelAPIqueue[queueTaskCount++] = *task;
     printf("[queue] added task from [%s], queue size: %d\n", caller, queueTaskCount);
 
     WakeAllConditionVariable(&queueNotEmpty);
-    LeaveCriticalSection(&queue_lock);
+    LeaveCriticalSection(&api_queue_lock);
 }
 
 void execute_handel_api_task() {
-    EnterCriticalSection(&queue_lock);
+    EnterCriticalSection(&api_queue_lock);
 
     while (queueTaskCount == 0) {
-        SleepConditionVariableCS(&queueNotEmpty, &queue_lock, INFINITE);
+        SleepConditionVariableCS(&queueNotEmpty, &api_queue_lock, INFINITE);
     }
 
     HandelAPITask task = handelAPIqueue[0];
@@ -62,7 +62,7 @@ void execute_handel_api_task() {
     queueTaskCount--;
 
     WakeConditionVariable(&queueNotFull);
-    LeaveCriticalSection(&queue_lock);
+    LeaveCriticalSection(&api_queue_lock);
 
     task.function(task.argument);
     totalTaskCount++;

@@ -1089,6 +1089,7 @@ int set_trace_aquisition_values(double TRACELEN, double trace_trigger_position, 
     if(CHECK_ERROR(xiaSetAcquisitionValues(-1, "energy_threshold", &energy_threshold))==1){return 1;}
 
     return 0;
+
 }
 
 /* Assumes correct settings outside, Assumes output will be read immediately after calling

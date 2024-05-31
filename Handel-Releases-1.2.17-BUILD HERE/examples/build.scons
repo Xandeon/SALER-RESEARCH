@@ -13,7 +13,9 @@ sample_code_env.Append(LIBS=['handel'])
 sample_code_env.ComponentProgram('SALERScope', ['SALERScope/SALERScope.c', 
                                                 'SALERScope/tasks.c',
                                                 'SALERScope/handel_api_queue.c', 
-                                                'SALERScope/frontend_pipe_manager.c'])
+                                                'SALERScope/frontend_pipe_manager.c',
+                                                'SALERScope/error_messager.c',
+                                                'SALERScope/color_console.c'])
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=
 

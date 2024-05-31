@@ -18,7 +18,7 @@ typedef struct {
 
 #define MAX_HANDEL_TASKS 20
 
-extern CRITICAL_SECTION queue_lock;
+extern CRITICAL_SECTION api_queue_lock;
 extern CONDITION_VARIABLE queueNotEmpty;
 extern CONDITION_VARIABLE queueNotFull;
 

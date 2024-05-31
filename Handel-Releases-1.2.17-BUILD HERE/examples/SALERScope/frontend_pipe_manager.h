@@ -13,7 +13,6 @@ typedef struct {
     char* name;
 } ThreadInfo;
 
-
 DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam);
 
 

@@ -24,12 +24,34 @@
 #include <stdbool.h>
 
 #include "error_messager.h"
+#include "color_console.h"
 
 // Define struct for error codes and string
 struct HandelErrorCode{
     int statusCode;
     const char* message;
 }; 
+
+
+/*Basic Error Checking Function, DOES NOT STOP PROGRAM
+    Checks status code and outputs error message
+    status:     code returned by XIA functions. 0 = success
+*/
+int CHECK_ERROR(int status){
+  
+    const char* errorMessage;
+
+    if(status != 0){
+        errorMessage = getErrorMessage(status);
+        setConsoleColor(CMD_COLOR_RED);
+        printf("Error status = %d, %s\n", status, errorMessage);      
+        setConsoleColor(CMD_COLOR_RESET);
+        return 1;
+    }
+
+    return 0;
+
+}
 
 //Function for getting error messages from the status codes
 const char *getErrorMessage(int errorCode){

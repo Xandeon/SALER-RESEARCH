@@ -12,5 +12,6 @@
 #define ERROR_MESSAGER_H
 
 const char *getErrorMessage(int errorCode);
+int CHECK_ERROR(int status);
 
 #endif // ERROR_MESSAGER_H

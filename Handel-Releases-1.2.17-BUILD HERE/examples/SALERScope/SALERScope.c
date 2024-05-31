@@ -41,7 +41,7 @@ int main(void){
     int return_value = 0;
 
     // Initialize critical section and condition variables
-    InitializeCriticalSection(&queue_lock);
+    InitializeCriticalSection(&api_queue_lock);
     InitializeConditionVariable(&queueNotEmpty);
     InitializeConditionVariable(&queueNotFull);
     
@@ -87,7 +87,7 @@ cleanup:
     for(int i=0; i < numThreads; i++){
         CloseHandle(threads[i]);
     }
-    DeleteCriticalSection(&queue_lock);
+    DeleteCriticalSection(&api_queue_lock);
     
     return 0;
 
