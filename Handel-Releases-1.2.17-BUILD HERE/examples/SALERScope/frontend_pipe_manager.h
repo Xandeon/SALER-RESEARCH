@@ -21,6 +21,7 @@ DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam);
 DWORD WINAPI PipeReadThread(LPVOID lpParam);
 DWORD WINAPI PipeWriteThread(LPVOID lpParam);
 void queue_pipe_write(const char* response);
+void print_pipe_state(HANDLE hPipe);
 
 extern CRITICAL_SECTION write_queue_lock;
 extern CONDITION_VARIABLE writeQueueNotEmpty;

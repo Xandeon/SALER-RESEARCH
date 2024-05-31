@@ -9,17 +9,55 @@
 #include <stdlib.h>
 #include <time.h>
 #include <stdarg.h>
+#include <windows.h>
 
+// Global variables to toggle microsecond precision and date inclusion
+int use_microseconds = 0;
+int include_date = 1;
+
+// Initialization function to set the toggles
+void init_timestamp(int use_microsec, int include_dt) {
+    use_microseconds = use_microsec;
+    include_date = include_dt;
+}
+
+// Function to print the timestamped message
 void timestamped_printf(const char *format, ...) {
     va_list args;
     char buffer[1024];
-    time_t now;
-    struct tm *timeinfo;
-    char timestamp[20];
+    SYSTEMTIME st;
+    FILETIME ft;
+    ULARGE_INTEGER uli;
+    char timestamp[40];
 
-    time(&now);
-    timeinfo = localtime(&now);
-    strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", timeinfo);
+    GetSystemTimeAsFileTime(&ft);
+    uli.u.LowPart = ft.dwLowDateTime;
+    uli.u.HighPart = ft.dwHighDateTime;
+
+    // Convert FILETIME to SYSTEMTIME for human-readable format
+    FileTimeToSystemTime(&ft, &st);
+
+    if (include_date) {
+        if (use_microseconds) {
+            snprintf(timestamp, sizeof(timestamp), "%04d-%02d-%02d %02d:%02d:%02d.%06llu",
+                     st.wYear, st.wMonth, st.wDay,
+                     st.wHour, st.wMinute, st.wSecond,
+                     (uli.QuadPart % 10000000) / 10); // Extract microseconds
+        } else {
+            snprintf(timestamp, sizeof(timestamp), "%04d-%02d-%02d %02d:%02d:%02d",
+                     st.wYear, st.wMonth, st.wDay,
+                     st.wHour, st.wMinute, st.wSecond);
+        }
+    } else {
+        if (use_microseconds) {
+            snprintf(timestamp, sizeof(timestamp), "%02d:%02d:%02d.%06llu",
+                     st.wHour, st.wMinute, st.wSecond,
+                     (uli.QuadPart % 10000000) / 10); // Extract microseconds
+        } else {
+            snprintf(timestamp, sizeof(timestamp), "%02d:%02d:%02d",
+                     st.wHour, st.wMinute, st.wSecond);
+        }
+    }
 
     va_start(args, format);
     vsnprintf(buffer, sizeof(buffer), format, args);
@@ -27,3 +65,46 @@ void timestamped_printf(const char *format, ...) {
 
     printf("%s: %s", timestamp, buffer);
 }
+
+
+/*
+    main
+
+*/
+
+// int main(){
+
+//     // Initialize with microseconds precision
+//     init_timestamp(1);
+//     timestamped_printf("This is a test message with microsecond precision.\n");
+
+//     // Initialize without microseconds precision
+//     init_timestamp(0);
+//     timestamped_printf("This is a test message without microsecond precision.\n");
+
+
+// }
+
+
+
+/*
+    old version: (no microsecond precision)
+
+*/
+// void timestamped_printf(const char *format, ...) {
+//     va_list args;
+//     char buffer[1024];
+//     time_t now;
+//     struct tm *timeinfo;
+//     char timestamp[20];
+
+//     time(&now);
+//     timeinfo = localtime(&now);
+//     strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", timeinfo);
+
+//     va_start(args, format);
+//     vsnprintf(buffer, sizeof(buffer), format, args);
+//     va_end(args);
+
+//     printf("%s: %s", timestamp, buffer);
+// }

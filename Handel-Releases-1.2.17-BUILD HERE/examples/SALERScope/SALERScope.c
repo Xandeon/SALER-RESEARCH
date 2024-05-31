@@ -32,12 +32,13 @@
 
 #include "frontend_pipe_manager.h"
 #include "handel_api_queue.h"
-
+#include "timestamp_print.h"
 
 
 int main(void){
 
     int return_value = 0;
+    init_timestamp(1, 0); // use microsecond precision / do not include date
 
     // Initialize critical section and condition variables
     InitializeCriticalSection(&api_queue_lock);
