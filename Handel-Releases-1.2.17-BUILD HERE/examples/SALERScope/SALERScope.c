@@ -35,7 +35,6 @@
 
 
 
-
 int main(void){
 
     int return_value = 0;
@@ -44,6 +43,7 @@ int main(void){
     InitializeCriticalSection(&api_queue_lock);
     InitializeConditionVariable(&queueNotEmpty);
     InitializeConditionVariable(&queueNotFull);
+
     
     //setup thread pool
     int numThreads = 0;
@@ -59,7 +59,7 @@ int main(void){
 
     threads[0] = CreateThread(NULL, 0, FrontendPipeManagerThread, &pipe_manager_info, 0, NULL);
     if(threads[0] == NULL){
-        printf("[MAIN]: Error creating %s: code=%d\n", pipe_manager_name, GetLastError());
+        timestamped_printf("[MAIN]: Error creating %s: code=%d\n", pipe_manager_name, GetLastError());
         goto error;
     }
     numThreads++;
@@ -67,7 +67,7 @@ int main(void){
     // set up any other persistet threads here
 
     // Main loop to execute tasks (simplified example)
-    printf("[MAIN]: setup successful, waiting for queue items\n");
+    timestamped_printf("[MAIN]: setup successful, waiting for queue items\n");
     while (1) {                         // todo Adjust condition to allow user to kill program nicely
         execute_handel_api_task();
         /*

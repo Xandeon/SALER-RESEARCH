@@ -6,145 +6,203 @@
 #include "frontend_pipe_manager.h"
 #include "handel_api_queue.h"
 #include "tasks.h"
+#include "timestamp_print.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-#define BUFFER_SIZE 1024
-#define PIPE_NAME   "\\\\.\\pipe\\SALERInterfacePipe"
+CRITICAL_SECTION write_queue_lock;
+CONDITION_VARIABLE writeQueueNotEmpty;
 
-// Runs the frontend communication
-DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
-    
-    //unpack the thread info
+char writeQueue[MAX_WRITE_QUEUE_SIZE][BUFFER_SIZE];
+int writeQueueTaskCount = 0;
+BOOL shutdownWriteThread = FALSE;
+BOOL shutdownReadThread = FALSE;
+
+
+
+void queue_pipe_write(const char* response) {
+    EnterCriticalSection(&write_queue_lock);
+
+    while (writeQueueTaskCount == MAX_WRITE_QUEUE_SIZE) {
+        SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, INFINITE);
+    }
+
+    strcpy(writeQueue[writeQueueTaskCount++], response);
+    WakeConditionVariable(&writeQueueNotEmpty);
+    timestamped_printf("[pipe_write_queue]: queued task, queue size: %d\n", writeQueueTaskCount);
+
+    LeaveCriticalSection(&write_queue_lock);
+}
+
+DWORD WINAPI PipeReadThread(LPVOID lpParam) {
+    HANDLE hPipe = *(HANDLE*)lpParam;
+    char buffer[BUFFER_SIZE];
+    DWORD dwRead;
+    BOOL fSuccess = TRUE;
+
+    timestamped_printf("[PipeReadThread]: setup successful. waiting for pipe buffer\n");
+
+    while (!shutdownReadThread) {
+        fSuccess = ReadFile(
+            hPipe,
+            buffer,
+            BUFFER_SIZE,
+            &dwRead,
+            NULL);
+
+        if (!fSuccess || dwRead == 0) {
+            if (GetLastError() == ERROR_BROKEN_PIPE || dwRead == 0) {
+                timestamped_printf("[PipeReadThread]: Frontend disconnected.\n");
+                shutdownWriteThread = TRUE;
+                WakeConditionVariable(&writeQueueNotEmpty);
+                break;
+            } else {
+                timestamped_printf("[PipeReadThread]: ReadFile failed, code=%d.\n", GetLastError());
+                shutdownWriteThread = TRUE;
+                WakeConditionVariable(&writeQueueNotEmpty);
+                break;
+            }
+        }
+
+        buffer[dwRead] = '\0';
+        timestamped_printf("[PipeReadThread]: Received Command: %s\n", buffer);
+
+        // Queue the task for processing
+        TestTaskArgs test_args;
+        test_args.user_string = _strdup(buffer);
+
+        HandelAPITask queue_task;
+        queue_task.function = test_task;
+        queue_task.argument = &test_args;
+
+        queue_handel_api_task(&queue_task, "PipeReadThread");
+
+    }
+    timestamped_printf("[PipeReadThread]: Exiting\n");
+    return 0;
+}
+
+DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
+    HANDLE hPipe = *(HANDLE*)lpParam;
+    DWORD dwWritten;
+    BOOL fSuccess = TRUE;
+
+    timestamped_printf("[PipeWriteThread]: setup successful. waiting for write queue\n");
+
+    while (!shutdownWriteThread) {
+        EnterCriticalSection(&write_queue_lock);
+
+        while (writeQueueTaskCount == 0 && !shutdownWriteThread) {
+            timestamped_printf("[PipeWriteThread]: Sleep condition\n");
+            SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, INFINITE);
+        }
+
+        if (shutdownWriteThread) {
+            LeaveCriticalSection(&write_queue_lock);
+            break;
+        }
+
+        // todo refactor queue to use pointers to strings rather than moving so many strings around, mainly for updating the queue
+        char response[BUFFER_SIZE];
+        strcpy(response, writeQueue[0]);
+        for (int i = 0; i < writeQueueTaskCount - 1; i++) {
+            strcpy(writeQueue[i], writeQueue[i + 1]);
+        }
+        writeQueueTaskCount--;
+
+        LeaveCriticalSection(&write_queue_lock);
+
+        fSuccess = WriteFile(
+            hPipe,
+            response,
+            strlen(response),
+            &dwWritten,
+            NULL);
+
+        if (!fSuccess || dwWritten == 0) {
+            timestamped_printf("[PipeWriteThread]: WriteFile failed, code=%d.\n", GetLastError());
+            break;
+        }
+
+    }
+    timestamped_printf("[PipeWriteThread]: Exiting\n");
+    return 0;
+}
+
+DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam) {
     ThreadInfo* info = (ThreadInfo*)lpParam;
     int thread_id = info->thread_id;
     char* thread_name = info->name;
 
-    printf("[%s]: thread created, thread_id=%d\n", thread_name, thread_id);
-
-
-    //Outer loop: setup or reset pipe and wait for connections
+    timestamped_printf("[%s]: thread created, thread_id=%d\n", thread_name, thread_id);
 
     HANDLE hPipe;
-    char buffer[BUFFER_SIZE];               
-    DWORD dwRead, dwWritten;
-
-    BOOL fSuccess = TRUE;
     BOOL fConnected = FALSE;
 
-    while(1){
+    InitializeCriticalSection(&write_queue_lock);
+    InitializeConditionVariable(&writeQueueNotEmpty);
 
-        // create the pipe
+    while (1) {
         hPipe = CreateNamedPipe(
             PIPE_NAME,
-            PIPE_ACCESS_DUPLEX,     //rw
-            PIPE_TYPE_MESSAGE | 
-            PIPE_READMODE_MESSAGE |     
-            PIPE_WAIT,                  //blocking mode
+            PIPE_ACCESS_DUPLEX,
+            PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
             PIPE_UNLIMITED_INSTANCES,
-            BUFFER_SIZE,                // out buffer
-            BUFFER_SIZE,                // in buffer
+            BUFFER_SIZE,
+            BUFFER_SIZE,
             0,
-            NULL    
-        );
+            NULL);
 
-        if (hPipe == INVALID_HANDLE_VALUE){
-            printf("[%s]: CreatePipeName failed, code=%d.\n", thread_name, GetLastError());
-            return 1;   // go to error cleaning
+        if (hPipe == INVALID_HANDLE_VALUE) {
+            timestamped_printf("[%s]: CreatePipeName failed, code=%d.\n", thread_name, GetLastError());
+            return 1;
         }
 
-        printf("[%s]: Waiting for frontend connection...\n", thread_name);
+        timestamped_printf("[%s]: Waiting for frontend connection...\n", thread_name);
         fConnected = ConnectNamedPipe(hPipe, NULL) ?
-                        TRUE : (GetLastError() == ERROR_PIPE_CONNECTED);
+            TRUE : (GetLastError() == ERROR_PIPE_CONNECTED);
 
         if (!fConnected) {
-            printf("[%s]: ConnectNamedPipe failed, code=%d.\n", thread_name, GetLastError());
+            timestamped_printf("[%s]: ConnectNamedPipe failed, code=%d.\n", thread_name, GetLastError());
             CloseHandle(hPipe);
             return 1;
         }
 
-        printf("[%s]: Connection Successful\n", thread_name);
+        timestamped_printf("[%s]: Connection Successful\n", thread_name);
 
-        //Inner loop read and queue commands
-        while (1) {
-            fSuccess = ReadFile(
-                hPipe,        // handle to pipe
-                buffer,       // buffer to receive data
-                BUFFER_SIZE,  // size of buffer
-                &dwRead,      // number of bytes read
-                NULL);        // not overlapped I/O
-
-            if (!fSuccess || dwRead == 0) {
-                if (GetLastError() == ERROR_BROKEN_PIPE) {
-                    printf("[%s]: Frontend disconnected.\n", thread_name);
-                } else {
-                    printf("[%s]: ReadFile failed, code=%d.\n", thread_name, GetLastError());
-                }
-                break;
-            }
-
-            buffer[dwRead] = '\0';  // add the null terminator
-            printf("[%s]: Received Command: %s\n", thread_name, buffer);
-            
-
-            // decode json:
-
-            /*
-                -get task type
-                -build argument struct
-                -throw error if not valid
-                -build a generic task struct
-                -queue it ->
-            
-            */
-
-            // setup a test task,,,, need way to call this as a command
-            TestTaskArgs test_args;
-            test_args.user_string = buffer;
-            
-            HandelAPITask queue_task;
-            queue_task.function = test_task;
-            queue_task.argument = &test_args;
-
-            // QUEUE to API GOES HERE
-            queue_handel_api_task(&queue_task, thread_name);
-
-            /*
-                how do i get the info back here, or should i open 2 threads to manage the pipe, one for recieveing, one for managing.
-            
-            
-            */
-            //encode json response
-
-            char response[50] = "RESPONSE_FROM_BACKEND";
-
-            sprintf(response, "RECIEVED COMMAND: %s", buffer);
-
-            fSuccess = WriteFile(
-                hPipe,        // handle to pipe
-                response,     // buffer to write from
-                strlen(response), // number of bytes to write
-                &dwWritten,   // number of bytes written
-                NULL);        // not overlapped I/O
-
-            if (!fSuccess || dwWritten == 0) {
-                printf("[%s]: WriteFile failed, GLE=%d.\n", thread_name, GetLastError());
-                break;
-            }
+        // Create read and write threads
+        shutdownWriteThread = FALSE;
+        shutdownReadThread = FALSE;
+        HANDLE hReadThread = CreateThread(NULL, 0, PipeReadThread, &hPipe, 0, NULL);
+        if (hReadThread == NULL) {
+            timestamped_printf("[%s]: Error creating read thread: code=%d\n", thread_name, GetLastError());
+            CloseHandle(hPipe);
+            continue;
         }
 
-        printf("[%s]: connection lost\n", thread_name);
+        HANDLE hWriteThread = CreateThread(NULL, 0, PipeWriteThread, &hPipe, 0, NULL);
+        if (hWriteThread == NULL) {
+            timestamped_printf("[%s]: Error creating write thread: code=%d\n", thread_name, GetLastError()); // todo just write the name directly
+            CloseHandle(hReadThread);
+            CloseHandle(hPipe);
+            continue;
+        }
+
+        WaitForSingleObject(hReadThread, INFINITE);
+        WaitForSingleObject(hWriteThread, INFINITE);
+
+        CloseHandle(hReadThread);
+        CloseHandle(hWriteThread);
         CloseHandle(hPipe);
 
     }
-    
-    printf("[%s]: A critical error occured\n", thread_name);
-    if(hPipe != NULL){
-        CloseHandle(hPipe);
-    }
 
+    DeleteCriticalSection(&write_queue_lock);
     return 0;
 }
 
 
+//todo creat init function for thread that returns thread handle, initilizes crital sections and what not
 
+// todo create cleanup fucntion

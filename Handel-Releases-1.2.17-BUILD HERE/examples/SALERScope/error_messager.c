@@ -25,6 +25,7 @@
 
 #include "error_messager.h"
 #include "color_console.h"
+#include "timestamp_print.h"
 
 // Define struct for error codes and string
 struct HandelErrorCode{
@@ -44,7 +45,7 @@ int CHECK_ERROR(int status){
     if(status != 0){
         errorMessage = getErrorMessage(status);
         setConsoleColor(CMD_COLOR_RED);
-        printf("Error status = %d, %s\n", status, errorMessage);      
+        timestamped_printf("Error status = %d, %s\n", status, errorMessage);      
         setConsoleColor(CMD_COLOR_RESET);
         return 1;
     }

@@ -2,6 +2,7 @@
 
 //#include "tasks.h"
 #include <stdio.h>
+#include "tasks.h"
 
 // XIA Libraries
 #include "handel.h"
@@ -12,23 +13,19 @@
 
 #include "color_console.h"  // Custom library for changing console output colors
 #include "error_messager.h" // Custom error message library
-
+#include "timestamp_print.h"
 
 // ---------------------------------------- Test Task ------------------------------------
-
-typedef struct {
-    char* user_string;
-} TestTaskArgs;
 
 
 void test_task(void* arg) {
     if (arg == NULL) {
-        printf("Error: arg is NULL in test_task\n");
+        timestamped_printf("Error: arg is NULL in test_task\n");
         return;
     }
 
     TestTaskArgs* args = (TestTaskArgs*)arg;
-    printf("test_task: user provide string: %s\n", args->user_string);
+    timestamped_printf("<test_task>: user provide string: %s\n", args->user_string);
 
 }
 
@@ -44,7 +41,7 @@ typedef struct{
 
 void get_aquisition_value_task(void* arg){
     
-    if(arg == NULL){printf("<get_aquisition_value_task>: arg is NULL\n"); return;}
+    if(arg == NULL){timestamped_printf("<get_aquisition_value_task>: arg is NULL\n"); return;}
     get_aquisition_value_args* args = (get_aquisition_value_args*) arg;
  
     int status = 0;

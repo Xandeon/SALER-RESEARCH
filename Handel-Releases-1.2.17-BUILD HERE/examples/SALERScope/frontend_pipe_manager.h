@@ -8,13 +8,22 @@
 
 #include <windows.h>
 
+#define BUFFER_SIZE 1024
+#define MAX_WRITE_QUEUE_SIZE 20
+#define PIPE_NAME   "\\\\.\\pipe\\SALERInterfacePipe"
+
 typedef struct {
     int thread_id;
     char* name;
 } ThreadInfo;
 
 DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam);
+DWORD WINAPI PipeReadThread(LPVOID lpParam);
+DWORD WINAPI PipeWriteThread(LPVOID lpParam);
+void queue_pipe_write(const char* response);
 
+extern CRITICAL_SECTION write_queue_lock;
+extern CONDITION_VARIABLE writeQueueNotEmpty;
 
 
 #endif // FRONTEND_PIPE_MANAGER_H

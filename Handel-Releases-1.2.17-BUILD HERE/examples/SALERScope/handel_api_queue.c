@@ -4,6 +4,10 @@
 */
 
 #include "handel_api_queue.h"
+#include "tasks.h"
+#include "frontend_pipe_manager.h"
+#include "timestamp_print.h"
+
 
 #include <stdio.h>
 
@@ -42,7 +46,7 @@ void queue_handel_api_task(HandelAPITask* task, char* caller) {
     }
 
     handelAPIqueue[queueTaskCount++] = *task;
-    printf("[queue] added task from [%s], queue size: %d\n", caller, queueTaskCount);
+    timestamped_printf("[handel_api_queue]: added task from [%s], queue size: %d\n", caller, queueTaskCount);
 
     WakeAllConditionVariable(&queueNotEmpty);
     LeaveCriticalSection(&api_queue_lock);
@@ -66,4 +70,23 @@ void execute_handel_api_task() {
 
     task.function(task.argument);
     totalTaskCount++;
+
+
+
+    /*
+    
+        Temporary: 
+    
+    */
+    // Queue the response for writing
+    char response[BUFFER_SIZE];
+    sprintf(response, "Task completed: %s", ((TestTaskArgs*)task.argument)->user_string);
+    queue_pipe_write(response);
+
+
 }
+
+
+// todo create init fucntion that initilizes critical sections / variables
+
+// todo create cleanup function
