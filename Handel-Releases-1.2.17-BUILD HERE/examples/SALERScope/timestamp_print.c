@@ -2,6 +2,7 @@
 
 /*
     Customized print statement to help with logging. 
+    - todo add actual file logging
 
 */
 

@@ -10,7 +10,8 @@
 
 #define BUFFER_SIZE 1024
 #define MAX_WRITE_QUEUE_SIZE 20
-#define PIPE_NAME   "\\\\.\\pipe\\SALERInterfacePipe"
+#define PIPE_NAME_READ "\\\\.\\pipe\\SALERInterfacePipeRead"
+#define PIPE_NAME_WRITE "\\\\.\\pipe\\SALERInterfacePipeWrite"
 
 typedef struct {
     int thread_id;
