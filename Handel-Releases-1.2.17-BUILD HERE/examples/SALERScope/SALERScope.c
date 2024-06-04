@@ -33,6 +33,7 @@
 #include "frontend_pipe_manager.h"
 #include "handel_api_queue.h"
 #include "timestamp_print.h"
+#include "tasks.h"
 
 
 int main(void){
@@ -66,6 +67,10 @@ int main(void){
     numThreads++;
 
     // set up any other persistet threads here
+
+    timestamped_printf("Starting init_handel_task in test_task_no_args;");
+    test_task_no_arg();
+
 
     // Main loop to execute tasks (simplified example)
     timestamped_printf("[MAIN]: setup successful, waiting for queue items\n");

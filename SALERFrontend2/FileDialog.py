@@ -2,7 +2,7 @@
 import tkinter as tk
 import customtkinter as ctk
 from customtkinter import CTkFrame, CTkButton, CTkLabel
-from tkinter import filedialog, Frame, Button, Label
+from tkinter import filedialog
 
 class FileDialog(CTkFrame):
     def __init__(self, parent=None, filetypes=(("All files", "*.*"),), **kwargs):

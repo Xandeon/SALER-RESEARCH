@@ -13,7 +13,6 @@
 typedef struct {
     void (*function)(void*);
     void* argument;
-    CONDITION_VARIABLE* variable;
 } HandelAPITask;
 
 #define MAX_HANDEL_TASKS 20

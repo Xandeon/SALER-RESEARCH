@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <windows.h>
 #include "tasks.h"
+#include "handel_api_queue.h"
 
 // XIA Libraries
 #include "handel.h"
@@ -31,18 +32,30 @@ void test_task(void* arg) {
 
 }
 
+/*  This can be used prior to linking to test tasks. Simply setup the task and add to the exectution queue, call anywhere
+*/
+void test_task_no_arg(void){
+
+    timestamped_printf("<test_task_no_arg>: starting a test setup operation\n");
+    
+    init_handel_task_args test_args;
+    test_args.filePath = "ffs2.ini"; // hardcode since i know it works
+    test_args.other_err = 0;
+    test_args.xia_status = 0;
+
+    HandelAPITask test_task;
+    test_task.function = init_handel_task;
+    test_task.argument = &test_args;
+
+    queue_handel_api_task(&test_task, "<test_task_no_arg>");
+
+}
+
+
 // --------------------------------------- Initialization -------------------------------
 
 
-#define HANDEL_LOG_PATH "SALERScope.log"
-
-typedef struct{
-    char* filePath;
-
-    int xia_status; 
-    int other_err;
-
-} init_handel_task_args;
+#define HANDEL_LOG_PATH "SALERScope_Handel_log_"
 
 /*  helper function to init_hardware_task
 
@@ -83,7 +96,7 @@ void init_handel_task(void* arg){
         // set up logging filepath
         char logging_path[256];
         char* timestamp = get_timestamp();
-        sprintf(logging_path, "%s_%s", timestamp, HANDEL_LOG_PATH);
+        sprintf(logging_path, "%s%s.log", HANDEL_LOG_PATH, timestamp);
         free(timestamp);
 
         timestamped_printf("<init_handel_task>: Setting the Handel log output: %s\n", logging_path);
