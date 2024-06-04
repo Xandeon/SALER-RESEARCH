@@ -81,7 +81,7 @@ char* get_timestamp() {
     // Convert FILETIME to SYSTEMTIME for human-readable format
     FileTimeToSystemTime(&ft, &st);
 
-    snprintf(timestamp, 40, "%04d-%02d-%02d %02d:%02d:%02d",
+    snprintf(timestamp, 40, "%04d-%02d-%02d_%02d:%02d:%02d",
              st.wYear, st.wMonth, st.wDay,
              st.wHour, st.wMinute, st.wSecond);
 

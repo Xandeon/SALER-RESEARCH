@@ -100,7 +100,7 @@ void init_handel_task(void* arg){
         free(timestamp);
 
         timestamped_printf("<init_handel_task>: Setting the Handel log output: %s\n", logging_path);
-        if((status = CHECK_ERROR(xiaSetLogLevel(MD_DEBUG))) != XIA_SUCCESS){goto xia_error;}
+        if((status = CHECK_ERROR(xiaSetLogLevel(MD_ERROR))) != XIA_SUCCESS){goto xia_error;}        
         if((status = CHECK_ERROR(xiaSetLogOutput(logging_path))) != XIA_SUCCESS){goto xia_error;}   // start logging 
         
         timestamped_printf("<init_handel_task>: Initializing the system\n");

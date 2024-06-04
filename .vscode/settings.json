@@ -3,7 +3,8 @@
     "files.associations": {
         "xerxes_errors.h": "c",
         "windows.h": "c",
-        "handel_api_queue.h": "c"
+        "handel_api_queue.h": "c",
+        "md_generic.h": "c"
     },
     "C_Cpp.errorSquiggles": "disabled"
 }

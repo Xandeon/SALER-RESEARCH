@@ -75,7 +75,7 @@ void execute_handel_api_task() {
 
     /*
     
-        Temporary: 
+        Temporary: needs to be sent to encoder
     
     */
     // Queue the response for writing
