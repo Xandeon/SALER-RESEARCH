@@ -2,6 +2,8 @@
 
 //#include "tasks.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <windows.h>
 #include "tasks.h"
 
 // XIA Libraries
@@ -28,6 +30,90 @@ void test_task(void* arg) {
     timestamped_printf("<test_task>: python user provided string: %s\n", args->user_string);
 
 }
+
+// --------------------------------------- Initialization -------------------------------
+
+
+#define HANDEL_LOG_PATH "SALERScope.log"
+
+typedef struct{
+    char* filePath;
+
+    int xia_status; 
+    int other_err;
+
+} init_handel_task_args;
+
+/*  helper function to init_hardware_task
+
+    -Loads ini file
+    -checks if the filepath is valid, and has read access
+    - "ini" must be freed outside of this function to avoid memory 
+*/ 
+char* loadIniFile(const char *filePath) {
+    if (GetFileAttributes(filePath) != INVALID_FILE_ATTRIBUTES) {
+        timestamped_printf("%s is a valid file path and can be accessed.\n", filePath);
+    } else {
+        timestamped_printf("%s is not a valid file path or you don't have permission to access it.\n", filePath);
+        return NULL;
+    }
+
+    size_t iniPathLen = strlen(filePath);
+    char *ini = (char *)malloc(iniPathLen + 1);
+    if (ini == NULL) {
+        timestamped_printf("Memory allocation failed for configuration file path.\n");
+        return NULL;
+    }
+    strcpy(ini, filePath);
+
+    return ini;
+}
+
+/* Sets up logging & Initializes system with given file path
+*/
+void init_handel_task(void* arg){
+    
+    if(arg == NULL){timestamped_printf("<init_handel_task>: arg is NULL\n"); return;}
+    init_handel_task_args* args = (init_handel_task_args*) arg;
+
+    char* ini = loadIniFile(args->filePath);
+    int status = 0;
+    if(ini != NULL){
+        
+        // set up logging filepath
+        char logging_path[256];
+        char* timestamp = get_timestamp();
+        sprintf(logging_path, "%s_%s", timestamp, HANDEL_LOG_PATH);
+        free(timestamp);
+
+        timestamped_printf("<init_handel_task>: Setting the Handel log output: %s\n", logging_path);
+        if((status = CHECK_ERROR(xiaSetLogLevel(MD_DEBUG))) != XIA_SUCCESS){goto xia_error;}
+        if((status = CHECK_ERROR(xiaSetLogOutput(logging_path))) != XIA_SUCCESS){goto xia_error;}   // start logging 
+        
+        timestamped_printf("<init_handel_task>: Initializing the system\n");
+        if((status = CHECK_ERROR(xiaInit(ini))) != XIA_SUCCESS){goto xia_error;}                    // init handel
+
+        timestamped_printf("<init_handel_task>: Initialization Successful\n");                      // success
+    } else {
+        args->other_err = 1; 
+        args->xia_status = status;
+    }
+
+    goto cleanup; // jump over xia_error
+
+xia_error:
+    timestamped_printf("<init_handel_task>: XIA error occured, status=%d\n", status);
+    args->other_err = 0;
+    args->xia_status = status;
+    
+cleanup:
+    free(ini);
+
+    return;
+}
+
+// -------------------------------------------------------------------------------------------------------------
+
 
 // Get detChan variable
 

@@ -69,6 +69,29 @@ void timestamped_printf(const char *format, ...) {
 
 
 /*
+    this is used for creating filenames
+*/
+char* get_timestamp() {
+    SYSTEMTIME st;
+    FILETIME ft;
+    char *timestamp = (char*)malloc(40 * sizeof(char)); // Allocate memory for the timestamp string
+
+    GetSystemTimeAsFileTime(&ft);
+
+    // Convert FILETIME to SYSTEMTIME for human-readable format
+    FileTimeToSystemTime(&ft, &st);
+
+    snprintf(timestamp, 40, "%04d-%02d-%02d %02d:%02d:%02d",
+             st.wYear, st.wMonth, st.wDay,
+             st.wHour, st.wMinute, st.wSecond);
+
+    return timestamp;
+}
+
+
+
+
+/*
     main
 
 */

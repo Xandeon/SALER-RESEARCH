@@ -47,7 +47,7 @@ int CHECK_ERROR(int status){
         setConsoleColor(CMD_COLOR_RED);
         timestamped_printf("Error status = %d, %s\n", status, errorMessage);      
         setConsoleColor(CMD_COLOR_RESET);
-        return 1;
+        return status;
     }
 
     return 0;
@@ -55,7 +55,7 @@ int CHECK_ERROR(int status){
 }
 
 //Function for getting error messages from the status codes
-const char *getErrorMessage(int errorCode){
+const char* getErrorMessage(int errorCode){
 
     //Array of structs containing codes and messages
     static const struct HandelErrorCode errorCodesArray[] = {
