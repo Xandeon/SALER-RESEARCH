@@ -68,10 +68,8 @@ int main(void){
 
     // set up any other persistet threads here
 
-    timestamped_printf("Starting init_handel_task in test_task_no_args;");
-    test_task_no_arg();
-
-
+    // timestamped_printf("Starting init_handel_task in test_task_no_args;");                   // <-------------------- run test tasks here
+   
     // Main loop to execute tasks (simplified example)
     timestamped_printf("[MAIN]: setup successful, waiting for queue items\n");
     while (1) {                         // todo Adjust condition to allow user to kill program nicely

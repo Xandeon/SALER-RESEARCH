@@ -20,7 +20,6 @@
 
 // ---------------------------------------- Test Task ------------------------------------
 
-
 void test_task(void* arg) {
     if (arg == NULL) {
         timestamped_printf("Error: arg is NULL in test_task\n");
@@ -32,30 +31,8 @@ void test_task(void* arg) {
 
 }
 
-/*  This can be used prior to linking to test tasks. Simply setup the task and add to the exectution queue, call anywhere
-*/
-void test_task_no_arg(void){
-
-    timestamped_printf("<test_task_no_arg>: starting a test setup operation\n");
-    
-    init_handel_task_args test_args;
-    test_args.filePath = "ffs2.ini"; // hardcode since i know it works
-    test_args.other_err = 0;
-    test_args.xia_status = 0;
-
-    HandelAPITask test_task;
-    test_task.function = init_handel_task;
-    test_task.argument = &test_args;
-
-    queue_handel_api_task(&test_task, "<test_task_no_arg>");
-
-}
-
 
 // --------------------------------------- Initialization -------------------------------
-
-
-#define HANDEL_LOG_PATH "SALERScope_Handel_log_"
 
 /*  helper function to init_hardware_task
 
@@ -87,7 +64,7 @@ char* loadIniFile(const char *filePath) {
 void init_handel_task(void* arg){
     
     if(arg == NULL){timestamped_printf("<init_handel_task>: arg is NULL\n"); return;}
-    init_handel_task_args* args = (init_handel_task_args*) arg;
+    InitHandelTaskArgs* args = (InitHandelTaskArgs*) arg;
 
     char* ini = loadIniFile(args->filePath);
     int status = 0;
@@ -100,7 +77,7 @@ void init_handel_task(void* arg){
         free(timestamp);
 
         timestamped_printf("<init_handel_task>: Setting the Handel log output: %s\n", logging_path);
-        if((status = CHECK_ERROR(xiaSetLogLevel(MD_ERROR))) != XIA_SUCCESS){goto xia_error;}        
+        if((status = CHECK_ERROR(xiaSetLogLevel(HANDEL_LOG_LEVEL))) != XIA_SUCCESS){goto xia_error;}        
         if((status = CHECK_ERROR(xiaSetLogOutput(logging_path))) != XIA_SUCCESS){goto xia_error;}   // start logging 
         
         timestamped_printf("<init_handel_task>: Initializing the system\n");
@@ -127,26 +104,51 @@ cleanup:
 
 // -------------------------------------------------------------------------------------------------------------
 
-
-// Get detChan variable
-
-typedef struct{
-    int detChan;
-    char* name;
-    double value; // return value
-    int xia_status; 
-    int other_err;
-} get_aquisition_value_args;
-
+/* gets an aquisition value for a specific detchan
+*/
 void get_aquisition_value_task(void* arg){
     
     if(arg == NULL){timestamped_printf("<get_aquisition_value_task>: arg is NULL\n"); return;}
-    get_aquisition_value_args* args = (get_aquisition_value_args*) arg;
+    GetAquisitionValueArgs* args = (GetAquisitionValueArgs*) arg;
  
     int status = 0;
-    status = xiaGetAcquisitionValues(args->detChan, args->name, &(args->value));
-    CHECK_ERROR(status);
+    CHECK_ERROR(status = xiaGetAcquisitionValues(args->detChan, args->name, &(args->value)));
 
     args->xia_status = status;
+
+    goto cleanup;
+
+xia_error:
+    //args->xia_status = status; do something
+
+cleanup:
+    return;
+}
+
+
+
+
+
+
+
+
+// Test task:
+
+/*  This can be used prior to linking to test tasks. Simply setup the task and add to the exectution queue, call anywhere
+*/
+void test_task_no_arg(void){
+
+    timestamped_printf("<test_task_no_arg>: starting a test setup operation\n");
+    
+    InitHandelTaskArgs test_args;
+    test_args.filePath = "ffs2.ini"; // hardcode since i know it works
+    test_args.other_err = 0;
+    test_args.xia_status = 0;
+
+    HandelAPITask test_task;
+    test_task.function = init_handel_task;
+    test_task.argument = &test_args;
+
+    queue_handel_api_task(&test_task, "<test_task_no_arg>");
 
 }

@@ -4,8 +4,12 @@
 
 */
 
+
+
 #ifndef TASKS_H
 #define TASKS_H
+
+#include "md_generic.h"
 
 typedef struct {
     char* user_string;
@@ -23,13 +27,25 @@ typedef struct{
     int xia_status; 
     int other_err;
 
-} init_handel_task_args;
-
-void init_handel_task(void* arg);
-char* loadIniFile(const char *filePath);
+} InitHandelTaskArgs;
 
 
+#define HANDEL_LOG_PATH "SALERScope_Handel_log_"
+#define HANDEL_LOG_LEVEL MD_ERROR
+void init_handel_task(void* arg);                   // unregistered
+char* loadIniFile(const char *filePath);            // n/a
 
+// variable access ---------------------------------------
+
+
+typedef struct{
+    int detChan;
+    char* name;   // value name
+    double value; // return value
+    int xia_status; 
+    int other_err;
+} GetAquisitionValueArgs;
+void get_aquisition_value_task(void* arg);
 
 
 #endif // TASKS_H
