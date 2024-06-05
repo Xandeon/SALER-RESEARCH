@@ -27,10 +27,11 @@ struct  TestTask
 {
   ProtobufCMessage base;
   char *user_string;
+  char *tort;
 };
 #define TEST_TASK__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&test_task__descriptor) \
-, (char *)protobuf_c_empty_string }
+, (char *)protobuf_c_empty_string, (char *)protobuf_c_empty_string }
 
 
 /* TestTask methods */

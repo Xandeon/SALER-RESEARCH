@@ -14,7 +14,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"\x1f\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\tb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"-\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\t\x12\x0c\n\x04tort\x18\x02 \x01(\tb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -22,5 +22,5 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'commands_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_TESTTASK']._serialized_start=18
-  _globals['_TESTTASK']._serialized_end=49
+  _globals['_TESTTASK']._serialized_end=63
 # @@protoc_insertion_point(module_scope)

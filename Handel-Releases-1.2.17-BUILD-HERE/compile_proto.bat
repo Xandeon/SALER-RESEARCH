@@ -1,4 +1,3 @@
-
 @echo off
 setlocal
 
@@ -11,9 +10,9 @@ REM Base directory of the batch script (OF THE BATCH SCRIPT IDIOT)
 set BASE_DIR=%~dp0
 
 REM Relative paths
-set PROTO_FILE=%BASE_DIR%\%PROTO_FILE_NAME%
-set PYTHON_OUT=%BASE_DIR%\..\..\..\SALERFrontend2
-set C_OUT=%BASE_DIR%
+set PROTO_FILE=%BASE_DIR%\examples\SALERScope\%PROTO_FILE_NAME%
+set PYTHON_OUT=%BASE_DIR%\..\SALERFrontend2
+set C_OUT=%BASE_DIR%\examples\SALERScope
 
 REM Get the absolute paths
 for %%I in ("%PROTO_FILE%") do set ABS_PROTO_FILE=%%~fI
@@ -29,10 +28,10 @@ del /q %ABS_C_OUT%\%PROTO_FILE_NAME:~0,-6%.pb-c.c
 del /q %ABS_C_OUT%\%PROTO_FILE_NAME:~0,-6%.pb-c.h
 
 REM Compile .proto for Python
-protoc -I=%BASE_DIR% --python_out=%ABS_PYTHON_OUT% %ABS_PROTO_FILE%
+protoc -I=%BASE_DIR%\examples\SALERScope --python_out=%ABS_PYTHON_OUT% %ABS_PROTO_FILE%
 
 REM Compile .proto for C
-protoc -I=%BASE_DIR% --c_out=%ABS_C_OUT% %ABS_PROTO_FILE%
+protoc -I=%BASE_DIR%\examples\SALERScope --c_out=%ABS_C_OUT% %ABS_PROTO_FILE%
 
 echo Protobuf compilation complete.
 

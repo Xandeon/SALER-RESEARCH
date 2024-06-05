@@ -52,7 +52,7 @@ void   test_task__free_unpacked
   assert(message->base.descriptor == &test_task__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
-static const ProtobufCFieldDescriptor test_task__field_descriptors[1] =
+static const ProtobufCFieldDescriptor test_task__field_descriptors[2] =
 {
   {
     "user_string",
@@ -66,14 +66,27 @@ static const ProtobufCFieldDescriptor test_task__field_descriptors[1] =
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "tort",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(TestTask, tort),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned test_task__field_indices_by_name[] = {
+  1,   /* field[1] = tort */
   0,   /* field[0] = user_string */
 };
 static const ProtobufCIntRange test_task__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 1 }
+  { 0, 2 }
 };
 const ProtobufCMessageDescriptor test_task__descriptor =
 {
@@ -83,7 +96,7 @@ const ProtobufCMessageDescriptor test_task__descriptor =
   "TestTask",
   "",
   sizeof(TestTask),
-  1,
+  2,
   test_task__field_descriptors,
   test_task__field_indices_by_name,
   1,  test_task__number_ranges,

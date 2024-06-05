@@ -1,7 +1,6 @@
 hello future idiot. This is how you get protoc to build
 
 
-
 1) install protoc compiler from: https://github.com/protocolbuffers/protobuf/releases
 2) add the binary to the SYSTEM Path
 	- check it works with: protoc --version
@@ -31,14 +30,9 @@ THIS SHIT DOES:
 pacman -S mingw-w64-x86_64-protobuf
 pacman -S mingw-w64-x86_64-protobuf-c
 
-put this shit in .bashrc
-
-export PKG_CONFIG_PATH="/mingw64/lib/pkgconfig:$PKG_CONFIG_PATH"
-export PATH="/mingw64/bin:$PATH"
-export CFLAGS="-I/mingw64/include"
-export LDFLAGS="-L/mingw64/lib"
-
 add the mingw64/bin to the system PATH
+
+IT IS ABSOLUTELY CRITICAL, that you put the WINDOWS python installation in the system path. 
 
 compile proto files from .\compile_proto.bat
 
