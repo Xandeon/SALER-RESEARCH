@@ -1,7 +1,8 @@
 
-REM Build Script for .proto files
 @echo off
 setlocal
+
+REM Build Script for .proto files
 
 REM Define the .proto file name ------ only change this
 set PROTO_FILE_NAME=commands.proto
@@ -11,7 +12,7 @@ set BASE_DIR=%~dp0
 
 REM Relative paths
 set PROTO_FILE=%BASE_DIR%\%PROTO_FILE_NAME%
-set PYTHON_OUT=%BASE_DIR%\SALERFrontend2
+set PYTHON_OUT=%BASE_DIR%\..\..\..\SALERFrontend2
 set C_OUT=%BASE_DIR%
 
 REM Get the absolute paths
