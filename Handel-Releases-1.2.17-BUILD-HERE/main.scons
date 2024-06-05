@@ -22,10 +22,13 @@ DEVICES = [['saturn',  'Include Saturn support',            True],
 
 base_env = Environment(
     tools             = ['component_setup'],
-    CPPPATH           = ['$MAIN_DIR/inc', 'redist/protobuf-c'],
+    CPPPATH           = ['$MAIN_DIR/inc'],
     BUILD_SCONSCRIPTS = ['src/build.scons'],
     ENV               = {'PATH' : os.environ['PATH'],
                          'TMP'  : os.environ['TMP']})
+
+
+
 
 # Allow customizing the staging directory
 AddOption('--out', dest='out', action='store',
