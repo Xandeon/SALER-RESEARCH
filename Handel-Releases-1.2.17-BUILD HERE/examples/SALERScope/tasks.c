@@ -102,6 +102,27 @@ cleanup:
     return;
 }
 
+/* Unit Test
+*/
+void init_handel_task_UNITTEST(void){
+    
+    timestamped_printf("<init_handel_task_UNITTEST>: starting a test setup operation\n");
+    
+    InitHandelTaskArgs test_args;
+    test_args.filePath = "ffs2.ini";                        // <----- This file needs to exist / be a real .ini file
+    test_args.other_err = 0;
+    test_args.xia_status = 0;
+
+    HandelAPITask test_task;
+    test_task.function = init_handel_task;
+    test_task.argument = &test_args;
+
+    timestamped_printf("<init_handel_task_UNITTEST>: Queuing test, this is a qualitative test.\n");
+    queue_handel_api_task(&test_task, "<init_handel_task_UNITTEST>");
+
+}
+
+
 // -------------------------------------------------------------------------------------------------------------
 
 /* gets an aquisition value for a specific detchan
@@ -128,27 +149,12 @@ cleanup:
 
 
 
-
-
-
-
 // Test task:
 
 /*  This can be used prior to linking to test tasks. Simply setup the task and add to the exectution queue, call anywhere
 */
 void test_task_no_arg(void){
 
-    timestamped_printf("<test_task_no_arg>: starting a test setup operation\n");
+    timestamped_printf("<test_task_no_arg>: nothing set up\n");
     
-    InitHandelTaskArgs test_args;
-    test_args.filePath = "ffs2.ini"; // hardcode since i know it works
-    test_args.other_err = 0;
-    test_args.xia_status = 0;
-
-    HandelAPITask test_task;
-    test_task.function = init_handel_task;
-    test_task.argument = &test_args;
-
-    queue_handel_api_task(&test_task, "<test_task_no_arg>");
-
 }

@@ -1,0 +1,6 @@
+
+syntax = "proto3";
+
+message TestTask {
+  string user_string = 1;
+}

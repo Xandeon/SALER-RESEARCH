@@ -5,6 +5,7 @@ import os
 from TimestampPrint import *
 import time
 
+
 class PipeWrapper():
     def __init__(self, read_pipe_name, write_pipe_name):
         self.read_pipe_name = read_pipe_name

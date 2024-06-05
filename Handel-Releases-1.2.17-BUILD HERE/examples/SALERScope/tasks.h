@@ -34,6 +34,8 @@ typedef struct{
 #define HANDEL_LOG_LEVEL MD_ERROR
 void init_handel_task(void* arg);                   // unregistered
 char* loadIniFile(const char *filePath);            // n/a
+void init_handel_task_UNITTEST(void);               // n/a
+
 
 // variable access ---------------------------------------
 
@@ -45,7 +47,7 @@ typedef struct{
     int xia_status; 
     int other_err;
 } GetAquisitionValueArgs;
-void get_aquisition_value_task(void* arg);
+void get_aquisition_value_task(void* arg);           //unregistered
 
 
 #endif // TASKS_H
