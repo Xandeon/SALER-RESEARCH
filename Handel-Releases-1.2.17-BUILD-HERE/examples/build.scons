@@ -16,8 +16,7 @@ sample_code_env.ComponentProgram('SALERScope', ['SALERScope/SALERScope.c',
                                                 'SALERScope/frontend_pipe_manager.c',
                                                 'SALERScope/error_messager.c',
                                                 'SALERScope/color_console.c',
-                                                'SALERScope/timestamp_print.c',
-                                                'SALERScope/commands.pb-c.c'])
+                                                'SALERScope/timestamp_print.c'])
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=
 
