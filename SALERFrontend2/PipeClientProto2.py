@@ -1,5 +1,7 @@
 
 # Benjamin Waters | CSM SALER Research | 5/30/2024
+# file officially does not work : 6/7/2024
+
 
 import time
 from TimestampPrint import *
@@ -11,6 +13,11 @@ READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'    # inverted from the C si
 WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
 
 pipe_manager = PipeWrapper(READ_PIPE_NAME, WRITE_PIPE_NAME)
+
+
+def send_command(command):
+    pipe_manager.write(command.SerializeToString())
+
 
 if __name__ == "__main__":
 

@@ -32,10 +32,10 @@ class PipeWrapper():
         else:
             timestamped_print("Pipes already connected")
 
-    def write(self, command: str):
+    def write(self, command: bytes):
         if self.connected:
             try:
-                os.write(self.write_handle, command.encode())
+                os.write(self.write_handle, command)
                 timestamped_print(f"Sent command: {command}")
             except Exception as e:
                 timestamped_print(f"Error writing to pipe: {e}")
@@ -49,7 +49,7 @@ class PipeWrapper():
                 try:
                     response = os.read(self.read_handle, self.buffer_length)
                     if response:
-                        return response.decode()
+                        return response
                     else:
                         timestamped_print("PipeWrapper.read: no data available, retrying...")
                         time.sleep(1)  # Sleep for a while before retrying

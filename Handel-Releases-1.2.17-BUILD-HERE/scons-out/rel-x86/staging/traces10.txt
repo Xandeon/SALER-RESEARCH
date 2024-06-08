@@ -1,9 +1,0 @@
-binary_file            traces10.bin
-datetime               Sun Feb 18 14:31:47 2024
-binary_file_name       traces10.bin
-trace_type             adc_trace
-samples_per_trace      4096
-num_traces             60
-sampling_interval_ns   100.00
-ADC_offset             128.00
-trigger_position       50.00

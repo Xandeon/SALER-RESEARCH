@@ -1,2 +1,0 @@
-[ERROR] [1] Thu Dec  7 12:15:51 2023 src\handel_file.c, line = 410, xiaReadIniFile: Could not open pepe.ini
-[ERROR] [1] Thu Dec  7 12:15:51 2023 src\handel.c, line = 144, xiaInit: Error reading in .INI file 'pepe.ini'

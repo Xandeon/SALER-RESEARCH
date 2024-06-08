@@ -16,6 +16,9 @@ PROTOBUF_C__BEGIN_DECLS
 
 
 typedef struct TestTask TestTask;
+typedef struct InitHandelTask InitHandelTask;
+typedef struct GetAquisitionValueTask GetAquisitionValueTask;
+typedef struct Command Command;
 
 
 /* --- enums --- */
@@ -27,11 +30,54 @@ struct  TestTask
 {
   ProtobufCMessage base;
   char *user_string;
-  char *tort;
 };
 #define TEST_TASK__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&test_task__descriptor) \
-, (char *)protobuf_c_empty_string, (char *)protobuf_c_empty_string }
+, (char *)protobuf_c_empty_string }
+
+
+struct  InitHandelTask
+{
+  ProtobufCMessage base;
+  char *filepath;
+};
+#define INIT_HANDEL_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&init_handel_task__descriptor) \
+, (char *)protobuf_c_empty_string }
+
+
+struct  GetAquisitionValueTask
+{
+  ProtobufCMessage base;
+  int32_t detchan;
+  char *name;
+};
+#define GET_AQUISITION_VALUE_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&get_aquisition_value_task__descriptor) \
+, 0, (char *)protobuf_c_empty_string }
+
+
+typedef enum {
+  COMMAND__COMMAND__NOT_SET = 0,
+  COMMAND__COMMAND_TEST_TASK = 1,
+  COMMAND__COMMAND_INIT_HANDEL_TASK = 2,
+  COMMAND__COMMAND_GET_AQUISITION_VALUE_TASK = 3
+    PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
+} Command__CommandCase;
+
+struct  Command
+{
+  ProtobufCMessage base;
+  Command__CommandCase command_case;
+  union {
+    TestTask *test_task;
+    InitHandelTask *init_handel_task;
+    GetAquisitionValueTask *get_aquisition_value_task;
+  };
+};
+#define COMMAND__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&command__descriptor) \
+, COMMAND__COMMAND__NOT_SET, {0} }
 
 
 /* TestTask methods */
@@ -53,10 +99,76 @@ TestTask *
 void   test_task__free_unpacked
                      (TestTask *message,
                       ProtobufCAllocator *allocator);
+/* InitHandelTask methods */
+void   init_handel_task__init
+                     (InitHandelTask         *message);
+size_t init_handel_task__get_packed_size
+                     (const InitHandelTask   *message);
+size_t init_handel_task__pack
+                     (const InitHandelTask   *message,
+                      uint8_t             *out);
+size_t init_handel_task__pack_to_buffer
+                     (const InitHandelTask   *message,
+                      ProtobufCBuffer     *buffer);
+InitHandelTask *
+       init_handel_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   init_handel_task__free_unpacked
+                     (InitHandelTask *message,
+                      ProtobufCAllocator *allocator);
+/* GetAquisitionValueTask methods */
+void   get_aquisition_value_task__init
+                     (GetAquisitionValueTask         *message);
+size_t get_aquisition_value_task__get_packed_size
+                     (const GetAquisitionValueTask   *message);
+size_t get_aquisition_value_task__pack
+                     (const GetAquisitionValueTask   *message,
+                      uint8_t             *out);
+size_t get_aquisition_value_task__pack_to_buffer
+                     (const GetAquisitionValueTask   *message,
+                      ProtobufCBuffer     *buffer);
+GetAquisitionValueTask *
+       get_aquisition_value_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   get_aquisition_value_task__free_unpacked
+                     (GetAquisitionValueTask *message,
+                      ProtobufCAllocator *allocator);
+/* Command methods */
+void   command__init
+                     (Command         *message);
+size_t command__get_packed_size
+                     (const Command   *message);
+size_t command__pack
+                     (const Command   *message,
+                      uint8_t             *out);
+size_t command__pack_to_buffer
+                     (const Command   *message,
+                      ProtobufCBuffer     *buffer);
+Command *
+       command__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   command__free_unpacked
+                     (Command *message,
+                      ProtobufCAllocator *allocator);
 /* --- per-message closures --- */
 
 typedef void (*TestTask_Closure)
                  (const TestTask *message,
+                  void *closure_data);
+typedef void (*InitHandelTask_Closure)
+                 (const InitHandelTask *message,
+                  void *closure_data);
+typedef void (*GetAquisitionValueTask_Closure)
+                 (const GetAquisitionValueTask *message,
+                  void *closure_data);
+typedef void (*Command_Closure)
+                 (const Command *message,
                   void *closure_data);
 
 /* --- services --- */
@@ -65,6 +177,9 @@ typedef void (*TestTask_Closure)
 /* --- descriptors --- */
 
 extern const ProtobufCMessageDescriptor test_task__descriptor;
+extern const ProtobufCMessageDescriptor init_handel_task__descriptor;
+extern const ProtobufCMessageDescriptor get_aquisition_value_task__descriptor;
+extern const ProtobufCMessageDescriptor command__descriptor;
 
 PROTOBUF_C__END_DECLS
 

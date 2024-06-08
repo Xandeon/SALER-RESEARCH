@@ -1,7 +1,24 @@
 
 syntax = "proto3";
 
+
 message TestTask {
   string user_string = 1;
-  string tort = 2;
+}
+
+message InitHandelTask {
+  string filePath = 1;
+}
+
+message GetAquisitionValueTask {
+  int32 detChan = 1;
+  string name = 2;
+}
+
+message Command {
+  oneof command {
+    TestTask test_task = 1;
+    InitHandelTask init_handel_task = 2;
+    GetAquisitionValueTask get_aquisition_value_task = 3;
+  }
 }

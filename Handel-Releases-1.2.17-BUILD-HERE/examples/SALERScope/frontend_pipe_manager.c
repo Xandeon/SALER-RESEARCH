@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "tasks.h"
+#include "task_decoder.h"
 
 CRITICAL_SECTION write_queue_lock;
 CONDITION_VARIABLE writeQueueNotEmpty;
@@ -67,18 +69,44 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam) {
             }
         }
 
-        buffer[dwRead] = '\0';
-        timestamped_printf("[PipeReadThread]: Received Command: %s\n", buffer); print_pipe_state(hPipe);
 
-        // Queue the  tests task for processing
-        TestTaskArgs test_args;
-        test_args.user_string = _strdup(buffer);
+        // Strip carriage return characters (0d in front of command hex)
+        char clean_buffer[BUFFER_SIZE];
+        int clean_index = 0;
+        for (DWORD i = 0; i < dwRead; ++i) {
+            if (buffer[i] != '\r') {
+                clean_buffer[clean_index++] = buffer[i];
+            }
+        }
 
-        HandelAPITask queue_task;
-        queue_task.function = test_task;
-        queue_task.argument = &test_args;
 
-        queue_handel_api_task(&queue_task, "PipeReadThread");
+        // Log the received data
+        timestamped_printf("[PipeReadThread]: Received data (hex): ");
+        for (int i = 0; i < clean_index; ++i) {
+            printf("%02x", (unsigned char)clean_buffer[i]);
+        }
+        printf("\n");
+
+        // Decode protocol buffers command
+        process_command((const uint8_t *)clean_buffer, clean_index); 
+        
+
+        /*
+            old test task
+        */
+
+        // buffer[dwRead] = '\0';
+        // timestamped_printf("[PipeReadThread]: Received Command: %s\n", buffer); print_pipe_state(hPipe);
+
+        // // Queue the  tests task for processing
+        // TestTaskArgs test_args;
+        // test_args.user_string = _strdup(buffer);
+
+        // HandelAPITask queue_task;
+        // queue_task.function = test_task;
+        // queue_task.argument = &test_args;
+
+        // queue_handel_api_task(&queue_task, "PipeReadThread");
     }
     timestamped_printf("[PipeReadThread]: Exiting\n"); print_pipe_state(hPipe);
     return 0;
