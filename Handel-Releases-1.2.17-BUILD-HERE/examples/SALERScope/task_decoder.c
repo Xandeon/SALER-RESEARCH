@@ -34,6 +34,7 @@ error:
     timestamped_printf("<handle_test_task>: There was an error preparing the API task\n");
     free(args->user_string);
     free(args);
+    
 done:
     return;
 }
