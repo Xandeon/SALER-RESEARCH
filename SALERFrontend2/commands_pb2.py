@@ -24,3 +24,5 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_TESTTASK']._serialized_start=18
   _globals['_TESTTASK']._serialized_end=63
 # @@protoc_insertion_point(module_scope)
+
+print("It worked")
