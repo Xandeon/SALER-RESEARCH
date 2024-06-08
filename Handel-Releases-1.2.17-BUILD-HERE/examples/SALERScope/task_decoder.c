@@ -15,10 +15,12 @@
 
 void handle_test_task(TestTask *task){
     
-    TestTaskArgs* args;
-    args->user_string = task->user_string;
+    TestTaskArgs* args = NULL;
+    if((args = (TestTaskArgs*)malloc(sizeof(TestTaskArgs))) == NULL){goto error;}
+    args->user_string = NULL;
+    if((args->user_string = _strdup(task->user_string)) == NULL){goto error;}
 
-    timestamped_printf("<handel_test_task>: User String: %s\n", args->user_string);
+    timestamped_printf("<handle_test_task>: User String: %s\n", args->user_string);
 
     HandelAPITask queue_task;
     queue_task.function = test_task;
@@ -26,13 +28,43 @@ void handle_test_task(TestTask *task){
 
     queue_handel_api_task(&queue_task, "<handle_test_task>");
 
+    goto done;
+
+error:
+    timestamped_printf("<handle_test_task>: There was an error preparing the API task\n");
+    free(args->user_string);
+    free(args);
+done:
+    return;
 }
 
 void handle_init_handel_task(InitHandelTask *task){
-    /*
-        build and queue init task
-    */
+    
+    InitHandelTaskArgs* args = NULL;
+    if((args = (InitHandelTaskArgs*)malloc(sizeof(InitHandelTaskArgs)))== NULL){goto error;}
+    args->filePath = NULL;
+    args->xia_status = 0;
+    args->other_err = 0;
+    if((args->filePath = _strdup(task->filepath)) == NULL){goto error;}
+
+    HandelAPITask queue_task;
+    queue_task.function = init_handel_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_init_handel_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_init_handel_task>: There was an error preparing the API task\n");
+    free(args->filePath);
+    free(args);
+
+done:
+    return;
 }
+
+
+
 
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
@@ -46,7 +78,7 @@ void process_command(const uint8_t *data, size_t len) {
             handle_test_task(command->test_task);
             break;
         case COMMAND__COMMAND_INIT_HANDEL_TASK:
-            //handle_init_handel_task(command->init_handel_task);
+            handle_init_handel_task(command->init_handel_task);
             break;
         case COMMAND__COMMAND_GET_AQUISITION_VALUE_TASK:
             //handle_get_aquisition_value_task(command->get_aquisition_value_task);

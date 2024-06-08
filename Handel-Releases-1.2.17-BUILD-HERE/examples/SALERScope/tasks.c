@@ -29,6 +29,8 @@ void test_task(void* arg) {
     TestTaskArgs* args = (TestTaskArgs*)arg;
     timestamped_printf("<test_task>: python user provided string: %s\n", args->user_string);
 
+    //for now free
+    free(args);
 }
 
 
