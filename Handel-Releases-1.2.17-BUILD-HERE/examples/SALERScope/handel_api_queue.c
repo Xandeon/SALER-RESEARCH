@@ -7,6 +7,7 @@
 #include "tasks.h"
 #include "frontend_pipe_manager.h"
 #include "timestamp_print.h"
+#include "response_encoder.h"
 
 
 #include <stdio.h>
@@ -71,19 +72,13 @@ void execute_handel_api_task() {
     task.function(task.argument);
     totalTaskCount++;
 
+    // Ensure the task type is set correctly
+    TaskType task_type = ((TestTaskArgs*)task.argument)->type;
+    timestamped_printf("<execute_handel_api_task>: TaskType extracted: %d\n", task_type);
 
-
-    /*
-    
-        Temporary: needs to be sent to encoder
-    
-    */
-    // Queue the response for writing
-    char response[BUFFER_SIZE];
-    sprintf(response, "Task completed: %s", ((TestTaskArgs*)task.argument)->user_string);
-    queue_pipe_write(response);
-
-
+    // Create the task wrapper and pass it to process_response
+    TaskWrapper task_wrapper = { .type = task_type, .args = task.argument };
+    process_response(&task_wrapper);
 }
 
 

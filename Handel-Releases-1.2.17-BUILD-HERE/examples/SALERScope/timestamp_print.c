@@ -12,6 +12,8 @@
 #include <stdarg.h>
 #include <windows.h>
 
+// TODO include critical section for printing so that print output doesnt get all jank
+
 // Global variables to toggle microsecond precision and date inclusion
 int use_microseconds = 0;
 int include_date = 1;

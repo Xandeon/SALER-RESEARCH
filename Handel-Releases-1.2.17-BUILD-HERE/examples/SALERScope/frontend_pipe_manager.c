@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
 #include "tasks.h"
 #include "task_decoder.h"
 
@@ -22,10 +23,17 @@ int writeQueueTaskCount = 0;
 BOOL shutdownWriteThread = FALSE;
 BOOL shutdownReadThread = FALSE;
 
+void log_data_in_hex(const uint8_t *data, size_t len){
+    for (size_t i = 0; i < len; ++i) {
+        printf("%02x", data[i]);
+    }
+    printf("\n");
+}
+
 /* adds a response to to the write queue
     max size = BUFFER_SIZE
 */
-void queue_pipe_write(const char* response) {
+void queue_pipe_write(const char* response){
     EnterCriticalSection(&write_queue_lock);
 
     while (writeQueueTaskCount == MAX_WRITE_QUEUE_SIZE) {
@@ -35,14 +43,14 @@ void queue_pipe_write(const char* response) {
     strcpy(writeQueue[writeQueueTaskCount++], response);
     WakeConditionVariable(&writeQueueNotEmpty);
     timestamped_printf("[pipe_write_queue]: queued task, queue size: %d\n", writeQueueTaskCount);
-
+    
     LeaveCriticalSection(&write_queue_lock);
 }
 
 /*
     thread that handles messages from the frontend
 */
-DWORD WINAPI PipeReadThread(LPVOID lpParam) {
+DWORD WINAPI PipeReadThread(LPVOID lpParam){
     HANDLE hPipe = *(HANDLE*)lpParam;
     char buffer[BUFFER_SIZE];
     DWORD dwRead;
@@ -79,34 +87,13 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam) {
             }
         }
 
-
         // Log the received data
         timestamped_printf("[PipeReadThread]: Received data (hex): ");
-        for (int i = 0; i < clean_index; ++i) {
-            printf("%02x", (unsigned char)clean_buffer[i]);
-        }
-        printf("\n");
+        log_data_in_hex((uint8_t *)clean_buffer, clean_index);
 
         // Decode protocol buffers command
         process_command((const uint8_t *)clean_buffer, clean_index); 
         
-
-        /*
-            old test task
-        */
-
-        // buffer[dwRead] = '\0';
-        // timestamped_printf("[PipeReadThread]: Received Command: %s\n", buffer); print_pipe_state(hPipe);
-
-        // // Queue the  tests task for processing
-        // TestTaskArgs test_args;
-        // test_args.user_string = _strdup(buffer);
-
-        // HandelAPITask queue_task;
-        // queue_task.function = test_task;
-        // queue_task.argument = &test_args;
-
-        // queue_handel_api_task(&queue_task, "PipeReadThread");
     }
     timestamped_printf("[PipeReadThread]: Exiting\n"); print_pipe_state(hPipe);
     return 0;
@@ -149,12 +136,17 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
             timestamped_printf("[PipeWriteThread]: WriteFile failed, code=%d.\n", GetLastError()); print_pipe_state(hPipe);
             break;
         }
+
+        timestamped_printf("[PipeWriteThread]: Sent data (hex): ");
+        log_data_in_hex((uint8_t *)response, dwWritten);
+
+
     }
     timestamped_printf("[PipeWriteThread]: Exiting\n"); print_pipe_state(hPipe);
     return 0;
 }
 
-DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam) {
+DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
     ThreadInfo* info = (ThreadInfo*)lpParam;
     int thread_id = info->thread_id;
     char* thread_name = info->name;

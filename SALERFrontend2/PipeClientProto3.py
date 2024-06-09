@@ -5,7 +5,7 @@ import time
 import commands_pb2
 from PipeManager import PipeWrapper
 from TimestampPrint import *
-
+from IPC_tables import *
 
 init_timestamp(1, 0) # microseconds / no date
 
@@ -15,26 +15,49 @@ WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
 pipe_manager = PipeWrapper(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
 
-# test task from commands
-test_task = commands_pb2.Command(test_task=commands_pb2.TestTask(user_string="BAZINGA"))
-init_task = commands_pb2.Command(init_handel_task=commands_pb2.InitHandelTask(filePath="ffs2.ini"))
+def send_command(command_name):
+    command = command_handlers.get(command_name)
+    if command:
+        serialized_command = command.SerializeToString()
+        timestamped_print(f"Serialized command (hex): {serialized_command.hex()}")
+        pipe_manager.send_command(serialized_command)
+    else:
+        print(f"Unknown command: {command_name}")
 
-def send_command(command):
-    serialized_command = command.SerializeToString()
-    timestamped_print(f"Serialized command (hex): {serialized_command.hex()}")
-    pipe_manager.write(command=serialized_command)
+
+def process_response(serialized_response):
+    # Debug print to verify the response data
+    timestamped_print(f"Serialized response (hex): {serialized_response.hex()}")
+    timestamped_print(f"serialized response: {serialized_response}")
+
+    response = commands_pb2.Response()
+    try:
+        response.ParseFromString(serialized_response)
+    except Exception as e:
+        timestamped_print(f"Error parsing response: {e}")
+        return
+
+    if response.HasField('test_task_response'):
+        handler = response_handlers.get("test_task_response")
+        handler(response.test_task_response)
+    elif response.HasField('init_handel_task_response'):
+        handler = response_handlers.get("init_handel_task_response")
+        handler(response.init_handel_task_response)
+    else:
+        print("Unknown response")
+
 
 if __name__ == "__main__":
-    send_command(test_task)
+
+    send_command("test_task")
     time.sleep(1)
-    response = pipe_manager.read()
-    print(response)
+    serialized_response = pipe_manager.receive_response()
+    process_response(serialized_response)
 
     time.sleep(2)
-    send_command(init_task)
-    response = pipe_manager.read()
-    print(response)
-
+    send_command("init_handel_task")
+    serialized_response = pipe_manager.receive_response()
+    process_response(serialized_response)
 
 
 

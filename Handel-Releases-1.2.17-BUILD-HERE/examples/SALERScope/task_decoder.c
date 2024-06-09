@@ -12,13 +12,19 @@
 #include "commands.pb-c.h"
 #include "task_decoder.h"
 
-
+/* prepares a test_task for the Handel API task Queue
+*/
 void handle_test_task(TestTask *task){
     
     TestTaskArgs* args = NULL;
     if((args = (TestTaskArgs*)malloc(sizeof(TestTaskArgs))) == NULL){goto error;}
-    args->user_string = NULL;
-    if((args->user_string = _strdup(task->user_string)) == NULL){goto error;}
+    
+    args->type = TASK_TYPE_TEST;
+    args->user_string = _strdup(task->user_string);
+    
+    if(args->user_string == NULL){
+        goto error;
+    }
 
     timestamped_printf("<handle_test_task>: User String: %s\n", args->user_string);
 
@@ -34,18 +40,23 @@ error:
     timestamped_printf("<handle_test_task>: There was an error preparing the API task\n");
     free(args->user_string);
     free(args);
-    
+
 done:
     return;
 }
 
+/* prepares a init_handel_task for the Handel API task Queue
+*/
 void handle_init_handel_task(InitHandelTask *task){
     
     InitHandelTaskArgs* args = NULL;
     if((args = (InitHandelTaskArgs*)malloc(sizeof(InitHandelTaskArgs)))== NULL){goto error;}
+    
+    args->type = TASK_TYPE_INIT_HANDEL;
     args->filePath = NULL;
     args->xia_status = 0;
     args->other_err = 0;
+    
     if((args->filePath = _strdup(task->filepath)) == NULL){goto error;}
 
     HandelAPITask queue_task;
@@ -63,8 +74,6 @@ error:
 done:
     return;
 }
-
-
 
 
 void process_command(const uint8_t *data, size_t len) {

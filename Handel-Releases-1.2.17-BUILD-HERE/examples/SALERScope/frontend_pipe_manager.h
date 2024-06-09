@@ -7,8 +7,9 @@
 #define FRONTEND_PIPE_MANAGER_H
 
 #include <windows.h>
+#include <stddef.h>   
 
-#define BUFFER_SIZE 1024
+#define BUFFER_SIZE 4096
 #define MAX_WRITE_QUEUE_SIZE 20
 #define PIPE_NAME_READ "\\\\.\\pipe\\SALERInterfacePipeRead"
 #define PIPE_NAME_WRITE "\\\\.\\pipe\\SALERInterfacePipeWrite"

@@ -2,9 +2,8 @@
 # Benjamin Waters | CSM SALER Research | 5/30/2024 (Update that worked: 6/3/2024)
 
 import os
-from TimestampPrint import *
 import time
-
+from TimestampPrint import timestamped_print
 
 class PipeWrapper():
     def __init__(self, read_pipe_name, write_pipe_name):
@@ -12,7 +11,7 @@ class PipeWrapper():
         self.write_pipe_name = write_pipe_name
         self.read_handle = None
         self.write_handle = None
-        self.buffer_length = 1024
+        self.buffer_length = 4096
         self.connected = False
         self._open_pipes()
 
@@ -24,6 +23,7 @@ class PipeWrapper():
             timestamped_print("Named pipes opened successfully")
         except Exception as e:
             timestamped_print(f"Error opening named pipes: {e}")
+            self.connected = False
 
     def try_reconnect(self):
         if not self.connected:
@@ -36,14 +36,14 @@ class PipeWrapper():
         if self.connected:
             try:
                 os.write(self.write_handle, command)
-                timestamped_print(f"Sent command: {command}")
+                timestamped_print(f"Sent command: {command.hex()}")
             except Exception as e:
                 timestamped_print(f"Error writing to pipe: {e}")
                 self.connected = False
         else:
             timestamped_print("PipeWrapper.write: pipes have not been connected")
 
-    def read(self):
+    def read(self) -> bytes:
         if self.connected:
             while self.connected:
                 try:
@@ -54,12 +54,13 @@ class PipeWrapper():
                         timestamped_print("PipeWrapper.read: no data available, retrying...")
                         time.sleep(1)  # Sleep for a while before retrying
                 except OSError as e:
-                    timestamped_print(f"Error reading from pipe: {e}")
-                    self.connected = False
-                    return "Error: No response"
+                    if e.errno != 11:  # Resource temporarily unavailable
+                        timestamped_print(f"Error reading from pipe: {e}")
+                        self.connected = False
+                        return b"Error: No response"
         else:
             timestamped_print("PipeWrapper.read: pipes have not been connected")
-            return "Error: Not connected"
+            return b"Error: Not connected"
 
     def close(self):
         if self.connected:
@@ -69,3 +70,9 @@ class PipeWrapper():
             timestamped_print("Pipe connections closed")
         else:
             timestamped_print("PipeWrapper.close: pipes have not been connected")
+
+    def send_command(self, command: bytes):
+        self.write(command)
+
+    def receive_response(self) -> bytes:
+        return self.read()

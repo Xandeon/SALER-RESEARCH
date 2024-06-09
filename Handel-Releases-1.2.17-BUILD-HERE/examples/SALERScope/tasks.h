@@ -11,7 +11,21 @@
 
 #include "md_generic.h"
 
+typedef enum {
+    TASK_TYPE_TEST,
+    TASK_TYPE_INIT_HANDEL,
+    TASK_TYPE_GET_AQUISITION_VALUE,
+    // Add other task types as needed
+} TaskType;
+
 typedef struct {
+    TaskType type;
+    void *args;
+} TaskWrapper;
+
+
+typedef struct {
+    TaskType type;
     char* user_string;
 } TestTaskArgs;
 
@@ -22,8 +36,8 @@ void test_task_no_arg(void);
 // initialization: ---------------------------------------
 
 typedef struct{
+    TaskType type;
     char* filePath;
-
     int xia_status; 
     int other_err;
 
@@ -41,6 +55,7 @@ void init_handel_task_UNITTEST(void);               // n/a
 
 
 typedef struct{
+    TaskType type;
     int detChan;
     char* name;   // value name
     double value; // return value

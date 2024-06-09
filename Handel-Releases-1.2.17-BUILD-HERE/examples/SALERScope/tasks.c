@@ -29,8 +29,6 @@ void test_task(void* arg) {
     TestTaskArgs* args = (TestTaskArgs*)arg;
     timestamped_printf("<test_task>: python user provided string: %s\n", args->user_string);
 
-    //for now free
-    free(args);
 }
 
 
@@ -65,6 +63,7 @@ char* loadIniFile(const char *filePath) {
 */
 void init_handel_task(void* arg){
     
+
     if(arg == NULL){timestamped_printf("<init_handel_task>: arg is NULL\n"); return;}
     InitHandelTaskArgs* args = (InitHandelTaskArgs*) arg;
 

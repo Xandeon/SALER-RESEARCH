@@ -1,6 +1,12 @@
 
+/*
+    Benjamin Waters | CSM SALER Research | 6/7/2024
+*/
+
+
 syntax = "proto3";
 
+// commands (from frontend)
 
 message TestTask {
   string user_string = 1;
@@ -20,5 +26,23 @@ message Command {
     TestTask test_task = 1;
     InitHandelTask init_handel_task = 2;
     GetAquisitionValueTask get_aquisition_value_task = 3;
+  }
+}
+
+// responses (too frontend)
+
+message TestTaskResponse{
+  string response_string = 1;
+}
+
+message InitHandelTaskResonse{
+  int32 xia_status = 1;
+  int32 other_err = 2;
+}
+
+message Response{
+  oneof response{
+    TestTaskResponse test_task_response = 1;
+    InitHandelTaskResonse init_handel_task_response = 2;
   }
 }

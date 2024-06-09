@@ -18,8 +18,9 @@ sample_code_env.ComponentProgram('SALERScope', ['SALERScope/SALERScope.c',
                                                 'SALERScope/color_console.c',
                                                 'SALERScope/timestamp_print.c',
                                                 'SALERScope/commands.pb-c.c',
-                                                'SALERScope/protobuf-c.c',
-                                                'SALERScope/task_decoder.c'])             # <<<<< ------ very import for commands to work
+                                                'SALERScope/protobuf-c.c',              # <<<<< ------ very import external library for commands to work
+                                                'SALERScope/task_decoder.c',
+                                                'SALERScope/response_encoder.c'])             
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=
 
