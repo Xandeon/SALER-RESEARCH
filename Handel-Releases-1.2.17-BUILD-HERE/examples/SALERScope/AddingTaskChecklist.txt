@@ -1,0 +1,158 @@
+
+
+// Benjamin Waters | CSM SALER Research | 6/9/2024
+
+given "example task"
+
+1) in "tasks.h"
+
+:: define the task type in the TaskType enum:
+
+typedef enum {
+    TASK_TYPE_TEST,
+    TASK_TYPE_INIT_HANDEL,
+    TASK_TYPE_GET_AQUISITION_VALUE,
+ 
+
+    //--- Here:
+
+    TASK_TYPE_EXAMPLE,
+
+    */
+
+    // Add other task types as needed
+
+} TaskType;
+
+:: define the argument struct, with required elements, the bare minumum is the TaskType;
+
+typedef struct{
+    TaskType type;
+
+    int command_value;
+    /*
+        other stuff here
+    */
+    int return_value;
+
+} ExampleTaskArgs;
+
+
+:: declare the task:
+
+void example_task(void* arg);
+
+2) "tasks.c"
+
+:: define the task, casting the arg to the struct
+
+void example_task(void* arg){
+
+    ExampleTaskArgs* args = (ExampleTaskArgs*) arg;
+
+    /*
+        do stuff with the args here
+    */
+
+}
+
+3) "commmands.proto":
+
+:: add a message for a command and a response , appending to the Command and Response 'oneof' block
+:: the value is not the setting, but the order that the data will be serialized
+
+message ExampleTask {
+    int32 command_value = 1;
+}
+
+...
+
+message Command {
+  oneof command {
+    TestTask test_task = 1;
+    InitHandelTask init_handel_task = 2;
+    
+    ...
+
+    ExampleTask example_task = 3;                            <--------
+  }
+}
+
+ ...
+
+message ExampleTaskResponse {
+    int return_value = 1;
+}
+
+ ...
+
+message Response{
+  oneof response{
+    TestTaskResponse test_task_response = 1;
+    InitHandelTaskResponse init_handel_task_response = 2;
+
+    ...
+
+    ExampleTaskResponse example_task = 3;                    <--------
+  }
+}
+
+4) from Handel-Releases folder, build the program using build.bat OR run compile_proto.bat and then modify_protobuf_header.ps1 in that order.
+
+    :: certain structs/types/functions that are needed for the proceeding steps require this build step
+
+5) "task_encoder.c/h"
+
+:: declare/define a handler task for decoding the command:
+    :: this is where you build and queue a task
+
+void handle_example_task(ExampleTask *task){
+
+    ExampleTaskArgs* args = NULL;
+    if((args= (ExampleTaskArgs*))malloc(sizeof(ExampleTaskArgs)) == NULL){ //error}
+
+    args->type = TASK_TYPE_EXAMPLE;
+    args->command_value = task->command_value;
+
+    //create the  api task
+
+    HandelAPITask queue_task;
+    queue_task.function = example_task; //function handle for tasks.h
+    queue_task.argument = args; 
+
+    //queue it:
+
+    queue_handel_api_task(&queue_task, "<handle_example_task>");
+
+    return;
+
+}
+
+
+:: add the task type to the process_command switch table or command table. This is still being implemented
+
+7) "response_encoder.c/h"
+
+:: declare/define a response sender:
+
+void send_example_task_response(ExampleTaskArgs* args){
+    ExampleTaskResponse example_task_response = EXAMPLE_TASK_RESPONSE__INIT;
+    example_task_response.return_value = args->return_value;
+
+    serialize_and_send_response(ProtobufCMessage*)&example_task_response,
+                                    RESPONSE__RESPONSE_EXAMPLE_TASK_RESPONSE);
+
+    //cleanup what needs cleanup
+    free(args);
+
+}
+
+:: add to the response switch or response table, add to the switch in serialize_and_send_response()
+
+8) build using build.bat
+
+:: now you are done ... with the C side. In python this takes 1 line of code 
+:: for both the command and response setup (+ a little overhead but still)
+
+
+

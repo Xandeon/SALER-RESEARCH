@@ -26,6 +26,7 @@ typedef struct {
 
 typedef struct {
     TaskType type;
+    // command and response
     char* user_string;
 } TestTaskArgs;
 
@@ -37,7 +38,9 @@ void test_task_no_arg(void);
 
 typedef struct{
     TaskType type;
+    // command values
     char* filePath;
+    // response values
     int xia_status; 
     int other_err;
 
