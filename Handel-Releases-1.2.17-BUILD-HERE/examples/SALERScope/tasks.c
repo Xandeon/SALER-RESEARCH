@@ -20,6 +20,8 @@
 
 // ---------------------------------------- Test Task ------------------------------------
 
+/* recieves, views, and sends back a string provided from frontend
+*/
 void test_task(void* arg) {
     if (arg == NULL) {
         timestamped_printf("Error: arg is NULL in test_task\n");

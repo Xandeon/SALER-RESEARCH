@@ -20,7 +20,7 @@ typedef struct InitHandelTask InitHandelTask;
 typedef struct GetAquisitionValueTask GetAquisitionValueTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
-typedef struct InitHandelTaskResonse InitHandelTaskResonse;
+typedef struct InitHandelTaskResponse InitHandelTaskResponse;
 typedef struct Response Response;
 
 
@@ -93,14 +93,14 @@ struct  TestTaskResponse
 , (char *)protobuf_c_empty_string }
 
 
-struct  InitHandelTaskResonse
+struct  InitHandelTaskResponse
 {
   ProtobufCMessage base;
   int32_t xia_status;
   int32_t other_err;
 };
-#define INIT_HANDEL_TASK_RESONSE__INIT \
- { PROTOBUF_C_MESSAGE_INIT (&init_handel_task_resonse__descriptor) \
+#define INIT_HANDEL_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&init_handel_task_response__descriptor) \
 , 0, 0 }
 
 
@@ -117,7 +117,7 @@ struct  Response
   Response__ResponseCase response_case;
   union {
     TestTaskResponse *test_task_response;
-    InitHandelTaskResonse *init_handel_task_response;
+    InitHandelTaskResponse *init_handel_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -220,24 +220,24 @@ TestTaskResponse *
 void   test_task_response__free_unpacked
                      (TestTaskResponse *message,
                       ProtobufCAllocator *allocator);
-/* InitHandelTaskResonse methods */
-void   init_handel_task_resonse__init
-                     (InitHandelTaskResonse         *message);
-size_t init_handel_task_resonse__get_packed_size
-                     (const InitHandelTaskResonse   *message);
-size_t init_handel_task_resonse__pack
-                     (const InitHandelTaskResonse   *message,
+/* InitHandelTaskResponse methods */
+void   init_handel_task_response__init
+                     (InitHandelTaskResponse         *message);
+size_t init_handel_task_response__get_packed_size
+                     (const InitHandelTaskResponse   *message);
+size_t init_handel_task_response__pack
+                     (const InitHandelTaskResponse   *message,
                       uint8_t             *out);
-size_t init_handel_task_resonse__pack_to_buffer
-                     (const InitHandelTaskResonse   *message,
+size_t init_handel_task_response__pack_to_buffer
+                     (const InitHandelTaskResponse   *message,
                       ProtobufCBuffer     *buffer);
-InitHandelTaskResonse *
-       init_handel_task_resonse__unpack
+InitHandelTaskResponse *
+       init_handel_task_response__unpack
                      (ProtobufCAllocator  *allocator,
                       size_t               len,
                       const uint8_t       *data);
-void   init_handel_task_resonse__free_unpacked
-                     (InitHandelTaskResonse *message,
+void   init_handel_task_response__free_unpacked
+                     (InitHandelTaskResponse *message,
                       ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
@@ -275,8 +275,8 @@ typedef void (*Command_Closure)
 typedef void (*TestTaskResponse_Closure)
                  (const TestTaskResponse *message,
                   void *closure_data);
-typedef void (*InitHandelTaskResonse_Closure)
-                 (const InitHandelTaskResonse *message,
+typedef void (*InitHandelTaskResponse_Closure)
+                 (const InitHandelTaskResponse *message,
                   void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
@@ -292,7 +292,7 @@ extern const ProtobufCMessageDescriptor init_handel_task__descriptor;
 extern const ProtobufCMessageDescriptor get_aquisition_value_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
-extern const ProtobufCMessageDescriptor init_handel_task_resonse__descriptor;
+extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

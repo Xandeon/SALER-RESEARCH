@@ -1,4 +1,7 @@
 
+/* 6/8/2024
+*/
+// it is CRITICAL that all fields of responses are initialized
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,52 +12,35 @@
 #include "response_encoder.h"
 #include "commands.pb-c.h"
 
+
 /* Function to encode and send TestTaskResponse
 */ 
 void send_test_task_response(TestTaskArgs* args){
-    TestTaskResponse response = TEST_TASK_RESPONSE__INIT;
-    response.response_string = args->user_string;
+    TestTaskResponse test_task_response = TEST_TASK_RESPONSE__INIT;
+    test_task_response.response_string = args->user_string;
 
-    size_t len = test_task_response__get_packed_size(&response);
-    uint8_t *buffer = (uint8_t *)malloc(len);
-    if (!buffer) {
-        fprintf(stderr, "Failed to allocate memory for response buffer\n");
-        return;
-    }
-    test_task_response__pack(&response, buffer);
-
-    queue_pipe_write((char *)buffer);
-
-    free(buffer);
+    serialize_and_send_response((ProtobufCMessage*)&test_task_response,
+                                RESPONSE__RESPONSE_TEST_TASK_RESPONSE);
+    
+    // unique to each task
+    free(args->user_string);
+    free(args);
 }
 
 /* Function to encode and send InitHandelTaskResponse
 */
 void send_init_handel_task_response(InitHandelTaskArgs* args){
-    InitHandelTaskResonse response = INIT_HANDEL_TASK_RESONSE__INIT;
-    response.xia_status = args->xia_status;
-    response.other_err = args->other_err;
+    InitHandelTaskResponse init_handel_task_response = INIT_HANDEL_TASK_RESPONSE__INIT;
+    init_handel_task_response.xia_status = args->xia_status;
+    init_handel_task_response.other_err = args->other_err;
 
-    //serialize response
-    size_t len = init_handel_task_resonse__get_packed_size(&response);
-    uint8_t *buffer = (uint8_t *)malloc(len);
-    if(buffer == NULL){goto error;}
-    init_handel_task_resonse__pack(&response, buffer);
-    
-    queue_pipe_write((char *)buffer);
-    goto done;
-error:
-    timestamped_printf("<send_init_handle_task_response>: There was an error preparing the response\n");
+    serialize_and_send_response((ProtobufCMessage*)&init_handel_task_response,
+                                RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE);
 
-done:
-    free(buffer);
+    // unique to each task
     free(args->filePath);
     free(args);
-
-    return;
-
 }
-
 
 /* process responses
 */
@@ -77,4 +63,64 @@ void process_response(TaskWrapper *task_wrapper) {
             timestamped_printf("<process_response>: Unknown task_argument type\n");
             break;
     }
+}
+
+
+
+void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case) {
+    // Get the packed size of the inner message
+    size_t inner_len = protobuf_c_message_get_packed_size(inner_message);
+
+    // Allocate buffer for the inner message
+    uint8_t *inner_buffer = (uint8_t *)malloc(inner_len);
+    if (!inner_buffer) {
+        fprintf(stderr, "Failed to allocate memory for inner response buffer\n");
+        return;
+    }
+
+    // Pack the inner message
+    protobuf_c_message_pack(inner_message, inner_buffer);
+
+    // Initialize the outer response message (Response)
+    Response response = RESPONSE__INIT;
+    response.response_case = response_case;
+
+    // Assign the inner message to the correct field in the outer response
+    switch (response_case) {
+        case RESPONSE__RESPONSE_TEST_TASK_RESPONSE:
+            response.test_task_response = (TestTaskResponse *)inner_message;
+            break;
+        case RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE:
+            response.init_handel_task_response = (InitHandelTaskResponse *)inner_message;
+            break;
+        default:
+            fprintf(stderr, "Unknown response case\n");
+            free(inner_buffer);
+            return;
+    }
+
+    // Get the packed size of the outer message
+    size_t outer_len = protobuf_c_message_get_packed_size((ProtobufCMessage*)&response);
+
+    // Allocate buffer for the outer message
+    uint8_t *outer_buffer = (uint8_t *)malloc(outer_len);
+    if (!outer_buffer) {
+        fprintf(stderr, "Failed to allocate memory for outer response buffer\n");
+        free(inner_buffer);
+        return;
+    }
+
+    // Pack the outer message
+    protobuf_c_message_pack((ProtobufCMessage*)&response, outer_buffer);
+
+    // Print the packed message in hexadecimal format
+    printf("<serialize_and_send_response>: send data (hex): ");
+    log_out_hex(outer_buffer, outer_len);
+
+    // Queue the packed message (assuming queue_pipe_write handles the buffer correctly)
+    queue_pipe_write(outer_buffer, outer_len);
+
+    // Free the allocated buffers
+    free(inner_buffer);
+    free(outer_buffer);
 }

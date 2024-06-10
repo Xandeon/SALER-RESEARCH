@@ -232,49 +232,49 @@ void   test_task_response__free_unpacked
   assert(message->base.descriptor == &test_task_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
-void   init_handel_task_resonse__init
-                     (InitHandelTaskResonse         *message)
+void   init_handel_task_response__init
+                     (InitHandelTaskResponse         *message)
 {
-  static const InitHandelTaskResonse init_value = INIT_HANDEL_TASK_RESONSE__INIT;
+  static const InitHandelTaskResponse init_value = INIT_HANDEL_TASK_RESPONSE__INIT;
   *message = init_value;
 }
-size_t init_handel_task_resonse__get_packed_size
-                     (const InitHandelTaskResonse *message)
+size_t init_handel_task_response__get_packed_size
+                     (const InitHandelTaskResponse *message)
 {
-  assert(message->base.descriptor == &init_handel_task_resonse__descriptor);
+  assert(message->base.descriptor == &init_handel_task_response__descriptor);
   return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
 }
-size_t init_handel_task_resonse__pack
-                     (const InitHandelTaskResonse *message,
+size_t init_handel_task_response__pack
+                     (const InitHandelTaskResponse *message,
                       uint8_t       *out)
 {
-  assert(message->base.descriptor == &init_handel_task_resonse__descriptor);
+  assert(message->base.descriptor == &init_handel_task_response__descriptor);
   return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
 }
-size_t init_handel_task_resonse__pack_to_buffer
-                     (const InitHandelTaskResonse *message,
+size_t init_handel_task_response__pack_to_buffer
+                     (const InitHandelTaskResponse *message,
                       ProtobufCBuffer *buffer)
 {
-  assert(message->base.descriptor == &init_handel_task_resonse__descriptor);
+  assert(message->base.descriptor == &init_handel_task_response__descriptor);
   return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
 }
-InitHandelTaskResonse *
-       init_handel_task_resonse__unpack
+InitHandelTaskResponse *
+       init_handel_task_response__unpack
                      (ProtobufCAllocator  *allocator,
                       size_t               len,
                       const uint8_t       *data)
 {
-  return (InitHandelTaskResonse *)
-     protobuf_c_message_unpack (&init_handel_task_resonse__descriptor,
+  return (InitHandelTaskResponse *)
+     protobuf_c_message_unpack (&init_handel_task_response__descriptor,
                                 allocator, len, data);
 }
-void   init_handel_task_resonse__free_unpacked
-                     (InitHandelTaskResonse *message,
+void   init_handel_task_response__free_unpacked
+                     (InitHandelTaskResponse *message,
                       ProtobufCAllocator *allocator)
 {
   if(!message)
     return;
-  assert(message->base.descriptor == &init_handel_task_resonse__descriptor);
+  assert(message->base.descriptor == &init_handel_task_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
 void   response__init
@@ -551,7 +551,7 @@ const ProtobufCMessageDescriptor test_task_response__descriptor =
   (ProtobufCMessageInit) test_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor init_handel_task_resonse__field_descriptors[2] =
+static const ProtobufCFieldDescriptor init_handel_task_response__field_descriptors[2] =
 {
   {
     "xia_status",
@@ -559,7 +559,7 @@ static const ProtobufCFieldDescriptor init_handel_task_resonse__field_descriptor
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_INT32,
     0,   /* quantifier_offset */
-    offsetof(InitHandelTaskResonse, xia_status),
+    offsetof(InitHandelTaskResponse, xia_status),
     NULL,
     NULL,
     0,             /* flags */
@@ -571,35 +571,35 @@ static const ProtobufCFieldDescriptor init_handel_task_resonse__field_descriptor
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_INT32,
     0,   /* quantifier_offset */
-    offsetof(InitHandelTaskResonse, other_err),
+    offsetof(InitHandelTaskResponse, other_err),
     NULL,
     NULL,
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
 };
-static const unsigned init_handel_task_resonse__field_indices_by_name[] = {
+static const unsigned init_handel_task_response__field_indices_by_name[] = {
   1,   /* field[1] = other_err */
   0,   /* field[0] = xia_status */
 };
-static const ProtobufCIntRange init_handel_task_resonse__number_ranges[1 + 1] =
+static const ProtobufCIntRange init_handel_task_response__number_ranges[1 + 1] =
 {
   { 1, 0 },
   { 0, 2 }
 };
-const ProtobufCMessageDescriptor init_handel_task_resonse__descriptor =
+const ProtobufCMessageDescriptor init_handel_task_response__descriptor =
 {
   PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
-  "InitHandelTaskResonse",
-  "InitHandelTaskResonse",
-  "InitHandelTaskResonse",
+  "InitHandelTaskResponse",
+  "InitHandelTaskResponse",
+  "InitHandelTaskResponse",
   "",
-  sizeof(InitHandelTaskResonse),
+  sizeof(InitHandelTaskResponse),
   2,
-  init_handel_task_resonse__field_descriptors,
-  init_handel_task_resonse__field_indices_by_name,
-  1,  init_handel_task_resonse__number_ranges,
-  (ProtobufCMessageInit) init_handel_task_resonse__init,
+  init_handel_task_response__field_descriptors,
+  init_handel_task_response__field_indices_by_name,
+  1,  init_handel_task_response__number_ranges,
+  (ProtobufCMessageInit) init_handel_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
 static const ProtobufCFieldDescriptor response__field_descriptors[2] =
@@ -623,7 +623,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[2] =
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
     offsetof(Response, init_handel_task_response),
-    &init_handel_task_resonse__descriptor,
+    &init_handel_task_response__descriptor,
     NULL,
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */

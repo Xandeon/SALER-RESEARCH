@@ -11,6 +11,7 @@
 #include <time.h>
 #include <stdarg.h>
 #include <windows.h>
+#include "commands.pb-c.h"
 
 // TODO include critical section for printing so that print output doesnt get all jank
 
@@ -88,6 +89,15 @@ char* get_timestamp() {
              st.wHour, st.wMinute, st.wSecond);
 
     return timestamp;
+}
+
+/* good for printing protobuf messages in hex
+*/
+void log_out_hex(const uint8_t *data, size_t len){
+    for (int i = 0; i < len; ++i) {
+        printf("%02x", data[i]);
+    }
+    printf("\n");
 }
 
 

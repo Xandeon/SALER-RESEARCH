@@ -13,37 +13,40 @@
 #include <stddef.h>
 #include "tasks.h"
 #include "task_decoder.h"
+#include "commands.pb-c.h"
 
 CRITICAL_SECTION write_queue_lock;
 CONDITION_VARIABLE writeQueueNotEmpty;
 
 
-char writeQueue[MAX_WRITE_QUEUE_SIZE][BUFFER_SIZE];
+typedef struct {
+    uint8_t buffer[BUFFER_SIZE];
+    size_t length;
+} WriteQueueItem;
+
+WriteQueueItem writeQueue[MAX_WRITE_QUEUE_SIZE];
 int writeQueueTaskCount = 0;
 BOOL shutdownWriteThread = FALSE;
 BOOL shutdownReadThread = FALSE;
 
-void log_data_in_hex(const uint8_t *data, size_t len){
-    for (size_t i = 0; i < len; ++i) {
-        printf("%02x", data[i]);
-    }
-    printf("\n");
-}
 
 /* adds a response to to the write queue
     max size = BUFFER_SIZE
 */
-void queue_pipe_write(const char* response){
+void queue_pipe_write(const uint8_t* response, size_t length) {
     EnterCriticalSection(&write_queue_lock);
 
     while (writeQueueTaskCount == MAX_WRITE_QUEUE_SIZE) {
         SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, INFINITE);
     }
 
-    strcpy(writeQueue[writeQueueTaskCount++], response);
+    memcpy(writeQueue[writeQueueTaskCount].buffer, response, length);
+    writeQueue[writeQueueTaskCount].length = length;
+    writeQueueTaskCount++;
+
     WakeConditionVariable(&writeQueueNotEmpty);
     timestamped_printf("[pipe_write_queue]: queued task, queue size: %d\n", writeQueueTaskCount);
-    
+
     LeaveCriticalSection(&write_queue_lock);
 }
 
@@ -89,7 +92,7 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
 
         // Log the received data
         timestamped_printf("[PipeReadThread]: Received data (hex): ");
-        log_data_in_hex((uint8_t *)clean_buffer, clean_index);
+        log_out_hex((uint8_t *)clean_buffer, clean_index);
 
         // Decode protocol buffers command
         process_command((const uint8_t *)clean_buffer, clean_index); 
@@ -122,15 +125,14 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         }
         timestamped_printf("[PipeWriteThread]: waking up to perform write task\n"); print_pipe_state(hPipe);
 
-        char response[BUFFER_SIZE];
-        strcpy(response, writeQueue[0]);
+        WriteQueueItem response = writeQueue[0];
         memmove(writeQueue, writeQueue + 1, sizeof(writeQueue[0]) * (writeQueueTaskCount - 1));
         writeQueueTaskCount--;
 
         LeaveCriticalSection(&write_queue_lock);
 
         // ------------------------------------------ write to pipe ------------------------------------------------
-        fSuccess = WriteFile(hPipe, response, strlen(response), &dwWritten, NULL);
+        fSuccess = WriteFile(hPipe, response.buffer, response.length, &dwWritten, NULL);
 
         if (!fSuccess || dwWritten == 0) {
             timestamped_printf("[PipeWriteThread]: WriteFile failed, code=%d.\n", GetLastError()); print_pipe_state(hPipe);
@@ -138,7 +140,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         }
 
         timestamped_printf("[PipeWriteThread]: Sent data (hex): ");
-        log_data_in_hex((uint8_t *)response, dwWritten);
+        log_out_hex(response.buffer, dwWritten);
 
 
     }
@@ -277,3 +279,4 @@ void print_pipe_state(HANDLE hPipe) {
         timestamped_printf("Failed to get pipe state, error code: %d\n", GetLastError());
     }
 }
+

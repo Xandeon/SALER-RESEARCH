@@ -3,12 +3,13 @@
 # Benjamin Waters | CSM SALER Research | 6/8/2024
 
 import commands_pb2
+from TimestampPrint import *
 
 def handle_test_task_response(response):
-    print(f"TestTaskResponse: {response.response_string}")
+    timestamped_print(f"TestTaskResponse: {response.response_string}")
 
 def handle_init_handel_task_response(response):
-    print(f"InitHandelTaskResponse: xia_status={response.xia_status}, other_err={response.other_err}")
+    timestamped_print(f"InitHandelTaskResponse: xia_status={response.xia_status}, other_err={response.other_err}")
 
 # todo make command wrappers for user to send values such as "example string" and "filepath"
 command_handlers = {

@@ -14,7 +14,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"\x1f\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\t\"\"\n\x0eInitHandelTask\x12\x10\n\x08\x66ilePath\x18\x01 \x01(\t\"7\n\x16GetAquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"\x9f\x01\n\x07\x43ommand\x12\x1e\n\ttest_task\x18\x01 \x01(\x0b\x32\t.TestTaskH\x00\x12+\n\x10init_handel_task\x18\x02 \x01(\x0b\x32\x0f.InitHandelTaskH\x00\x12<\n\x19get_aquisition_value_task\x18\x03 \x01(\x0b\x32\x17.GetAquisitionValueTaskH\x00\x42\t\n\x07\x63ommand\"+\n\x10TestTaskResponse\x12\x17\n\x0fresponse_string\x18\x01 \x01(\t\">\n\x15InitHandelTaskResonse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\x84\x01\n\x08Response\x12/\n\x12test_task_response\x18\x01 \x01(\x0b\x32\x11.TestTaskResponseH\x00\x12;\n\x19init_handel_task_response\x18\x02 \x01(\x0b\x32\x16.InitHandelTaskResonseH\x00\x42\n\n\x08responseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"\x1f\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\t\"\"\n\x0eInitHandelTask\x12\x10\n\x08\x66ilePath\x18\x01 \x01(\t\"7\n\x16GetAquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"\x9f\x01\n\x07\x43ommand\x12\x1e\n\ttest_task\x18\x01 \x01(\x0b\x32\t.TestTaskH\x00\x12+\n\x10init_handel_task\x18\x02 \x01(\x0b\x32\x0f.InitHandelTaskH\x00\x12<\n\x19get_aquisition_value_task\x18\x03 \x01(\x0b\x32\x17.GetAquisitionValueTaskH\x00\x42\t\n\x07\x63ommand\"+\n\x10TestTaskResponse\x12\x17\n\x0fresponse_string\x18\x01 \x01(\t\"?\n\x16InitHandelTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\x85\x01\n\x08Response\x12/\n\x12test_task_response\x18\x01 \x01(\x0b\x32\x11.TestTaskResponseH\x00\x12<\n\x19init_handel_task_response\x18\x02 \x01(\x0b\x32\x17.InitHandelTaskResponseH\x00\x42\n\n\x08responseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -31,8 +31,8 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_COMMAND']._serialized_end=304
   _globals['_TESTTASKRESPONSE']._serialized_start=306
   _globals['_TESTTASKRESPONSE']._serialized_end=349
-  _globals['_INITHANDELTASKRESONSE']._serialized_start=351
-  _globals['_INITHANDELTASKRESONSE']._serialized_end=413
-  _globals['_RESPONSE']._serialized_start=416
-  _globals['_RESPONSE']._serialized_end=548
+  _globals['_INITHANDELTASKRESPONSE']._serialized_start=351
+  _globals['_INITHANDELTASKRESPONSE']._serialized_end=414
+  _globals['_RESPONSE']._serialized_start=417
+  _globals['_RESPONSE']._serialized_end=550
 # @@protoc_insertion_point(module_scope)

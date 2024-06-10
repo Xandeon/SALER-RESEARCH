@@ -35,7 +35,7 @@ message TestTaskResponse{
   string response_string = 1;
 }
 
-message InitHandelTaskResonse{
+message InitHandelTaskResponse{
   int32 xia_status = 1;
   int32 other_err = 2;
 }
@@ -43,6 +43,6 @@ message InitHandelTaskResonse{
 message Response{
   oneof response{
     TestTaskResponse test_task_response = 1;
-    InitHandelTaskResonse init_handel_task_response = 2;
+    InitHandelTaskResponse init_handel_task_response = 2;
   }
 }
