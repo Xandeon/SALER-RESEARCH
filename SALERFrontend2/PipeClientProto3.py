@@ -72,7 +72,6 @@ if __name__ == "__main__":
     serialized_response = pipe_manager.read()
     process_response(serialized_response)
 
-    create_known_good_message()
 
 
 
