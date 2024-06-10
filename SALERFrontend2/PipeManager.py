@@ -33,6 +33,11 @@ class PipeWrapper():
             timestamped_print("Pipes already connected")
 
     def write(self, command: bytes):
+
+        if command.__sizeof__() > self.buffer_length:
+            timestamped_print("PipeWrapper.write: command is to long, shorten string")
+            return
+
         if self.connected:
             try:
                 os.write(self.write_handle, command)

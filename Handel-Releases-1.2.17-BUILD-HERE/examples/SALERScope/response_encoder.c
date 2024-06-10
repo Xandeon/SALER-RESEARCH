@@ -114,7 +114,7 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
     protobuf_c_message_pack((ProtobufCMessage*)&response, outer_buffer);
 
     // Print the packed message in hexadecimal format
-    printf("<serialize_and_send_response>: send data (hex): ");
+    timestamped_printf("<serialize_and_send_response>: send data (hex): ");
     log_out_hex(outer_buffer, outer_len);
 
     // Queue the packed message (assuming queue_pipe_write handles the buffer correctly)

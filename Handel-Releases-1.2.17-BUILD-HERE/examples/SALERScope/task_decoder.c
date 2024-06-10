@@ -79,7 +79,7 @@ done:
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
     if (command == NULL) {
-        fprintf(stderr, "Failed to parse command.\n");
+        timestamped_printf("<process_command>: Failed to parse command.\n");
         return;
     }
 
@@ -94,7 +94,7 @@ void process_command(const uint8_t *data, size_t len) {
             //handle_get_aquisition_value_task(command->get_aquisition_value_task);
             break;
         default:
-            fprintf(stderr, "Unknown command.\n");
+            timestamped_printf("<process_command>: Unknown command.\n");
             break;
     }
 

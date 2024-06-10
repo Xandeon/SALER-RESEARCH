@@ -4,8 +4,7 @@ import time
 
 from commands_pb2 import *
 from PipeManager import PipeWrapper
-from TimestampPrint import *
-from IPC_tables import *
+from ipc_tables import *
 
 
 init_timestamp(1, 0) # microseconds / no date
