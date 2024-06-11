@@ -449,11 +449,23 @@ const ProtobufCMessageDescriptor get_aquisition_value_task__descriptor =
   (ProtobufCMessageInit) get_aquisition_value_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor command__field_descriptors[3] =
+static const ProtobufCFieldDescriptor command__field_descriptors[4] =
 {
   {
-    "test_task",
+    "id",
     1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(Command, id),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "test_task",
+    2,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Command, command_case),
@@ -465,7 +477,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[3] =
   },
   {
     "init_handel_task",
-    2,
+    3,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Command, command_case),
@@ -477,7 +489,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[3] =
   },
   {
     "get_aquisition_value_task",
-    3,
+    4,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Command, command_case),
@@ -489,14 +501,15 @@ static const ProtobufCFieldDescriptor command__field_descriptors[3] =
   },
 };
 static const unsigned command__field_indices_by_name[] = {
-  2,   /* field[2] = get_aquisition_value_task */
-  1,   /* field[1] = init_handel_task */
-  0,   /* field[0] = test_task */
+  3,   /* field[3] = get_aquisition_value_task */
+  0,   /* field[0] = id */
+  2,   /* field[2] = init_handel_task */
+  1,   /* field[1] = test_task */
 };
 static const ProtobufCIntRange command__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 3 }
+  { 0, 4 }
 };
 const ProtobufCMessageDescriptor command__descriptor =
 {
@@ -506,7 +519,7 @@ const ProtobufCMessageDescriptor command__descriptor =
   "Command",
   "",
   sizeof(Command),
-  3,
+  4,
   command__field_descriptors,
   command__field_indices_by_name,
   1,  command__number_ranges,
@@ -602,11 +615,23 @@ const ProtobufCMessageDescriptor init_handel_task_response__descriptor =
   (ProtobufCMessageInit) init_handel_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[2] =
+static const ProtobufCFieldDescriptor response__field_descriptors[3] =
 {
   {
-    "test_task_response",
+    "id",
     1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(Response, id),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "test_task_response",
+    2,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -618,7 +643,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[2] =
   },
   {
     "init_handel_task_response",
-    2,
+    3,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -630,13 +655,14 @@ static const ProtobufCFieldDescriptor response__field_descriptors[2] =
   },
 };
 static const unsigned response__field_indices_by_name[] = {
-  1,   /* field[1] = init_handel_task_response */
-  0,   /* field[0] = test_task_response */
+  0,   /* field[0] = id */
+  2,   /* field[2] = init_handel_task_response */
+  1,   /* field[1] = test_task_response */
 };
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 2 }
+  { 0, 3 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -646,7 +672,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  2,
+  3,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

@@ -14,12 +14,14 @@
 
 /* prepares a test_task for the Handel API task Queue
 */
-void handle_test_task(TestTask *task){
+void handle_test_task(TestTask *task, int id){
+
     
     TestTaskArgs* args = NULL;
     if((args = (TestTaskArgs*)malloc(sizeof(TestTaskArgs))) == NULL){goto error;}
     
     args->type = TASK_TYPE_TEST;
+    args->task_id = id;
     args->user_string = _strdup(task->user_string);
     
     if(args->user_string == NULL){
@@ -47,12 +49,13 @@ done:
 
 /* prepares a init_handel_task for the Handel API task Queue
 */
-void handle_init_handel_task(InitHandelTask *task){
+void handle_init_handel_task(InitHandelTask *task, int id){
     
     InitHandelTaskArgs* args = NULL;
     if((args = (InitHandelTaskArgs*)malloc(sizeof(InitHandelTaskArgs)))== NULL){goto error;}
     
     args->type = TASK_TYPE_INIT_HANDEL;
+    args->task_id = id;
     args->filePath = NULL;
     args->xia_status = 0;
     args->other_err = 0;
@@ -85,10 +88,10 @@ void process_command(const uint8_t *data, size_t len) {
 
     switch (command->command_case) {
         case COMMAND__COMMAND_TEST_TASK:
-            handle_test_task(command->test_task);
+            handle_test_task(command->test_task, command->id);
             break;
         case COMMAND__COMMAND_INIT_HANDEL_TASK:
-            handle_init_handel_task(command->init_handel_task);
+            handle_init_handel_task(command->init_handel_task, command->id);
             break;
         case COMMAND__COMMAND_GET_AQUISITION_VALUE_TASK:
             //handle_get_aquisition_value_task(command->get_aquisition_value_task);

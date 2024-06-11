@@ -20,7 +20,8 @@ void send_test_task_response(TestTaskArgs* args){
     test_task_response.response_string = args->user_string;
 
     serialize_and_send_response((ProtobufCMessage*)&test_task_response,
-                                RESPONSE__RESPONSE_TEST_TASK_RESPONSE);
+                                RESPONSE__RESPONSE_TEST_TASK_RESPONSE, 
+                                args->task_id);
     
     // unique to each task
     free(args->user_string);
@@ -35,7 +36,8 @@ void send_init_handel_task_response(InitHandelTaskArgs* args){
     init_handel_task_response.other_err = args->other_err;
 
     serialize_and_send_response((ProtobufCMessage*)&init_handel_task_response,
-                                RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE);
+                                RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE, 
+                                args->task_id);
 
     // unique to each task
     free(args->filePath);
@@ -67,7 +69,7 @@ void process_response(TaskWrapper *task_wrapper) {
 
 
 
-void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case) {
+void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case, int id) {
     // Get the packed size of the inner message
     size_t inner_len = protobuf_c_message_get_packed_size(inner_message);
 
@@ -84,6 +86,7 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
     // Initialize the outer response message (Response)
     Response response = RESPONSE__INIT;
     response.response_case = response_case;
+    response.id = id;
 
     // Assign the inner message to the correct field in the outer response
     switch (response_case) {

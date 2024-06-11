@@ -20,12 +20,14 @@ typedef enum {
 
 typedef struct {
     TaskType type;
+    int task_id;
     void *args;
 } TaskWrapper;
 
 
 typedef struct {
     TaskType type;
+    int task_id;
     // command and response
     char* user_string;
 } TestTaskArgs;
@@ -38,6 +40,7 @@ void test_task_no_arg(void);
 
 typedef struct{
     TaskType type;
+    int task_id;
     // command values
     char* filePath;
     // response values

@@ -54,7 +54,7 @@ class PipeManager():
 
     def _write_to_pipe(self):
         while True:
-            command = self.write_queue.get()
+            command = self.write_queue.get() # change to change blocking time
             if self.connected:
                 try:
                     os.write(self.write_handle, command)
@@ -72,6 +72,7 @@ class PipeManager():
                 try:
                     response = os.read(self.read_handle, self.buffer_length)
                     if response:
+                        timestamped_print(f"Response byte (hex) {response.hex()}")
                         self._handle_response(response)
                     else:
                         time.sleep(1)  # Sleep for a while before retrying
@@ -88,11 +89,12 @@ class PipeManager():
             parsed_response = commands_pb2.Response()
             parsed_response.ParseFromString(response)
             response_type = parsed_response.WhichOneof('response')
-            handler = response_handlers.get(response_type)
-            if handler:
-                handler(parsed_response)
-            else:
-                timestamped_print(f"No handler found for response type: {response_type}")
+            if response_type is not None:
+                handler = response_handlers.get(response_type)
+                if handler:
+                    handler(parsed_response)
+                else:
+                    timestamped_print(f"No handler found for response type: {response_type}")
         except Exception as e:
             timestamped_print(f"Error handling response: {e}")
 
@@ -107,6 +109,7 @@ class PipeManager():
 
     def send_command(self, command: bytes):
         self.write_queue.put(command)
+        time.sleep(0.001)
 
 
 if __name__ == "__main__":
@@ -117,10 +120,8 @@ if __name__ == "__main__":
 
     pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
-    test_command = command_handlers["test_task"](user_string="Example String")
-    pipes.send_command(test_command.SerializeToString())
-    init_command = command_handlers["init_handel_task"](file_path="ffs2.ini")
-    pipes.send_command(init_command.SerializeToString())
+    test_command = command_handlers["init_handel_task"]("ffs2.ini")
+    pipes.send_command(test_command)
 
     # Keep the main thread running to allow continuous operation of the read/write threads
     try:

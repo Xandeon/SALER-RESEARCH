@@ -62,15 +62,16 @@ struct  GetAquisitionValueTask
 
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
-  COMMAND__COMMAND_TEST_TASK = 1,
-  COMMAND__COMMAND_INIT_HANDEL_TASK = 2,
-  COMMAND__COMMAND_GET_AQUISITION_VALUE_TASK = 3
+  COMMAND__COMMAND_TEST_TASK = 2,
+  COMMAND__COMMAND_INIT_HANDEL_TASK = 3,
+  COMMAND__COMMAND_GET_AQUISITION_VALUE_TASK = 4
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
 struct  Command
 {
   ProtobufCMessage base;
+  int32_t id;
   Command__CommandCase command_case;
   union {
     TestTask *test_task;
@@ -80,7 +81,7 @@ struct  Command
 };
 #define COMMAND__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&command__descriptor) \
-    , COMMAND__COMMAND__NOT_SET, {0} }
+    , 0, COMMAND__COMMAND__NOT_SET, {0} }
 
 
 struct  TestTaskResponse
@@ -106,14 +107,15 @@ struct  InitHandelTaskResponse
 
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
-  RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 1,
-  RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 2
+  RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
+  RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 3
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
 struct  Response
 {
   ProtobufCMessage base;
+  int32_t id;
   Response__ResponseCase response_case;
   union {
     TestTaskResponse *test_task_response;
@@ -122,7 +124,7 @@ struct  Response
 };
 #define RESPONSE__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&response__descriptor) \
-    , RESPONSE__RESPONSE__NOT_SET, {0} }
+    , 0, RESPONSE__RESPONSE__NOT_SET, {0} }
 
 
 /* TestTask methods */

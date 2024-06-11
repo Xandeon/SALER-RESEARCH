@@ -14,7 +14,7 @@
 void send_test_task_response(TestTaskArgs* args);
 void send_init_handel_task_response(InitHandelTaskArgs* args);
 void process_response(void *task_argument);
-void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case);
+void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case, int id);
 
 
 #endif // RESPONSE_ENCODER_H

@@ -22,10 +22,11 @@ message GetAquisitionValueTask {
 }
 
 message Command {
+  int32 id = 1;
   oneof command {
-    TestTask test_task = 1;
-    InitHandelTask init_handel_task = 2;
-    GetAquisitionValueTask get_aquisition_value_task = 3;
+    TestTask test_task = 2;
+    InitHandelTask init_handel_task = 3;
+    GetAquisitionValueTask get_aquisition_value_task = 4;
   }
 }
 
@@ -41,8 +42,9 @@ message InitHandelTaskResponse{
 }
 
 message Response{
+  int32 id = 1;
   oneof response{
-    TestTaskResponse test_task_response = 1;
-    InitHandelTaskResponse init_handel_task_response = 2;
+    TestTaskResponse test_task_response = 2;
+    InitHandelTaskResponse init_handel_task_response = 3;
   }
 }
