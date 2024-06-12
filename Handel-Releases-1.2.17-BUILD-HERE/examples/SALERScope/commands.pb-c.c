@@ -277,6 +277,51 @@ void   init_handel_task_response__free_unpacked
   assert(message->base.descriptor == &init_handel_task_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   eof_fix__init
+                     (EofFix         *message)
+{
+  static const EofFix init_value = EOF_FIX__INIT;
+  *message = init_value;
+}
+size_t eof_fix__get_packed_size
+                     (const EofFix *message)
+{
+  assert(message->base.descriptor == &eof_fix__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t eof_fix__pack
+                     (const EofFix *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &eof_fix__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t eof_fix__pack_to_buffer
+                     (const EofFix *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &eof_fix__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+EofFix *
+       eof_fix__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (EofFix *)
+     protobuf_c_message_unpack (&eof_fix__descriptor,
+                                allocator, len, data);
+}
+void   eof_fix__free_unpacked
+                     (EofFix *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &eof_fix__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   response__init
                      (Response         *message)
 {
@@ -615,7 +660,45 @@ const ProtobufCMessageDescriptor init_handel_task_response__descriptor =
   (ProtobufCMessageInit) init_handel_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[3] =
+static const ProtobufCFieldDescriptor eof_fix__field_descriptors[1] =
+{
+  {
+    "stupid",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(EofFix, stupid),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned eof_fix__field_indices_by_name[] = {
+  0,   /* field[0] = stupid */
+};
+static const ProtobufCIntRange eof_fix__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor eof_fix__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "eof_fix",
+  "EofFix",
+  "EofFix",
+  "",
+  sizeof(EofFix),
+  1,
+  eof_fix__field_descriptors,
+  eof_fix__field_indices_by_name,
+  1,  eof_fix__number_ranges,
+  (ProtobufCMessageInit) eof_fix__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor response__field_descriptors[4] =
 {
   {
     "id",
@@ -642,8 +725,20 @@ static const ProtobufCFieldDescriptor response__field_descriptors[3] =
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
-    "init_handel_task_response",
+    "stupid",
     3,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, stupid),
+    &eof_fix__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "init_handel_task_response",
+    4,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -656,13 +751,14 @@ static const ProtobufCFieldDescriptor response__field_descriptors[3] =
 };
 static const unsigned response__field_indices_by_name[] = {
   0,   /* field[0] = id */
-  2,   /* field[2] = init_handel_task_response */
+  3,   /* field[3] = init_handel_task_response */
+  2,   /* field[2] = stupid */
   1,   /* field[1] = test_task_response */
 };
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 3 }
+  { 0, 4 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -672,7 +768,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  3,
+  4,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

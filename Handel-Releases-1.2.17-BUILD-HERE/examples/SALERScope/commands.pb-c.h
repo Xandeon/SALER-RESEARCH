@@ -21,6 +21,7 @@ typedef struct GetAquisitionValueTask GetAquisitionValueTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
+typedef struct EofFix EofFix;
 typedef struct Response Response;
 
 
@@ -105,10 +106,27 @@ struct  InitHandelTaskResponse
     , 0, 0 }
 
 
+/*
+ *This is the stupidest thing in the world
+ */
+struct  EofFix
+{
+  ProtobufCMessage base;
+  /*
+   * literally only here because the field tag and wire type made a \x1a (EOF) which was breaking the pipe reading
+   */
+  char *stupid;
+};
+#define EOF_FIX__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&eof_fix__descriptor) \
+    , (char *)protobuf_c_empty_string }
+
+
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
-  RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 3
+  RESPONSE__RESPONSE_STUPID = 3,
+  RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 4
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -119,6 +137,7 @@ struct  Response
   Response__ResponseCase response_case;
   union {
     TestTaskResponse *test_task_response;
+    EofFix *stupid;
     InitHandelTaskResponse *init_handel_task_response;
   };
 };
@@ -241,6 +260,25 @@ InitHandelTaskResponse *
 void   init_handel_task_response__free_unpacked
                      (InitHandelTaskResponse *message,
                       ProtobufCAllocator *allocator);
+/* EofFix methods */
+void   eof_fix__init
+                     (EofFix         *message);
+size_t eof_fix__get_packed_size
+                     (const EofFix   *message);
+size_t eof_fix__pack
+                     (const EofFix   *message,
+                      uint8_t             *out);
+size_t eof_fix__pack_to_buffer
+                     (const EofFix   *message,
+                      ProtobufCBuffer     *buffer);
+EofFix *
+       eof_fix__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   eof_fix__free_unpacked
+                     (EofFix *message,
+                      ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
                      (Response         *message);
@@ -280,6 +318,9 @@ typedef void (*TestTaskResponse_Closure)
 typedef void (*InitHandelTaskResponse_Closure)
                  (const InitHandelTaskResponse *message,
                   void *closure_data);
+typedef void (*EofFix_Closure)
+                 (const EofFix *message,
+                  void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
                   void *closure_data);
@@ -295,6 +336,7 @@ extern const ProtobufCMessageDescriptor get_aquisition_value_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
+extern const ProtobufCMessageDescriptor eof_fix__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

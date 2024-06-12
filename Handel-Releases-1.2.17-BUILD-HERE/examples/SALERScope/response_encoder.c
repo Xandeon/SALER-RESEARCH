@@ -35,6 +35,7 @@ void send_init_handel_task_response(InitHandelTaskArgs* args){
     init_handel_task_response.xia_status = args->xia_status;
     init_handel_task_response.other_err = args->other_err;
 
+
     serialize_and_send_response((ProtobufCMessage*)&init_handel_task_response,
                                 RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE, 
                                 args->task_id);
@@ -87,6 +88,8 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
     Response response = RESPONSE__INIT;
     response.response_case = response_case;
     response.id = id;
+
+    timestamped_printf("<serialize_and_send_response>: id: %d\n", response.id);
 
     // Assign the inner message to the correct field in the outer response
     switch (response_case) {

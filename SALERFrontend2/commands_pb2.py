@@ -13,7 +13,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"\x1f\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\t\"\"\n\x0eInitHandelTask\x12\x10\n\x08\x66ilePath\x18\x01 \x01(\t\"7\n\x16GetAquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"\xab\x01\n\x07\x43ommand\x12\n\n\x02id\x18\x01 \x01(\x05\x12\x1e\n\ttest_task\x18\x02 \x01(\x0b\x32\t.TestTaskH\x00\x12+\n\x10init_handel_task\x18\x03 \x01(\x0b\x32\x0f.InitHandelTaskH\x00\x12<\n\x19get_aquisition_value_task\x18\x04 \x01(\x0b\x32\x17.GetAquisitionValueTaskH\x00\x42\t\n\x07\x63ommand\"+\n\x10TestTaskResponse\x12\x17\n\x0fresponse_string\x18\x01 \x01(\t\"?\n\x16InitHandelTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\x91\x01\n\x08Response\x12\n\n\x02id\x18\x01 \x01(\x05\x12/\n\x12test_task_response\x18\x02 \x01(\x0b\x32\x11.TestTaskResponseH\x00\x12<\n\x19init_handel_task_response\x18\x03 \x01(\x0b\x32\x17.InitHandelTaskResponseH\x00\x42\n\n\x08responseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"\x1f\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\t\"\"\n\x0eInitHandelTask\x12\x10\n\x08\x66ilePath\x18\x01 \x01(\t\"7\n\x16GetAquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"\xab\x01\n\x07\x43ommand\x12\n\n\x02id\x18\x01 \x01(\x05\x12\x1e\n\ttest_task\x18\x02 \x01(\x0b\x32\t.TestTaskH\x00\x12+\n\x10init_handel_task\x18\x03 \x01(\x0b\x32\x0f.InitHandelTaskH\x00\x12<\n\x19get_aquisition_value_task\x18\x04 \x01(\x0b\x32\x17.GetAquisitionValueTaskH\x00\x42\t\n\x07\x63ommand\"+\n\x10TestTaskResponse\x12\x17\n\x0fresponse_string\x18\x01 \x01(\t\"?\n\x16InitHandelTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\x19\n\x07\x65of_fix\x12\x0e\n\x06stupid\x18\x01 \x01(\t\"\xad\x01\n\x08Response\x12\n\n\x02id\x18\x01 \x01(\x05\x12/\n\x12test_task_response\x18\x02 \x01(\x0b\x32\x11.TestTaskResponseH\x00\x12\x1a\n\x06stupid\x18\x03 \x01(\x0b\x32\x08.eof_fixH\x00\x12<\n\x19init_handel_task_response\x18\x04 \x01(\x0b\x32\x17.InitHandelTaskResponseH\x00\x42\n\n\x08responseb\x06proto3')
 
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, globals())
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'commands_pb2', globals())
@@ -32,6 +32,8 @@ if _descriptor._USE_C_DESCRIPTORS == False:
   _TESTTASKRESPONSE._serialized_end=361
   _INITHANDELTASKRESPONSE._serialized_start=363
   _INITHANDELTASKRESPONSE._serialized_end=426
-  _RESPONSE._serialized_start=429
-  _RESPONSE._serialized_end=574
+  _EOF_FIX._serialized_start=428
+  _EOF_FIX._serialized_end=453
+  _RESPONSE._serialized_start=456
+  _RESPONSE._serialized_end=629
 # @@protoc_insertion_point(module_scope)
