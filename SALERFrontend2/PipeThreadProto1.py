@@ -17,6 +17,7 @@ from TimestampPrint import timestamped_print, init_timestamp
 from ipc_tables import response_handlers, command_handlers
 import commands_pb2
 
+
 class PipeManager():
     def __init__(self, read_pipe_name, write_pipe_name):
         self.read_pipe_name = read_pipe_name
@@ -67,32 +68,13 @@ class PipeManager():
             self.write_queue.task_done()
 
     def _read_from_pipe(self):
-        buffer = bytearray()
         while True:
             if self.connected:
                 try:
-                    data = os.read(self.read_handle, self.buffer_length)
-                    if data:
-                        timestamped_print(f"Read data (hex): {data.hex()}")
-                        buffer.extend(data)
-                        while buffer:
-                            try:
-                                # Try to parse the buffer
-                                response = commands_pb2.Response()
-                                response.ParseFromString(bytes(buffer))
-                                timestamped_print(f"Parsed response byte (hex): {bytes(buffer).hex()}")
-                                self._handle_response(bytes(buffer))
-                                buffer = bytearray()  # Clear buffer after handling
-                                break
-                            except Exception as e:
-                                # Check if the exception is due to incomplete data
-                                if "truncated" in str(e):
-                                    timestamped_print(f"Data is incomplete, waiting for more data")
-                                    break  # Exit the loop, wait for more data
-                                else:
-                                    timestamped_print(f"Error parsing response: {e}")
-                                    buffer = bytearray()  # Clear buffer on error
-                                    break
+                    response = os.read(self.read_handle, self.buffer_length)
+                    if response:
+                        timestamped_print(f"Response byte (hex) {response.hex()}")
+                        self._handle_response(response)
                     else:
                         time.sleep(1)  # Sleep for a while before retrying
                 except OSError as e:
@@ -102,6 +84,7 @@ class PipeManager():
             else:
                 timestamped_print("PipeManager.read: pipes have not been connected")
                 time.sleep(1)  # Sleep for a while before retrying
+
 
     def _handle_response(self, response):
         try:
@@ -145,9 +128,8 @@ if __name__ == "__main__":
     command = command_handlers["init_handel_task"]("BRUHHHHHHHHH")
     pipes.send_command(command)
 
-
-
     # Keep the main thread running to allow continuous operation of the read/write threads
+    # gui main loop will handle this
     try:
         while True:
             time.sleep(1)
