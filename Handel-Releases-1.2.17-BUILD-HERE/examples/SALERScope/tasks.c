@@ -55,7 +55,7 @@ char* loadIniFile(const char *filePath) {
     }
 
     size_t iniPathLen = strlen(filePath);
-    char *ini = (char *)malloc(iniPathLen + 1);
+    char *ini = (char *)malloc(iniPathLen + 1); 
     if (ini == NULL) {
         timestamped_printf("Memory allocation failed for configuration file path.\n");
         return NULL;
