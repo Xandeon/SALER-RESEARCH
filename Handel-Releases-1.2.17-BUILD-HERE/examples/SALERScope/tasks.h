@@ -34,8 +34,6 @@ typedef struct {
 } TestTaskArgs;
 
 void test_task(void* arg);
-void test_task_no_arg(void);
-
 
 // initialization: ---------------------------------------
 

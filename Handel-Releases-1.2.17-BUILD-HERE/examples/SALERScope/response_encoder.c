@@ -45,7 +45,7 @@ void send_init_handel_task_response(InitHandelTaskArgs* args){
     free(args);
 }
 
-void send_start_system_task_response(StartSystemArgs*args){
+void send_start_system_task_response(StartSystemArgs* args){
 
     StartSystemTaskResponse start_system_task_response = START_SYSTEM_TASK_RESPONSE__INIT;
     start_system_task_response.xia_status = args->xia_status;

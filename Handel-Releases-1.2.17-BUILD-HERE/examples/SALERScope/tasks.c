@@ -94,6 +94,7 @@ void init_handel_task(void* arg){
     } else {
         args->other_err = 1; 
         args->xia_status = status;
+        goto cleanup;
     }
 
     sys_init = 1; // set the init setting
@@ -137,6 +138,7 @@ void start_system_task(void* arg){
     StartSystemArgs* args = (StartSystemArgs*) arg;
 
     if(!sys_init){
+        timestamped_printf("<start_system_task>: System has not been initialized\n");
         goto other_err;
     }
 
@@ -144,7 +146,9 @@ void start_system_task(void* arg){
     CHECK_ERROR((status = xiaStartSystem()));
     args->xia_status = status;
 
-    sys_start = 1; // set the system start bit
+    if(status==XIA_SUCCESS){
+        sys_start = 1; // set the system start bit
+    }
 
     goto done;
 other_err:
@@ -167,7 +171,7 @@ void get_acquisition_value_task(void* arg){
     GetAcquisitionValueArgs* args = (GetAcquisitionValueArgs*) arg;
 
     //validate system state
-    if (!(sys_init && sys_start)){
+    if (!sys_init && !sys_start){
         timestamped_printf("<get_acquisition_value_task>: system has not been initialized and started\n");
         goto other_err;
     }
@@ -189,13 +193,3 @@ other_err:
 // todo implement detchan helper
 // todo implement value min/max validator (range validator)
 
-
-// Test task:
-
-/*  This can be used prior to linking to test tasks. Simply setup the task and add to the exectution queue, call anywhere
-*/
-void test_task_no_arg(void){
-
-    timestamped_printf("<test_task_no_arg>: nothing set up\n");
-    
-}
