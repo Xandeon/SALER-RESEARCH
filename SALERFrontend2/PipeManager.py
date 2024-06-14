@@ -128,6 +128,14 @@ if __name__ == "__main__":
     command = command_handlers["init_handel_task"]("ffs2.ini")
     pipes.send_command(command)
 
+    command = command_handlers["start_system_task"]()
+    pipes.send_command(command)
+
+    command = command_handlers["get_acquisition_value_task"](detChan=0, name="trace_trigger_position")
+    pipes.send_command(command)
+
+    # todo in MPX_32d_Engine (the main module) add wrappers for each of these
+
     # Keep the main thread running to allow continuous operation of the read/write threads
     # gui main loop will handle this
     try:

@@ -14,7 +14,8 @@
 typedef enum {
     TASK_TYPE_TEST,
     TASK_TYPE_INIT_HANDEL,
-    TASK_TYPE_GET_AQUISITION_VALUE,
+    TASK_TYPE_START_SYSTEM,
+    TASK_TYPE_GET_ACQUISITION_VALUE,
     // Add other task types as needed
 } TaskType;
 
@@ -49,12 +50,25 @@ typedef struct{
 
 } InitHandelTaskArgs;
 
-
 #define HANDEL_LOG_PATH "SALERScope_Handel_log_"
 #define HANDEL_LOG_LEVEL MD_ERROR
+
 void init_handel_task(void* arg);                   // unregistered
 char* loadIniFile(const char *filePath);            // n/a
 void init_handel_task_UNITTEST(void);               // n/a
+
+
+// start system: ------------------------------------------
+
+typedef struct{
+    TaskType type;
+    int task_id;
+    //return vars
+    int xia_status;
+    int other_err;
+}StartSystemArgs;
+
+void start_system_task(void* arg);
 
 
 // variable access ---------------------------------------
@@ -62,13 +76,18 @@ void init_handel_task_UNITTEST(void);               // n/a
 
 typedef struct{
     TaskType type;
+    int task_id;
+    // command vars
     int detChan;
-    char* name;   // value name
-    double value; // return value
+    char* name;   
+    //return vars
+    double value; 
     int xia_status; 
     int other_err;
-} GetAquisitionValueArgs;
-void get_aquisition_value_task(void* arg);           //unregistered
+} GetAcquisitionValueArgs;
 
+void get_acquisition_value_task(void* arg);           //unregistered
+
+// todo implement validate_name helper function
 
 #endif // TASKS_H

@@ -54,6 +54,7 @@ void handle_init_handel_task(InitHandelTask *task, int id){
     InitHandelTaskArgs* args = NULL;
     if((args = (InitHandelTaskArgs*)malloc(sizeof(InitHandelTaskArgs)))== NULL){goto error;}
     
+    // init struct
     args->type = TASK_TYPE_INIT_HANDEL;
     args->task_id = id;
     args->filePath = NULL;
@@ -78,6 +79,59 @@ done:
     return;
 }
 
+void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
+    GetAcquisitionValueArgs* args = NULL; 
+    if((args = (GetAcquisitionValueArgs*)malloc(sizeof(GetAcquisitionValueArgs)))== NULL){goto error;}
+    
+    //init struct
+    args->type = TASK_TYPE_GET_ACQUISITION_VALUE;
+    args->task_id = id;
+    args->detChan = task->detchan;
+    args->value = 0.0;
+    args->xia_status = 0;
+    args->other_err = 0;
+    if((args->name = _strdup(task->name)) == NULL){goto error;}
+
+    //pack api task
+    HandelAPITask queue_task;
+    queue_task.function = get_acquisition_value_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_get_acquisition_value_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_get_acquisition_value_task>: There was an error preparing the API task\n");
+    free(args->name);
+    free(args);
+done:
+    return;
+}
+
+void handle_start_system_task(StartSystemTask *task, int id){
+    StartSystemArgs* args = NULL;
+    if((args = (StartSystemArgs*)malloc(sizeof(StartSystemArgs)))== NULL){goto error;}
+    
+    //init struct
+    args->type = TASK_TYPE_START_SYSTEM;
+    args->task_id = id;
+    args->xia_status = 0;
+    args->other_err = 0;
+
+    //pack api task
+    HandelAPITask queue_task;
+    queue_task.function = start_system_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_start_system_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_start_system_task>: There was an error preparing the API task\n");
+    free(args);
+done: 
+    return;
+}
 
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
@@ -93,8 +147,11 @@ void process_command(const uint8_t *data, size_t len) {
         case COMMAND__COMMAND_INIT_HANDEL_TASK:
             handle_init_handel_task(command->init_handel_task, command->id);
             break;
-        case COMMAND__COMMAND_GET_AQUISITION_VALUE_TASK:
-            //handle_get_aquisition_value_task(command->get_aquisition_value_task);
+        case COMMAND__COMMAND_GET_ACQUISITION_VALUE_TASK:
+            handle_get_acquisition_value_task(command->get_acquisition_value_task, command->id);
+            break;
+        case COMMAND__COMMAND_START_SYSTEM_TASK:
+            handle_start_system_task(command->start_system_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

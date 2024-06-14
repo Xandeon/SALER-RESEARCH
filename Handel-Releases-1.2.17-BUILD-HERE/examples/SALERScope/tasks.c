@@ -18,6 +18,11 @@
 #include "error_messager.h" // Custom error message library
 #include "timestamp_print.h"
 
+//Global variables to validate if system is initialized, started, and other
+int sys_init = 0;
+int sys_start = 0;
+
+
 // ---------------------------------------- Test Task ------------------------------------
 
 /* recieves, views, and sends back a string provided from frontend
@@ -32,7 +37,6 @@ void test_task(void* arg) {
     timestamped_printf("<test_task>: python user provided string: %s\n", args->user_string);
 
 }
-
 
 // --------------------------------------- Initialization -------------------------------
 
@@ -92,6 +96,8 @@ void init_handel_task(void* arg){
         args->xia_status = status;
     }
 
+    sys_init = 1; // set the init setting
+
     goto cleanup; // jump over xia_error
 
 xia_error:
@@ -125,31 +131,63 @@ void init_handel_task_UNITTEST(void){
 
 }
 
+// start system ---------------------------------------
+void start_system_task(void* arg){
+    if(arg==NULL){timestamped_printf("<system_start_task>: arg is NULL\n"); return;}
+    StartSystemArgs* args = (StartSystemArgs*) arg;
+
+    if(!sys_init){
+        goto other_err;
+    }
+
+    int status = 0;
+    CHECK_ERROR((status = xiaStartSystem()));
+    args->xia_status = status;
+
+    sys_start = 1; // set the system start bit
+
+    goto done;
+other_err:
+    args->other_err = 1;
+done:
+    return;
+}
+
 
 // -------------------------------------------------------------------------------------------------------------
 
-/* gets an aquisition value for a specific detchan
+/* gets an acquisition value for a specific detchan
 */
-void get_aquisition_value_task(void* arg){
-    
-    if(arg == NULL){timestamped_printf("<get_aquisition_value_task>: arg is NULL\n"); return;}
-    GetAquisitionValueArgs* args = (GetAquisitionValueArgs*) arg;
+void get_acquisition_value_task(void* arg){
+
+    //setup args so it exists
+    if(arg == NULL){
+        timestamped_printf("<get_acquisition_value_task>: arg is NULL\n"); 
+        goto other_err;}
+    GetAcquisitionValueArgs* args = (GetAcquisitionValueArgs*) arg;
+
+    //validate system state
+    if (!(sys_init && sys_start)){
+        timestamped_printf("<get_acquisition_value_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+
+    //Todo add variable validation helpers here
  
     int status = 0;
     CHECK_ERROR(status = xiaGetAcquisitionValues(args->detChan, args->name, &(args->value)));
 
     args->xia_status = status;
 
-    goto cleanup;
-
-xia_error:
-    //args->xia_status = status; do something
-
-cleanup:
+    return;
+other_err:
+    args->other_err = 1;
     return;
 }
 
-
+// todo implement validate_name helper function
+// todo implement detchan helper
+// todo implement value min/max validator (range validator)
 
 
 // Test task:

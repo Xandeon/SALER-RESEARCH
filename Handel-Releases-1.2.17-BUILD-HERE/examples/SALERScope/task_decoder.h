@@ -6,6 +6,8 @@
 
 void handle_test_task(TestTask *task, int id);
 void handle_init_handel_task(InitHandelTask *task, int id);
+void handle_start_system_task(StartSystemTask *task, int id);
+void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id);
 
 void process_command(const uint8_t *data, size_t len);
 

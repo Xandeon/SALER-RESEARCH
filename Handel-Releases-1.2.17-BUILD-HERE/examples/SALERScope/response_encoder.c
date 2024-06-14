@@ -45,6 +45,34 @@ void send_init_handel_task_response(InitHandelTaskArgs* args){
     free(args);
 }
 
+void send_start_system_task_response(StartSystemArgs*args){
+
+    StartSystemTaskResponse start_system_task_response = START_SYSTEM_TASK_RESPONSE__INIT;
+    start_system_task_response.xia_status = args->xia_status;
+    start_system_task_response.other_err = args->other_err;
+
+    serialize_and_send_response((ProtobufCMessage*)&start_system_task_response,
+                                RESPONSE__RESPONSE_START_SYSTEM_TASK_RESPONSE,
+                                args->task_id);
+
+    free(args);
+}
+
+
+void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args){
+    GetAcquisitionValueTaskResponse get_acquisition_value_task_response = GET_ACQUISITION_VALUE_TASK_RESPONSE__INIT;
+    get_acquisition_value_task_response.xia_status = args->xia_status;
+    get_acquisition_value_task_response.other_err = args->other_err;
+    get_acquisition_value_task_response.return_value = args->value;
+
+    serialize_and_send_response((ProtobufCMessage*)&get_acquisition_value_task_response,
+                                RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE,
+                                args->task_id);
+    
+    free(args->name);
+    free(args);
+}
+
 /* process responses
 */
 void process_response(TaskWrapper *task_wrapper) {
@@ -61,6 +89,12 @@ void process_response(TaskWrapper *task_wrapper) {
             break;
         case TASK_TYPE_INIT_HANDEL:
             send_init_handel_task_response((InitHandelTaskArgs *)task_wrapper->args);
+            break;
+        case TASK_TYPE_GET_ACQUISITION_VALUE:
+            send_get_acquisition_value_task_response((GetAcquisitionValueArgs*)task_wrapper->args);
+            break;
+        case TASK_TYPE_START_SYSTEM:
+            send_start_system_task_response((StartSystemArgs*)task_wrapper->args);
             break;
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
@@ -98,6 +132,12 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;
         case RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE:
             response.init_handel_task_response = (InitHandelTaskResponse *)inner_message;
+            break;
+        case RESPONSE__RESPONSE_START_SYSTEM_TASK_RESPONSE:
+            response.start_system_task_response = (StartSystemTaskResponse*) inner_message;
+            break;    
+        case RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE:
+            response.get_acquisition_value_task_response = (GetAcquisitionValueTaskResponse*) inner_message;
             break;
         default:
             fprintf(stderr, "Unknown response case\n");

@@ -26,19 +26,30 @@ def test_task_command(user_string: str) -> bytes:
     command.test_task.user_string = sanitize_string(user_string)
     return command.SerializeToString()
 
-
 def init_handel_task_command(file_path: str) -> bytes:
     command = commands_pb2.Command()
     command.id = get_next_task_id()
     command.init_handel_task.filePath = sanitize_string(file_path)
     return command.SerializeToString()
 
-# todo strip special characters (newlines/ carriage returns) from any strings
+def start_system_task_command() -> bytes:
+    command = commands_pb2.Command()
+    command.id = get_next_task_id()
+    command.start_system_task.SetInParent()
+    return command.SerializeToString()
 
+def get_acquisition_value_task_command(detChan: int, name: str) -> bytes:
+    command = commands_pb2.Command()
+    command.id = get_next_task_id()
+    command.get_acquisition_value_task.detChan = detChan
+    command.get_acquisition_value_task.name = sanitize_string(name)   #todo, add validation here??
+    return command.SerializeToString()
 
 command_handlers = {
     "test_task": test_task_command,
     "init_handel_task": init_handel_task_command,
+    "start_system_task": start_system_task_command,
+    "get_acquisition_value_task": get_acquisition_value_task_command,
 }
 
 # ------------------------------------------------- Response Handlers -------------------------------------------
@@ -49,16 +60,28 @@ def handle_test_task_response(response):
     timestamped_print(f"Response id: {response.id}: TestTaskResponse: {details.response_string}")
     return details.response_string
 
-
 def handle_init_handel_task_response(response):
     details = response.init_handel_task_response
     timestamped_print(f"Response id: {response.id}: InitHandelTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}")
     return details.xia_status, details.other_err
 
+def handle_start_system_task_response(response):
+    details = response.start_system_task_response
+    timestamped_print(f"Response id: {response.id}: StartSystemTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}")
+    return details.xia_status, details.other_err
+
+def handle_get_acquisition_value_task_response(response):
+    details = response.get_acquisition_value_task_response
+    timestamped_print(f"Response id: {response.id}: GetAcquisitionValueTaskResponse: return_value={details.return_value},"
+                      f" xia_status={details.xia_status}, other_err={details.other_err}")
+    return details.xia_status, details.other_err, details.return_value
+
 
 response_handlers = {
     "test_task_response": handle_test_task_response,
     "init_handel_task_response": handle_init_handel_task_response,
+    "get_acquisition_value_task_response": handle_get_acquisition_value_task_response,
+    "start_system_task_response": handle_start_system_task_response,
 }
 
 # --------------------------------------------- Helpers -------------------------------------------------------------
