@@ -73,6 +73,22 @@ void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args){
     free(args);
 }
 
+
+void send_set_acquisition_value_task_response(SetAcquisitionValueArgs* args){
+    SetAcquisitionValueTaskResponse set_acquisition_value_task_response = SET_ACQUISITION_VALUE_TASK_RESPONSE__INIT;
+    set_acquisition_value_task_response.xia_status = args->xia_status;
+    set_acquisition_value_task_response.other_err = args->other_err;
+    set_acquisition_value_task_response.return_value = args->value;
+
+    serialize_and_send_response((ProtobufCMessage*)&set_acquisition_value_task_response,
+                                RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE,
+                                args->task_id);
+    
+    free(args->name);
+    free(args);
+}
+
+
 /* process responses
 */
 void process_response(TaskWrapper *task_wrapper) {
@@ -92,6 +108,9 @@ void process_response(TaskWrapper *task_wrapper) {
             break;
         case TASK_TYPE_GET_ACQUISITION_VALUE:
             send_get_acquisition_value_task_response((GetAcquisitionValueArgs*)task_wrapper->args);
+            break;
+        case TASK_TYPE_SET_ACQUISITION_VALUE:
+            send_set_acquisition_value_task_response((SetAcquisitionValueArgs*)task_wrapper->args);
             break;
         case TASK_TYPE_START_SYSTEM:
             send_start_system_task_response((StartSystemArgs*)task_wrapper->args);
@@ -138,6 +157,9 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;    
         case RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE:
             response.get_acquisition_value_task_response = (GetAcquisitionValueTaskResponse*) inner_message;
+            break;
+        case RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE:
+            response.set_acquisition_value_task_response = (SetAcquisitionValueTaskResponse*) inner_message;
             break;
         default:
             fprintf(stderr, "Unknown response case\n");

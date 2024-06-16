@@ -134,6 +134,13 @@ if __name__ == "__main__":
     command = command_handlers["get_acquisition_value_task"](detChan=0, name="trace_trigger_position")
     pipes.send_command(command)
 
+    command = command_handlers["set_acquisition_value_task"](detChan=0, name="trace_trigger_position", value=60)
+    pipes.send_command(command)
+
+    command = command_handlers["get_acquisition_value_task"](detChan=0, name="trace_trigger_position")
+    pipes.send_command(command)
+
+
     # todo in MPX_32d_Engine (the main module) add wrappers for each of these
 
     # Keep the main thread running to allow continuous operation of the read/write threads

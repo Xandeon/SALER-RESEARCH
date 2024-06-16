@@ -26,6 +26,12 @@ message GetAcquisitionValueTask {
   string name = 2;
 }
 
+message SetAcquisitionValueTask{
+  int32 detChan = 1;
+  string name = 2;
+  double value = 3;
+}
+
 message Command {
   int32 id = 1;
   oneof command {
@@ -33,6 +39,7 @@ message Command {
     InitHandelTask init_handel_task = 3;
     StartSystemTask start_system_task = 4;
     GetAcquisitionValueTask get_acquisition_value_task = 5;
+    SetAcquisitionValueTask set_acquisition_value_task = 6;
   }
 }
 
@@ -53,9 +60,15 @@ message StartSystemTaskResponse{
 }
 
 message GetAcquisitionValueTaskResponse{
-    double return_value = 1;
-    int32 xia_status = 2;
-    int32 other_err = 3;
+  double return_value = 1;
+  int32 xia_status = 2;
+  int32 other_err = 3;
+}
+
+message SetAcquisitionValueTaskResponse{
+  double return_value = 1;
+  int32 xia_status = 2;
+  int32 other_err = 3;
 }
 
 //This is the stupidest thing in the world
@@ -71,5 +84,6 @@ message Response{
     InitHandelTaskResponse init_handel_task_response = 4;
     StartSystemTaskResponse start_system_task_response = 5;
     GetAcquisitionValueTaskResponse get_acquisition_value_task_response = 6;
+    SetAcquisitionValueTaskResponse set_acquisition_value_task_response = 7;
   }
 }

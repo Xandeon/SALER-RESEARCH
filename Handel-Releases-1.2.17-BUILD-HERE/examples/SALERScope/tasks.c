@@ -167,7 +167,8 @@ void get_acquisition_value_task(void* arg){
     //setup args so it exists
     if(arg == NULL){
         timestamped_printf("<get_acquisition_value_task>: arg is NULL\n"); 
-        goto other_err;}
+        goto other_err;
+    }
     GetAcquisitionValueArgs* args = (GetAcquisitionValueArgs*) arg;
 
     //validate system state
@@ -180,14 +181,40 @@ void get_acquisition_value_task(void* arg){
  
     int status = 0;
     CHECK_ERROR(status = xiaGetAcquisitionValues(args->detChan, args->name, &(args->value)));
-
     args->xia_status = status;
 
-    return;
+    goto done;
 other_err:
     args->other_err = 1;
+done:
     return;
 }
+
+void set_acquisition_value_task(void* arg){
+    
+    if(arg==NULL){
+        timestamped_printf("<set_acquisition_value_task>: arg is null\n");
+        goto other_err;
+    }
+    SetAcquisitionValueArgs* args = (SetAcquisitionValueArgs*) arg;
+
+    //validate system state
+    if (!sys_init && !sys_start){
+        timestamped_printf("<set_acquisition_value_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+
+    int status = 0;
+    CHECK_ERROR((status = xiaSetAcquisitionValues(args->detChan, args->name, &(args->value))));
+    args->xia_status = status;
+    
+    goto done;
+other_err:
+    args->other_err = 1;
+done:
+    return;
+}
+
 
 // todo implement validate_name helper function
 // todo implement detchan helper

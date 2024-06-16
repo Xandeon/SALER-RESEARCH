@@ -19,11 +19,13 @@ typedef struct TestTask TestTask;
 typedef struct InitHandelTask InitHandelTask;
 typedef struct StartSystemTask StartSystemTask;
 typedef struct GetAcquisitionValueTask GetAcquisitionValueTask;
+typedef struct SetAcquisitionValueTask SetAcquisitionValueTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
 typedef struct StartSystemTaskResponse StartSystemTaskResponse;
 typedef struct GetAcquisitionValueTaskResponse GetAcquisitionValueTaskResponse;
+typedef struct SetAcquisitionValueTaskResponse SetAcquisitionValueTaskResponse;
 typedef struct EofFix EofFix;
 typedef struct Response Response;
 
@@ -73,12 +75,25 @@ struct  GetAcquisitionValueTask
     , 0, (char *)protobuf_c_empty_string }
 
 
+struct  SetAcquisitionValueTask
+{
+  ProtobufCMessage base;
+  int32_t detchan;
+  char *name;
+  double value;
+};
+#define SET_ACQUISITION_VALUE_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&set_acquisition_value_task__descriptor) \
+    , 0, (char *)protobuf_c_empty_string, 0 }
+
+
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
   COMMAND__COMMAND_TEST_TASK = 2,
   COMMAND__COMMAND_INIT_HANDEL_TASK = 3,
   COMMAND__COMMAND_START_SYSTEM_TASK = 4,
-  COMMAND__COMMAND_GET_ACQUISITION_VALUE_TASK = 5
+  COMMAND__COMMAND_GET_ACQUISITION_VALUE_TASK = 5,
+  COMMAND__COMMAND_SET_ACQUISITION_VALUE_TASK = 6
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
@@ -92,6 +107,7 @@ struct  Command
     InitHandelTask *init_handel_task;
     StartSystemTask *start_system_task;
     GetAcquisitionValueTask *get_acquisition_value_task;
+    SetAcquisitionValueTask *set_acquisition_value_task;
   };
 };
 #define COMMAND__INIT \
@@ -143,6 +159,18 @@ struct  GetAcquisitionValueTaskResponse
     , 0, 0, 0 }
 
 
+struct  SetAcquisitionValueTaskResponse
+{
+  ProtobufCMessage base;
+  double return_value;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define SET_ACQUISITION_VALUE_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&set_acquisition_value_task_response__descriptor) \
+    , 0, 0, 0 }
+
+
 /*
  *This is the stupidest thing in the world
  */
@@ -165,7 +193,8 @@ typedef enum {
   RESPONSE__RESPONSE_STUPID = 3,
   RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 4,
   RESPONSE__RESPONSE_START_SYSTEM_TASK_RESPONSE = 5,
-  RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE = 6
+  RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE = 6,
+  RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE = 7
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -180,6 +209,7 @@ struct  Response
     InitHandelTaskResponse *init_handel_task_response;
     StartSystemTaskResponse *start_system_task_response;
     GetAcquisitionValueTaskResponse *get_acquisition_value_task_response;
+    SetAcquisitionValueTaskResponse *set_acquisition_value_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -262,6 +292,25 @@ GetAcquisitionValueTask *
                       const uint8_t       *data);
 void   get_acquisition_value_task__free_unpacked
                      (GetAcquisitionValueTask *message,
+                      ProtobufCAllocator *allocator);
+/* SetAcquisitionValueTask methods */
+void   set_acquisition_value_task__init
+                     (SetAcquisitionValueTask         *message);
+size_t set_acquisition_value_task__get_packed_size
+                     (const SetAcquisitionValueTask   *message);
+size_t set_acquisition_value_task__pack
+                     (const SetAcquisitionValueTask   *message,
+                      uint8_t             *out);
+size_t set_acquisition_value_task__pack_to_buffer
+                     (const SetAcquisitionValueTask   *message,
+                      ProtobufCBuffer     *buffer);
+SetAcquisitionValueTask *
+       set_acquisition_value_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   set_acquisition_value_task__free_unpacked
+                     (SetAcquisitionValueTask *message,
                       ProtobufCAllocator *allocator);
 /* Command methods */
 void   command__init
@@ -358,6 +407,25 @@ GetAcquisitionValueTaskResponse *
 void   get_acquisition_value_task_response__free_unpacked
                      (GetAcquisitionValueTaskResponse *message,
                       ProtobufCAllocator *allocator);
+/* SetAcquisitionValueTaskResponse methods */
+void   set_acquisition_value_task_response__init
+                     (SetAcquisitionValueTaskResponse         *message);
+size_t set_acquisition_value_task_response__get_packed_size
+                     (const SetAcquisitionValueTaskResponse   *message);
+size_t set_acquisition_value_task_response__pack
+                     (const SetAcquisitionValueTaskResponse   *message,
+                      uint8_t             *out);
+size_t set_acquisition_value_task_response__pack_to_buffer
+                     (const SetAcquisitionValueTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+SetAcquisitionValueTaskResponse *
+       set_acquisition_value_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   set_acquisition_value_task_response__free_unpacked
+                     (SetAcquisitionValueTaskResponse *message,
+                      ProtobufCAllocator *allocator);
 /* EofFix methods */
 void   eof_fix__init
                      (EofFix         *message);
@@ -410,6 +478,9 @@ typedef void (*StartSystemTask_Closure)
 typedef void (*GetAcquisitionValueTask_Closure)
                  (const GetAcquisitionValueTask *message,
                   void *closure_data);
+typedef void (*SetAcquisitionValueTask_Closure)
+                 (const SetAcquisitionValueTask *message,
+                  void *closure_data);
 typedef void (*Command_Closure)
                  (const Command *message,
                   void *closure_data);
@@ -424,6 +495,9 @@ typedef void (*StartSystemTaskResponse_Closure)
                   void *closure_data);
 typedef void (*GetAcquisitionValueTaskResponse_Closure)
                  (const GetAcquisitionValueTaskResponse *message,
+                  void *closure_data);
+typedef void (*SetAcquisitionValueTaskResponse_Closure)
+                 (const SetAcquisitionValueTaskResponse *message,
                   void *closure_data);
 typedef void (*EofFix_Closure)
                  (const EofFix *message,
@@ -441,11 +515,13 @@ extern const ProtobufCMessageDescriptor test_task__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task__descriptor;
 extern const ProtobufCMessageDescriptor start_system_task__descriptor;
 extern const ProtobufCMessageDescriptor get_acquisition_value_task__descriptor;
+extern const ProtobufCMessageDescriptor set_acquisition_value_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
 extern const ProtobufCMessageDescriptor start_system_task_response__descriptor;
 extern const ProtobufCMessageDescriptor get_acquisition_value_task_response__descriptor;
+extern const ProtobufCMessageDescriptor set_acquisition_value_task_response__descriptor;
 extern const ProtobufCMessageDescriptor eof_fix__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 

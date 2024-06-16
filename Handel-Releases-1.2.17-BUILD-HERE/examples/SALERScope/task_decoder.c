@@ -79,35 +79,6 @@ done:
     return;
 }
 
-void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
-    GetAcquisitionValueArgs* args = NULL; 
-    if((args = (GetAcquisitionValueArgs*)malloc(sizeof(GetAcquisitionValueArgs)))== NULL){goto error;}
-    
-    //init struct
-    args->type = TASK_TYPE_GET_ACQUISITION_VALUE;
-    args->task_id = id;
-    args->detChan = task->detchan;
-    args->value = 0.0;
-    args->xia_status = 0;
-    args->other_err = 0;
-    if((args->name = _strdup(task->name)) == NULL){goto error;}
-
-    //pack api task
-    HandelAPITask queue_task;
-    queue_task.function = get_acquisition_value_task;
-    queue_task.argument = args;
-
-    queue_handel_api_task(&queue_task, "<handle_get_acquisition_value_task>");
-
-    goto done;
-error:
-    timestamped_printf("<handle_get_acquisition_value_task>: There was an error preparing the API task\n");
-    free(args->name);
-    free(args);
-done:
-    return;
-}
-
 void handle_start_system_task(StartSystemTask *task, int id){
     StartSystemArgs* args = NULL;
     if((args = (StartSystemArgs*)malloc(sizeof(StartSystemArgs)))== NULL){goto error;}
@@ -133,6 +104,66 @@ done:
     return;
 }
 
+void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
+    GetAcquisitionValueArgs* args = NULL; 
+    if((args = (GetAcquisitionValueArgs*)malloc(sizeof(GetAcquisitionValueArgs)))== NULL){goto error;}
+    
+    //init struct
+    args->type = TASK_TYPE_GET_ACQUISITION_VALUE;
+    args->task_id = id;
+    args->detChan = task->detchan;
+    //return vars
+    args->value = 0.0;
+    args->xia_status = 0;
+    args->other_err = 0;
+    if((args->name = _strdup(task->name)) == NULL){goto error;}
+
+    //pack api task
+    HandelAPITask queue_task;
+    queue_task.function = get_acquisition_value_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_get_acquisition_value_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_get_acquisition_value_task>: There was an error preparing the API task\n");
+    free(args->name);
+    free(args);
+done:
+    return;
+}
+
+void handle_set_acquisition_value_task(SetAcquisitionValueTask *task, int id){
+    SetAcquisitionValueArgs* args = NULL;
+    if((args = (SetAcquisitionValueArgs*)malloc(sizeof(SetAcquisitionValueArgs)))== NULL){goto error;}
+
+    args->type = TASK_TYPE_SET_ACQUISITION_VALUE;
+    args->task_id = id;
+    args->detChan = task->detchan;
+    args->value = task->value;
+    args->xia_status = 0;
+    args->other_err = 0;
+    if((args->name = _strdup(task->name)) == NULL){goto error;}
+
+    HandelAPITask queue_task;
+    queue_task.function = set_acquisition_value_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_set_acquisition_value_task>");
+
+
+    goto done;
+error:
+    timestamped_printf("<handle_set_acquisition_value_task>: There was an error preparing the API task\n");
+
+done:
+    return;
+
+}
+
+
+
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
     if (command == NULL) {
@@ -152,6 +183,9 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_START_SYSTEM_TASK:
             handle_start_system_task(command->start_system_task, command->id);
+            break;
+        case COMMAND__COMMAND_SET_ACQUISITION_VALUE_TASK:
+            handle_set_acquisition_value_task(command->set_acquisition_value_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

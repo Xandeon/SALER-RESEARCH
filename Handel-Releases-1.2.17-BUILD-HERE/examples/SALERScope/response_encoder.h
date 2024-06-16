@@ -14,6 +14,7 @@
 void send_test_task_response(TestTaskArgs* args);
 void send_init_handel_task_response(InitHandelTaskArgs* args);
 void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args);
+void send_set_acquisition_value_task_response(SetAcquisitionValueArgs* args);
 
 void process_response(void *task_argument);
 void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case, int id);
