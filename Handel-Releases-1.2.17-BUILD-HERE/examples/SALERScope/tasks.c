@@ -256,7 +256,7 @@ void set_parameter_value_task(void* arg){
     timestamped_printf("<set_parameter_value_task>: Setting parameter %s to %u\n", args->name, args->value);
 
     int status = 0;
-    CHECK_ERROR((status = xiaSetParameter(args->detChan, args->name, &(args->value))));
+    CHECK_ERROR((status = xiaSetParameter(args->detChan, args->name, args->value)));
     args->xia_status = status;
 
     goto done;
