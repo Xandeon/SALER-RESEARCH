@@ -270,4 +270,4 @@ done:
 // todo implement validate_name helper function
 // todo implement detchan helper
 // todo implement value min/max validator (range validator)
-
+// implement parameter name validator 
