@@ -232,6 +232,96 @@ void   set_acquisition_value_task__free_unpacked
   assert(message->base.descriptor == &set_acquisition_value_task__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   get_parameter_value_task__init
+                     (GetParameterValueTask         *message)
+{
+  static const GetParameterValueTask init_value = GET_PARAMETER_VALUE_TASK__INIT;
+  *message = init_value;
+}
+size_t get_parameter_value_task__get_packed_size
+                     (const GetParameterValueTask *message)
+{
+  assert(message->base.descriptor == &get_parameter_value_task__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t get_parameter_value_task__pack
+                     (const GetParameterValueTask *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &get_parameter_value_task__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t get_parameter_value_task__pack_to_buffer
+                     (const GetParameterValueTask *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &get_parameter_value_task__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+GetParameterValueTask *
+       get_parameter_value_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (GetParameterValueTask *)
+     protobuf_c_message_unpack (&get_parameter_value_task__descriptor,
+                                allocator, len, data);
+}
+void   get_parameter_value_task__free_unpacked
+                     (GetParameterValueTask *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &get_parameter_value_task__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   set_parameter_value_task__init
+                     (SetParameterValueTask         *message)
+{
+  static const SetParameterValueTask init_value = SET_PARAMETER_VALUE_TASK__INIT;
+  *message = init_value;
+}
+size_t set_parameter_value_task__get_packed_size
+                     (const SetParameterValueTask *message)
+{
+  assert(message->base.descriptor == &set_parameter_value_task__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t set_parameter_value_task__pack
+                     (const SetParameterValueTask *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &set_parameter_value_task__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t set_parameter_value_task__pack_to_buffer
+                     (const SetParameterValueTask *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &set_parameter_value_task__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+SetParameterValueTask *
+       set_parameter_value_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (SetParameterValueTask *)
+     protobuf_c_message_unpack (&set_parameter_value_task__descriptor,
+                                allocator, len, data);
+}
+void   set_parameter_value_task__free_unpacked
+                     (SetParameterValueTask *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &set_parameter_value_task__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   command__init
                      (Command         *message)
 {
@@ -502,6 +592,96 @@ void   set_acquisition_value_task_response__free_unpacked
   assert(message->base.descriptor == &set_acquisition_value_task_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   get_parameter_value_task_response__init
+                     (GetParameterValueTaskResponse         *message)
+{
+  static const GetParameterValueTaskResponse init_value = GET_PARAMETER_VALUE_TASK_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t get_parameter_value_task_response__get_packed_size
+                     (const GetParameterValueTaskResponse *message)
+{
+  assert(message->base.descriptor == &get_parameter_value_task_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t get_parameter_value_task_response__pack
+                     (const GetParameterValueTaskResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &get_parameter_value_task_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t get_parameter_value_task_response__pack_to_buffer
+                     (const GetParameterValueTaskResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &get_parameter_value_task_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+GetParameterValueTaskResponse *
+       get_parameter_value_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (GetParameterValueTaskResponse *)
+     protobuf_c_message_unpack (&get_parameter_value_task_response__descriptor,
+                                allocator, len, data);
+}
+void   get_parameter_value_task_response__free_unpacked
+                     (GetParameterValueTaskResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &get_parameter_value_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   set_parameter_value_task_response__init
+                     (SetParameterValueTaskResponse         *message)
+{
+  static const SetParameterValueTaskResponse init_value = SET_PARAMETER_VALUE_TASK_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t set_parameter_value_task_response__get_packed_size
+                     (const SetParameterValueTaskResponse *message)
+{
+  assert(message->base.descriptor == &set_parameter_value_task_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t set_parameter_value_task_response__pack
+                     (const SetParameterValueTaskResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &set_parameter_value_task_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t set_parameter_value_task_response__pack_to_buffer
+                     (const SetParameterValueTaskResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &set_parameter_value_task_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+SetParameterValueTaskResponse *
+       set_parameter_value_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (SetParameterValueTaskResponse *)
+     protobuf_c_message_unpack (&set_parameter_value_task_response__descriptor,
+                                allocator, len, data);
+}
+void   set_parameter_value_task_response__free_unpacked
+                     (SetParameterValueTaskResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &set_parameter_value_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   eof_fix__init
                      (EofFix         *message)
 {
@@ -545,6 +725,51 @@ void   eof_fix__free_unpacked
   if(!message)
     return;
   assert(message->base.descriptor == &eof_fix__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   cr_fix__init
+                     (CrFix         *message)
+{
+  static const CrFix init_value = CR_FIX__INIT;
+  *message = init_value;
+}
+size_t cr_fix__get_packed_size
+                     (const CrFix *message)
+{
+  assert(message->base.descriptor == &cr_fix__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t cr_fix__pack
+                     (const CrFix *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &cr_fix__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t cr_fix__pack_to_buffer
+                     (const CrFix *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &cr_fix__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+CrFix *
+       cr_fix__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (CrFix *)
+     protobuf_c_message_unpack (&cr_fix__descriptor,
+                                allocator, len, data);
+}
+void   cr_fix__free_unpacked
+                     (CrFix *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &cr_fix__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
 void   response__init
@@ -801,7 +1026,135 @@ const ProtobufCMessageDescriptor set_acquisition_value_task__descriptor =
   (ProtobufCMessageInit) set_acquisition_value_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor command__field_descriptors[6] =
+static const ProtobufCFieldDescriptor get_parameter_value_task__field_descriptors[2] =
+{
+  {
+    "detChan",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(GetParameterValueTask, detchan),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "name",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(GetParameterValueTask, name),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned get_parameter_value_task__field_indices_by_name[] = {
+  0,   /* field[0] = detChan */
+  1,   /* field[1] = name */
+};
+static const ProtobufCIntRange get_parameter_value_task__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 2 }
+};
+const ProtobufCMessageDescriptor get_parameter_value_task__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "GetParameterValueTask",
+  "GetParameterValueTask",
+  "GetParameterValueTask",
+  "",
+  sizeof(GetParameterValueTask),
+  2,
+  get_parameter_value_task__field_descriptors,
+  get_parameter_value_task__field_indices_by_name,
+  1,  get_parameter_value_task__number_ranges,
+  (ProtobufCMessageInit) get_parameter_value_task__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor set_parameter_value_task__field_descriptors[4] =
+{
+  {
+    "cr_fix",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(SetParameterValueTask, cr_fix),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "detChan",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(SetParameterValueTask, detchan),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "name",
+    3,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(SetParameterValueTask, name),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "value",
+    4,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SetParameterValueTask, value),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned set_parameter_value_task__field_indices_by_name[] = {
+  0,   /* field[0] = cr_fix */
+  1,   /* field[1] = detChan */
+  2,   /* field[2] = name */
+  3,   /* field[3] = value */
+};
+static const ProtobufCIntRange set_parameter_value_task__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 4 }
+};
+const ProtobufCMessageDescriptor set_parameter_value_task__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "SetParameterValueTask",
+  "SetParameterValueTask",
+  "SetParameterValueTask",
+  "",
+  sizeof(SetParameterValueTask),
+  4,
+  set_parameter_value_task__field_descriptors,
+  set_parameter_value_task__field_indices_by_name,
+  1,  set_parameter_value_task__number_ranges,
+  (ProtobufCMessageInit) set_parameter_value_task__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor command__field_descriptors[8] =
 {
   {
     "id",
@@ -875,19 +1228,45 @@ static const ProtobufCFieldDescriptor command__field_descriptors[6] =
     0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "get_parameter_value_task",
+    7,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Command, command_case),
+    offsetof(Command, get_parameter_value_task),
+    &get_parameter_value_task__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "set_parameter_value_task",
+    8,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Command, command_case),
+    offsetof(Command, set_parameter_value_task),
+    &set_parameter_value_task__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned command__field_indices_by_name[] = {
   4,   /* field[4] = get_acquisition_value_task */
+  6,   /* field[6] = get_parameter_value_task */
   0,   /* field[0] = id */
   2,   /* field[2] = init_handel_task */
   5,   /* field[5] = set_acquisition_value_task */
+  7,   /* field[7] = set_parameter_value_task */
   3,   /* field[3] = start_system_task */
   1,   /* field[1] = test_task */
 };
 static const ProtobufCIntRange command__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 6 }
+  { 0, 8 }
 };
 const ProtobufCMessageDescriptor command__descriptor =
 {
@@ -897,7 +1276,7 @@ const ProtobufCMessageDescriptor command__descriptor =
   "Command",
   "",
   sizeof(Command),
-  6,
+  8,
   command__field_descriptors,
   command__field_indices_by_name,
   1,  command__number_ranges,
@@ -1172,6 +1551,134 @@ const ProtobufCMessageDescriptor set_acquisition_value_task_response__descriptor
   (ProtobufCMessageInit) set_acquisition_value_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
+static const ProtobufCFieldDescriptor get_parameter_value_task_response__field_descriptors[3] =
+{
+  {
+    "return_value",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(GetParameterValueTaskResponse, return_value),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "xia_status",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(GetParameterValueTaskResponse, xia_status),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "other_err",
+    3,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(GetParameterValueTaskResponse, other_err),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned get_parameter_value_task_response__field_indices_by_name[] = {
+  2,   /* field[2] = other_err */
+  0,   /* field[0] = return_value */
+  1,   /* field[1] = xia_status */
+};
+static const ProtobufCIntRange get_parameter_value_task_response__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 3 }
+};
+const ProtobufCMessageDescriptor get_parameter_value_task_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "GetParameterValueTaskResponse",
+  "GetParameterValueTaskResponse",
+  "GetParameterValueTaskResponse",
+  "",
+  sizeof(GetParameterValueTaskResponse),
+  3,
+  get_parameter_value_task_response__field_descriptors,
+  get_parameter_value_task_response__field_indices_by_name,
+  1,  get_parameter_value_task_response__number_ranges,
+  (ProtobufCMessageInit) get_parameter_value_task_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor set_parameter_value_task_response__field_descriptors[3] =
+{
+  {
+    "return_value",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SetParameterValueTaskResponse, return_value),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "xia_status",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(SetParameterValueTaskResponse, xia_status),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "other_err",
+    3,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(SetParameterValueTaskResponse, other_err),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned set_parameter_value_task_response__field_indices_by_name[] = {
+  2,   /* field[2] = other_err */
+  0,   /* field[0] = return_value */
+  1,   /* field[1] = xia_status */
+};
+static const ProtobufCIntRange set_parameter_value_task_response__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 3 }
+};
+const ProtobufCMessageDescriptor set_parameter_value_task_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "SetParameterValueTaskResponse",
+  "SetParameterValueTaskResponse",
+  "SetParameterValueTaskResponse",
+  "",
+  sizeof(SetParameterValueTaskResponse),
+  3,
+  set_parameter_value_task_response__field_descriptors,
+  set_parameter_value_task_response__field_indices_by_name,
+  1,  set_parameter_value_task_response__number_ranges,
+  (ProtobufCMessageInit) set_parameter_value_task_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
 static const ProtobufCFieldDescriptor eof_fix__field_descriptors[1] =
 {
   {
@@ -1210,7 +1717,45 @@ const ProtobufCMessageDescriptor eof_fix__descriptor =
   (ProtobufCMessageInit) eof_fix__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[7] =
+static const ProtobufCFieldDescriptor cr_fix__field_descriptors[1] =
+{
+  {
+    "stupid",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(CrFix, stupid),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned cr_fix__field_indices_by_name[] = {
+  0,   /* field[0] = stupid */
+};
+static const ProtobufCIntRange cr_fix__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor cr_fix__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "cr_fix",
+  "CrFix",
+  "CrFix",
+  "",
+  sizeof(CrFix),
+  1,
+  cr_fix__field_descriptors,
+  cr_fix__field_indices_by_name,
+  1,  cr_fix__number_ranges,
+  (ProtobufCMessageInit) cr_fix__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor response__field_descriptors[9] =
 {
   {
     "id",
@@ -1296,12 +1841,38 @@ static const ProtobufCFieldDescriptor response__field_descriptors[7] =
     0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "get_parameter_value_task_response",
+    8,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, get_parameter_value_task_response),
+    &get_parameter_value_task_response__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "set_parameter_value_task_response",
+    9,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, set_parameter_value_task_response),
+    &set_parameter_value_task_response__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned response__field_indices_by_name[] = {
   5,   /* field[5] = get_acquisition_value_task_response */
+  7,   /* field[7] = get_parameter_value_task_response */
   0,   /* field[0] = id */
   3,   /* field[3] = init_handel_task_response */
   6,   /* field[6] = set_acquisition_value_task_response */
+  8,   /* field[8] = set_parameter_value_task_response */
   4,   /* field[4] = start_system_task_response */
   2,   /* field[2] = stupid */
   1,   /* field[1] = test_task_response */
@@ -1309,7 +1880,7 @@ static const unsigned response__field_indices_by_name[] = {
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 7 }
+  { 0, 9 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -1319,7 +1890,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  7,
+  9,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

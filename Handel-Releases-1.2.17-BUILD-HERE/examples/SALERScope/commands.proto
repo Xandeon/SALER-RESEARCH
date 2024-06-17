@@ -32,6 +32,19 @@ message SetAcquisitionValueTask{
   double value = 3;
 }
 
+message GetParameterValueTask{
+  int32 detChan = 1;
+  string name = 2;
+}
+
+message SetParameterValueTask{
+  string cr_fix = 1;
+  int32 detChan = 2;
+  string name = 3;
+  uint32 value = 4;
+}
+
+
 message Command {
   int32 id = 1;
   oneof command {
@@ -40,6 +53,8 @@ message Command {
     StartSystemTask start_system_task = 4;
     GetAcquisitionValueTask get_acquisition_value_task = 5;
     SetAcquisitionValueTask set_acquisition_value_task = 6;
+    GetParameterValueTask get_parameter_value_task = 7;
+    SetParameterValueTask set_parameter_value_task = 8;
   }
 }
 
@@ -71,9 +86,25 @@ message SetAcquisitionValueTaskResponse{
   int32 other_err = 3;
 }
 
+message GetParameterValueTaskResponse{
+  uint32 return_value = 1;
+  int32 xia_status = 2;
+  int32 other_err = 3;
+}
+
+message SetParameterValueTaskResponse{
+  uint32 return_value = 1;
+  int32 xia_status = 2;
+  int32 other_err = 3;
+}
+
 //This is the stupidest thing in the world
 message eof_fix{
   string stupid = 1; // literally only here because the field tag and wire type made a \x1a (EOF) which was breaking the pipe reading
+}
+
+message cr_fix{
+  string stupid = 1; // what the heck,
 }
 
 message Response{
@@ -85,5 +116,7 @@ message Response{
     StartSystemTaskResponse start_system_task_response = 5;
     GetAcquisitionValueTaskResponse get_acquisition_value_task_response = 6;
     SetAcquisitionValueTaskResponse set_acquisition_value_task_response = 7;
+    GetParameterValueTaskResponse get_parameter_value_task_response = 8;
+    SetParameterValueTaskResponse set_parameter_value_task_response = 9;
   }
 }

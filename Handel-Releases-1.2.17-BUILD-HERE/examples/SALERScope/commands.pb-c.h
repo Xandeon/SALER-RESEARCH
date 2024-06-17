@@ -20,13 +20,18 @@ typedef struct InitHandelTask InitHandelTask;
 typedef struct StartSystemTask StartSystemTask;
 typedef struct GetAcquisitionValueTask GetAcquisitionValueTask;
 typedef struct SetAcquisitionValueTask SetAcquisitionValueTask;
+typedef struct GetParameterValueTask GetParameterValueTask;
+typedef struct SetParameterValueTask SetParameterValueTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
 typedef struct StartSystemTaskResponse StartSystemTaskResponse;
 typedef struct GetAcquisitionValueTaskResponse GetAcquisitionValueTaskResponse;
 typedef struct SetAcquisitionValueTaskResponse SetAcquisitionValueTaskResponse;
+typedef struct GetParameterValueTaskResponse GetParameterValueTaskResponse;
+typedef struct SetParameterValueTaskResponse SetParameterValueTaskResponse;
 typedef struct EofFix EofFix;
+typedef struct CrFix CrFix;
 typedef struct Response Response;
 
 
@@ -87,13 +92,39 @@ struct  SetAcquisitionValueTask
     , 0, (char *)protobuf_c_empty_string, 0 }
 
 
+struct  GetParameterValueTask
+{
+  ProtobufCMessage base;
+  int32_t detchan;
+  char *name;
+};
+#define GET_PARAMETER_VALUE_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&get_parameter_value_task__descriptor) \
+    , 0, (char *)protobuf_c_empty_string }
+
+
+struct  SetParameterValueTask
+{
+  ProtobufCMessage base;
+  char *cr_fix;
+  int32_t detchan;
+  char *name;
+  uint32_t value;
+};
+#define SET_PARAMETER_VALUE_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&set_parameter_value_task__descriptor) \
+    , (char *)protobuf_c_empty_string, 0, (char *)protobuf_c_empty_string, 0 }
+
+
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
   COMMAND__COMMAND_TEST_TASK = 2,
   COMMAND__COMMAND_INIT_HANDEL_TASK = 3,
   COMMAND__COMMAND_START_SYSTEM_TASK = 4,
   COMMAND__COMMAND_GET_ACQUISITION_VALUE_TASK = 5,
-  COMMAND__COMMAND_SET_ACQUISITION_VALUE_TASK = 6
+  COMMAND__COMMAND_SET_ACQUISITION_VALUE_TASK = 6,
+  COMMAND__COMMAND_GET_PARAMETER_VALUE_TASK = 7,
+  COMMAND__COMMAND_SET_PARAMETER_VALUE_TASK = 8
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
@@ -108,6 +139,8 @@ struct  Command
     StartSystemTask *start_system_task;
     GetAcquisitionValueTask *get_acquisition_value_task;
     SetAcquisitionValueTask *set_acquisition_value_task;
+    GetParameterValueTask *get_parameter_value_task;
+    SetParameterValueTask *set_parameter_value_task;
   };
 };
 #define COMMAND__INIT \
@@ -171,6 +204,30 @@ struct  SetAcquisitionValueTaskResponse
     , 0, 0, 0 }
 
 
+struct  GetParameterValueTaskResponse
+{
+  ProtobufCMessage base;
+  uint32_t return_value;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define GET_PARAMETER_VALUE_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&get_parameter_value_task_response__descriptor) \
+    , 0, 0, 0 }
+
+
+struct  SetParameterValueTaskResponse
+{
+  ProtobufCMessage base;
+  uint32_t return_value;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define SET_PARAMETER_VALUE_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&set_parameter_value_task_response__descriptor) \
+    , 0, 0, 0 }
+
+
 /*
  *This is the stupidest thing in the world
  */
@@ -187,6 +244,19 @@ struct  EofFix
     , (char *)protobuf_c_empty_string }
 
 
+struct  CrFix
+{
+  ProtobufCMessage base;
+  /*
+   * what the heck,
+   */
+  char *stupid;
+};
+#define CR_FIX__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&cr_fix__descriptor) \
+    , (char *)protobuf_c_empty_string }
+
+
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
@@ -194,7 +264,9 @@ typedef enum {
   RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 4,
   RESPONSE__RESPONSE_START_SYSTEM_TASK_RESPONSE = 5,
   RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE = 6,
-  RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE = 7
+  RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE = 7,
+  RESPONSE__RESPONSE_GET_PARAMETER_VALUE_TASK_RESPONSE = 8,
+  RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE = 9
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -210,6 +282,8 @@ struct  Response
     StartSystemTaskResponse *start_system_task_response;
     GetAcquisitionValueTaskResponse *get_acquisition_value_task_response;
     SetAcquisitionValueTaskResponse *set_acquisition_value_task_response;
+    GetParameterValueTaskResponse *get_parameter_value_task_response;
+    SetParameterValueTaskResponse *set_parameter_value_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -311,6 +385,44 @@ SetAcquisitionValueTask *
                       const uint8_t       *data);
 void   set_acquisition_value_task__free_unpacked
                      (SetAcquisitionValueTask *message,
+                      ProtobufCAllocator *allocator);
+/* GetParameterValueTask methods */
+void   get_parameter_value_task__init
+                     (GetParameterValueTask         *message);
+size_t get_parameter_value_task__get_packed_size
+                     (const GetParameterValueTask   *message);
+size_t get_parameter_value_task__pack
+                     (const GetParameterValueTask   *message,
+                      uint8_t             *out);
+size_t get_parameter_value_task__pack_to_buffer
+                     (const GetParameterValueTask   *message,
+                      ProtobufCBuffer     *buffer);
+GetParameterValueTask *
+       get_parameter_value_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   get_parameter_value_task__free_unpacked
+                     (GetParameterValueTask *message,
+                      ProtobufCAllocator *allocator);
+/* SetParameterValueTask methods */
+void   set_parameter_value_task__init
+                     (SetParameterValueTask         *message);
+size_t set_parameter_value_task__get_packed_size
+                     (const SetParameterValueTask   *message);
+size_t set_parameter_value_task__pack
+                     (const SetParameterValueTask   *message,
+                      uint8_t             *out);
+size_t set_parameter_value_task__pack_to_buffer
+                     (const SetParameterValueTask   *message,
+                      ProtobufCBuffer     *buffer);
+SetParameterValueTask *
+       set_parameter_value_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   set_parameter_value_task__free_unpacked
+                     (SetParameterValueTask *message,
                       ProtobufCAllocator *allocator);
 /* Command methods */
 void   command__init
@@ -426,6 +538,44 @@ SetAcquisitionValueTaskResponse *
 void   set_acquisition_value_task_response__free_unpacked
                      (SetAcquisitionValueTaskResponse *message,
                       ProtobufCAllocator *allocator);
+/* GetParameterValueTaskResponse methods */
+void   get_parameter_value_task_response__init
+                     (GetParameterValueTaskResponse         *message);
+size_t get_parameter_value_task_response__get_packed_size
+                     (const GetParameterValueTaskResponse   *message);
+size_t get_parameter_value_task_response__pack
+                     (const GetParameterValueTaskResponse   *message,
+                      uint8_t             *out);
+size_t get_parameter_value_task_response__pack_to_buffer
+                     (const GetParameterValueTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+GetParameterValueTaskResponse *
+       get_parameter_value_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   get_parameter_value_task_response__free_unpacked
+                     (GetParameterValueTaskResponse *message,
+                      ProtobufCAllocator *allocator);
+/* SetParameterValueTaskResponse methods */
+void   set_parameter_value_task_response__init
+                     (SetParameterValueTaskResponse         *message);
+size_t set_parameter_value_task_response__get_packed_size
+                     (const SetParameterValueTaskResponse   *message);
+size_t set_parameter_value_task_response__pack
+                     (const SetParameterValueTaskResponse   *message,
+                      uint8_t             *out);
+size_t set_parameter_value_task_response__pack_to_buffer
+                     (const SetParameterValueTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+SetParameterValueTaskResponse *
+       set_parameter_value_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   set_parameter_value_task_response__free_unpacked
+                     (SetParameterValueTaskResponse *message,
+                      ProtobufCAllocator *allocator);
 /* EofFix methods */
 void   eof_fix__init
                      (EofFix         *message);
@@ -444,6 +594,25 @@ EofFix *
                       const uint8_t       *data);
 void   eof_fix__free_unpacked
                      (EofFix *message,
+                      ProtobufCAllocator *allocator);
+/* CrFix methods */
+void   cr_fix__init
+                     (CrFix         *message);
+size_t cr_fix__get_packed_size
+                     (const CrFix   *message);
+size_t cr_fix__pack
+                     (const CrFix   *message,
+                      uint8_t             *out);
+size_t cr_fix__pack_to_buffer
+                     (const CrFix   *message,
+                      ProtobufCBuffer     *buffer);
+CrFix *
+       cr_fix__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   cr_fix__free_unpacked
+                     (CrFix *message,
                       ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
@@ -481,6 +650,12 @@ typedef void (*GetAcquisitionValueTask_Closure)
 typedef void (*SetAcquisitionValueTask_Closure)
                  (const SetAcquisitionValueTask *message,
                   void *closure_data);
+typedef void (*GetParameterValueTask_Closure)
+                 (const GetParameterValueTask *message,
+                  void *closure_data);
+typedef void (*SetParameterValueTask_Closure)
+                 (const SetParameterValueTask *message,
+                  void *closure_data);
 typedef void (*Command_Closure)
                  (const Command *message,
                   void *closure_data);
@@ -499,8 +674,17 @@ typedef void (*GetAcquisitionValueTaskResponse_Closure)
 typedef void (*SetAcquisitionValueTaskResponse_Closure)
                  (const SetAcquisitionValueTaskResponse *message,
                   void *closure_data);
+typedef void (*GetParameterValueTaskResponse_Closure)
+                 (const GetParameterValueTaskResponse *message,
+                  void *closure_data);
+typedef void (*SetParameterValueTaskResponse_Closure)
+                 (const SetParameterValueTaskResponse *message,
+                  void *closure_data);
 typedef void (*EofFix_Closure)
                  (const EofFix *message,
+                  void *closure_data);
+typedef void (*CrFix_Closure)
+                 (const CrFix *message,
                   void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
@@ -516,13 +700,18 @@ extern const ProtobufCMessageDescriptor init_handel_task__descriptor;
 extern const ProtobufCMessageDescriptor start_system_task__descriptor;
 extern const ProtobufCMessageDescriptor get_acquisition_value_task__descriptor;
 extern const ProtobufCMessageDescriptor set_acquisition_value_task__descriptor;
+extern const ProtobufCMessageDescriptor get_parameter_value_task__descriptor;
+extern const ProtobufCMessageDescriptor set_parameter_value_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
 extern const ProtobufCMessageDescriptor start_system_task_response__descriptor;
 extern const ProtobufCMessageDescriptor get_acquisition_value_task_response__descriptor;
 extern const ProtobufCMessageDescriptor set_acquisition_value_task_response__descriptor;
+extern const ProtobufCMessageDescriptor get_parameter_value_task_response__descriptor;
+extern const ProtobufCMessageDescriptor set_parameter_value_task_response__descriptor;
 extern const ProtobufCMessageDescriptor eof_fix__descriptor;
+extern const ProtobufCMessageDescriptor cr_fix__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

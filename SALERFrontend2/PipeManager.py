@@ -59,6 +59,7 @@ class PipeManager():
             if self.connected:
                 try:
                     os.write(self.write_handle, command)
+                    os.fsync(self.write_handle)
                     timestamped_print(f"Sent command: {command.hex()}")
                 except Exception as e:
                     timestamped_print(f"Error writing to pipe: {e}")
@@ -140,6 +141,14 @@ if __name__ == "__main__":
     command = command_handlers["get_acquisition_value_task"](detChan=0, name="trace_trigger_position")
     pipes.send_command(command)
 
+    command = command_handlers["get_parameter_value_task"](detChan=0, name="TRACELEN")
+    pipes.send_command(command)
+
+    command = command_handlers["set_parameter_value_task"](detChan=0, name="TRACELEN", value=128)
+    pipes.send_command(command)
+
+    command = command_handlers["get_parameter_value_task"](detChan=0, name="TRACELEN")
+    pipes.send_command(command)
 
     # todo in MPX_32d_Engine (the main module) add wrappers for each of these
 

@@ -55,12 +55,32 @@ def set_acquisition_value_task_command(detChan: int, name: str, value: float) ->
     return command.SerializeToString()
 
 
+def get_parameter_value_task(detChan: int, name: str) -> bytes:
+    command = commands_pb2.Command()
+    command.id = get_next_task_id()
+    command.get_parameter_value_task.detChan = detChan
+    command.get_parameter_value_task.name = sanitize_string(name)
+    return command.SerializeToString()
+
+
+def set_parameter_value_task(detChan: int, name: str, value) -> bytes:
+    command = commands_pb2.Command()
+    command.id = get_next_task_id()
+    command.set_parameter_value_task.cr_fix = "WHY"     # this is a stupid hack
+    command.set_parameter_value_task.detChan = detChan
+    command.set_parameter_value_task.name = sanitize_string(name)
+    command.set_parameter_value_task.value = value
+    return command.SerializeToString()
+
+
 command_handlers = {
     "test_task": test_task_command,
     "init_handel_task": init_handel_task_command,
     "start_system_task": start_system_task_command,
     "get_acquisition_value_task": get_acquisition_value_task_command,
     "set_acquisition_value_task": set_acquisition_value_task_command,
+    "get_parameter_value_task": get_parameter_value_task,
+    "set_parameter_value_task": set_parameter_value_task,
 }
 
 # ------------------------------------------------- Response Handlers -------------------------------------------
@@ -93,6 +113,22 @@ def handle_set_acquisition_value_task_response(response):
                       f" xia_status={details.xia_status}, other_err={details.other_err}")
     return details.xia_status, details.other_err, details.return_value
 
+def handle_get_parameter_value_response(response):
+    details = response.get_parameter_value_task_response
+    timestamped_print(
+        f"Response id: {response.id}: GetParameterValueTaskResponse: return_value={details.return_value},"
+        f" xia_status={details.xia_status}, other_err={details.other_err}")
+    return details.xia_status, details.other_err, details.return_value
+
+
+def handle_set_parameter_value_response(response):
+    details = response.set_parameter_value_task_response
+    timestamped_print(
+        f"Response id: {response.id}: SetParameterValueTaskResponse: return_value={details.return_value},"
+        f" xia_status={details.xia_status}, other_err={details.other_err}")
+    return details.xia_status, details.other_err, details.return_value
+
+
 
 response_handlers = {
     "test_task_response": handle_test_task_response,
@@ -100,6 +136,8 @@ response_handlers = {
     "start_system_task_response": handle_start_system_task_response,
     "get_acquisition_value_task_response": handle_get_acquisition_value_task_response,
     "set_acquisition_value_task_response": handle_set_acquisition_value_task_response,
+    "get_parameter_value_task_response": handle_get_parameter_value_response,
+    "set_parameter_value_task_response": handle_set_parameter_value_response,
 }
 
 # --------------------------------------------- Helpers -------------------------------------------------------------

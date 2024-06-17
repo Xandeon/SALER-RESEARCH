@@ -157,7 +157,6 @@ done:
     return;
 }
 
-
 // -------------------------------------------------------------------------------------------------------------
 
 /* gets an acquisition value for a specific detchan
@@ -208,6 +207,57 @@ void set_acquisition_value_task(void* arg){
     CHECK_ERROR((status = xiaSetAcquisitionValues(args->detChan, args->name, &(args->value))));
     args->xia_status = status;
     
+   goto done;
+other_err:
+    args->other_err = 1;
+done:
+    return; 
+}
+
+
+// todo LOOP OVER detectors --------------------- Test At SALER
+void get_parameter_value_task(void* arg){
+    if(arg==NULL){
+        timestamped_printf("<get_parameter_value_task>: arg is null\n");
+        goto other_err;
+    }
+    GetParameterValueArgs* args = (GetParameterValueArgs*) arg;
+
+    //validate system state
+    if (!sys_init && !sys_start){
+        timestamped_printf("<get_parameter_value_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+
+    int status = 0;
+    CHECK_ERROR((status = xiaGetParameter(args->detChan, args->name, &(args->value))));
+    args->xia_status = status;
+
+    goto done;
+other_err:
+    args->other_err = 1;
+done:
+    return;
+}
+
+void set_parameter_value_task(void* arg){
+    if(arg==NULL){
+        timestamped_printf("<set_parameter_value_task>: arg is null\n");
+        goto other_err;
+    }
+    SetParameterValueArgs* args = (SetParameterValueArgs*) arg;
+
+    //validate system state
+    if (!sys_init && !sys_start){
+        timestamped_printf("<set_parameter_value_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+
+
+    int status = 0;
+    CHECK_ERROR((status = xiaSetParameter(args->detChan, args->name, &(args->value))));
+    args->xia_status = status;
+
     goto done;
 other_err:
     args->other_err = 1;

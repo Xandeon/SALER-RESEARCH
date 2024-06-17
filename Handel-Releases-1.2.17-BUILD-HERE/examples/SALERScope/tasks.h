@@ -17,6 +17,8 @@ typedef enum {
     TASK_TYPE_START_SYSTEM,
     TASK_TYPE_GET_ACQUISITION_VALUE,
     TASK_TYPE_SET_ACQUISITION_VALUE,
+    TASK_TYPE_GET_PARAMETER_VALUE,
+    TASK_TYPE_SET_PARAMETER_VALUE,
     // Add other task types as needed
 } TaskType;
 
@@ -102,6 +104,41 @@ typedef struct{
 } SetAcquisitionValueArgs;
 
 void set_acquisition_value_task(void* arg);
+
+
+typedef struct{
+    TaskType type;
+    int task_id;
+    //command vars
+    int detChan;
+    char* name;
+    //return vars
+    unsigned short value;
+    int xia_status;
+    int other_err;
+} GetParameterValueArgs;
+
+void get_parameter_value_task(void* arg);
+
+
+typedef struct{
+    TaskType type;
+    int task_id;
+    //command vars
+    int detChan;
+    char* name;
+    //return vars
+    unsigned short value;
+    int xia_status;
+    int other_err;
+} SetParameterValueArgs;
+
+void set_parameter_value_task(void* arg);
+
+
+
+
+
 
 
 // todo implement validate_name helper function

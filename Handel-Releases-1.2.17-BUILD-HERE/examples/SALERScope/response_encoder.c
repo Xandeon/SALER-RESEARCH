@@ -88,6 +88,34 @@ void send_set_acquisition_value_task_response(SetAcquisitionValueArgs* args){
     free(args);
 }
 
+void send_get_parameter_value_task_response(GetParameterValueArgs* args){
+    GetParameterValueTaskResponse get_parameter_value_task_response = GET_PARAMETER_VALUE_TASK_RESPONSE__INIT;
+    get_parameter_value_task_response.xia_status = args->xia_status;
+    get_parameter_value_task_response.other_err = args->other_err;
+    get_parameter_value_task_response.return_value = args->value;
+
+    serialize_and_send_response((ProtobufCMessage*)&get_parameter_value_task_response,
+                                RESPONSE__RESPONSE_GET_PARAMETER_VALUE_TASK_RESPONSE,
+                                args->task_id);
+    
+    free(args->name);
+    free(args);
+}
+
+void send_set_parameter_value_task_response(SetParameterValueArgs* args){
+    SetParameterValueTaskResponse set_parameter_value_task_response = SET_PARAMETER_VALUE_TASK_RESPONSE__INIT;
+    set_parameter_value_task_response.xia_status = args->xia_status;
+    set_parameter_value_task_response.other_err = args->other_err;
+    set_parameter_value_task_response.return_value = args->value;
+
+    serialize_and_send_response((ProtobufCMessage*)&set_parameter_value_task_response,
+                                RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE,
+                                args->task_id);
+    
+    free(args->name);
+    free(args);
+}
+
 
 /* process responses
 */
@@ -114,6 +142,12 @@ void process_response(TaskWrapper *task_wrapper) {
             break;
         case TASK_TYPE_START_SYSTEM:
             send_start_system_task_response((StartSystemArgs*)task_wrapper->args);
+            break;
+        case TASK_TYPE_GET_PARAMETER_VALUE:
+            send_get_parameter_value_task_response((GetParameterValueArgs*)task_wrapper->args);
+            break;
+        case TASK_TYPE_SET_PARAMETER_VALUE:
+            send_set_parameter_value_task_response((SetParameterValueArgs*)task_wrapper->args);
             break;
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
@@ -160,6 +194,12 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;
         case RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE:
             response.set_acquisition_value_task_response = (SetAcquisitionValueTaskResponse*) inner_message;
+            break;
+        case RESPONSE__RESPONSE_GET_PARAMETER_VALUE_TASK_RESPONSE:
+            response.get_parameter_value_task_response = (GetParameterValueTaskResponse*) inner_message;
+            break;
+        case RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE:
+            response.set_parameter_value_task_response = (SetParameterValueTaskResponse*) inner_message;
             break;
         default:
             fprintf(stderr, "Unknown response case\n");

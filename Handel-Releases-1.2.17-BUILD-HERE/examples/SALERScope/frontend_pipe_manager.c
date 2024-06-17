@@ -81,7 +81,7 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
         }
 
 
-        // Strip carriage return characters (0d in front of command hex)
+        //Strip carriage return characters (0d in front of command hex)
         char clean_buffer[BUFFER_SIZE];
         int clean_index = 0;
         for (DWORD i = 0; i < dwRead; ++i) {
