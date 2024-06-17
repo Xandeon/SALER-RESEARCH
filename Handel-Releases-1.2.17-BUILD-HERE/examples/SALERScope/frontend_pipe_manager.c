@@ -142,8 +142,6 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         timestamped_printf("[PipeWriteThread]: Sent data (hex): ");
         log_out_hex(response.buffer, dwWritten);
 
-        timestamped_printf("response.length: %d, dwWritten: %d\n", response.length, dwWritten);
-
 
     }
     timestamped_printf("[PipeWriteThread]: Exiting\n"); print_pipe_state(hPipe);

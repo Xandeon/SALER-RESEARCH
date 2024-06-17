@@ -194,6 +194,7 @@ void handle_set_parameter_value_task(SetParameterValueTask *task, int id){
     args->detChan = task->detchan;
     args->value = (unsigned short) task->value;
     timestamped_printf("<handle_set_parameter_value_task>: value: %u\n", args->value);
+    
     args->xia_status = 0;
     args->other_err = 0;
     if((args->name = _strdup(task->name)) == NULL){goto error;}
