@@ -85,6 +85,8 @@ command_handlers = {
 
 # ------------------------------------------------- Response Handlers -------------------------------------------
 
+# todo : add helper function that checks for escape characters that cause error, and add a value to the new character
+# todo : error field to change the message length.
 
 def handle_test_task_response(response):
     details = response.test_task_response
