@@ -162,7 +162,7 @@ done:
 
 void handle_get_parameter_value_task(GetParameterValueTask *task, int id){
     GetParameterValueArgs* args = NULL;
-    if((args = (GetAcquisitionValueArgs*)malloc(sizeof(GetAcquisitionValueArgs)))== NULL){goto error;}
+    if((args = (GetParameterValueArgs*)malloc(sizeof(GetParameterValueArgs)))== NULL){goto error;}
 
     args->type = TASK_TYPE_GET_PARAMETER_VALUE;
     args->task_id = id;
@@ -187,7 +187,7 @@ done:
 
 void handle_set_parameter_value_task(SetParameterValueTask *task, int id){
     SetParameterValueArgs* args = NULL;
-    if((args = (SetAcquisitionValueArgs*)malloc(sizeof(SetAcquisitionValueArgs)))== NULL){goto error;}
+    if((args = (SetParameterValueArgs*)malloc(sizeof(SetParameterValueArgs)))== NULL){goto error;}
 
     args->type = TASK_TYPE_SET_PARAMETER_VALUE;
     args->task_id = id;
@@ -220,8 +220,10 @@ void handle_adjust_offset_task(AdjustOffsetTask *task, int id) {
     args->task_id = id;
     args->detChan = task->detchan;
     args->offset = task->offset;
+    args->xia_status = 0;
+    args->other_err = 0;
 
-    timestamped_printf("<handle_adjust_offset_task>: detChan: %d, offset: %f\n", args->detChan, args->offset);
+    //timestamped_printf("<handle_adjust_offset_task>: detChan: %d, offset: %f\n", args->detChan, args->offset);
 
     HandelAPITask queue_task;
     queue_task.function = adjust_offset_task;
@@ -237,6 +239,37 @@ done:
     return;
 }
 
+void handle_trace_task(TraceTask *task, int id) {
+    TraceTaskArgs* args = NULL;
+    if ((args = (TraceTaskArgs*)malloc(sizeof(TraceTaskArgs))) == NULL) { goto error; }
+    
+    args->type = TASK_TYPE_TRACE;
+    args->task_id = id;
+    args->sampling_interval = task->sampling_interval;
+
+    args->num_channels = 0;
+    args->trace_length = 0;
+    args->elapsed_time = 0.0;
+    args->timestamp = NULL;
+    args->traces = NULL;
+    args->xia_status = 0;
+    args->other_err = 0;
+
+    //timestamped_printf("<handle_trace_task>: Sampling Interval: %d\n", args->sampling_interval);
+
+    HandelAPITask queue_task;
+    queue_task.function = trace_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_trace_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_trace_task>: There was an error preparing the API task\n");
+    free(args);
+done:
+    return;
+}
 
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
@@ -269,6 +302,9 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_ADJUST_OFFSET_TASK:
             handle_adjust_offset_task(command->adjust_offset_task, command->id);
+            break;
+        case COMMAND__COMMAND_TRACE_TASK:
+            handle_trace_task(command->trace_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

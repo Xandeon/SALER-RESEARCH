@@ -80,6 +80,11 @@ def adjust_offset_task_command(detChan: int, offset: float) -> bytes:
     command.adjust_offset_task.offset = offset
     return command.SerializeToString()
 
+def trace_task_command(sampling_interval: int) -> bytes:
+    command = commands_pb2.Command()
+    command.id = get_next_task_id()
+    command.trace_task.sampling_interval = sampling_interval
+    return command.SerializeToString()
 
 command_handlers = {
     "test_task": test_task_command,
@@ -90,6 +95,7 @@ command_handlers = {
     "get_parameter_value_task": get_parameter_value_task,
     "set_parameter_value_task": set_parameter_value_task,
     "adjust_offset_task": adjust_offset_task_command,
+    "trace_task": trace_task_command,
 }
 
 # ------------------------------------------------- Response Handlers -------------------------------------------
@@ -144,6 +150,17 @@ def handle_adjust_offset_task_response(response):
     timestamped_print(f"Response id: {response.id}: AdjustOffsetTaskResponse: xia_status: {details.xia_status}, other_err: {details.other_err}")
     return details.xia_status, details.other_err
 
+def handle_trace_task_response(response):
+    details = response.trace_task_response
+    timestamped_print(f"Response id: {response.id}: TraceTaskResponse: num_channels: {details.num_channels}, "
+                      f"trace_length: {details.trace_length}, elapsed_time: {details.elapsed_time}, "
+                      f"timestamp: {details.timestamp}, xia_status: {details.xia_status}, other_err: {details.other_err}")
+
+    traces = []
+    for trace in details.trace:
+        traces.append(trace.trace_data)
+    return (details.num_channels, details.trace_length, details.elapsed_time, details.timestamp, traces, details.xia_status, details.other_err)
+
 
 response_handlers = {
     "test_task_response": handle_test_task_response,
@@ -154,6 +171,7 @@ response_handlers = {
     "get_parameter_value_task_response": handle_get_parameter_value_response,
     "set_parameter_value_task_response": handle_set_parameter_value_response,
     "adjust_offset_task_response": handle_adjust_offset_task_response,
+    "trace_task_response": handle_trace_task_response,
 }
 
 # --------------------------------------------- Helpers -------------------------------------------------------------

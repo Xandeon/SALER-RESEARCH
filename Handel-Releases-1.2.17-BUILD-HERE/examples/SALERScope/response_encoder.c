@@ -128,6 +128,59 @@ void send_adjust_offset_task_response(AdjustOffsetArgs* args) {
     free(args);
 }
 
+void send_trace_task_response(TraceTaskArgs* args) {
+
+    timestamped_printf("HERE1\n");
+
+    TraceTaskResponse response = TRACE_TASK_RESPONSE__INIT;
+    response.num_channels = args->num_channels;
+    response.trace_length = args->trace_length;
+    response.elapsed_time = args->elapsed_time;
+    response.timestamp = args->timestamp;
+    response.xia_status = args->xia_status;
+    response.other_err = args->other_err;
+
+    timestamped_printf("HERE2\n");
+
+    if(args->traces != NULL){
+        // Allocating memory for repeated Trace message
+        timestamped_printf("HERE3\n");
+        response.n_trace = args->num_channels;
+        response.trace = (Trace **)malloc(response.n_trace * sizeof(Trace *));
+        for (int i = 0; i < response.n_trace; i++) {
+            response.trace[i] = (Trace *)malloc(sizeof(Trace));
+            trace__init(response.trace[i]);
+            response.trace[i]->n_trace_data = args->trace_length;
+            response.trace[i]->trace_data = args->traces[i];
+        }
+    }
+
+    timestamped_printf("HERE4\n");
+
+    serialize_and_send_response((ProtobufCMessage*)&response,
+                                RESPONSE__RESPONSE_TRACE_TASK_RESPONSE, 
+                                args->task_id);
+
+    timestamped_printf("HERE5\n");
+
+    // Free allocated memory for response.trace
+    if(response.trace != NULL){
+        for (int i = 0; i < response.n_trace; i++) {
+            free(response.trace[i]);
+        }
+        free(response.trace);
+    }
+    timestamped_printf("HERE6\n");
+    // Free allocated memory for args
+    free(args->timestamp);
+    if(args->traces != NULL){
+        for (int i = 0; i < args->num_channels; i++) {
+            free(args->traces[i]);
+        }
+        free(args->traces);
+    }
+    free(args);
+}
 
 /* process responses
 */
@@ -164,6 +217,9 @@ void process_response(TaskWrapper *task_wrapper) {
         case TASK_TYPE_ADJUST_OFFSET:
             send_adjust_offset_task_response((AdjustOffsetArgs *)task_wrapper->args);
             break;
+        case TASK_TYPE_TRACE:
+            send_trace_task_response((TraceTaskArgs *)task_wrapper->args);
+            break;    
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
             break;
@@ -191,8 +247,6 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
     response.response_case = response_case;
     response.id = id;
 
-    timestamped_printf("<serialize_and_send_response>: id: %d\n", response.id);
-
     // Assign the inner message to the correct field in the outer response
     switch (response_case) {
         case RESPONSE__RESPONSE_TEST_TASK_RESPONSE:
@@ -218,6 +272,9 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;
         case RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE:
             response.adjust_offset_task_response = (AdjustOffsetTaskResponse *)inner_message;
+            break;
+        case RESPONSE__RESPONSE_TRACE_TASK_RESPONSE:
+            response.trace_task_response = (TraceTaskResponse *)inner_message;
             break;
         default:
             fprintf(stderr, "Unknown response case\n");

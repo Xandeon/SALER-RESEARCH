@@ -23,6 +23,7 @@ typedef struct SetAcquisitionValueTask SetAcquisitionValueTask;
 typedef struct GetParameterValueTask GetParameterValueTask;
 typedef struct SetParameterValueTask SetParameterValueTask;
 typedef struct AdjustOffsetTask AdjustOffsetTask;
+typedef struct TraceTask TraceTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
@@ -32,6 +33,8 @@ typedef struct SetAcquisitionValueTaskResponse SetAcquisitionValueTaskResponse;
 typedef struct GetParameterValueTaskResponse GetParameterValueTaskResponse;
 typedef struct SetParameterValueTaskResponse SetParameterValueTaskResponse;
 typedef struct AdjustOffsetTaskResponse AdjustOffsetTaskResponse;
+typedef struct TraceTaskResponse TraceTaskResponse;
+typedef struct Trace Trace;
 typedef struct EofFix EofFix;
 typedef struct CrFix CrFix;
 typedef struct Response Response;
@@ -129,6 +132,19 @@ struct  AdjustOffsetTask
 , 0, 0 }
 
 
+struct  TraceTask
+{
+  ProtobufCMessage base;
+  /*
+   * nanoseconds
+   */
+  int32_t sampling_interval;
+};
+#define TRACE_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&trace_task__descriptor) \
+, 0 }
+
+
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
   COMMAND__COMMAND_TEST_TASK = 2,
@@ -138,7 +154,8 @@ typedef enum {
   COMMAND__COMMAND_SET_ACQUISITION_VALUE_TASK = 6,
   COMMAND__COMMAND_GET_PARAMETER_VALUE_TASK = 7,
   COMMAND__COMMAND_SET_PARAMETER_VALUE_TASK = 8,
-  COMMAND__COMMAND_ADJUST_OFFSET_TASK = 9
+  COMMAND__COMMAND_ADJUST_OFFSET_TASK = 9,
+  COMMAND__COMMAND_TRACE_TASK = 10
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
@@ -156,6 +173,7 @@ struct  Command
     GetParameterValueTask *get_parameter_value_task;
     SetParameterValueTask *set_parameter_value_task;
     AdjustOffsetTask *adjust_offset_task;
+    TraceTask *trace_task;
   };
 };
 #define COMMAND__INIT \
@@ -255,6 +273,43 @@ struct  AdjustOffsetTaskResponse
 
 
 /*
+ * complicated response
+ */
+struct  TraceTaskResponse
+{
+  ProtobufCMessage base;
+  int32_t num_channels;
+  int32_t trace_length;
+  double elapsed_time;
+  char *timestamp;
+  /*
+   * Array of traces
+   */
+  size_t n_trace;
+  Trace **trace;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define TRACE_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&trace_task_response__descriptor) \
+, 0, 0, 0, (char *)protobuf_c_empty_string, 0,NULL, 0, 0 }
+
+
+struct  Trace
+{
+  ProtobufCMessage base;
+  /*
+   * Trace data for each channel
+   */
+  size_t n_trace_data;
+  uint64_t *trace_data;
+};
+#define TRACE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&trace__descriptor) \
+, 0,NULL }
+
+
+/*
  *This is the stupidest thing in the world
  */
 struct  EofFix
@@ -293,7 +348,8 @@ typedef enum {
   RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE = 7,
   RESPONSE__RESPONSE_GET_PARAMETER_VALUE_TASK_RESPONSE = 8,
   RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE = 9,
-  RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE = 10
+  RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE = 10,
+  RESPONSE__RESPONSE_TRACE_TASK_RESPONSE = 11
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -312,6 +368,7 @@ struct  Response
     GetParameterValueTaskResponse *get_parameter_value_task_response;
     SetParameterValueTaskResponse *set_parameter_value_task_response;
     AdjustOffsetTaskResponse *adjust_offset_task_response;
+    TraceTaskResponse *trace_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -470,6 +527,25 @@ AdjustOffsetTask *
                       const uint8_t       *data);
 void   adjust_offset_task__free_unpacked
                      (AdjustOffsetTask *message,
+                      ProtobufCAllocator *allocator);
+/* TraceTask methods */
+void   trace_task__init
+                     (TraceTask         *message);
+size_t trace_task__get_packed_size
+                     (const TraceTask   *message);
+size_t trace_task__pack
+                     (const TraceTask   *message,
+                      uint8_t             *out);
+size_t trace_task__pack_to_buffer
+                     (const TraceTask   *message,
+                      ProtobufCBuffer     *buffer);
+TraceTask *
+       trace_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   trace_task__free_unpacked
+                     (TraceTask *message,
                       ProtobufCAllocator *allocator);
 /* Command methods */
 void   command__init
@@ -642,6 +718,44 @@ AdjustOffsetTaskResponse *
 void   adjust_offset_task_response__free_unpacked
                      (AdjustOffsetTaskResponse *message,
                       ProtobufCAllocator *allocator);
+/* TraceTaskResponse methods */
+void   trace_task_response__init
+                     (TraceTaskResponse         *message);
+size_t trace_task_response__get_packed_size
+                     (const TraceTaskResponse   *message);
+size_t trace_task_response__pack
+                     (const TraceTaskResponse   *message,
+                      uint8_t             *out);
+size_t trace_task_response__pack_to_buffer
+                     (const TraceTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+TraceTaskResponse *
+       trace_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   trace_task_response__free_unpacked
+                     (TraceTaskResponse *message,
+                      ProtobufCAllocator *allocator);
+/* Trace methods */
+void   trace__init
+                     (Trace         *message);
+size_t trace__get_packed_size
+                     (const Trace   *message);
+size_t trace__pack
+                     (const Trace   *message,
+                      uint8_t             *out);
+size_t trace__pack_to_buffer
+                     (const Trace   *message,
+                      ProtobufCBuffer     *buffer);
+Trace *
+       trace__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   trace__free_unpacked
+                     (Trace *message,
+                      ProtobufCAllocator *allocator);
 /* EofFix methods */
 void   eof_fix__init
                      (EofFix         *message);
@@ -725,6 +839,9 @@ typedef void (*SetParameterValueTask_Closure)
 typedef void (*AdjustOffsetTask_Closure)
                  (const AdjustOffsetTask *message,
                   void *closure_data);
+typedef void (*TraceTask_Closure)
+                 (const TraceTask *message,
+                  void *closure_data);
 typedef void (*Command_Closure)
                  (const Command *message,
                   void *closure_data);
@@ -752,6 +869,12 @@ typedef void (*SetParameterValueTaskResponse_Closure)
 typedef void (*AdjustOffsetTaskResponse_Closure)
                  (const AdjustOffsetTaskResponse *message,
                   void *closure_data);
+typedef void (*TraceTaskResponse_Closure)
+                 (const TraceTaskResponse *message,
+                  void *closure_data);
+typedef void (*Trace_Closure)
+                 (const Trace *message,
+                  void *closure_data);
 typedef void (*EofFix_Closure)
                  (const EofFix *message,
                   void *closure_data);
@@ -775,6 +898,7 @@ extern const ProtobufCMessageDescriptor set_acquisition_value_task__descriptor;
 extern const ProtobufCMessageDescriptor get_parameter_value_task__descriptor;
 extern const ProtobufCMessageDescriptor set_parameter_value_task__descriptor;
 extern const ProtobufCMessageDescriptor adjust_offset_task__descriptor;
+extern const ProtobufCMessageDescriptor trace_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
@@ -784,6 +908,8 @@ extern const ProtobufCMessageDescriptor set_acquisition_value_task_response__des
 extern const ProtobufCMessageDescriptor get_parameter_value_task_response__descriptor;
 extern const ProtobufCMessageDescriptor set_parameter_value_task_response__descriptor;
 extern const ProtobufCMessageDescriptor adjust_offset_task_response__descriptor;
+extern const ProtobufCMessageDescriptor trace_task_response__descriptor;
+extern const ProtobufCMessageDescriptor trace__descriptor;
 extern const ProtobufCMessageDescriptor eof_fix__descriptor;
 extern const ProtobufCMessageDescriptor cr_fix__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;

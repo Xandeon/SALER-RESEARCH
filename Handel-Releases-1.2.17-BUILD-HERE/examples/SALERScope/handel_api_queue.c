@@ -72,10 +72,7 @@ void execute_handel_api_task() {
     task.function(task.argument);
     totalTaskCount++;
 
-    // Ensure the task type is set correctly
     TaskType task_type = ((TestTaskArgs*)task.argument)->type;
-    timestamped_printf("<execute_handel_api_task>: TaskType extracted: %d\n", task_type);
-
     // Create the task wrapper and pass it to process_response
     TaskWrapper task_wrapper = { .type = task_type, .args = task.argument };
     process_response(&task_wrapper);

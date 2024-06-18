@@ -24,7 +24,7 @@ class PipeManager():
         self.write_pipe_name = write_pipe_name
         self.read_handle = None
         self.write_handle = None
-        self.buffer_length = 4096
+        self.buffer_length = 60000
         self.connected = False
         self.write_queue = queue.Queue()
         self._open_pipes()
@@ -151,6 +151,9 @@ if __name__ == "__main__":
     pipes.send_command(command)
 
     command = command_handlers["adjust_offset_task"](detChan=0, offset=512)
+    pipes.send_command(command)
+
+    command = command_handlers["trace_task"](sampling_interval=20)
     pipes.send_command(command)
 
     # todo in MPX_32d_Engine (the main module) add wrappers for each of these

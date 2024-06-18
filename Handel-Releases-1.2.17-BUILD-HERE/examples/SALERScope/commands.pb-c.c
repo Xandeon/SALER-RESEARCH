@@ -367,6 +367,51 @@ void   adjust_offset_task__free_unpacked
   assert(message->base.descriptor == &adjust_offset_task__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   trace_task__init
+                     (TraceTask         *message)
+{
+  static const TraceTask init_value = TRACE_TASK__INIT;
+  *message = init_value;
+}
+size_t trace_task__get_packed_size
+                     (const TraceTask *message)
+{
+  assert(message->base.descriptor == &trace_task__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t trace_task__pack
+                     (const TraceTask *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &trace_task__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t trace_task__pack_to_buffer
+                     (const TraceTask *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &trace_task__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+TraceTask *
+       trace_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (TraceTask *)
+     protobuf_c_message_unpack (&trace_task__descriptor,
+                                allocator, len, data);
+}
+void   trace_task__free_unpacked
+                     (TraceTask *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &trace_task__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   command__init
                      (Command         *message)
 {
@@ -770,6 +815,96 @@ void   adjust_offset_task_response__free_unpacked
   if(!message)
     return;
   assert(message->base.descriptor == &adjust_offset_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   trace_task_response__init
+                     (TraceTaskResponse         *message)
+{
+  static const TraceTaskResponse init_value = TRACE_TASK_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t trace_task_response__get_packed_size
+                     (const TraceTaskResponse *message)
+{
+  assert(message->base.descriptor == &trace_task_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t trace_task_response__pack
+                     (const TraceTaskResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &trace_task_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t trace_task_response__pack_to_buffer
+                     (const TraceTaskResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &trace_task_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+TraceTaskResponse *
+       trace_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (TraceTaskResponse *)
+     protobuf_c_message_unpack (&trace_task_response__descriptor,
+                                allocator, len, data);
+}
+void   trace_task_response__free_unpacked
+                     (TraceTaskResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &trace_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   trace__init
+                     (Trace         *message)
+{
+  static const Trace init_value = TRACE__INIT;
+  *message = init_value;
+}
+size_t trace__get_packed_size
+                     (const Trace *message)
+{
+  assert(message->base.descriptor == &trace__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t trace__pack
+                     (const Trace *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &trace__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t trace__pack_to_buffer
+                     (const Trace *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &trace__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+Trace *
+       trace__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (Trace *)
+     protobuf_c_message_unpack (&trace__descriptor,
+                                allocator, len, data);
+}
+void   trace__free_unpacked
+                     (Trace *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &trace__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
 void   eof_fix__init
@@ -1295,7 +1430,45 @@ const ProtobufCMessageDescriptor adjust_offset_task__descriptor =
   (ProtobufCMessageInit) adjust_offset_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor command__field_descriptors[9] =
+static const ProtobufCFieldDescriptor trace_task__field_descriptors[1] =
+{
+  {
+    "sampling_interval",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(TraceTask, sampling_interval),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned trace_task__field_indices_by_name[] = {
+  0,   /* field[0] = sampling_interval */
+};
+static const ProtobufCIntRange trace_task__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor trace_task__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "TraceTask",
+  "TraceTask",
+  "TraceTask",
+  "",
+  sizeof(TraceTask),
+  1,
+  trace_task__field_descriptors,
+  trace_task__field_indices_by_name,
+  1,  trace_task__number_ranges,
+  (ProtobufCMessageInit) trace_task__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor command__field_descriptors[10] =
 {
   {
     "id",
@@ -1405,6 +1578,18 @@ static const ProtobufCFieldDescriptor command__field_descriptors[9] =
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "trace_task",
+    10,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Command, command_case),
+    offsetof(Command, trace_task),
+    &trace_task__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned command__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task */
@@ -1416,11 +1601,12 @@ static const unsigned command__field_indices_by_name[] = {
   7,   /* field[7] = set_parameter_value_task */
   3,   /* field[3] = start_system_task */
   1,   /* field[1] = test_task */
+  9,   /* field[9] = trace_task */
 };
 static const ProtobufCIntRange command__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 9 }
+  { 0, 10 }
 };
 const ProtobufCMessageDescriptor command__descriptor =
 {
@@ -1430,7 +1616,7 @@ const ProtobufCMessageDescriptor command__descriptor =
   "Command",
   "",
   sizeof(Command),
-  9,
+  10,
   command__field_descriptors,
   command__field_indices_by_name,
   1,  command__number_ranges,
@@ -1884,6 +2070,160 @@ const ProtobufCMessageDescriptor adjust_offset_task_response__descriptor =
   (ProtobufCMessageInit) adjust_offset_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
+static const ProtobufCFieldDescriptor trace_task_response__field_descriptors[7] =
+{
+  {
+    "num_channels",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(TraceTaskResponse, num_channels),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "trace_length",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(TraceTaskResponse, trace_length),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "elapsed_time",
+    3,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_DOUBLE,
+    0,   /* quantifier_offset */
+    offsetof(TraceTaskResponse, elapsed_time),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "timestamp",
+    4,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(TraceTaskResponse, timestamp),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "trace",
+    5,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(TraceTaskResponse, n_trace),
+    offsetof(TraceTaskResponse, trace),
+    &trace__descriptor,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "xia_status",
+    6,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(TraceTaskResponse, xia_status),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "other_err",
+    7,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(TraceTaskResponse, other_err),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned trace_task_response__field_indices_by_name[] = {
+  2,   /* field[2] = elapsed_time */
+  0,   /* field[0] = num_channels */
+  6,   /* field[6] = other_err */
+  3,   /* field[3] = timestamp */
+  4,   /* field[4] = trace */
+  1,   /* field[1] = trace_length */
+  5,   /* field[5] = xia_status */
+};
+static const ProtobufCIntRange trace_task_response__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 7 }
+};
+const ProtobufCMessageDescriptor trace_task_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "TraceTaskResponse",
+  "TraceTaskResponse",
+  "TraceTaskResponse",
+  "",
+  sizeof(TraceTaskResponse),
+  7,
+  trace_task_response__field_descriptors,
+  trace_task_response__field_indices_by_name,
+  1,  trace_task_response__number_ranges,
+  (ProtobufCMessageInit) trace_task_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor trace__field_descriptors[1] =
+{
+  {
+    "trace_data",
+    1,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_UINT64,
+    offsetof(Trace, n_trace_data),
+    offsetof(Trace, trace_data),
+    NULL,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_PACKED,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned trace__field_indices_by_name[] = {
+  0,   /* field[0] = trace_data */
+};
+static const ProtobufCIntRange trace__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor trace__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "Trace",
+  "Trace",
+  "Trace",
+  "",
+  sizeof(Trace),
+  1,
+  trace__field_descriptors,
+  trace__field_indices_by_name,
+  1,  trace__number_ranges,
+  (ProtobufCMessageInit) trace__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
 static const ProtobufCFieldDescriptor eof_fix__field_descriptors[1] =
 {
   {
@@ -1960,7 +2300,7 @@ const ProtobufCMessageDescriptor cr_fix__descriptor =
   (ProtobufCMessageInit) cr_fix__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[10] =
+static const ProtobufCFieldDescriptor response__field_descriptors[11] =
 {
   {
     "id",
@@ -2082,6 +2422,18 @@ static const ProtobufCFieldDescriptor response__field_descriptors[10] =
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "trace_task_response",
+    11,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, trace_task_response),
+    &trace_task_response__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned response__field_indices_by_name[] = {
   9,   /* field[9] = adjust_offset_task_response */
@@ -2094,11 +2446,12 @@ static const unsigned response__field_indices_by_name[] = {
   4,   /* field[4] = start_system_task_response */
   2,   /* field[2] = stupid */
   1,   /* field[1] = test_task_response */
+  10,   /* field[10] = trace_task_response */
 };
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 10 }
+  { 0, 11 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -2108,7 +2461,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  10,
+  11,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

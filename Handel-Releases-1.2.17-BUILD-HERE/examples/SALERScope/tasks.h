@@ -20,6 +20,7 @@ typedef enum {
     TASK_TYPE_GET_PARAMETER_VALUE,
     TASK_TYPE_SET_PARAMETER_VALUE,
     TASK_TYPE_ADJUST_OFFSET,
+    TASK_TYPE_TRACE,
     // Add other task types as needed
 } TaskType;
 
@@ -152,5 +153,30 @@ void adjust_offset_task(void* arg);
 
 
 // todo implement validate_name helper function
+
+
+// ------------------------------------------ TRACES
+
+typedef struct{
+    TaskType type;
+    int task_id;
+    //command vars
+    int sampling_interval; // nanoseconds // has to be passed like this since it is not a detector param
+
+    //return vars;
+    int num_channels;
+    int trace_length;
+    double elapsed_time; 
+    char* timestamp; 
+    unsigned long** traces;
+    int xia_status;
+    int other_err;
+} TraceTaskArgs;
+
+void trace_task(void* arg);
+int set_trigger_defaults(void);
+int trace(const double* info);
+
+
 
 #endif // TASKS_H

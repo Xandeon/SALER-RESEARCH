@@ -313,3 +313,155 @@ other_err:
 // todo implement detchan helper
 // todo implement value min/max validator (range validator)
 // implement parameter name validator 
+
+
+// ---------------------------------------- TRACES -------------------------------------------
+
+
+
+// todo, this is temporary as triggering needs to be disableable
+/* Helper function to trace task that sets defaults for trace triggering to work
+*/
+int set_trigger_defaults(void){
+
+    timestamped_printf("<set_trigger_defaults>: Initializing Trigger Defaults\n");
+
+    int status = 0;
+    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))) != XIA_SUCCESS){return status;}
+    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))) != XIA_SUCCESS){return status;}
+    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))) != XIA_SUCCESS){return status;}
+    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACETYPE", 0))) != XIA_SUCCESS){return status;}   // trace type like 'adc_trace' or 'scaled_energy'
+    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACEWAIT", 4))) != XIA_SUCCESS){return status;}   // not a clue what this does but it works
+    if((status = CHECK_ERROR(xiaSetParameter(0, "TRIGENA", 1))) != XIA_SUCCESS){return status;}     // Trigger enable, seems like it should be tied to trace_trigger_enable
+    if((status = CHECK_ERROR(xiaSetParameter(0, "TRIGGERS", 0))) != XIA_SUCCESS){return status;} 
+
+    return XIA_SUCCESS;
+}
+
+/* Helper function to trace_task     
+    Assumes correct settings outside, Assumes output will be read immediately after calling
+*/
+int trace(const double* info){
+
+    double overwrite_info[2];
+    overwrite_info[0] = info[0];
+    overwrite_info[1] = info[1];
+    int status = 0;
+    status = CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &overwrite_info));
+    return status;
+
+}
+
+/* Captures a trace on all channels simultaneously
+*/
+void trace_task(void* arg){
+    unsigned long** traces = NULL; 
+
+    if(arg==NULL){
+        timestamped_printf("<trace_task>: arg is null\n");
+        goto other_err;
+    }
+    TraceTaskArgs* args = (TraceTaskArgs*) arg;
+
+    // validate initialization
+    if (!sys_init && !sys_start){
+        timestamped_printf("<trace_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+
+    int status = 0;
+    unsigned int num_detectors = 0;
+    //get number of detectors:
+    if((status = CHECK_ERROR(xiaGetNumDetectors(&num_detectors))) != XIA_SUCCESS){
+        timestamped_printf("<trace_task>: There was an issue getting the number of detectors.\n");
+        goto xia_err;
+    }
+    int num_channels = num_detectors * 32;
+    args->num_channels = num_channels;
+
+    //get trace length
+    unsigned short trace_len = 0;
+    if((status = CHECK_ERROR(xiaGetParameter(0, "TRACELEN", &trace_len))) != XIA_SUCCESS){
+        timestamped_printf("<trace_task>: There was an issue getting the number of detectors.\n");
+        goto xia_err;
+    }
+    args->trace_length = trace_len;
+
+    //Allocate memory for traces
+    int i = 0;
+    traces = (unsigned long **)malloc(num_channels * sizeof(unsigned long*));
+
+    if(traces==NULL){
+        timestamped_printf("Failed to allocate memory for traces\n"); 
+        goto other_err;
+    }; 
+
+    for(i = 0; i < num_channels; i++){
+        traces[i] = (unsigned long *)malloc(trace_len * sizeof(unsigned long)); 
+        if(traces[i]==NULL){
+            timestamped_printf("Failed to allocate memory for traces\n"); 
+            goto other_err;
+        }
+    }
+
+    //set the trigger defaults
+    set_trigger_defaults();
+
+    //set up timing variables
+    LARGE_INTEGER start_time;
+    LARGE_INTEGER trace_time;
+    LARGE_INTEGER memory_time;
+    LARGE_INTEGER write_time;
+    LARGE_INTEGER frequency;
+    double elapsed = 0;
+    double total_trace_time = 0;
+    double total_memory_time = 0;
+    double total_write_time = 0;
+    char UTC_timestring[100] = "";
+    QueryPerformanceFrequency(&frequency);
+    
+    //run the trace:
+    
+    //initialize info:
+    double info[2] = {0.0, args->sampling_interval};
+
+    QueryPerformanceCounter(&start_time);
+
+    if((status = trace(info)) != XIA_SUCCESS){     
+        timestamped_printf("<trace_task>: There was an issue in trace()\n");
+        goto xia_err;
+    }
+    args->timestamp = get_timestamp();
+
+    QueryPerformanceCounter(&trace_time);
+    elapsed = (double) (trace_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
+    total_trace_time += elapsed; 
+    timestamped_printf("<trace_task>: Capture time: %.6f, ", elapsed);
+
+    args->elapsed_time = elapsed;
+
+    //put traces in memory
+    for(int f = 0; f < num_channels; f++){
+        if((status = CHECK_ERROR(xiaGetSpecialRunData(f, "adc_trace", (void *) traces[f]))) != XIA_SUCCESS){goto xia_err;}
+    }
+
+    args->traces = traces;
+
+    return;
+xia_err:
+    args->xia_status = status;
+    goto cleanup;
+other_err:
+    args->other_err = 1;
+cleanup:
+    if(traces != NULL){
+        for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
+            free(traces[j]);
+            traces[j] = NULL;
+        }
+        free(traces);
+        traces = NULL;
+    }
+    return;
+}
+

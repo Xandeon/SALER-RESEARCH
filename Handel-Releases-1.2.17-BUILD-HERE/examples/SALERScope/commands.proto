@@ -49,6 +49,9 @@ message AdjustOffsetTask{
   double offset = 2;
 }
 
+message TraceTask {
+  int32 sampling_interval = 1; // nanoseconds
+}
 
 message Command {
   int32 id = 1;
@@ -61,6 +64,7 @@ message Command {
     GetParameterValueTask get_parameter_value_task = 7;
     SetParameterValueTask set_parameter_value_task = 8;
     AdjustOffsetTask adjust_offset_task = 9;
+    TraceTask trace_task = 10;
   }
 }
 
@@ -109,6 +113,21 @@ message AdjustOffsetTaskResponse{
   int32 other_err= 2;
 }
 
+// complicated response
+message TraceTaskResponse {
+  int32 num_channels = 1;
+  int32 trace_length = 2;
+  double elapsed_time = 3;
+  string timestamp = 4;
+  repeated Trace trace = 5; // Array of traces
+  int32 xia_status = 6;
+  int32 other_err = 7;
+}
+
+message Trace {
+  repeated uint64 trace_data = 1; // Trace data for each channel
+}
+
 //This is the stupidest thing in the world
 message eof_fix{
   string stupid = 1; // literally only here because the field tag and wire type made a \x1a (EOF) which was breaking the pipe reading
@@ -130,5 +149,6 @@ message Response{
     GetParameterValueTaskResponse get_parameter_value_task_response = 8;
     SetParameterValueTaskResponse set_parameter_value_task_response = 9;
     AdjustOffsetTaskResponse adjust_offset_task_response = 10;
-  }
+    TraceTaskResponse trace_task_response = 11;
+  } 
 }
