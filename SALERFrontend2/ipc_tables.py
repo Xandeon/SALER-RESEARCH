@@ -150,6 +150,7 @@ def handle_adjust_offset_task_response(response):
     timestamped_print(f"Response id: {response.id}: AdjustOffsetTaskResponse: xia_status: {details.xia_status}, other_err: {details.other_err}")
     return details.xia_status, details.other_err
 
+
 def handle_trace_task_response(response):
     details = response.trace_task_response
     timestamped_print(f"Response id: {response.id}: TraceTaskResponse: num_channels: {details.num_channels}, "
@@ -159,7 +160,17 @@ def handle_trace_task_response(response):
     traces = []
     for trace in details.trace:
         traces.append(trace.trace_data)
-    return (details.num_channels, details.trace_length, details.elapsed_time, details.timestamp, traces, details.xia_status, details.other_err)
+
+    # Print traces in columns
+    if traces:
+        max_trace_len = len(traces[0])
+        for i in range(max_trace_len):
+            row = [trace[i] for trace in traces]
+            timestamped_print(f"Trace {i}: " + ", ".join(map(str, row)))
+
+    return (
+    details.num_channels, details.trace_length, details.elapsed_time, details.timestamp, traces, details.xia_status,
+    details.other_err)
 
 
 response_handlers = {
