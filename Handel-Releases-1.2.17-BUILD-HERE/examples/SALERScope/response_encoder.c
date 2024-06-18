@@ -116,6 +116,18 @@ void send_set_parameter_value_task_response(SetParameterValueArgs* args){
     free(args);
 }
 
+void send_adjust_offset_task_response(AdjustOffsetArgs* args) {
+    AdjustOffsetTaskResponse response = ADJUST_OFFSET_TASK_RESPONSE__INIT;
+    response.xia_status = args->xia_status;
+    response.other_err = args->other_err;
+
+    serialize_and_send_response((ProtobufCMessage*)&response,
+                                RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE, 
+                                args->task_id);
+    
+    free(args);
+}
+
 
 /* process responses
 */
@@ -148,6 +160,9 @@ void process_response(TaskWrapper *task_wrapper) {
             break;
         case TASK_TYPE_SET_PARAMETER_VALUE:
             send_set_parameter_value_task_response((SetParameterValueArgs*)task_wrapper->args);
+            break;
+        case TASK_TYPE_ADJUST_OFFSET:
+            send_adjust_offset_task_response((AdjustOffsetArgs *)task_wrapper->args);
             break;
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
@@ -200,6 +215,9 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;
         case RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE:
             response.set_parameter_value_task_response = (SetParameterValueTaskResponse*) inner_message;
+            break;
+        case RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE:
+            response.adjust_offset_task_response = (AdjustOffsetTaskResponse *)inner_message;
             break;
         default:
             fprintf(stderr, "Unknown response case\n");

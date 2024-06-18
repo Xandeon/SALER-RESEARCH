@@ -1,0 +1,132 @@
+
+#### INPUTS
+
+Inputs will include a struct definition, function handle, and command/response
+definitions for a .proto file 
+
+# C code
+
+typedef struct {
+    TaskType type;
+    int task_id;
+    // command and response
+    char* user_string;
+} TestTaskArgs;
+
+void test_task(void* arg);
+
+# .proto file
+
+message TestTask {
+  string user_string = 1;
+}
+
+message TestTaskResponse{
+  string response_string = 1;
+}
+
+#### OUTPUTS
+
+What I want to be generatated: -------------------------------------------------------------------
+
+# C code: 
+
+1 # command handler:
+
+/* prepares a test_task for the Handel API task Queue
+*/
+void handle_test_task(TestTask *task, int id){
+
+    
+    TestTaskArgs* args = NULL;
+    if((args = (TestTaskArgs*)malloc(sizeof(TestTaskArgs))) == NULL){goto error;}
+    
+    args->type = TASK_TYPE_TEST;
+    args->task_id = id;
+    args->user_string = _strdup(task->user_string);
+    
+    if(args->user_string == NULL){
+        goto error;
+    }
+
+    timestamped_printf("<handle_test_task>: User String: %s\n", args->user_string);
+
+    HandelAPITask queue_task;
+    queue_task.function = test_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_test_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_test_task>: There was an error preparing the API task\n");
+    free(args->user_string);
+    free(args);
+done:
+    return;
+}
+
+2 # command switch case:
+
+...
+
+case COMMAND__COMMAND_TEST_TASK:
+    handle_test_task(command->test_task, command->id);
+    break;
+
+...
+
+3 # response handler: This should put the return values from the args struct into the response 
+
+/* Function to encode and send TestTaskResponse
+*/ 
+void send_test_task_response(TestTaskArgs* args){
+    TestTaskResponse test_task_response = TEST_TASK_RESPONSE__INIT;
+    test_task_response.response_string = args->user_string;
+
+    serialize_and_send_response((ProtobufCMessage*)&test_task_response,
+                                RESPONSE__RESPONSE_TEST_TASK_RESPONSE, 
+                                args->task_id);
+    
+    // unique to each task
+    free(args->user_string);
+    free(args);
+}
+
+
+4 # response switch case
+
+...
+
+case TASK_TYPE_TEST:
+    send_test_task_response((TestTaskArgs *)task_wrapper->args);
+    break;
+
+...
+
+5 # serialize switch case:
+
+...
+
+case RESPONSE__RESPONSE_TEST_TASK_RESPONSE:
+            response.test_task_response = (TestTaskResponse *)inner_message;
+            break;
+
+...
+
+# Python code
+
+6: command creator: 
+
+def test_task_command(user_string: str) -> bytes:
+    command = commands_pb2.Command()
+    command.id = get_next_task_id()
+    command.test_task.user_string = sanitize_string(user_string)
+    return command.SerializeToString()
+
+7: response handler:
+
+def handle_test_task_response(response):
+    details = response.test_task_response
+    timestamped_print(f"Response id: {response.id}: TestTaskResponse: {details.response_string}")
+    return details.response_string

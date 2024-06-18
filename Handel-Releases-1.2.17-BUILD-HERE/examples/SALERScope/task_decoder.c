@@ -162,7 +162,7 @@ done:
 
 void handle_get_parameter_value_task(GetParameterValueTask *task, int id){
     GetParameterValueArgs* args = NULL;
-    if((args = (SetAcquisitionValueArgs*)malloc(sizeof(SetAcquisitionValueArgs)))== NULL){goto error;}
+    if((args = (GetAcquisitionValueArgs*)malloc(sizeof(GetAcquisitionValueArgs)))== NULL){goto error;}
 
     args->type = TASK_TYPE_GET_PARAMETER_VALUE;
     args->task_id = id;
@@ -212,6 +212,30 @@ done:
     return;
 }
 
+void handle_adjust_offset_task(AdjustOffsetTask *task, int id) {
+    AdjustOffsetArgs* args = NULL;
+    if ((args = (AdjustOffsetArgs*)malloc(sizeof(AdjustOffsetArgs))) == NULL) { goto error; }
+    
+    args->type = TASK_TYPE_ADJUST_OFFSET;
+    args->task_id = id;
+    args->detChan = task->detchan;
+    args->offset = task->offset;
+
+    timestamped_printf("<handle_adjust_offset_task>: detChan: %d, offset: %f\n", args->detChan, args->offset);
+
+    HandelAPITask queue_task;
+    queue_task.function = adjust_offset_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_adjust_offset_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_adjust_offset_task>: There was an error preparing the API task\n");
+    free(args);
+done:
+    return;
+}
 
 
 void process_command(const uint8_t *data, size_t len) {
@@ -242,6 +266,9 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_SET_PARAMETER_VALUE_TASK:
             handle_set_parameter_value_task(command->set_parameter_value_task, command->id);
+            break;
+        case COMMAND__COMMAND_ADJUST_OFFSET_TASK:
+            handle_adjust_offset_task(command->adjust_offset_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

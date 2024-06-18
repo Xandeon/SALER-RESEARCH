@@ -17,6 +17,7 @@ void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args);
 void send_set_acquisition_value_task_response(SetAcquisitionValueArgs* args);
 void send_get_parameter_value_task_response(GetParameterValueArgs* args);
 void send_set_parameter_value_task_response(SetParameterValueArgs* args);
+void send_adjust_offset_task_response(AdjustOffsetArgs* args);
 
 void process_response(void *task_argument);
 void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case, int id);

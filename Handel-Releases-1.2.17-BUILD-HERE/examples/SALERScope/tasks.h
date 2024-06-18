@@ -19,6 +19,7 @@ typedef enum {
     TASK_TYPE_SET_ACQUISITION_VALUE,
     TASK_TYPE_GET_PARAMETER_VALUE,
     TASK_TYPE_SET_PARAMETER_VALUE,
+    TASK_TYPE_ADJUST_OFFSET,
     // Add other task types as needed
 } TaskType;
 
@@ -136,9 +137,18 @@ typedef struct{
 void set_parameter_value_task(void* arg);
 
 
+typedef struct{
+    TaskType type;
+    int task_id;
+    //command vars
+    int detChan;
+    double offset;
+    //return vars
+    int xia_status;
+    int other_err;
+} AdjustOffsetArgs;
 
-
-
+void adjust_offset_task(void* arg);
 
 
 // todo implement validate_name helper function

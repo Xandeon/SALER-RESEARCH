@@ -44,6 +44,11 @@ message SetParameterValueTask{
   uint32 value = 4;
 }
 
+message AdjustOffsetTask{
+  int32 detChan = 1;
+  double offset = 2;
+}
+
 
 message Command {
   int32 id = 1;
@@ -55,6 +60,7 @@ message Command {
     SetAcquisitionValueTask set_acquisition_value_task = 6;
     GetParameterValueTask get_parameter_value_task = 7;
     SetParameterValueTask set_parameter_value_task = 8;
+    AdjustOffsetTask adjust_offset_task = 9;
   }
 }
 
@@ -73,7 +79,7 @@ message StartSystemTaskResponse{
   int32 xia_status = 1;
   int32 other_err = 2;
 }
-
+ 
 message GetAcquisitionValueTaskResponse{
   double return_value = 1;
   int32 xia_status = 2;
@@ -98,6 +104,11 @@ message SetParameterValueTaskResponse{
   int32 other_err = 3;
 }
 
+message AdjustOffsetTaskResponse{
+  int32 xia_status = 1;
+  int32 other_err= 2;
+}
+
 //This is the stupidest thing in the world
 message eof_fix{
   string stupid = 1; // literally only here because the field tag and wire type made a \x1a (EOF) which was breaking the pipe reading
@@ -118,5 +129,6 @@ message Response{
     SetAcquisitionValueTaskResponse set_acquisition_value_task_response = 7;
     GetParameterValueTaskResponse get_parameter_value_task_response = 8;
     SetParameterValueTaskResponse set_parameter_value_task_response = 9;
+    AdjustOffsetTaskResponse adjust_offset_task_response = 10;
   }
 }

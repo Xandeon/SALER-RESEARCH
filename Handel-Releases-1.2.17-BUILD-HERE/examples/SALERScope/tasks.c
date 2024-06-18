@@ -266,6 +266,48 @@ done:
     return;
 }
 
+void adjust_offset_task(void* arg){
+    if(arg==NULL){
+        timestamped_printf("<adjust_offset_task>: arg is null\n");
+        goto other_err;
+    }
+    AdjustOffsetArgs* args = (AdjustOffsetArgs*) arg;
+
+    //validate system state
+    if (!sys_init && !sys_start){
+        timestamped_printf("<adjust_offset_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+
+    int status = 0;
+    int ignored = 0;
+    unsigned long run_active = 10;
+
+    timestamped_printf("<adjust_offset_task>: Adjusting Offest to %.2f\n", args->offset);
+
+    if((status = CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &(args->offset)))) != XIA_SUCCESS){
+        timestamped_printf("<adjust_offset_task>: There was an issue adjusting the ADC offset in xiaDoSpecialRun.\n");
+        goto xia_err;
+    }
+    
+    while(run_active != 0){
+        if((status = CHECK_ERROR(xiaGetRunData(0, "run_active", &run_active))) != XIA_SUCCESS){
+            goto xia_err;
+        }
+    } 
+
+    if((status = CHECK_ERROR(xiaBoardOperation(0, "apply", (void *)&ignored))) != XIA_SUCCESS){
+        goto xia_err;
+    }
+
+    return;
+xia_err:
+    args->xia_status = status;
+    return;
+other_err:
+    args->other_err = 1;
+    return;
+}
 
 // todo implement validate_name helper function
 // todo implement detchan helper

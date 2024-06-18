@@ -73,6 +73,14 @@ def set_parameter_value_task(detChan: int, name: str, value) -> bytes:
     return command.SerializeToString()
 
 
+def adjust_offset_task_command(detChan: int, offset: float) -> bytes:
+    command = commands_pb2.Command()
+    command.id = get_next_task_id()
+    command.adjust_offset_task.detChan = detChan
+    command.adjust_offset_task.offset = offset
+    return command.SerializeToString()
+
+
 command_handlers = {
     "test_task": test_task_command,
     "init_handel_task": init_handel_task_command,
@@ -81,6 +89,7 @@ command_handlers = {
     "set_acquisition_value_task": set_acquisition_value_task_command,
     "get_parameter_value_task": get_parameter_value_task,
     "set_parameter_value_task": set_parameter_value_task,
+    "adjust_offset_task": adjust_offset_task_command,
 }
 
 # ------------------------------------------------- Response Handlers -------------------------------------------
@@ -130,6 +139,10 @@ def handle_set_parameter_value_response(response):
         f" xia_status={details.xia_status}, other_err={details.other_err}")
     return details.xia_status, details.other_err, details.return_value
 
+def handle_adjust_offset_task_response(response):
+    details = response.adjust_offset_task_response
+    timestamped_print(f"Response id: {response.id}: AdjustOffsetTaskResponse: xia_status: {details.xia_status}, other_err: {details.other_err}")
+    return details.xia_status, details.other_err
 
 
 response_handlers = {
@@ -140,6 +153,7 @@ response_handlers = {
     "set_acquisition_value_task_response": handle_set_acquisition_value_task_response,
     "get_parameter_value_task_response": handle_get_parameter_value_response,
     "set_parameter_value_task_response": handle_set_parameter_value_response,
+    "adjust_offset_task_response": handle_adjust_offset_task_response,
 }
 
 # --------------------------------------------- Helpers -------------------------------------------------------------
