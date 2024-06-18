@@ -130,8 +130,6 @@ void send_adjust_offset_task_response(AdjustOffsetArgs* args) {
 
 void send_trace_task_response(TraceTaskArgs* args) {
 
-    timestamped_printf("HERE1\n");
-
     TraceTaskResponse response = TRACE_TASK_RESPONSE__INIT;
     response.num_channels = args->num_channels;
     response.trace_length = args->trace_length;
@@ -140,11 +138,8 @@ void send_trace_task_response(TraceTaskArgs* args) {
     response.xia_status = args->xia_status;
     response.other_err = args->other_err;
 
-    timestamped_printf("HERE2\n");
-
     if(args->traces != NULL){
         // Allocating memory for repeated Trace message
-        timestamped_printf("HERE3\n");
         response.n_trace = args->num_channels;
         response.trace = (Trace **)malloc(response.n_trace * sizeof(Trace *));
         for (int i = 0; i < response.n_trace; i++) {
@@ -155,13 +150,10 @@ void send_trace_task_response(TraceTaskArgs* args) {
         }
     }
 
-    timestamped_printf("HERE4\n");
-
     serialize_and_send_response((ProtobufCMessage*)&response,
                                 RESPONSE__RESPONSE_TRACE_TASK_RESPONSE, 
                                 args->task_id);
 
-    timestamped_printf("HERE5\n");
 
     // Free allocated memory for response.trace
     if(response.trace != NULL){
@@ -170,7 +162,7 @@ void send_trace_task_response(TraceTaskArgs* args) {
         }
         free(response.trace);
     }
-    timestamped_printf("HERE6\n");
+
     // Free allocated memory for args
     free(args->timestamp);
     if(args->traces != NULL){
