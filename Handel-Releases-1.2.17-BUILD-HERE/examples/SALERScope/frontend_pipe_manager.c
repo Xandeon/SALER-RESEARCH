@@ -137,7 +137,8 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         setConsoleColor(CMD_COLOR_GREEN);
         timestamped_printf("[PipeWriteThread]: response length (bytes): %d\n", response.length);
         if(response.length > BUFFER_SIZE){
-            timestamped_printf("[PipeWriteThread]: buffer size is: %d, require chunks: %d\n", BUFFER_SIZE, response.length%BUFFER_SIZE);
+            int num_chunks = ((int)response.length % BUFFER_SIZE) + 1;
+            timestamped_printf("[PipeWriteThread]: buffer size is: %d, require chunks: %d\n", BUFFER_SIZE, num_chunks);
         }
         setConsoleColor(CMD_COLOR_RESET);
         
