@@ -440,12 +440,16 @@ void trace_task(void* arg){
 
     args->elapsed_time = elapsed;
 
+    timestamped_printf("<trace_task>: debug 1");
     //put traces in memory
     for(int f = 0; f < num_channels; f++){
         if((status = CHECK_ERROR(xiaGetSpecialRunData(f, "adc_trace", (void *) traces[f]))) != XIA_SUCCESS){goto xia_err;}
     }
+    timestamped_printf("<trace_task>: debug 2");
 
     args->traces = traces;
+
+    timestamped_printf("<trace_task>: debug 3");
 
     return;
 xia_err:
@@ -454,6 +458,7 @@ xia_err:
 other_err:
     args->other_err = 1;
 cleanup:
+    timestamped_printf("<trace_task>: debug 4");
     if(traces != NULL){
         for (int j = 0; j < i; j++) { //frees only channels that have already been malloc'd to avoid undefined behavior
             free(traces[j]);
