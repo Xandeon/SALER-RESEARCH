@@ -156,19 +156,22 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
                     }
                 }
 
+                Sleep(100);
+
                 //send chunks
                 fSuccess = WriteFile(hPipe, chunk_buffer, chunk_length, &dwWritten, NULL);
 
-                if (!fSuccess || dwWritten == 0) {
+                if (!fSuccess || dwWritten == 0 || dwWritten != chunk_length) {
                     timestamped_printf("[PipeWriteThread]: WriteFile failed in Chunking Logic, code=%d.\n", GetLastError());
                     break;
                 }
-
+                setConsoleColor(CMD_COLOR_RESET);
                 timestamped_printf("[PipeWriteThread]: Sent data (chunk %d of %d) (hex): ", i + 1, num_chunks);
-                log_out_hex(response.buffer, dwWritten);
+                log_out_hex(chunk_buffer, chunk_length);
+                setConsoleColor(CMD_COLOR_GREEN);
 
             }
-            setConsoleColor(CMD_COLOR_RESET);
+            
         }else{
             fSuccess = WriteFile(hPipe, response.buffer, response.length, &dwWritten, NULL);
 
@@ -181,7 +184,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
             timestamped_printf("[PipeWriteThread]: Sent data (hex): ");
             log_out_hex(response.buffer, dwWritten);
         }
-
+        setConsoleColor(CMD_COLOR_RESET);
 
     }
     timestamped_printf("[PipeWriteThread]: Exiting\n"); 

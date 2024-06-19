@@ -10,7 +10,6 @@
 #include "commands.pb-c.h"
 
 #define BUFFER_SIZE 4096
-#define CHUNK_SIZE 4096
 #define MAX_WRITE_QUEUE_SIZE 20
 #define PIPE_NAME_READ "\\\\.\\pipe\\SALERInterfacePipeRead"
 #define PIPE_NAME_WRITE "\\\\.\\pipe\\SALERInterfacePipeWrite"

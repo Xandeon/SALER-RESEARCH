@@ -24,7 +24,7 @@ class PipeManager():
         self.write_pipe_name = write_pipe_name
         self.read_handle = None
         self.write_handle = None
-        self.buffer_length = 4096 # IMPORTAANT must be same as in C 
+        self.buffer_length = 4096 # IMPORTAANT must be same as in C
         self.connected = False
         self.write_queue = queue.Queue()
         self._open_pipes()
@@ -123,7 +123,7 @@ if __name__ == "__main__":
 
     pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
-    command = command_handlers["test_task"]("BRUHHHHHHHHH")
+    command = command_handlers["test_task"]("BRUHHHHH")
     pipes.send_command(command)
 
     command = command_handlers["init_handel_task"]("ffs2.ini")
