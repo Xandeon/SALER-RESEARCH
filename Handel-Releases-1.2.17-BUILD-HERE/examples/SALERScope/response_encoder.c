@@ -136,15 +136,6 @@ void send_trace_task_response(TraceTaskArgs* args) {
     response.xia_status = args->xia_status;
     response.other_err = args->other_err;
     
-    // Print statements for debugging
-    printf("Response num_channels: %d\n", response.num_channels);
-    printf("Response trace_length: %d\n", response.trace_length);
-    printf("Response elapsed_time: %f\n", response.elapsed_time);
-    printf("Response timestamp: %s\n", response.timestamp);
-    printf("Response xia_status: %d\n", response.xia_status);
-    printf("Response other_err: %d\n", response.other_err);
-
-
     if(args->traces != NULL){
         // Allocating memory for repeated Trace message
         response.n_trace = args->num_channels;

@@ -48,7 +48,7 @@ void queue_pipe_write(const uint8_t* response, size_t length) {
     writeQueueTaskCount++;
 
     WakeConditionVariable(&writeQueueNotEmpty);
-    timestamped_printf("[pipe_write_queue]: queued task, queue size: %d\n", writeQueueTaskCount);
+    timestamped_printf("[pipe_write_queue]: queued write task, queue size: %d\n", writeQueueTaskCount);
 
     LeaveCriticalSection(&write_queue_lock);
 }

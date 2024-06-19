@@ -5,6 +5,7 @@
 import commands_pb2
 import re
 from TimestampPrint import *
+from threading import Event
 
 # ---------------------------------------------- ID System ------------------------------------------------------
 
