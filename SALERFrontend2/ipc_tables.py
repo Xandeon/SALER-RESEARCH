@@ -163,7 +163,7 @@ def handle_trace_task_response(response):
 
     # Print traces in rows
     if traces:
-        for i in range(details.trace_length):
+        for i in range(details.num_channels):
             row = [trace[i] for trace in traces]
             timestamped_print(f"Trace {i}: " + ", ".join(map(str, row)))
 
