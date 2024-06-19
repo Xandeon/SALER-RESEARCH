@@ -147,6 +147,10 @@ void send_trace_task_response(TraceTaskArgs* args) {
             trace__init(response.trace[i]);
             response.trace[i]->n_trace_data = args->trace_length;
             response.trace[i]->trace_data = args->traces[i];
+            response.trace[i]->trace_data = (uint64_t *)malloc(args->trace_length * sizeof(uint64_t));
+            for (int j = 0; j < args->trace_length; j++) {
+                response.trace[i]->trace_data[j] = args->traces[i][j];
+            }
         }
     }
 
@@ -158,6 +162,7 @@ void send_trace_task_response(TraceTaskArgs* args) {
     // Free allocated memory for response.trace
     if(response.trace != NULL){
         for (int i = 0; i < response.n_trace; i++) {
+            free(response.trace[i]->trace_data);
             free(response.trace[i]);
         }
         free(response.trace);
