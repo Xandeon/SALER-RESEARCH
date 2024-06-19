@@ -382,7 +382,7 @@ void trace_task(void* arg){
     //get trace length
     unsigned short trace_len = 0;
     if((status = CHECK_ERROR(xiaGetParameter(0, "TRACELEN", &trace_len))) != XIA_SUCCESS){
-        timestamped_printf("<trace_task>: There was an issue getting the number of detectors.\n");
+        timestamped_printf("<trace_task>: There was an issue getting the trace length.\n");
         goto xia_err;
     }
     args->trace_length = trace_len;
