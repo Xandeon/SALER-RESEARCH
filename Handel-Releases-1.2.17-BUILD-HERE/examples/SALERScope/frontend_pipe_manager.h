@@ -23,7 +23,7 @@ DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam);
 DWORD WINAPI PipeReadThread(LPVOID lpParam);
 DWORD WINAPI PipeWriteThread(LPVOID lpParam);
 void queue_pipe_write(const uint8_t* response, size_t length);
-void print_pipe_state(HANDLE hPipe);
+BOOL IsPipeBufferEmpty(HANDLE hPipe);
 
 
 

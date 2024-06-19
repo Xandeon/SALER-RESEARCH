@@ -155,7 +155,10 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
 
                 timestamped_printf("[PipeWriteThread]: k value: %d, j value: %d\n", k, j);
 
-                Sleep(1000);
+                //dynamic sleep until safe
+                while(!IsPipeBufferEmpty(hPipe)){
+                    Sleep(1);
+                }
 
                 //send chunk
                 fSuccess = WriteFile(hPipe, chunk_buffer, chunk_length, &dwWritten, NULL);
@@ -190,6 +193,16 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
     timestamped_printf("[PipeWriteThread]: Exiting\n"); 
     return 0;
 }
+
+
+/* Function to check if the pipe buffer is empty
+*/ 
+BOOL IsPipeBufferEmpty(HANDLE hPipe) {
+    DWORD bytesAvailable;
+    BOOL result = PeekNamedPipe(hPipe, NULL, 0, NULL, &bytesAvailable, NULL);
+    return result && bytesAvailable == 0;
+}
+
 
 DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
     ThreadInfo* info = (ThreadInfo*)lpParam;
