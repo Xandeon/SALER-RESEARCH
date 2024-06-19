@@ -76,7 +76,6 @@ class PipeManager():
                     response = os.read(self.read_handle, self.buffer_length)
                     if response:
                         timestamped_print(f"Response byte (hex) {response.hex()}")
-                        timestamped_print(f"Response length (hex) {sys.getsizeof(response)}")
                         self._handle_response(response)
                     else:
                         time.sleep(1)  # Sleep for a while before retrying
