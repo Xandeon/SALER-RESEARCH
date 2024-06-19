@@ -21,7 +21,7 @@ CONDITION_VARIABLE writeQueueNotEmpty;
 
 
 typedef struct {
-    uint8_t buffer[BUFFER_SIZE];
+    uint8_t* buffer;
     size_t length;
 } WriteQueueItem;
 
@@ -137,8 +137,6 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         // chunking handler
         if(response.length > BUFFER_SIZE){
 
-            EnterCriticalSection(&write_queue_lock);
-
             setConsoleColor(CMD_COLOR_GREEN);
             timestamped_printf("[PipeWriteThread]: response length (bytes): %d\n", response.length);
             int num_chunks = (response.length / BUFFER_SIZE) + 1;
@@ -178,8 +176,6 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
                 timestamped_printf("[PipeWriteThread]: Sent data (chunk %d of %d) (hex): ", i + 1, num_chunks);
                 log_out_hex(chunk_buffer, chunk_length);
                 setConsoleColor(CMD_COLOR_GREEN);
-
-                LeaveCriticalSection(&write_queue_lock);
 
             }
             
