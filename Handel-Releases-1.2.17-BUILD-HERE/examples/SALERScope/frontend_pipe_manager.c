@@ -14,6 +14,7 @@
 #include "tasks.h"
 #include "task_decoder.h"
 #include "commands.pb-c.h"
+#include "color_console.h"
 
 CRITICAL_SECTION write_queue_lock;
 CONDITION_VARIABLE writeQueueNotEmpty;
@@ -132,6 +133,14 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         LeaveCriticalSection(&write_queue_lock);
 
         // ------------------------------------------ write to pipe ------------------------------------------------
+        
+        setConsoleColor(CMD_COLOR_GREEN);
+        timestamped_printf("[PipeWriteThread]: response length (bytes): %d\n", response.length);
+        if(response.length > BUFFER_SIZE){
+            timestamped_printf("[PipeWriteThread]: buffer size is: %d, require chunks: %d\n", BUFFER_SIZE, response.length%BUFFER_SIZE);
+        }
+        setConsoleColor(CMD_COLOR_RESET);
+        
         fSuccess = WriteFile(hPipe, response.buffer, response.length, &dwWritten, NULL);
 
         if (!fSuccess || dwWritten == 0) {
