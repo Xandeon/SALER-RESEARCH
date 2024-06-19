@@ -24,7 +24,7 @@ class PipeManager():
         self.write_pipe_name = write_pipe_name
         self.read_handle = None
         self.write_handle = None
-        self.buffer_length = 4096
+        self.buffer_length = 4096 # IMPORTAANT must be same as in C 
         self.connected = False
         self.write_queue = queue.Queue()
         self._open_pipes()

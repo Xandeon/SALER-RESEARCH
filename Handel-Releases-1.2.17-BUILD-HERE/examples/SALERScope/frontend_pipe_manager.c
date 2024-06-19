@@ -60,7 +60,7 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
     DWORD dwRead;
     BOOL fSuccess = TRUE;
 
-    timestamped_printf("[PipeReadThread]: setup successful. waiting for pipe buffer\n"); print_pipe_state(hPipe);
+    timestamped_printf("[PipeReadThread]: setup successful. waiting for pipe buffer\n"); 
 
     while (!shutdownReadThread) {
 
@@ -69,12 +69,12 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
 
         if (!fSuccess || dwRead == 0) {
             if (GetLastError() == ERROR_BROKEN_PIPE || dwRead == 0) {
-                timestamped_printf("[PipeReadThread]: Frontend disconnected.\n"); print_pipe_state(hPipe);
+                timestamped_printf("[PipeReadThread]: Frontend disconnected.\n"); 
                 shutdownWriteThread = TRUE;
                 WakeConditionVariable(&writeQueueNotEmpty);
                 break;
             } else {
-                timestamped_printf("[PipeReadThread]: ReadFile failed, code=%d.\n", GetLastError()); print_pipe_state(hPipe);
+                timestamped_printf("[PipeReadThread]: ReadFile failed, code=%d.\n", GetLastError()); 
                 shutdownWriteThread = TRUE;
                 WakeConditionVariable(&writeQueueNotEmpty);
                 break;
@@ -99,7 +99,7 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
         process_command((const uint8_t *)clean_buffer, clean_index); 
         
     }
-    timestamped_printf("[PipeReadThread]: Exiting\n"); print_pipe_state(hPipe);
+    timestamped_printf("[PipeReadThread]: Exiting\n"); 
     return 0;
 }
 
@@ -108,7 +108,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
     DWORD dwWritten;
     BOOL fSuccess = TRUE;
 
-    timestamped_printf("[PipeWriteThread]: setup successful. waiting for write queue\n"); print_pipe_state(hPipe);
+    timestamped_printf("[PipeWriteThread]: setup successful. waiting for write queue\n"); 
 
     while (!shutdownWriteThread) {
 
@@ -116,7 +116,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         EnterCriticalSection(&write_queue_lock);
 
         while (writeQueueTaskCount == 0 && !shutdownWriteThread) {
-            timestamped_printf("[PipeWriteThread]: sleeping\n"); print_pipe_state(hPipe);
+            timestamped_printf("[PipeWriteThread]: sleeping\n");
             SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, INFINITE);
         }
 
@@ -124,7 +124,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
             LeaveCriticalSection(&write_queue_lock);
             break;
         }
-        timestamped_printf("[PipeWriteThread]: waking up to perform write task\n"); print_pipe_state(hPipe);
+        timestamped_printf("[PipeWriteThread]: waking up to perform write task\n"); 
 
         WriteQueueItem response = writeQueue[0];
         memmove(writeQueue, writeQueue + 1, sizeof(writeQueue[0]) * (writeQueueTaskCount - 1));
@@ -134,27 +134,57 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
 
         // ------------------------------------------ write to pipe ------------------------------------------------
         
-        setConsoleColor(CMD_COLOR_GREEN);
-        timestamped_printf("[PipeWriteThread]: response length (bytes): %d\n", response.length);
+        // chunking handler
         if(response.length > BUFFER_SIZE){
+            setConsoleColor(CMD_COLOR_GREEN);
+            timestamped_printf("[PipeWriteThread]: response length (bytes): %d\n", response.length);
             int num_chunks = (int)((int)response.length / BUFFER_SIZE) + 1;
+            int last_chunk_size = (int)response.length % BUFFER_SIZE;
             timestamped_printf("[PipeWriteThread]: buffer size is: %d, require chunks: %d\n", BUFFER_SIZE, num_chunks);
-        }
-        setConsoleColor(CMD_COLOR_RESET);
-        
-        fSuccess = WriteFile(hPipe, response.buffer, response.length, &dwWritten, NULL);
 
-        if (!fSuccess || dwWritten == 0) {
-            timestamped_printf("[PipeWriteThread]: WriteFile failed, code=%d.\n", GetLastError()); print_pipe_state(hPipe);
-            break;
-        }
+            uint8_t chunk_buffer[BUFFER_SIZE];
+            size_t chunk_length = BUFFER_SIZE;
+            int i, j, k;
+            for(i = 0; i < num_chunks; i++){
+                
+                //build chunks
+                for(j = (i * BUFFER_SIZE), k = 0; k < BUFFER_SIZE; j++, k++){
+                    chunk_buffer[k] = response.buffer[j];     
+                    if(i == num_chunks-1 && j == last_chunk_size-1){
+                        chunk_length = last_chunk_size;
+                        break;
+                    }
+                }
 
-        timestamped_printf("[PipeWriteThread]: Sent data (hex): ");
-        log_out_hex(response.buffer, dwWritten);
+                //send chunks
+                fSuccess = WriteFile(hPipe, chunk_buffer, chunk_length, &dwWritten, NULL);
+
+                if (!fSuccess || dwWritten == 0) {
+                    timestamped_printf("[PipeWriteThread]: WriteFile failed in Chunking Logic, code=%d.\n", GetLastError());
+                    break;
+                }
+
+                timestamped_printf("[PipeWriteThread]: Sent data (chunk %d of %d) (hex): ", i + 1, num_chunks);
+                log_out_hex(response.buffer, dwWritten);
+
+            }
+            setConsoleColor(CMD_COLOR_RESET);
+        }else{
+            fSuccess = WriteFile(hPipe, response.buffer, response.length, &dwWritten, NULL);
+
+            if (!fSuccess || dwWritten == 0) {
+                timestamped_printf("[PipeWriteThread]: WriteFile failed, code=%d.\n", GetLastError()); 
+                shutdownWriteThread = TRUE;
+                break;
+            }
+
+            timestamped_printf("[PipeWriteThread]: Sent data (hex): ");
+            log_out_hex(response.buffer, dwWritten);
+        }
 
 
     }
-    timestamped_printf("[PipeWriteThread]: Exiting\n"); print_pipe_state(hPipe);
+    timestamped_printf("[PipeWriteThread]: Exiting\n"); 
     return 0;
 }
 
@@ -243,50 +273,6 @@ DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
     return 0;
 }
 
-// Example usage of the timestamped_printf function to print the state of the pipe
-// Print pipe state in a readable format
 
 
-
-BOOL print_pipe = FALSE; // global for printing pipe
-/* Debugging function
-*/
-void print_pipe_state(HANDLE hPipe) {
-    if(!print_pipe){
-        return;
-    }
-
-    DWORD state;
-    BOOL result = GetNamedPipeHandleState(
-        hPipe,
-        &state,        // lpState
-        NULL,          // lpCurInstances
-        NULL,          // lpMaxCollectionCount
-        NULL,          // lpCollectDataTimeout
-        NULL,          // lpUserName
-        0              // nMaxUserNameSize
-    );
-
-    if (result) {
-        timestamped_printf("Pipe state: ");
-        if (state & PIPE_NOWAIT) {
-            printf("PIPE_NOWAIT ");
-        }
-        if (state & PIPE_READMODE_BYTE) {
-            printf("PIPE_READMODE_BYTE ");
-        }
-        if (state & PIPE_READMODE_MESSAGE) {
-            printf("PIPE_READMODE_MESSAGE ");
-        }
-        if (state & PIPE_TYPE_BYTE) {
-            printf("PIPE_TYPE_BYTE ");
-        }
-        if (state & PIPE_TYPE_MESSAGE) {
-            printf("PIPE_TYPE_MESSAGE ");
-        }
-        printf("\n");
-    } else {
-        timestamped_printf("Failed to get pipe state, error code: %d\n", GetLastError());
-    }
-}
 
