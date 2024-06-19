@@ -157,7 +157,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
 
                 //dynamic sleep until safe
                 while(!IsPipeBufferEmpty(hPipe)){
-                    Sleep(1);
+                    Sleep(10);
                 }
 
                 //send chunk
