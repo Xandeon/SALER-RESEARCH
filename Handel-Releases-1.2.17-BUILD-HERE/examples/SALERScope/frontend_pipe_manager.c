@@ -146,20 +146,20 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
             size_t chunk_length = BUFFER_SIZE;
             int i, j, k;
             for(i = 0; i < num_chunks; i++){
-                
+                timestamped_printf("HERE1\n");
                 //build chunk
                 chunk_length = (i == num_chunks - 1) ? last_chunk_size : BUFFER_SIZE;
                 for(j = (i * BUFFER_SIZE), k = 0; k < chunk_length; j++, k++){
                     chunk_buffer[k] = response.buffer[j];     
+                    timestamped_printf("HERE2 index i: %d, index j: %d, index k:%d\n", i, j, k);
                 }
-
+                
                 timestamped_printf("[PipeWriteThread]: k value: %d, j value: %d\n", k, j);
 
-                // //dynamic sleep until safe
-                // while(!IsPipeBufferEmpty(hPipe)){
-                //     Sleep(50);
-                // }
-                Sleep(1000);
+                //dynamic sleep until safe
+                while(!IsPipeBufferEmpty(hPipe)){
+                    Sleep(50);
+                }
 
                 //send chunk
                 fSuccess = WriteFile(hPipe, chunk_buffer, chunk_length, &dwWritten, NULL);
@@ -238,7 +238,7 @@ DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
 
         hPipeWrite = CreateNamedPipe(
             PIPE_NAME_WRITE,
-            PIPE_ACCESS_OUTBOUND,
+            PIPE_ACCESS_DUPLEX,
             PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
             PIPE_UNLIMITED_INSTANCES,
             BUFFER_SIZE,
