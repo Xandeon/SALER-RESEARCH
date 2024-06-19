@@ -12,6 +12,7 @@
 #include <stdarg.h>
 #include <windows.h>
 #include "commands.pb-c.h"
+#include "timestamp_print.h"
 
 // TODO include critical section for printing so that print output doesnt get all jank
 
@@ -94,6 +95,12 @@ char* get_timestamp() {
 /* good for printing protobuf messages in hex
 */
 void log_out_hex(const uint8_t *data, size_t len){
+    
+    if(len > MAX_HEX_PRINT){
+        printf("HEX String longer than %d bytes\n", MAX_HEX_PRINT);
+        return;
+    }
+
     for (int i = 0; i < len; ++i) {
         printf("%02x", data[i]);
     }

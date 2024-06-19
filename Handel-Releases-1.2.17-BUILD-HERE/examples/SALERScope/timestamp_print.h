@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include "commands.pb-c.h"
 
+#define MAX_HEX_PRINT 512
+
 void init_timestamp(int use_microsec, int include_dt);
 void timestamped_printf(const char *format, ...);
 char* get_timestamp();
