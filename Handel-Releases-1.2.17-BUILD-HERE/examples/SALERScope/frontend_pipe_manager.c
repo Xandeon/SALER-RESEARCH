@@ -198,12 +198,18 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
 /* Function to check if the pipe buffer is empty
 */ 
 BOOL IsPipeBufferEmpty(HANDLE hPipe) {
-    DWORD bytesAvailable;
+    DWORD bytesAvailable = 0;
     BOOL result = PeekNamedPipe(hPipe, NULL, 0, NULL, &bytesAvailable, NULL);
-    timestamped_printf("Bytes available: %d\n", bytesAvailable);
-    return result && bytesAvailable == BUFFER_SIZE;
+    
+    if (!result) {
+        DWORD error = GetLastError();
+        timestamped_printf("[IsPipeBufferEmpty]: PeekNamedPipe failed, error code=%d.\n", error);
+        return FALSE;  // Or handle the error as needed
+    }
+    
+    timestamped_printf("[IsPipeBufferEmpty]: Bytes available: %d\n", bytesAvailable);
+    return bytesAvailable == 0;
 }
-
 
 DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
     ThreadInfo* info = (ThreadInfo*)lpParam;
