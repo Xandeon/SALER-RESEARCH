@@ -74,9 +74,18 @@ class PipeManager():
             if self.connected:
                 try:
                     response = os.read(self.read_handle, self.buffer_length)
+
+                    # Continue reading if response length is evenly divisible by buffer_length (for chunked data)
+                    while response and len(response) % self.buffer_length == 0:
+                        additional_response = os.read(self.read_handle, self.buffer_length)
+                        if additional_response:
+                            response += additional_response
+                        else:
+                            break
+
                     if response:
                         timestamped_print(f"Response byte (hex) {response.hex()}")
-                        timestamped_print(f"Response length (bytes) {response.__len__()}")
+                        timestamped_print(f"Response length (bytes) {len(response)}")
                         self._handle_response(response)
                     else:
                         time.sleep(1)  # Sleep for a while before retrying
@@ -87,7 +96,6 @@ class PipeManager():
             else:
                 timestamped_print("PipeManager.read: pipes have not been connected")
                 time.sleep(1)  # Sleep for a while before retrying
-
 
     def _handle_response(self, response):
         try:
