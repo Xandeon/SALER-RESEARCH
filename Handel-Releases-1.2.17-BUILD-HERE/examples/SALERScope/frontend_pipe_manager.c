@@ -83,16 +83,6 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
             }
         }
 
-
-        //Strip carriage return characters (0d in front of command hex)
-        // char clean_buffer[BUFFER_SIZE];
-        // int clean_index = 0;
-        // for (DWORD i = 0; i < dwRead; ++i) {
-        //     if (buffer[i] != '\r') {
-        //         clean_buffer[clean_index++] = buffer[i];
-        //     }
-        // }
-
         // Log the received data
         timestamped_printf("[PipeReadThread]: Received data (hex): ");
         log_out_hex(buffer, dwRead);
@@ -101,6 +91,7 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
         process_command(buffer, dwRead); 
         
     }
+
     timestamped_printf("[PipeReadThread]: Exiting\n"); 
     return 0;
 }
@@ -111,19 +102,6 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
     BOOL fSuccess = TRUE;
 
     // ----------------------------------- modify the console mode ------------------
-
-    // Get the console input handle
-    HANDLE hConsoleInput = GetStdHandle(STD_INPUT_HANDLE);
-
-    // If the handle is valid, set the console mode
-    if (hConsoleInput != INVALID_HANDLE_VALUE) {
-        DWORD mode;
-        GetConsoleMode(hConsoleInput, &mode);
-        mode &= ~ENABLE_LINE_INPUT; // Disable ENABLE_LINE_INPUT
-        SetConsoleMode(hConsoleInput, mode);
-    }
-
-
 
     timestamped_printf("[PipeWriteThread]: setup successful. waiting for write queue\n"); 
 

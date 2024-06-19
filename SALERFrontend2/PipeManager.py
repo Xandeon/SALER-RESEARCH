@@ -39,8 +39,8 @@ class PipeManager():
 
     def _open_pipes(self):
         try:
-            self.read_handle = os.open(self.read_pipe_name, os.O_RDONLY)
-            self.write_handle = os.open(self.write_pipe_name, os.O_WRONLY)
+            self.read_handle = os.open(self.read_pipe_name, os.O_RDONLY | os.O_BINARY)
+            self.write_handle = os.open(self.write_pipe_name, os.O_WRONLY | os.O_BINARY)
             self.connected = True
             timestamped_print("Named pipes opened successfully")
         except Exception as e:

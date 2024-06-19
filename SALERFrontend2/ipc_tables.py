@@ -66,7 +66,6 @@ def get_parameter_value_task(detChan: int, name: str) -> bytes:
 def set_parameter_value_task(detChan: int, name: str, value) -> bytes:
     command = commands_pb2.Command()
     command.id = get_next_task_id()
-    command.set_parameter_value_task.cr_fix = "WHY"     # this is a stupid hack
     command.set_parameter_value_task.detChan = detChan
     command.set_parameter_value_task.name = sanitize_string(name)
     command.set_parameter_value_task.value = value

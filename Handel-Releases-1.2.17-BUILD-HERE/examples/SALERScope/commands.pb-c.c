@@ -907,96 +907,6 @@ void   trace__free_unpacked
   assert(message->base.descriptor == &trace__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
-void   eof_fix__init
-                     (EofFix         *message)
-{
-  static const EofFix init_value = EOF_FIX__INIT;
-  *message = init_value;
-}
-size_t eof_fix__get_packed_size
-                     (const EofFix *message)
-{
-  assert(message->base.descriptor == &eof_fix__descriptor);
-  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
-}
-size_t eof_fix__pack
-                     (const EofFix *message,
-                      uint8_t       *out)
-{
-  assert(message->base.descriptor == &eof_fix__descriptor);
-  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
-}
-size_t eof_fix__pack_to_buffer
-                     (const EofFix *message,
-                      ProtobufCBuffer *buffer)
-{
-  assert(message->base.descriptor == &eof_fix__descriptor);
-  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
-}
-EofFix *
-       eof_fix__unpack
-                     (ProtobufCAllocator  *allocator,
-                      size_t               len,
-                      const uint8_t       *data)
-{
-  return (EofFix *)
-     protobuf_c_message_unpack (&eof_fix__descriptor,
-                                allocator, len, data);
-}
-void   eof_fix__free_unpacked
-                     (EofFix *message,
-                      ProtobufCAllocator *allocator)
-{
-  if(!message)
-    return;
-  assert(message->base.descriptor == &eof_fix__descriptor);
-  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
-}
-void   cr_fix__init
-                     (CrFix         *message)
-{
-  static const CrFix init_value = CR_FIX__INIT;
-  *message = init_value;
-}
-size_t cr_fix__get_packed_size
-                     (const CrFix *message)
-{
-  assert(message->base.descriptor == &cr_fix__descriptor);
-  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
-}
-size_t cr_fix__pack
-                     (const CrFix *message,
-                      uint8_t       *out)
-{
-  assert(message->base.descriptor == &cr_fix__descriptor);
-  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
-}
-size_t cr_fix__pack_to_buffer
-                     (const CrFix *message,
-                      ProtobufCBuffer *buffer)
-{
-  assert(message->base.descriptor == &cr_fix__descriptor);
-  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
-}
-CrFix *
-       cr_fix__unpack
-                     (ProtobufCAllocator  *allocator,
-                      size_t               len,
-                      const uint8_t       *data)
-{
-  return (CrFix *)
-     protobuf_c_message_unpack (&cr_fix__descriptor,
-                                allocator, len, data);
-}
-void   cr_fix__free_unpacked
-                     (CrFix *message,
-                      ProtobufCAllocator *allocator)
-{
-  if(!message)
-    return;
-  assert(message->base.descriptor == &cr_fix__descriptor);
-  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
-}
 void   response__init
                      (Response         *message)
 {
@@ -1302,20 +1212,8 @@ const ProtobufCMessageDescriptor get_parameter_value_task__descriptor =
   (ProtobufCMessageInit) get_parameter_value_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor set_parameter_value_task__field_descriptors[4] =
+static const ProtobufCFieldDescriptor set_parameter_value_task__field_descriptors[3] =
 {
-  {
-    "cr_fix",
-    1,
-    PROTOBUF_C_LABEL_NONE,
-    PROTOBUF_C_TYPE_STRING,
-    0,   /* quantifier_offset */
-    offsetof(SetParameterValueTask, cr_fix),
-    NULL,
-    &protobuf_c_empty_string,
-    0,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
   {
     "detChan",
     2,
@@ -1354,15 +1252,14 @@ static const ProtobufCFieldDescriptor set_parameter_value_task__field_descriptor
   },
 };
 static const unsigned set_parameter_value_task__field_indices_by_name[] = {
-  0,   /* field[0] = cr_fix */
-  1,   /* field[1] = detChan */
-  2,   /* field[2] = name */
-  3,   /* field[3] = value */
+  0,   /* field[0] = detChan */
+  1,   /* field[1] = name */
+  2,   /* field[2] = value */
 };
 static const ProtobufCIntRange set_parameter_value_task__number_ranges[1 + 1] =
 {
-  { 1, 0 },
-  { 0, 4 }
+  { 2, 0 },
+  { 0, 3 }
 };
 const ProtobufCMessageDescriptor set_parameter_value_task__descriptor =
 {
@@ -1372,7 +1269,7 @@ const ProtobufCMessageDescriptor set_parameter_value_task__descriptor =
   "SetParameterValueTask",
   "",
   sizeof(SetParameterValueTask),
-  4,
+  3,
   set_parameter_value_task__field_descriptors,
   set_parameter_value_task__field_indices_by_name,
   1,  set_parameter_value_task__number_ranges,
@@ -2224,83 +2121,7 @@ const ProtobufCMessageDescriptor trace__descriptor =
   (ProtobufCMessageInit) trace__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor eof_fix__field_descriptors[1] =
-{
-  {
-    "stupid",
-    1,
-    PROTOBUF_C_LABEL_NONE,
-    PROTOBUF_C_TYPE_STRING,
-    0,   /* quantifier_offset */
-    offsetof(EofFix, stupid),
-    NULL,
-    &protobuf_c_empty_string,
-    0,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
-};
-static const unsigned eof_fix__field_indices_by_name[] = {
-  0,   /* field[0] = stupid */
-};
-static const ProtobufCIntRange eof_fix__number_ranges[1 + 1] =
-{
-  { 1, 0 },
-  { 0, 1 }
-};
-const ProtobufCMessageDescriptor eof_fix__descriptor =
-{
-  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
-  "eof_fix",
-  "EofFix",
-  "EofFix",
-  "",
-  sizeof(EofFix),
-  1,
-  eof_fix__field_descriptors,
-  eof_fix__field_indices_by_name,
-  1,  eof_fix__number_ranges,
-  (ProtobufCMessageInit) eof_fix__init,
-  NULL,NULL,NULL    /* reserved[123] */
-};
-static const ProtobufCFieldDescriptor cr_fix__field_descriptors[1] =
-{
-  {
-    "stupid",
-    1,
-    PROTOBUF_C_LABEL_NONE,
-    PROTOBUF_C_TYPE_STRING,
-    0,   /* quantifier_offset */
-    offsetof(CrFix, stupid),
-    NULL,
-    &protobuf_c_empty_string,
-    0,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
-};
-static const unsigned cr_fix__field_indices_by_name[] = {
-  0,   /* field[0] = stupid */
-};
-static const ProtobufCIntRange cr_fix__number_ranges[1 + 1] =
-{
-  { 1, 0 },
-  { 0, 1 }
-};
-const ProtobufCMessageDescriptor cr_fix__descriptor =
-{
-  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
-  "cr_fix",
-  "CrFix",
-  "CrFix",
-  "",
-  sizeof(CrFix),
-  1,
-  cr_fix__field_descriptors,
-  cr_fix__field_indices_by_name,
-  1,  cr_fix__number_ranges,
-  (ProtobufCMessageInit) cr_fix__init,
-  NULL,NULL,NULL    /* reserved[123] */
-};
-static const ProtobufCFieldDescriptor response__field_descriptors[11] =
+static const ProtobufCFieldDescriptor response__field_descriptors[10] =
 {
   {
     "id",
@@ -2327,20 +2148,8 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
-    "stupid",
-    3,
-    PROTOBUF_C_LABEL_NONE,
-    PROTOBUF_C_TYPE_MESSAGE,
-    offsetof(Response, response_case),
-    offsetof(Response, stupid),
-    &eof_fix__descriptor,
-    NULL,
-    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
-  {
     "init_handel_task_response",
-    4,
+    3,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2352,7 +2161,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
   {
     "start_system_task_response",
-    5,
+    4,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2364,7 +2173,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
   {
     "get_acquisition_value_task_response",
-    6,
+    5,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2376,7 +2185,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
   {
     "set_acquisition_value_task_response",
-    7,
+    6,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2388,7 +2197,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
   {
     "get_parameter_value_task_response",
-    8,
+    7,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2400,7 +2209,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
   {
     "set_parameter_value_task_response",
-    9,
+    8,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2412,7 +2221,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
   {
     "adjust_offset_task_response",
-    10,
+    9,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2424,7 +2233,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
   {
     "trace_task_response",
-    11,
+    10,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_MESSAGE,
     offsetof(Response, response_case),
@@ -2436,22 +2245,21 @@ static const ProtobufCFieldDescriptor response__field_descriptors[11] =
   },
 };
 static const unsigned response__field_indices_by_name[] = {
-  9,   /* field[9] = adjust_offset_task_response */
-  5,   /* field[5] = get_acquisition_value_task_response */
-  7,   /* field[7] = get_parameter_value_task_response */
+  8,   /* field[8] = adjust_offset_task_response */
+  4,   /* field[4] = get_acquisition_value_task_response */
+  6,   /* field[6] = get_parameter_value_task_response */
   0,   /* field[0] = id */
-  3,   /* field[3] = init_handel_task_response */
-  6,   /* field[6] = set_acquisition_value_task_response */
-  8,   /* field[8] = set_parameter_value_task_response */
-  4,   /* field[4] = start_system_task_response */
-  2,   /* field[2] = stupid */
+  2,   /* field[2] = init_handel_task_response */
+  5,   /* field[5] = set_acquisition_value_task_response */
+  7,   /* field[7] = set_parameter_value_task_response */
+  3,   /* field[3] = start_system_task_response */
   1,   /* field[1] = test_task_response */
-  10,   /* field[10] = trace_task_response */
+  9,   /* field[9] = trace_task_response */
 };
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 11 }
+  { 0, 10 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -2461,7 +2269,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  11,
+  10,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

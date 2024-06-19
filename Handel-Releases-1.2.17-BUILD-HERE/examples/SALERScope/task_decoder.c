@@ -11,6 +11,7 @@
 #include "timestamp_print.h"
 #include "commands.pb-c.h"
 #include "task_decoder.h"
+#include "color_console.h"
 
 /* prepares a test_task for the Handel API task Queue
 */
@@ -274,7 +275,9 @@ done:
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
     if (command == NULL) {
+        setConsoleColor(CMD_COLOR_RED);
         timestamped_printf("<process_command>: Failed to parse command.\n");
+        setConsoleColor(CMD_COLOR_RED);
         return;
     }
 

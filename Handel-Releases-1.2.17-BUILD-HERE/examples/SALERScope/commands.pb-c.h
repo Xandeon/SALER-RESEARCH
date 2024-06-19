@@ -35,8 +35,6 @@ typedef struct SetParameterValueTaskResponse SetParameterValueTaskResponse;
 typedef struct AdjustOffsetTaskResponse AdjustOffsetTaskResponse;
 typedef struct TraceTaskResponse TraceTaskResponse;
 typedef struct Trace Trace;
-typedef struct EofFix EofFix;
-typedef struct CrFix CrFix;
 typedef struct Response Response;
 
 
@@ -111,14 +109,13 @@ struct  GetParameterValueTask
 struct  SetParameterValueTask
 {
   ProtobufCMessage base;
-  char *cr_fix;
   int32_t detchan;
   char *name;
   uint32_t value;
 };
 #define SET_PARAMETER_VALUE_TASK__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&set_parameter_value_task__descriptor) \
-, (char *)protobuf_c_empty_string, 0, (char *)protobuf_c_empty_string, 0 }
+, 0, (char *)protobuf_c_empty_string, 0 }
 
 
 struct  AdjustOffsetTask
@@ -309,47 +306,17 @@ struct  Trace
 , 0,NULL }
 
 
-/*
- *This is the stupidest thing in the world
- */
-struct  EofFix
-{
-  ProtobufCMessage base;
-  /*
-   * literally only here because the field tag and wire type made a \x1a (EOF) which was breaking the pipe reading
-   */
-  char *stupid;
-};
-#define EOF_FIX__INIT \
- { PROTOBUF_C_MESSAGE_INIT (&eof_fix__descriptor) \
-, (char *)protobuf_c_empty_string }
-
-
-struct  CrFix
-{
-  ProtobufCMessage base;
-  /*
-   * what the heck,
-   */
-  char *stupid;
-};
-#define CR_FIX__INIT \
- { PROTOBUF_C_MESSAGE_INIT (&cr_fix__descriptor) \
-, (char *)protobuf_c_empty_string }
-
-
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
-  RESPONSE__RESPONSE_STUPID = 3,
-  RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 4,
-  RESPONSE__RESPONSE_START_SYSTEM_TASK_RESPONSE = 5,
-  RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE = 6,
-  RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE = 7,
-  RESPONSE__RESPONSE_GET_PARAMETER_VALUE_TASK_RESPONSE = 8,
-  RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE = 9,
-  RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE = 10,
-  RESPONSE__RESPONSE_TRACE_TASK_RESPONSE = 11
+  RESPONSE__RESPONSE_INIT_HANDEL_TASK_RESPONSE = 3,
+  RESPONSE__RESPONSE_START_SYSTEM_TASK_RESPONSE = 4,
+  RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE = 5,
+  RESPONSE__RESPONSE_SET_ACQUISITION_VALUE_TASK_RESPONSE = 6,
+  RESPONSE__RESPONSE_GET_PARAMETER_VALUE_TASK_RESPONSE = 7,
+  RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE = 8,
+  RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE = 9,
+  RESPONSE__RESPONSE_TRACE_TASK_RESPONSE = 10
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -360,7 +327,6 @@ struct  Response
   Response__ResponseCase response_case;
   union {
     TestTaskResponse *test_task_response;
-    EofFix *stupid;
     InitHandelTaskResponse *init_handel_task_response;
     StartSystemTaskResponse *start_system_task_response;
     GetAcquisitionValueTaskResponse *get_acquisition_value_task_response;
@@ -756,44 +722,6 @@ Trace *
 void   trace__free_unpacked
                      (Trace *message,
                       ProtobufCAllocator *allocator);
-/* EofFix methods */
-void   eof_fix__init
-                     (EofFix         *message);
-size_t eof_fix__get_packed_size
-                     (const EofFix   *message);
-size_t eof_fix__pack
-                     (const EofFix   *message,
-                      uint8_t             *out);
-size_t eof_fix__pack_to_buffer
-                     (const EofFix   *message,
-                      ProtobufCBuffer     *buffer);
-EofFix *
-       eof_fix__unpack
-                     (ProtobufCAllocator  *allocator,
-                      size_t               len,
-                      const uint8_t       *data);
-void   eof_fix__free_unpacked
-                     (EofFix *message,
-                      ProtobufCAllocator *allocator);
-/* CrFix methods */
-void   cr_fix__init
-                     (CrFix         *message);
-size_t cr_fix__get_packed_size
-                     (const CrFix   *message);
-size_t cr_fix__pack
-                     (const CrFix   *message,
-                      uint8_t             *out);
-size_t cr_fix__pack_to_buffer
-                     (const CrFix   *message,
-                      ProtobufCBuffer     *buffer);
-CrFix *
-       cr_fix__unpack
-                     (ProtobufCAllocator  *allocator,
-                      size_t               len,
-                      const uint8_t       *data);
-void   cr_fix__free_unpacked
-                     (CrFix *message,
-                      ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
                      (Response         *message);
@@ -875,12 +803,6 @@ typedef void (*TraceTaskResponse_Closure)
 typedef void (*Trace_Closure)
                  (const Trace *message,
                   void *closure_data);
-typedef void (*EofFix_Closure)
-                 (const EofFix *message,
-                  void *closure_data);
-typedef void (*CrFix_Closure)
-                 (const CrFix *message,
-                  void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
                   void *closure_data);
@@ -910,8 +832,6 @@ extern const ProtobufCMessageDescriptor set_parameter_value_task_response__descr
 extern const ProtobufCMessageDescriptor adjust_offset_task_response__descriptor;
 extern const ProtobufCMessageDescriptor trace_task_response__descriptor;
 extern const ProtobufCMessageDescriptor trace__descriptor;
-extern const ProtobufCMessageDescriptor eof_fix__descriptor;
-extern const ProtobufCMessageDescriptor cr_fix__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

@@ -38,7 +38,6 @@ message GetParameterValueTask{
 }
 
 message SetParameterValueTask{
-  string cr_fix = 1;
   int32 detChan = 2;
   string name = 3;
   uint32 value = 4;
@@ -128,27 +127,17 @@ message Trace {
   repeated uint64 trace_data = 1; // Trace data for each channel
 }
 
-//This is the stupidest thing in the world
-message eof_fix{
-  string stupid = 1; // literally only here because the field tag and wire type made a \x1a (EOF) which was breaking the pipe reading
-}
-
-message cr_fix{
-  string stupid = 1; // what the heck,
-}
-
 message Response{
   int32 id = 1;
   oneof response{
     TestTaskResponse test_task_response = 2;
-    eof_fix stupid = 3;
-    InitHandelTaskResponse init_handel_task_response = 4;
-    StartSystemTaskResponse start_system_task_response = 5;
-    GetAcquisitionValueTaskResponse get_acquisition_value_task_response = 6;
-    SetAcquisitionValueTaskResponse set_acquisition_value_task_response = 7;
-    GetParameterValueTaskResponse get_parameter_value_task_response = 8;
-    SetParameterValueTaskResponse set_parameter_value_task_response = 9;
-    AdjustOffsetTaskResponse adjust_offset_task_response = 10;
-    TraceTaskResponse trace_task_response = 11;
+    InitHandelTaskResponse init_handel_task_response = 3;
+    StartSystemTaskResponse start_system_task_response = 4;
+    GetAcquisitionValueTaskResponse get_acquisition_value_task_response = 5;
+    SetAcquisitionValueTaskResponse set_acquisition_value_task_response = 6;
+    GetParameterValueTaskResponse get_parameter_value_task_response = 7;
+    SetParameterValueTaskResponse set_parameter_value_task_response = 8;
+    AdjustOffsetTaskResponse adjust_offset_task_response = 9;
+    TraceTaskResponse trace_task_response = 10;
   } 
 }
