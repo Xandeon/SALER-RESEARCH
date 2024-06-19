@@ -23,7 +23,8 @@ int writeQueueTaskCount = 0;
 BOOL shutdownWriteThread = FALSE;
 BOOL shutdownReadThread = FALSE;
 
-
+/* helper function to dymanically size responses, ensures not data corruption in memory
+*/
 void allocate_write_queue_item(WriteQueueItem* item, size_t length) {
     item->buffer = (uint8_t*)malloc(length);
     if (item->buffer == NULL) {
@@ -57,7 +58,7 @@ void queue_pipe_write(const uint8_t* response, size_t length) {
 */
 DWORD WINAPI PipeReadThread(LPVOID lpParam){
     HANDLE hPipe = *(HANDLE*)lpParam;
-    char buffer[BUFFER_SIZE];
+    uint8_t buffer[BUFFER_SIZE];
     DWORD dwRead;
     BOOL fSuccess = TRUE;
 
@@ -84,20 +85,20 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
 
 
         //Strip carriage return characters (0d in front of command hex)
-        char clean_buffer[BUFFER_SIZE];
-        int clean_index = 0;
-        for (DWORD i = 0; i < dwRead; ++i) {
-            if (buffer[i] != '\r') {
-                clean_buffer[clean_index++] = buffer[i];
-            }
-        }
+        // char clean_buffer[BUFFER_SIZE];
+        // int clean_index = 0;
+        // for (DWORD i = 0; i < dwRead; ++i) {
+        //     if (buffer[i] != '\r') {
+        //         clean_buffer[clean_index++] = buffer[i];
+        //     }
+        // }
 
         // Log the received data
         timestamped_printf("[PipeReadThread]: Received data (hex): ");
-        log_out_hex((uint8_t *)clean_buffer, clean_index);
+        log_out_hex(buffer, dwRead);
 
         // Decode protocol buffers command
-        process_command((const uint8_t *)clean_buffer, clean_index); 
+        process_command(buffer, dwRead); 
         
     }
     timestamped_printf("[PipeReadThread]: Exiting\n"); 
@@ -138,11 +139,10 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         // chunking handler
         if(response.length > BUFFER_SIZE){
 
-            setConsoleColor(CMD_COLOR_GREEN);
             timestamped_printf("[PipeWriteThread]: response length (bytes): %d\n", response.length);
             int num_chunks = (response.length / BUFFER_SIZE) + 1;
             int last_chunk_size = response.length % BUFFER_SIZE;
-            timestamped_printf("[PipeWriteThread]: buffer size is: %d, require chunks: %d\n", BUFFER_SIZE, num_chunks);
+            timestamped_printf("[PipeWriteThread]: pipe buffer size is: %d, required chunks: %d\n", BUFFER_SIZE, num_chunks);
 
             uint8_t chunk_buffer[BUFFER_SIZE];
             size_t chunk_length = BUFFER_SIZE;
@@ -152,12 +152,9 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
                 chunk_length = (i == num_chunks - 1) ? last_chunk_size : BUFFER_SIZE;
                 for(j = (i * BUFFER_SIZE), k = 0; k < chunk_length; j++, k++){
                     chunk_buffer[k] = response.buffer[j];     
-                    //timestamped_printf("HERE2 index i: %d, index j: %d, index k:%d\n", i, j, k);
                 }
 
-                timestamped_printf("[PipeWriteThread]: k value: %d, j value: %d\n", k, j);
-
-                //dynamic sleep until safe
+                //dynamic sleep until safe to write the pipe again
                 while(!IsPipeBufferEmpty(hPipe)){
                     Sleep(10);
                 }
@@ -166,15 +163,12 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
                 fSuccess = WriteFile(hPipe, chunk_buffer, chunk_length, &dwWritten, NULL);
 
                 if (!fSuccess || dwWritten == 0 || dwWritten != chunk_length) {
-                    timestamped_printf("[PipeWriteThread]: WriteFile failed in Chunking Logic, code=%d.\n", GetLastError());
+                    timestamped_printf("[PipeWriteThread]: WriteFile failed in chunking logic, code=%d.\n", GetLastError());
                     shutdownWriteThread = TRUE;
                     break;
                 }
-
-                setConsoleColor(CMD_COLOR_RESET);
-                timestamped_printf("[PipeWriteThread]: Sent data (chunk %d of %d) (hex): ", i + 1, num_chunks);
+                timestamped_printf("[PipeWriteThread]: Sent data (chunk %d of %d) (total bytes: %d) (hex): ", i + 1, num_chunks, j);
                 log_out_hex(chunk_buffer, chunk_length);
-                setConsoleColor(CMD_COLOR_GREEN);
 
             }
             
