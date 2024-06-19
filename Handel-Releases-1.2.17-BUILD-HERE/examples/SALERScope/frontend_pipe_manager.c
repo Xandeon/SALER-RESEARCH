@@ -153,13 +153,15 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
                     chunk_buffer[k] = response.buffer[j];     
                     timestamped_printf("HERE2 index i: %d, index j: %d, index k:%d\n", i, j, k);
                 }
-                
+
                 timestamped_printf("[PipeWriteThread]: k value: %d, j value: %d\n", k, j);
 
-                //dynamic sleep until safe
-                while(!IsPipeBufferEmpty(hPipe)){
-                    Sleep(50);
-                }
+                // //dynamic sleep until safe
+                // while(!IsPipeBufferEmpty(hPipe)){
+                //     Sleep(50);
+                // }
+                Sleep(1000);
+
 
                 //send chunk
                 fSuccess = WriteFile(hPipe, chunk_buffer, chunk_length, &dwWritten, NULL);
