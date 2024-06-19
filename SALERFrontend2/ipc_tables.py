@@ -161,6 +161,8 @@ def handle_trace_task_response(response):
     for trace in details.trace:
         traces.append(trace.trace_data)
 
+    print(f"Trace 0:{traces[0]}")
+
     # Print traces in rows
     if traces:
         for i in range(details.num_channels):

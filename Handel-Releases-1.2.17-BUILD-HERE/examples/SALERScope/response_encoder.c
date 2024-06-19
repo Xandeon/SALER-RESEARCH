@@ -58,7 +58,6 @@ void send_start_system_task_response(StartSystemArgs* args){
     free(args);
 }
 
-
 void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args){
     GetAcquisitionValueTaskResponse get_acquisition_value_task_response = GET_ACQUISITION_VALUE_TASK_RESPONSE__INIT;
     get_acquisition_value_task_response.xia_status = args->xia_status;
@@ -72,7 +71,6 @@ void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args){
     free(args->name);
     free(args);
 }
-
 
 void send_set_acquisition_value_task_response(SetAcquisitionValueArgs* args){
     SetAcquisitionValueTaskResponse set_acquisition_value_task_response = SET_ACQUISITION_VALUE_TASK_RESPONSE__INIT;
