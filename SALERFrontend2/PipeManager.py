@@ -153,8 +153,8 @@ if __name__ == "__main__":
     command = command_handlers["adjust_offset_task"](detChan=0, offset=512)
     pipes.send_command(command)
 
-    #command = command_handlers["trace_task"](sampling_interval=20)
-    #pipes.send_command(command)
+    command = command_handlers["trace_task"](sampling_interval=20)
+    pipes.send_command(command)
 
     # todo in MPX_32d_Engine (the main module) add wrappers for each of these
 
