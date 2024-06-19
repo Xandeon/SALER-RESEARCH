@@ -19,11 +19,17 @@ typedef struct {
     char* name;
 } ThreadInfo;
 
+typedef struct {
+    uint8_t* buffer;
+    size_t length;
+} WriteQueueItem;
+
 DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam);
 DWORD WINAPI PipeReadThread(LPVOID lpParam);
 DWORD WINAPI PipeWriteThread(LPVOID lpParam);
 void queue_pipe_write(const uint8_t* response, size_t length);
 BOOL IsPipeBufferEmpty(HANDLE hPipe);
+void allocate_write_queue_item(WriteQueueItem* item, size_t length);
 
 
 

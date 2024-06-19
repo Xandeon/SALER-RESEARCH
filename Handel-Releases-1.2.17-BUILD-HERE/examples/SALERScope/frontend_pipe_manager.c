@@ -10,7 +10,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stddef.h>
 #include "tasks.h"
 #include "task_decoder.h"
 #include "commands.pb-c.h"
@@ -19,27 +18,29 @@
 CRITICAL_SECTION write_queue_lock;
 CONDITION_VARIABLE writeQueueNotEmpty;
 
-
-typedef struct {
-    uint8_t* buffer;
-    size_t length;
-} WriteQueueItem;
-
 WriteQueueItem writeQueue[MAX_WRITE_QUEUE_SIZE];
 int writeQueueTaskCount = 0;
 BOOL shutdownWriteThread = FALSE;
 BOOL shutdownReadThread = FALSE;
 
 
-/* adds a response to to the write queue
-    max size = BUFFER_SIZE
-*/
+void allocate_write_queue_item(WriteQueueItem* item, size_t length) {
+    item->buffer = (uint8_t*)malloc(length);
+    if (item->buffer == NULL) {
+        fprintf(stderr, "Memory allocation failed\n");
+        exit(EXIT_FAILURE);
+    }
+    item->length = length;
+}
+
 void queue_pipe_write(const uint8_t* response, size_t length) {
     EnterCriticalSection(&write_queue_lock);
 
     while (writeQueueTaskCount == MAX_WRITE_QUEUE_SIZE) {
         SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, INFINITE);
     }
+
+    allocate_write_queue_item(&writeQueue[writeQueueTaskCount], length);
 
     memcpy(writeQueue[writeQueueTaskCount].buffer, response, length);
     writeQueue[writeQueueTaskCount].length = length;
@@ -190,6 +191,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
             timestamped_printf("[PipeWriteThread]: Sent data (hex): ");
             log_out_hex(response.buffer, dwWritten);
         }
+        free(response.buffer);
         setConsoleColor(CMD_COLOR_RESET);
 
     }
