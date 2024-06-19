@@ -436,7 +436,7 @@ void trace_task(void* arg){
     QueryPerformanceCounter(&trace_time);
     elapsed = (double) (trace_time.QuadPart - start_time.QuadPart) / frequency.QuadPart;
     total_trace_time += elapsed; 
-    timestamped_printf("<trace_task>: Capture time: %.6f, ", elapsed);
+    timestamped_printf("<trace_task>: Capture time: %.6f\n", elapsed);
 
     args->elapsed_time = elapsed;
 

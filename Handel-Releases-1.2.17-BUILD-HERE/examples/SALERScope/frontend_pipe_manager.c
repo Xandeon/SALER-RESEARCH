@@ -138,8 +138,8 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         if(response.length > BUFFER_SIZE){
             setConsoleColor(CMD_COLOR_GREEN);
             timestamped_printf("[PipeWriteThread]: response length (bytes): %d\n", response.length);
-            int num_chunks = (int)((int)response.length / BUFFER_SIZE) + 1;
-            int last_chunk_size = (int)response.length % BUFFER_SIZE;
+            int num_chunks = (response.length / BUFFER_SIZE) + 1;
+            int last_chunk_size = response.length % BUFFER_SIZE;
             timestamped_printf("[PipeWriteThread]: buffer size is: %d, require chunks: %d\n", BUFFER_SIZE, num_chunks);
 
             uint8_t chunk_buffer[BUFFER_SIZE];
@@ -147,24 +147,25 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
             int i, j, k;
             for(i = 0; i < num_chunks; i++){
                 
-                //build chunks
-                for(j = (i * BUFFER_SIZE), k = 0; k < BUFFER_SIZE; j++, k++){
+                //build chunk
+                chunk_length = (i == num_chunks - 1) ? last_chunk_size : BUFFER_SIZE;
+                for(j = (i * BUFFER_SIZE), k = 0; k < chunk_length; j++, k++){
                     chunk_buffer[k] = response.buffer[j];     
-                    if(i == num_chunks-1 && j == last_chunk_size-1){
-                        chunk_length = last_chunk_size;
-                        break;
-                    }
                 }
 
-                Sleep(100);
+                timestamped_printf("[PipeWriteThread]: k value: %d, j value: %d\n", k, j);
 
-                //send chunks
+                Sleep(1000);
+
+                //send chunk
                 fSuccess = WriteFile(hPipe, chunk_buffer, chunk_length, &dwWritten, NULL);
 
                 if (!fSuccess || dwWritten == 0 || dwWritten != chunk_length) {
                     timestamped_printf("[PipeWriteThread]: WriteFile failed in Chunking Logic, code=%d.\n", GetLastError());
+                    shutdownWriteThread = TRUE;
                     break;
                 }
+
                 setConsoleColor(CMD_COLOR_RESET);
                 timestamped_printf("[PipeWriteThread]: Sent data (chunk %d of %d) (hex): ", i + 1, num_chunks);
                 log_out_hex(chunk_buffer, chunk_length);
@@ -177,7 +178,6 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
 
             if (!fSuccess || dwWritten == 0) {
                 timestamped_printf("[PipeWriteThread]: WriteFile failed, code=%d.\n", GetLastError()); 
-                shutdownWriteThread = TRUE;
                 break;
             }
 
