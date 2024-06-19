@@ -110,6 +110,21 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
     DWORD dwWritten;
     BOOL fSuccess = TRUE;
 
+    // ----------------------------------- modify the console mode ------------------
+
+    // Get the console input handle
+    HANDLE hConsoleInput = GetStdHandle(STD_INPUT_HANDLE);
+
+    // If the handle is valid, set the console mode
+    if (hConsoleInput != INVALID_HANDLE_VALUE) {
+        DWORD mode;
+        GetConsoleMode(hConsoleInput, &mode);
+        mode &= ~ENABLE_LINE_INPUT; // Disable ENABLE_LINE_INPUT
+        SetConsoleMode(hConsoleInput, mode);
+    }
+
+
+
     timestamped_printf("[PipeWriteThread]: setup successful. waiting for write queue\n"); 
 
     while (!shutdownWriteThread) {
@@ -225,7 +240,7 @@ DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
         hPipeRead = CreateNamedPipe(
             PIPE_NAME_READ,
             PIPE_ACCESS_INBOUND,
-            PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
+            PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
             PIPE_UNLIMITED_INSTANCES,
             BUFFER_SIZE,
             BUFFER_SIZE,
@@ -235,7 +250,7 @@ DWORD WINAPI FrontendPipeManagerThread(LPVOID lpParam){
         hPipeWrite = CreateNamedPipe(
             PIPE_NAME_WRITE,
             PIPE_ACCESS_DUPLEX,
-            PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
+            PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
             PIPE_UNLIMITED_INSTANCES,
             BUFFER_SIZE,
             BUFFER_SIZE,
