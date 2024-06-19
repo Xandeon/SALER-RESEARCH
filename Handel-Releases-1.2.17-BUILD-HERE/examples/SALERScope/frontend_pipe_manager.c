@@ -200,7 +200,7 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
 BOOL IsPipeBufferEmpty(HANDLE hPipe) {
     DWORD bytesAvailable;
     BOOL result = PeekNamedPipe(hPipe, NULL, 0, NULL, &bytesAvailable, NULL);
-    return result && bytesAvailable == 0;
+    return result && bytesAvailable == BUFFER_SIZE;
 }
 
 
