@@ -8,7 +8,7 @@
 
 import time
 from TimestampPrint import *
-from PipeManager import PipeWrapper
+from Pipewrapper1 import PipeWrapper
 import customtkinter as ctk
 
 ctk.set_appearance_mode('Dark')

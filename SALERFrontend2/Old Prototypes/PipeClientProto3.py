@@ -2,8 +2,7 @@
 # benjamin Waters |CSM SALER Research | 6/7/2024
 import time
 
-from commands_pb2 import *
-from PipeManager import PipeWrapper
+from Pipewrapper1 import PipeWrapper
 from ipc_tables import *
 
 

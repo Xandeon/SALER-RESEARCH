@@ -5,7 +5,7 @@
 
 import time
 from TimestampPrint import *
-from PipeManager import PipeWrapper
+from Pipewrapper1 import PipeWrapper
 
 init_timestamp(1, 0) # microseconds / no date
 

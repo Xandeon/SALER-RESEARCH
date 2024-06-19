@@ -289,8 +289,6 @@ class PipeManager():
         timestamped_print(
             f"Response id: {response.id}: TraceTaskResponse: num_channels: {details.num_channels}, trace_length: {details.trace_length}, elapsed_time: {details.elapsed_time}, timestamp: {details.timestamp}, xia_status: {details.xia_status}, other_err={details.other_err}")
         traces = [trace.trace_data for trace in details.trace]
-        for i in range(details.num_channels):
-            print(f"Trace [{i}] = {traces[i]}")
         return TraceTaskResponse(details.num_channels, details.trace_length, details.elapsed_time, details.timestamp,
                                  traces, details.xia_status, details.other_err)
 
