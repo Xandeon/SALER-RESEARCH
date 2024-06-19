@@ -161,13 +161,8 @@ def handle_trace_task_response(response):
     for trace in details.trace:
         traces.append(trace.trace_data)
 
-    print(f"Trace 0:{traces[0]}")
-
-    # Print traces in rows
-    if traces:
-        for i in range(details.num_channels):
-            row = [trace[i] for trace in traces]
-            timestamped_print(f"Trace {i}: " + ", ".join(map(str, row)))
+    for i in range(details.num_channels):
+        print(f"Trace [{i}] = {traces[i]}")
 
     return (details.num_channels, details.trace_length, details.elapsed_time, details.timestamp, traces, details.xia_status, details.other_err)
 
