@@ -154,7 +154,7 @@ if __name__ == "__main__":
     command = command_handlers["get_parameter_value_task"](detChan=0, name="TRACELEN")
     pipes.send_command(command)
 
-    command = command_handlers["set_parameter_value_task"](detChan=0, name="TRACELEN", value=4096)
+    command = command_handlers["set_parameter_value_task"](detChan=0, name="TRACELEN", value=128)
     pipes.send_command(command)
 
     command = command_handlers["get_parameter_value_task"](detChan=0, name="TRACELEN")
