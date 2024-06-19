@@ -146,12 +146,11 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
             size_t chunk_length = BUFFER_SIZE;
             int i, j, k;
             for(i = 0; i < num_chunks; i++){
-                timestamped_printf("HERE1\n");
                 //build chunk
                 chunk_length = (i == num_chunks - 1) ? last_chunk_size : BUFFER_SIZE;
                 for(j = (i * BUFFER_SIZE), k = 0; k < chunk_length; j++, k++){
                     chunk_buffer[k] = response.buffer[j];     
-                    timestamped_printf("HERE2 index i: %d, index j: %d, index k:%d\n", i, j, k);
+                    //timestamped_printf("HERE2 index i: %d, index j: %d, index k:%d\n", i, j, k);
                 }
 
                 timestamped_printf("[PipeWriteThread]: k value: %d, j value: %d\n", k, j);
