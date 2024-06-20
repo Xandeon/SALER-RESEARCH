@@ -3,6 +3,7 @@
 import tkinter as tk
 import customtkinter as ctk
 import numpy as np
+import argparse
 import math
 from GraphWidgets import DynamicGraphWidget, StaticGraphWidget
 from LabelEntryLabel import LabelEntryLabelWidget
@@ -23,7 +24,7 @@ class TracePage(ctk.CTkFrame):
     def __init__(self, parent, pipe_manager: PipeManager2.PipeManager):
         super().__init__(parent)
         self.parent = parent
-        self.pipe = pipe_manager
+        self.pipe = pipe_manager            # <-------- must be passed a valid and setup pipe manager from outside
         # vars -------------------------------------
 
         self._sampling_interval = 20    # nanoseconds
@@ -434,12 +435,24 @@ if __name__ == "__main__":
     pipes = PipeManager2.PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
     # todo: need a real gui for selecting the ini file and starting. for now just hardcoding
-    # pipes.init_handel_task_command(file_path="ffs2.ini")
-    # response = pipes.start_system_task_command()
-    #
-    # if response.xia_status != 0 or response.other_err != 0:
-    #     timestamped_print("<main>: There was an issue starting the system>")
-    #     exit(1)
+
+    parser = argparse.ArgumentParser(description='Provide a file path for the system task.')
+    parser.add_argument('--file_path', type=str, help='The file path to the configuration file.')
+
+    args = parser.parse_args()
+
+    if args.file_path:
+        pipes.init_handel_task_command(file_path=args.file_path)
+        response = pipes.start_system_task_command()
+
+        if response.xia_status != 0 or response.other_err != 0:
+            timestamped_print("<main>: There was an issue starting the system>")
+            exit(1)
+        timestamped_print("<main>: system initialized successfully")
+    else:
+        timestamped_print("<main>: system was not initialized from command line")
+
+    # app initialization
 
     app_width_default = 1400
 
