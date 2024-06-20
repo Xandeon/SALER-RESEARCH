@@ -125,7 +125,7 @@ class TracePage(ctk.CTkFrame):
                                                      slider_width=150,
                                                      slider_default=self._trigger_position,
                                                      slider_from=0,
-                                                     slider_to=self._trace_length,
+                                                     slider_to=(self._trace_length-16),
                                                      slider_step_size=16,
                                                      entry_width=60,
                                                      command=self.update_trigger_position,
@@ -324,9 +324,11 @@ class TracePage(ctk.CTkFrame):
                     self._trigger_position = self._trace_length
 
                 # update slider attributes
-                self.trigger_position_sl.configure_slider(to=self._trace_length,
+                self.trigger_position_sl.configure_slider(to=(self._trace_length-16),
                                                           number_of_steps=int(self._trace_length / 16))
                 self.trigger_position_sl.set(self._trigger_position)
+
+                self.trigger_position_sl.do_release_command() # update trigger position slider
 
                 # update trigger position line
                 self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
