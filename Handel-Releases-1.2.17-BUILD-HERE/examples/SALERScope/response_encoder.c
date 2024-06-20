@@ -220,8 +220,6 @@ void process_response(TaskWrapper *task_wrapper) {
     }
 }
 
-
-
 void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case, int id) {
     // Get the packed size of the inner message
     size_t inner_len = protobuf_c_message_get_packed_size(inner_message);

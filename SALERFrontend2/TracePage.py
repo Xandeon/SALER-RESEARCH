@@ -9,7 +9,6 @@ from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
 from SliderEntry import SliderEntryWidget
 
-
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("themes/shego.json")
 mpl_theme = "themes/basic_dark.mplstyle"
