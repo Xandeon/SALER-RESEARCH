@@ -36,7 +36,7 @@ class SliderEntryWidget(ctk.CTkFrame):
         self.release_command = release_command
 
         self.entry_text = tk.StringVar()
-        self.entry_text.set(f'{self.slider_from}')
+        self.entry_text.set(f'{self.slider_default}')
         self.widgets = []
 
         self.value = self.slider_from
