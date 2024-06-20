@@ -102,8 +102,8 @@ class TracePage(ctk.CTkFrame):
         self.offset_lel = LabelEntryLabelWidget(self.trace_side_bar, "Offset:", 'units',
                                                 def_value=512.0,
                                                 min_value=128,
-                                                max_value=8192-128,
-                                                step_size=128, entry_width=60,
+                                                max_value=3968,
+                                                step_size=64, entry_width=60,
                                                 command=self.update_offset)
         self.offset_lel.grid(row=3, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
 
@@ -123,11 +123,13 @@ class TracePage(ctk.CTkFrame):
 
         self.trigger_position_sl = SliderEntryWidget(self.trace_side_bar,
                                                      slider_width=150,
+                                                     slider_default=self._trigger_position,
                                                      slider_from=0,
                                                      slider_to=self._trace_length,
                                                      slider_step_size=16,
                                                      entry_width=60,
-                                                     command=self.update_trigger_position)
+                                                     command=self.update_trigger_position,
+                                                     release_command=self.update_trigger_position_backend)
         self.trigger_position_sl.grid(row=7, column=0, padx=2, pady=2, sticky='nsew')
 
 
@@ -300,6 +302,7 @@ class TracePage(ctk.CTkFrame):
             reset_flag = True
 
         if resp is not None:
+            # todo first 3 tests could be generalized
             if resp.other_err != 0:
                 timestamped_print(f"<update_trace_length> backend: other error: code = {resp.other_err}")
                 #todo add error dialog box / message
@@ -307,24 +310,27 @@ class TracePage(ctk.CTkFrame):
             elif resp.xia_status != 0:
                 timestamped_print(f"<update_trace_length> backend: xia error: status = {resp.xia_status}")
                 reset_flag = True
-            elif resp.return_value == temp_value:
+            elif resp.return_value != temp_value:
+                timestamped_print(
+                    f"<update_trace_length>: backend returned a different value than seleced: {resp.return_value}")
+                reset_flag = True
+            else:
                 # update frontend if it worked
-                timestamped_print(f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
+                timestamped_print(
+                    f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
                 self._trace_length = int(temp_value)
 
                 if self._trigger_position > self._trace_length:
                     self._trigger_position = self._trace_length
 
                 # update slider attributes
-                self.trigger_position_sl.configure_slider(to=self._trace_length, number_of_steps=int(self._trace_length / 16))
+                self.trigger_position_sl.configure_slider(to=self._trace_length,
+                                                          number_of_steps=int(self._trace_length / 16))
                 self.trigger_position_sl.set(self._trigger_position)
 
                 # update trigger position line
                 self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
                 self.graph.canvas.draw_idle()
-            else:
-                timestamped_print(f"<update_trace_length>: backend returned a different value than seleced: {resp.return_value}")
-                reset_flag = True
         else:
             timestamped_print("<update_trace_length>: backend returned no response")
             reset_flag = True
@@ -369,13 +375,56 @@ class TracePage(ctk.CTkFrame):
             self.offset_lel.set_numeric_var(self._offset.__str__())
 
     def update_trigger_position(self, *args):
+        # purely visual, does not update backend until the slider is released
         # slider method
-        self._trigger_position = int(args[0])
-        timestamped_print(f'<update_trigger_position> frontend: Trigger Position Changed to: {self._trigger_position}')
+        temp_value = int(args[0])
+        timestamped_print(f'<update_trigger_position> frontend: Trigger Position Changed to: {temp_value}')
 
         # update trigger position line
-        self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
+        self.trigger_position_line.set_xdata([temp_value, temp_value])
         self.graph.canvas.draw_idle()
+
+    def update_trigger_position_backend(self, *args):
+        # updates when slider is released
+        temp_value = int(args[0])
+        timestamped_print(f"<update_trigger_position_backend>: Attempting to update trigger position to: {temp_value}")
+
+        if temp_value == self._trigger_position:
+            return      # value not changed
+
+        reset_flag = False
+
+        resp = None
+
+        try:
+            resp = pipes.set_acquisition_value_task_command(0, "trace_trigger_position", value=temp_value)
+        except Exception as e:
+            timestamped_print(f"<update_trigger_position_backend>: error communicating with backend {e}")
+
+        if resp is not None:
+            if resp.other_err != 0:
+                timestamped_print(f"<update_trigger_position_backend> backend: other error: code = {resp.other_err}")
+                reset_flag = True
+            elif resp.xia_status != 0:
+                timestamped_print(f"<update_trigger_position_backend> backend: xia error: status = {resp.xia_status}")
+                reset_flag = True
+            elif resp.return_value != temp_value:
+                timestamped_print(f"<update_trigger_position_backend> backend returned a different value than seleced: {resp.return_value}")
+                reset_flag = True
+            else:
+                timestamped_print(f"<update_trigger_position_backend>: successfully updated trigger position to: {temp_value}")
+                self._trigger_position = temp_value
+        else:
+            timestamped_print("<update_trace_length>: backend returned no response")
+            reset_flag = True
+
+        if reset_flag:
+            self.trigger_position_sl.set(self._trigger_position)
+            self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
+            self.graph.canvas.draw_idle()
+
+
+
 
     def toggle_fast_filter_settings(self):
         if self.slow_filter_enable.get() == 'normal' and self.fast_filter_enable.get() == 'normal':

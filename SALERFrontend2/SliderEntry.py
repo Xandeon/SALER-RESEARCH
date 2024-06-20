@@ -13,23 +13,27 @@ class SliderEntryWidget(ctk.CTkFrame):
                  label_text=None,
                  label_anchor='w',  # north, east, west, center (n, e, w, c)
                  slider_width=150,
+                 slider_default=50,
                  slider_from=0,
                  slider_to=100,
                  slider_step_size=None,
                  entry_width=45,
-                 command=None
+                 command=None,
+                 release_command=None,
                  ):
         super().__init__(parent)
         self.parent = parent
 
         self.label_text = label_text
         self.label_anchor = label_anchor
+        self.slider_default = slider_default
         self.slider_width = slider_width
         self.slider_from = slider_from
         self.slider_to = slider_to
         self.slider_step_size = 0.01 if slider_step_size is None else slider_step_size
         self.entry_width = entry_width
         self.command = command
+        self.release_command = release_command
 
         self.entry_text = tk.StringVar()
         self.entry_text.set(f'{self.slider_from}')
@@ -44,7 +48,8 @@ class SliderEntryWidget(ctk.CTkFrame):
                                     to=self.slider_to,
                                     number_of_steps=int(np.abs(self.slider_to-self.slider_from)/self.slider_step_size),
                                     command=self.update_slider)
-        self.slider.set(self.slider_from)
+        self.slider.set(self.slider_default)
+        self.slider.bind('<ButtonRelease-1>', self.do_release_command)
         self.widgets.append(self.slider)
 
         # entry setup
@@ -121,6 +126,11 @@ class SliderEntryWidget(ctk.CTkFrame):
     def do_command(self):
         if self.command is not None:
             self.command(self.value)    # return the internal value to the command
+
+    def do_release_command(self, *args):
+        print("here")
+        if self.release_command is not None:
+            self.release_command(self.value)
 
     # these are nice but not necessary
     def configure_slider(self, **kwargs):
