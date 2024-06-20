@@ -1,4 +1,4 @@
-# Benjamin Waters | CSM SALER Research
+# Benjamin Waters | CSM SALER Research | 6/20/2024
 
 import tkinter as tk
 import customtkinter as ctk
@@ -47,6 +47,8 @@ class TracePage(ctk.CTkFrame):
         self._sf_fall = 10.0     # decay_time
         self.sf_filter_time = [0]
         self.sf_filter_points = [0]
+
+        self._traces = []
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
@@ -279,35 +281,92 @@ class TracePage(ctk.CTkFrame):
             f'<update_sampling_interval> frontend: Sampling interval changed to: {self._sampling_interval} nanoseconds')
 
     def update_trace_length(self, value: str):
-        timestamped_print(f"<update_trace_length>: Attempting to set parameter TRACELEN to {value}")
         # try backend:
         temp_value = int(value)
-        resp = pipes.set_parameter_value_task(detChan=0, name="TRACELEN", value=temp_value)
-        if resp.other_err != 0:
-            timestamped_print(f"<update_trace_length> backend: other error: code = {resp.other_err}")
+
+        if temp_value == self._trace_length:
+            return      # value the same as before
+
+        reset_flag = False
+
+        timestamped_print(f"<update_trace_length>: Attempting to set parameter TRACELEN to {value}")
+        # todo functionalize this code flow in PipeManager2: take the function that called it as a caller input, return casted response
+        resp = None
+
+        try:
+            resp = pipes.set_parameter_value_task(detChan=0, name="TRACELEN", value=temp_value) # todo throw excepetions
+        except Exception as e: # todo update lazy exception handler
+            timestamped_print(f"<update_trace_len>: Error communicating with backend: {e}")
+            reset_flag = True
+
+        if resp is not None:
+            if resp.other_err != 0:
+                timestamped_print(f"<update_trace_length> backend: other error: code = {resp.other_err}")
+                #todo add error dialog box / message
+                reset_flag = True
+            elif resp.xia_status != 0:
+                timestamped_print(f"<update_trace_length> backend: xia error: status = {resp.xia_status}")
+                reset_flag = True
+            elif resp.return_value == temp_value:
+                # update frontend if it worked
+                timestamped_print(f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
+                self._trace_length = int(temp_value)
+
+                if self._trigger_position > self._trace_length:
+                    self._trigger_position = self._trace_length
+
+                # update slider attributes
+                self.trigger_position_sl.configure_slider(to=self._trace_length, number_of_steps=int(self._trace_length / 16))
+                self.trigger_position_sl.set(self._trigger_position)
+
+                # update trigger position line
+                self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
+                self.graph.canvas.draw_idle()
+            else:
+                timestamped_print(f"<update_trace_length>: backend returned a different value than seleced: {resp.return_value}")
+                reset_flag = True
+        else:
+            timestamped_print("<update_trace_length>: backend returned no response")
+            reset_flag = True
+
+        if reset_flag:
             self.trace_length_options.set(self._trace_length.__str__())
-        elif resp.xia_status != 0:
-            timestamped_print(f"<update_trace_length> backend: xia error: status = {resp.xia_status}")
-            self.trace_length_options.set(self._trace_length.__str__())
-        elif resp.return_value == temp_value:
-            # update frontend if it worked
-            timestamped_print(f'<update_trace_length> frontend: Set trace length to value: {temp_value}')
-            self._trace_length = int(temp_value)
-
-            if self._trigger_position > self._trace_length:
-                self._trigger_position = self._trace_length
-
-            # update slider attributes
-            self.trigger_position_sl.configure_slider(to=self._trace_length, number_of_steps=int(self._trace_length / 16))
-            self.trigger_position_sl.set(self._trigger_position)
-
-            # update trigger position line
-            self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
-            self.graph.canvas.draw_idle()
 
     def update_offset(self, *args):
-        self._offset = self.offset_lel.get_numeric_var()
-        timestamped_print(f'<update_offset> frontend: Offset value set to: {self._offset} units')
+        temp_value = self.offset_lel.get_numeric_var()
+
+        if temp_value == self._offset:
+            return  # value is the same as before
+
+        reset_flag = False
+        timestamped_print(f'<update_offset>: Attempting to set offest to {temp_value}')
+
+        resp = None
+
+        try:
+            resp = pipes.adjust_offset_task_command(detChan=0, offset=temp_value)
+        except Exception as e:
+            timestamped_print(f"<update_offset>: error communication with backend {e}")
+            reset_flag = True
+
+        if resp is not None:
+            if resp.other_err != 0:
+                timestamped_print(f"<update_offset> backend: other error: code = {resp.other_err}")
+                reset_flag = True
+            elif resp.xia_status != 0:
+                timestamped_print(f"<update_offset> backend: xia error: status = {resp.xia_status}")
+                reset_flag = True
+            else:
+                timestamped_print(f"<update_offest>: backend successfully updated the offset to {temp_value} ")
+                # update the frontend
+                self._offset = temp_value
+                timestamped_print(f'<update_offset> frontend: offset value set to: {self._offset} units')
+        else:
+            timestamped_print("<update_offset>: backend returned no response")
+            reset_flag = True
+
+        if reset_flag:
+            self.offset_lel.set_numeric_var(self._offset.__str__())
 
     def update_trigger_position(self, *args):
         # slider method
@@ -330,6 +389,8 @@ class TracePage(ctk.CTkFrame):
         self.ff_fall_lel.set_state(setting)
         self.ff_flat_lel.set_state(setting)
 
+        # todo set enable param in backend
+
     def toggle_slow_filter_settings(self):
         if self.fast_filter_enable.get() == 'normal' and self.slow_filter_enable.get() == 'normal':
             self.fast_filter_enable.deselect()
@@ -341,6 +402,8 @@ class TracePage(ctk.CTkFrame):
         self.sf_rise_lel.set_state(setting)
         self.sf_fall_lel.set_state(setting)
         self.sf_flat_lel.set_state(setting)
+
+        # todo set enable param in backend
 
     def set_grid(self):
         self.graph.ax.grid(self.graph_grid_switch.get())

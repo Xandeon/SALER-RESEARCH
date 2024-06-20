@@ -59,7 +59,7 @@ class LabelEntryLabelWidget(ctk.CTkFrame):
         if self.command is not None:
             self.command(*args)
 
-    def override_numeric_var(self, override):
+    def set_numeric_var(self, override):
         self.numeric_var = override
         self.numeric_var_text.set(f"{self.numeric_var}")
 
