@@ -389,7 +389,7 @@ class TracePage(ctk.CTkFrame):
     def update_trigger_position_backend(self, *args):
         # updates when slider is released
         temp_value = int(args[0]) / 16 # handel needs this in adc units
-        timestamped_print(f"<update_trigger_position_backend>: Attempting to update trigger position to: {temp_value}")
+        timestamped_print(f"<update_trigger_position_backend>: Attempting to update trigger position to: {temp_value} (adc_units)")
 
         if temp_value == self._trigger_position:
             return      # value not changed
@@ -411,10 +411,10 @@ class TracePage(ctk.CTkFrame):
                 timestamped_print(f"<update_trigger_position_backend> backend: xia error: status = {resp.xia_status}")
                 reset_flag = True
             elif resp.return_value != temp_value:
-                timestamped_print(f"<update_trigger_position_backend> backend returned a different value than seleced: {resp.return_value}")
+                timestamped_print(f"<update_trigger_position_backend> backend returned a different value than seleced: {resp.return_value} (adc_units)")
                 reset_flag = True
             else:
-                timestamped_print(f"<update_trigger_position_backend>: successfully updated trigger position to: {temp_value}")
+                timestamped_print(f"<update_trigger_position_backend>: successfully updated trigger position to: {temp_value} (adc_units)")
                 self._trigger_position = temp_value * 16
         else:
             timestamped_print("<update_trace_length>: backend returned no response")

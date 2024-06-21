@@ -90,6 +90,7 @@ class SliderEntryWidget(ctk.CTkFrame):
 
     def on_return(self, *args):
         self.update_entry()
+        self.do_release_command()
         self.focus()
 
     def on_focus_out(self, *args):
