@@ -48,6 +48,8 @@ class TracePage(ctk.CTkFrame):
         self.sf_filter_time = [0]
         self.sf_filter_points = [0]
 
+        self._num_detectors = 1 # todo get form ini or __init__ var
+        self._num_channels = self._num_detectors * 4
         self._traces = []
 
         self.filter_preview_resolution = 1000
@@ -379,7 +381,12 @@ class TracePage(ctk.CTkFrame):
     def update_trigger_position(self, *args):
         # purely visual, does not update backend until the slider is released
         # slider method
+
         temp_value = int(args[0])
+
+        if temp_value == self._trigger_position:
+            return
+
         timestamped_print(f'<update_trigger_position> frontend: Trigger Position Changed to: {temp_value}')
 
         # update trigger position line
@@ -499,9 +506,27 @@ class TracePage(ctk.CTkFrame):
         self.sf_preview_graph.canvas.draw_idle()
 
     def capture_trace(self):
-        timestamped_print("<capture_trace> frontend: running test task")
-        resp = pipes.test_task_command("capture trace button pushed")
-        timestamped_print(f"<capture_trace> frontend: backend returned: {resp.response_string}")
+        timestamped_print("<capture_trace> frontend: running trace task")
+
+        resp = None
+        try:
+            resp = pipes.trace_task_command(sampling_interval=self._sampling_interval)
+        except Exception as e:
+            timestamped_print(f"<capture_trace>: error communincating with backend: {e}")
+
+        if resp is not None:
+            if resp.other_err != 0:
+                timestamped_print(f"<capture_trace> backend: other error: code = {resp.other_err}")
+            elif resp.xia_status != 0:
+                timestamped_print(f"<capture_trace> backend: xia error: status = {resp.xia_status}")
+            else:
+                if resp.traces:
+                    self._traces = resp.traces
+                    # temporary update graph with just channel 0 to see
+                    self.graph.add_line(np.linspace(1, self._trace_length, self._trace_length), self._traces[0], color="green")
+        else:
+            timestamped_print(f"<capture_trace> backend did not return a response")
+
 
 def trapezoidal_filter(threshold, rise_time, flat_time, fall_time, num_points=100, min_time=0, max_time=40):
     total_time = max_time - min_time
@@ -561,6 +586,9 @@ if __name__ == "__main__":
             timestamped_print("<main>: There was an issue starting the system>")
             exit(1)
         timestamped_print("<main>: system initialized successfully")
+
+        pipes.set_parameter_value_task(0, "PULSERENA", 1) # enable pulser
+
     else:
         timestamped_print("<main>: system was not initialized from command line")
 

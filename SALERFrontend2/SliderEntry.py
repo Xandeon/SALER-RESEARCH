@@ -18,8 +18,8 @@ class SliderEntryWidget(ctk.CTkFrame):
                  slider_to=100,
                  slider_step_size=None,
                  entry_width=45,
-                 command=None,
-                 release_command=None,
+                 command=None,              # visual command
+                 release_command=None,      # important command
                  ):
         super().__init__(parent)
         self.parent = parent
