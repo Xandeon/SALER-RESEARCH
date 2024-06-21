@@ -524,6 +524,8 @@ class TracePage(ctk.CTkFrame):
                     self._traces = resp.traces
                     # temporary update graph with just channel 0 to see
                     self.graph.add_line(np.linspace(1, self._trace_length, self._trace_length), self._traces[0], color="green")
+
+                    self.graph.canvas.draw_idle()
         else:
             timestamped_print(f"<capture_trace> backend did not return a response")
 
