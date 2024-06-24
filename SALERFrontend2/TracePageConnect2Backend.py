@@ -54,7 +54,7 @@ class TracePage(ctk.CTkFrame):
         self._traces = None
         self.smoothing = True
         self._smooth_traces = None
-        self.smoothing_filter = normalized_box_blur_smooth
+        self.smoothing_filter = savitzky_golay_smooth
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
