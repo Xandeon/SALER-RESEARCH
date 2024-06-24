@@ -471,7 +471,7 @@ class TracePage(ctk.CTkFrame):
                 new_lines = [self._smooth_traces[i] for i in indexes]
             else:
                 new_lines = [self._traces[i] for i in indexes]
-            domain = np.arange(1, len(self._traces[0]) + 1)
+            domain = np.arange(1, len(new_lines[0]) + 1)
 
             self.graph.clear_lines()
             for line in new_lines:
