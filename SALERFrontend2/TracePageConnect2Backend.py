@@ -463,7 +463,7 @@ class TracePage(ctk.CTkFrame):
         if self.channel_search.selected_channel_text.get() == 'All':
             indexes = [int(i) for i in self.channel_search.valid_channel_list]
         else:
-            indexes = int(self.channel_search.valid_channel_list[self.channel_search.selected_channel])
+            indexes = [int(self.channel_search.valid_channel_list[self.channel_search.selected_channel])]
 
         new_lines = [self._traces[i] for i in indexes]
         domain = np.arange(1, self._trace_length + 1)
