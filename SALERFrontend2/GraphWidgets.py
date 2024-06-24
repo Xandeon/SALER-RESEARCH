@@ -182,7 +182,6 @@ class DynamicGraphWidget(tk.Frame):
         if line in self.lines:
             line.remove()
             self.lines.remove(line)
-            self.canvas.draw()
         elif line in self.straight_lines:
             line.remove()
             self.straight_lines.remove(line)
