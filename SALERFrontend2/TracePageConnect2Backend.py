@@ -463,7 +463,7 @@ class TracePage(ctk.CTkFrame):
         if self.channel_search.selected_channel_text.get() == 'All':
             indexes = [int(i) for i in self.channel_search.valid_channel_list]
         else:
-            indexes = self.channel_search.valid_channel_list[self.channel_search.selected_channel]
+            indexes = int(self.channel_search.valid_channel_list[self.channel_search.selected_channel])
 
         new_lines = [self._traces[i] for i in indexes]
         domain = np.arange(1, self._trace_length + 1)
@@ -472,7 +472,6 @@ class TracePage(ctk.CTkFrame):
         for line in new_lines:
             self.graph.add_line(domain, line)
         self.graph.canvas.draw_idle()
-
 
     def capture_trace(self):
         timestamped_print("<capture_trace> frontend: running trace task")
