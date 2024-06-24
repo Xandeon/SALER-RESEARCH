@@ -137,8 +137,11 @@ class PipeManager():
                             break
 
                     if response:
-                        timestamped_print(f"Response byte (hex) {response.hex()}")
-                        timestamped_print(f"Response length (bytes) {len(response)}")
+                        if len(response) > 512:
+                            timestamped_print("HEX string is greater than 512 bytes")
+                        else:
+                            timestamped_print(f"Response byte (hex) {response.hex()}")
+                            timestamped_print(f"Response length (bytes) {len(response)}")
                         self._handle_response(response)
                     else:
                         time.sleep(1)  # Sleep for a while before retrying
