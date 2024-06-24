@@ -50,7 +50,7 @@ class TracePage(ctk.CTkFrame):
         self.sf_filter_points = [0]
 
         self._num_detectors = 1 # todo get form ini or __init__ var
-        self._num_channels = self._num_detectors * 4
+        self._num_channels = self._num_detectors * 32
         self._traces = None
         self.smoothing = True
         self._smooth_traces = None
@@ -471,6 +471,12 @@ class TracePage(ctk.CTkFrame):
                 new_lines = [self._smooth_traces[i] for i in indexes]
             else:
                 new_lines = [self._traces[i] for i in indexes]
+
+            # Debug output
+            print("Type of new_lines[0]:", type(new_lines[0]))
+            print("Content of new_lines[0]:", new_lines[0])
+
+
             domain = np.arange(1, len(new_lines[0]) + 1)
 
             self.graph.clear_lines()
@@ -481,8 +487,9 @@ class TracePage(ctk.CTkFrame):
 
     # todo add diagnostic for smoothing
     def smooth_lines(self):
+        self._smooth_traces = []
         for trace in self._traces:
-            self._smooth_traces = self.smoothing_filter.__call__(trace)
+            self._smooth_traces.append(self.smoothing_filter(trace))
 
     def capture_trace(self):
         timestamped_print("<capture_trace> frontend: running trace task")
