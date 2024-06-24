@@ -229,8 +229,9 @@ class TracePage(ctk.CTkFrame):
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
 
         # channel_filter
-        self.channel_search = ChannelFilterWidget(self, num_detectors=1)    # todo get this value from backend
+        self.channel_search = ChannelFilterWidget(self, num_detectors=1, command=self.update_graph_lines)    # todo get this value from backend
         self.channel_search.grid(row=1, column=1, padx=2, pady=2, sticky='ew')
+
 
         self.graph = DynamicGraphWidget(self, figsize=(10, 5), x_label='Samples', y_label='ADC Counts', title='Scope',
                                         theme_path=mpl_theme)
@@ -415,6 +416,9 @@ class TracePage(ctk.CTkFrame):
         self.graph.ax.grid(self.graph_grid_switch.get())
         self.graph.canvas.draw_idle()
 
+    # todo implement trigger enable switch function
+    # todo implement backend for fast/slow filters
+
     def toggle_trigger_pos_line(self):
         self.trigger_position_line.set_visible(self.trigger_position_line_show.get())
         self.graph.canvas.draw_idle()
@@ -455,9 +459,20 @@ class TracePage(ctk.CTkFrame):
         self.sf_preview_graph.ax.autoscale_view()
         self.sf_preview_graph.canvas.draw_idle()
 
+    def update_graph_lines(self, *args):
+        if self.channel_search.selected_channel_text.get() == 'All':
+            indexes = [int(i) for i in self.channel_search.valid_channel_list]
+        else:
+            indexes = self.channel_search.valid_channel_list[self.channel_search.selected_channel]
+
+        domain = np.arange(1, self._trace_length + 1)
+
+        if self._traces is not None:
+            traces = [i for i in self._traces if i in indexes]
+
+
     def capture_trace(self):
         timestamped_print("<capture_trace> frontend: running trace task")
-
         resp = None
         try:
             resp = pipes.trace_task_command(sampling_interval=int(self._sampling_interval))
@@ -468,13 +483,14 @@ class TracePage(ctk.CTkFrame):
             timestamped_print(f"<capture_trace>: error communicating with backend: {e}")
             return
 
-        if resp.traces:
-            self._traces = resp.traces
-            # temporary update graph with just channel 0 to see
-            self.graph.clear_lines()
-            self.graph.add_line(np.linspace(1, self._trace_length, self._trace_length), self._traces[0], color="green", linewidth=0.5)
-
-            self.graph.canvas.draw_idle()
+        self.update_graph_lines()
+        # if resp.traces:
+        #     self._traces = resp.traces
+        #     # temporary update graph with just channel 0 to see
+        #     self.graph.clear_lines()
+        #     self.graph.add_line(np.linspace(1, self._trace_length, self._trace_length), self._traces[0], color="green", linewidth=0.5)
+        #
+        #     self.graph.canvas.draw_idle()
 
 
 
@@ -538,6 +554,7 @@ if __name__ == "__main__":
         timestamped_print("<main>: system initialized successfully")
 
         pipes.set_parameter_value_task(0, "PULSERENA", 1) # enable pulser
+        pipes.adjust_offset_task_command(0, 512)
 
     else:
         timestamped_print("<main>: system was not initialized from command line")

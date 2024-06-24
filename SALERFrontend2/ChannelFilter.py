@@ -22,9 +22,9 @@ class ChannelFilterWidget(ctk.CTkFrame):
 
         self.bank_setting = 'All'
 
-        self.selected_channel = 'All'
+        self.selected_channel = 0
         self.selected_channel_text = tk.StringVar()
-        self.selected_channel_text.set(self.selected_channel)
+        self.selected_channel_text.set(f'{self.selected_channel}')
 
         self.num_channels = self.num_detectors * 32
 
@@ -68,7 +68,8 @@ class ChannelFilterWidget(ctk.CTkFrame):
 
         self.channel_entry_box = ctk.CTkEntry(self, textvariable=self.selected_channel_text, width=40, height=25)
         self.channel_entry_box.grid(row=0, column=8, padx=2, pady=2, sticky='w')
-        #todo bind to return and focus out
+        self.channel_entry_box.bind("<Return>", command=self.update_entry_on_return)
+        self.channel_entry_box.bind("<FocusOut>", command=self.update_entry_on_return)
 
         self.increase_button = ctk.CTkButton(self, text='>', width=25, height=25, command=self.increase_channel)
         self.increase_button.grid(row=0, column=9, padx=2, pady=2,  sticky='w')
@@ -76,7 +77,32 @@ class ChannelFilterWidget(ctk.CTkFrame):
         self.all_switch = ctk.CTkSwitch(self, text='All in Range', onvalue=True, offvalue=False,
                                         command=self.update_channel_entry_text)
         self.all_switch.grid(row=0, column=10, padx=2, pady=2, sticky='w')
-        self.all_switch.select()
+
+
+    def update_entry_on_return(self, *args):
+        self.focus()
+        temp_value = self.selected_channel
+
+        try:
+            temp_value = int(self.selected_channel_text.get())
+        except Exception as e:
+            print(f"{e}")
+            self.selected_channel_text.set(f"{self.selected_channel}")
+            return
+
+        if temp_value == self.selected_channel:
+            return
+
+        if temp_value < 0:
+            temp_value = 0
+        elif temp_value > self.entry_box_max_index:
+            temp_value = self.entry_box_max_index
+
+        self.selected_channel = temp_value
+        self.selected_channel_text.set(f"{self.valid_channel_list[temp_value]}")
+        self.entry_box_current_index = temp_value
+        self.all_switch.deselect()
+
 
     def update_detector_setting(self, value: str):
         self.detector_setting = value
@@ -113,6 +139,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
         self.all_switch.deselect()
         self.change_select = True
         self.update_channel_entry_text()
+        self.generate_valid_channels_list()
 
     def decrease_channel(self):
         temp_index = self.entry_box_current_index - 1
@@ -121,6 +148,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
         self.all_switch.deselect()
         self.change_select = True
         self.update_channel_entry_text()
+        self.generate_valid_channels_list()
 
     def generate_valid_channels_list(self):
 
@@ -155,7 +183,6 @@ class ChannelFilterWidget(ctk.CTkFrame):
 
         self.change_channels = True
         self.valid_channel_list = final_list
-
 
     def disable_chans(self, chan):
         pass
