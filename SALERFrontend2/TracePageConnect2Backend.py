@@ -471,7 +471,7 @@ class TracePage(ctk.CTkFrame):
 
             self.graph.clear_lines()
             for line in new_lines:
-                self.graph.add_line(domain, line)
+                self.graph.add_line(domain, line, linewidth=0.5)
             self.graph.canvas.draw_idle()
 
     def capture_trace(self):

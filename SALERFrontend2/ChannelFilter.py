@@ -107,6 +107,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
         self.selected_channel_text.set(f"{self.valid_channel_list[temp_value]}")
         self.entry_box_current_index = temp_value
         self.all_switch.deselect()
+        self.update_channel_entry_text()
 
 
     def update_detector_setting(self, value: str):
