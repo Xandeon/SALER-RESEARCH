@@ -160,6 +160,7 @@ if __name__ == '__main__':
             x_data = line.get_xdata()
             y_data = line.get_ydata()
             dyn_graph.add_line(x_data, y_data, color=line.get_color(), label=line.get_label())
+        dyn_graph.plot_update()
 
 
     root = tk.Tk()

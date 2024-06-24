@@ -27,10 +27,10 @@ class BiasScanPage(ctk.CTkFrame):
 
 
         # variables
-        self.num_detectors = 4
+        self.num_detectors = 1
         self.button_plots = []
-        self.plot_columns = 8
-        self.plot_figsize = (0.5, 0.5)
+        self.plot_columns = 4
+        self.plot_figsize = (1, 1)
 
         self.bias_color = '#0077BE'
         self.bias_hover_color = '#00507B'

@@ -13,6 +13,7 @@ from SliderEntry import SliderEntryWidget
 from TimestampPrint import timestamped_print, init_timestamp
 import PipeManager2
 from PipeManager2 import ValidateResponse
+from SignalProcessing import savitzky_golay_smooth, normalized_box_blur_smooth
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("themes/shego.json")
@@ -51,6 +52,9 @@ class TracePage(ctk.CTkFrame):
         self._num_detectors = 1 # todo get form ini or __init__ var
         self._num_channels = self._num_detectors * 4
         self._traces = None
+        self.smoothing = True
+        self._smooth_traces = None
+        self.smoothing_filter = normalized_box_blur_smooth
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
@@ -463,7 +467,10 @@ class TracePage(ctk.CTkFrame):
         if self._traces is not None:
             indexes = self.channel_search.get_index_list()
 
-            new_lines = [self._traces[i] for i in indexes]
+            if self.smoothing:
+                new_lines = [self._smooth_traces[i] for i in indexes]
+            else:
+                new_lines = [self._traces[i] for i in indexes]
             domain = np.arange(1, len(self._traces[0]) + 1)
 
             self.graph.clear_lines()
@@ -472,6 +479,10 @@ class TracePage(ctk.CTkFrame):
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
 
+    # todo add diagnostic for smoothing
+    def smooth_lines(self):
+        for trace in self._traces:
+            self._smooth_traces = self.smoothing_filter(trace)
 
     def capture_trace(self):
         timestamped_print("<capture_trace> frontend: running trace task")
@@ -486,9 +497,10 @@ class TracePage(ctk.CTkFrame):
             return
 
         self._traces = resp.traces
+        if self.smoothing:          # todo put this in switch method
+            self.smooth_lines()
+
         self.update_graph_lines()
-
-
 
 
 def trapezoidal_filter(threshold, rise_time, flat_time, fall_time, num_points=100, min_time=0, max_time=40):
