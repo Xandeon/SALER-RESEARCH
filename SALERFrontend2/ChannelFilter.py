@@ -100,7 +100,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
 
         if temp_value < 0:
             temp_value = 0
-        elif temp_value > self.entry_box_max_index:
+        elif temp_value >= self.entry_box_max_index:
             temp_value = self.entry_box_max_index - 1
 
         self.selected_channel = temp_value
