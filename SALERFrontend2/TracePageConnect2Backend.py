@@ -327,7 +327,7 @@ class TracePage(ctk.CTkFrame):
         if temp_value == self._offset:
             return  # value is the same as before
 
-        timestamped_print(f'<update_offset>: Attempting to set offest to {temp_value}')
+        timestamped_print(f'<update_offset>: Attempting to set offset to {temp_value}')
 
         try:
             resp = pipes.adjust_offset_task_command(detChan=0, offset=temp_value)
@@ -336,10 +336,10 @@ class TracePage(ctk.CTkFrame):
                 self.offset_lel.set_numeric_var(self._offset.__str__())
                 return
         except Exception as e:
-            timestamped_print(f"<update_offset>: error communication with backend {e}")
+            timestamped_print(f"<update_offset>: error communicating with backend {e}")
             return
 
-        timestamped_print(f"<update_offest>: backend successfully updated the offset to {temp_value} ")
+        timestamped_print(f"<update_offset>: backend successfully updated the offset to {temp_value} ")
         # update the frontend
         self._offset = temp_value
         timestamped_print(f'<update_offset> frontend: offset value set to: {self._offset} units')
@@ -460,24 +460,22 @@ class TracePage(ctk.CTkFrame):
 
         resp = None
         try:
-            resp = pipes.trace_task_command(sampling_interval=self._sampling_interval)
+            resp = pipes.trace_task_command(sampling_interval=int(self._sampling_interval))
+            reset_flag, err = ValidateResponse(resp, "<capture_trace")
+            if reset_flag:
+                return
         except Exception as e:
-            timestamped_print(f"<capture_trace>: error communincating with backend: {e}")
+            timestamped_print(f"<capture_trace>: error communicating with backend: {e}")
+            return
 
-        if resp is not None:
-            if resp.other_err != 0:
-                timestamped_print(f"<capture_trace> backend: other error: code = {resp.other_err}")
-            elif resp.xia_status != 0:
-                timestamped_print(f"<capture_trace> backend: xia error: status = {resp.xia_status}")
-            else:
-                if resp.traces:
-                    self._traces = resp.traces
-                    # temporary update graph with just channel 0 to see
-                    self.graph.add_line(np.linspace(1, self._trace_length, self._trace_length), self._traces[0], color="green")
+        if resp.traces:
+            self._traces = resp.traces
+            # temporary update graph with just channel 0 to see
+            self.graph.clear_lines()
+            self.graph.add_line(np.linspace(1, self._trace_length, self._trace_length), self._traces[0], color="green", linewidth=0.5)
 
-                    self.graph.canvas.draw_idle()
-        else:
-            timestamped_print(f"<capture_trace> backend did not return a response")
+            self.graph.canvas.draw_idle()
+
 
 
 def trapezoidal_filter(threshold, rise_time, flat_time, fall_time, num_points=100, min_time=0, max_time=40):
