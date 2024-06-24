@@ -101,7 +101,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
         if temp_value < 0:
             temp_value = 0
         elif temp_value > self.entry_box_max_index:
-            temp_value = self.entry_box_max_index
+            temp_value = self.entry_box_max_index - 1
 
         self.selected_channel = temp_value
         self.selected_channel_text.set(f"{self.valid_channel_list[temp_value]}")
@@ -140,7 +140,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
 
     def increase_channel(self):
         temp_index = self.entry_box_current_index + 1
-        if temp_index <= self.entry_box_max_index:
+        if temp_index < self.entry_box_max_index:
             self.entry_box_current_index = temp_index
         self.all_switch.deselect()
         self.change_select = True
