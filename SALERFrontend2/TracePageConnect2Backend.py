@@ -465,6 +465,8 @@ class TracePage(ctk.CTkFrame):
         else:
             indexes = [int(self.channel_search.valid_channel_list[self.channel_search.selected_channel])]
 
+        print(indexes)
+
         new_lines = [self._traces[i] for i in indexes]
         domain = np.arange(1, self._trace_length + 1)
 
