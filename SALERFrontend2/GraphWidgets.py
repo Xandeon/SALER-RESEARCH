@@ -177,7 +177,6 @@ class DynamicGraphWidget(tk.Frame):
         self.ax.relim()
         self.ax.set_xlim(auto=True)
         self.ax.set_ylim(auto=True)
-        self.plot_update()
 
     def remove_line(self, line):
         if line in self.lines:
@@ -187,7 +186,6 @@ class DynamicGraphWidget(tk.Frame):
         elif line in self.straight_lines:
             line.remove()
             self.straight_lines.remove(line)
-            self.canvas.draw()
 
     def clear_lines(self):
         while self.lines:

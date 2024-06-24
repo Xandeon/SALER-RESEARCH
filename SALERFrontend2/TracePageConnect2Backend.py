@@ -466,13 +466,12 @@ class TracePage(ctk.CTkFrame):
             new_lines = [self._traces[i] for i in indexes]
             domain = np.arange(1, len(self._traces[0]) + 1)
 
-            print(len(self._traces[0]))
-            print(len(domain))
-
             self.graph.clear_lines()
             for line in new_lines:
                 self.graph.add_line(domain, line, linewidth=0.5)
+            self.graph.plot_update()
             self.graph.canvas.draw_idle()
+
 
     def capture_trace(self):
         timestamped_print("<capture_trace> frontend: running trace task")
