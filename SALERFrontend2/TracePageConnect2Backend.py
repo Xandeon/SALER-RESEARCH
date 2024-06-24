@@ -50,7 +50,7 @@ class TracePage(ctk.CTkFrame):
 
         self._num_detectors = 1 # todo get form ini or __init__ var
         self._num_channels = self._num_detectors * 4
-        self._traces = []
+        self._traces = None
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
@@ -460,22 +460,19 @@ class TracePage(ctk.CTkFrame):
         self.sf_preview_graph.canvas.draw_idle()
 
     def update_graph_lines(self, *args):
-        if self.channel_search.selected_channel_text.get() == 'All':
-            indexes = [int(i) for i in self.channel_search.valid_channel_list]
-        else:
-            indexes = [int(self.channel_search.valid_channel_list[self.channel_search.selected_channel])]
+        if self._traces is not None:
+            indexes = self.channel_search.get_index_list()
 
-        print(indexes)
-
-        new_lines = [self._traces[i] for i in indexes]
-        domain = np.arange(1, self._trace_length + 1)
-
-        self.graph.clear_lines()
-        for line in new_lines:
-            self.graph.add_line(domain, line)
-        self.graph.canvas.draw_idle()
+            new_lines = [self._traces[i] for i in indexes]
+            domain = np.arange(1, len(self._traces[0]) + 1)
+            
+            self.graph.clear_lines()
+            for line in new_lines:
+                self.graph.add_line(domain, line)
+            self.graph.canvas.draw_idle()
 
     def capture_trace(self):
+        self.update_graph_lines()
         timestamped_print("<capture_trace> frontend: running trace task")
         resp = None
         try:

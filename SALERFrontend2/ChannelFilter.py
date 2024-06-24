@@ -78,6 +78,11 @@ class ChannelFilterWidget(ctk.CTkFrame):
                                         command=self.update_channel_entry_text)
         self.all_switch.grid(row=0, column=10, padx=2, pady=2, sticky='w')
 
+    def get_index_list(self):
+        if self.all_switch.get():
+            return [int(index) for index in self.valid_channel_list]
+        else:
+            return [int(self.valid_channel_list[self.entry_box_current_index]), ]
 
     def update_entry_on_return(self, *args):
         self.focus()
