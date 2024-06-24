@@ -552,6 +552,7 @@ if __name__ == "__main__":
 
         pipes.set_parameter_value_task(0, "PULSERENA", 1) # enable pulser
         pipes.adjust_offset_task_command(0, 512)
+        pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
 
     else:
         timestamped_print("<main>: system was not initialized from command line")
