@@ -475,7 +475,6 @@ class TracePage(ctk.CTkFrame):
             self.graph.canvas.draw_idle()
 
     def capture_trace(self):
-        self.update_graph_lines()
         timestamped_print("<capture_trace> frontend: running trace task")
         resp = None
         try:
@@ -487,14 +486,9 @@ class TracePage(ctk.CTkFrame):
             timestamped_print(f"<capture_trace>: error communicating with backend: {e}")
             return
 
+        self._traces = resp.traces
         self.update_graph_lines()
-        # if resp.traces:
-        #     self._traces = resp.traces
-        #     # temporary update graph with just channel 0 to see
-        #     self.graph.clear_lines()
-        #     self.graph.add_line(np.linspace(1, self._trace_length, self._trace_length), self._traces[0], color="green", linewidth=0.5)
-        #
-        #     self.graph.canvas.draw_idle()
+
 
 
 
