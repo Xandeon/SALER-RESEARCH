@@ -482,7 +482,7 @@ class TracePage(ctk.CTkFrame):
     # todo add diagnostic for smoothing
     def smooth_lines(self):
         for trace in self._traces:
-            self._smooth_traces = self.smoothing_filter(trace)
+            self._smooth_traces = self.smoothing_filter.__call__(trace)
 
     def capture_trace(self):
         timestamped_print("<capture_trace> frontend: running trace task")
