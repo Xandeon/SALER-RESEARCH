@@ -12,7 +12,7 @@ from SliderEntry import SliderEntryWidget
 
 from TimestampPrint import timestamped_print, init_timestamp
 import PipeManager2
-
+from PipeManager2 import ValidateResponse
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("themes/shego.json")
@@ -291,56 +291,35 @@ class TracePage(ctk.CTkFrame):
         if temp_value == self._trace_length:
             return      # value the same as before
 
-        reset_flag = False
-
         timestamped_print(f"<update_trace_length>: Attempting to set parameter TRACELEN to {value}")
-        # todo functionalize this code flow in PipeManager2: take the function that called it as a caller input, return casted response
-        resp = None
 
         try:
-            resp = pipes.set_parameter_value_task(detChan=0, name="TRACELEN", value=temp_value) # todo throw excepetions
+            resp = pipes.set_parameter_value_task(detChan=0, name="TRACELEN", value=temp_value) # todo throw better excepetions from command handler
+            reset_flag, err = ValidateResponse(resp, "<update_trace_len>")
+            if reset_flag:
+                self.trace_length_options.set(self._trace_length.__str__())
+                return
         except Exception as e: # todo update lazy exception handler
             timestamped_print(f"<update_trace_len>: Error communicating with backend: {e}")
-            reset_flag = True
+            return
 
-        if resp is not None:
-            # todo first 3 tests could be generalized
-            if resp.other_err != 0:
-                timestamped_print(f"<update_trace_length> backend: other error: code = {resp.other_err}")
-                #todo add error dialog box / message
-                reset_flag = True
-            elif resp.xia_status != 0:
-                timestamped_print(f"<update_trace_length> backend: xia error: status = {resp.xia_status}")
-                reset_flag = True
-            elif resp.return_value != temp_value:
-                timestamped_print(
-                    f"<update_trace_length>: backend returned a different value than seleced: {resp.return_value}")
-                reset_flag = True
-            else:
-                # update frontend if it worked
-                timestamped_print(
-                    f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
-                self._trace_length = int(temp_value)
+        # update frontend if response worked
+        timestamped_print(f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
+        self._trace_length = int(temp_value)
 
-                if self._trigger_position > self._trace_length:
-                    self._trigger_position = self._trace_length
+        if self._trigger_position > self._trace_length:
+            self._trigger_position = self._trace_length
 
-                # update slider attributes
-                self.trigger_position_sl.configure_slider(to=(self._trace_length-16),
-                                                          number_of_steps=int(self._trace_length / 16))
-                self.trigger_position_sl.set(self._trigger_position)
+        # update slider attributes
+        self.trigger_position_sl.configure_slider(to=(self._trace_length-16),
+                                                  number_of_steps=int(self._trace_length / 16))
+        self.trigger_position_sl.set(self._trigger_position)
 
-                self.trigger_position_sl.do_release_command() # update trigger position slider
+        self.trigger_position_sl.do_release_command() # update trigger position slider
 
-                # update trigger position line
-                self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
-                self.graph.canvas.draw_idle()
-        else:
-            timestamped_print("<update_trace_length>: backend returned no response")
-            reset_flag = True
-
-        if reset_flag:
-            self.trace_length_options.set(self._trace_length.__str__())
+        # update trigger position line
+        self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
+        self.graph.canvas.draw_idle()
 
     def update_offset(self, *args):
         temp_value = self.offset_lel.get_numeric_var()
@@ -348,35 +327,22 @@ class TracePage(ctk.CTkFrame):
         if temp_value == self._offset:
             return  # value is the same as before
 
-        reset_flag = False
         timestamped_print(f'<update_offset>: Attempting to set offest to {temp_value}')
-
-        resp = None
 
         try:
             resp = pipes.adjust_offset_task_command(detChan=0, offset=temp_value)
+            reset_flag, err = ValidateResponse(resp, "<update_offset>")
+            if reset_flag:
+                self.offset_lel.set_numeric_var(self._offset.__str__())
+                return
         except Exception as e:
             timestamped_print(f"<update_offset>: error communication with backend {e}")
-            reset_flag = True
+            return
 
-        if resp is not None:
-            if resp.other_err != 0:
-                timestamped_print(f"<update_offset> backend: other error: code = {resp.other_err}")
-                reset_flag = True
-            elif resp.xia_status != 0:
-                timestamped_print(f"<update_offset> backend: xia error: status = {resp.xia_status}")
-                reset_flag = True
-            else:
-                timestamped_print(f"<update_offest>: backend successfully updated the offset to {temp_value} ")
-                # update the frontend
-                self._offset = temp_value
-                timestamped_print(f'<update_offset> frontend: offset value set to: {self._offset} units')
-        else:
-            timestamped_print("<update_offset>: backend returned no response")
-            reset_flag = True
-
-        if reset_flag:
-            self.offset_lel.set_numeric_var(self._offset.__str__())
+        timestamped_print(f"<update_offest>: backend successfully updated the offset to {temp_value} ")
+        # update the frontend
+        self._offset = temp_value
+        timestamped_print(f'<update_offset> frontend: offset value set to: {self._offset} units')
 
     def update_trigger_position(self, *args):
         # purely visual, does not update backend until the slider is released
@@ -396,42 +362,26 @@ class TracePage(ctk.CTkFrame):
     def update_trigger_position_backend(self, *args):
         # updates when slider is released
         temp_value = int(args[0]) / 16 # handel needs this in adc units
-        timestamped_print(f"<update_trigger_position_backend>: Attempting to update trigger position to: {temp_value} (adc_units)")
+        timestamped_print(f"<update_trigger_position_backend>: Attempting to update trigger position to: {temp_value * 16} (adc_units)")
 
         if temp_value == self._trigger_position:
             return      # value not changed
 
-        reset_flag = False
-
-        resp = None
-
         try:
             resp = pipes.set_acquisition_value_task_command(0, "trace_trigger_position", value=temp_value)
+            reset_flag, err = ValidateResponse(resp, "<update_trigger_position_backend>")
+            if reset_flag:
+                self.trigger_position_sl.set(self._trigger_position)
+                self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
+                self.graph.canvas.draw_idle()
+                return
+
         except Exception as e:
             timestamped_print(f"<update_trigger_position_backend>: error communicating with backend {e}")
+            return
 
-        if resp is not None:
-            if resp.other_err != 0:
-                timestamped_print(f"<update_trigger_position_backend> backend: other error: code = {resp.other_err}")
-                reset_flag = True
-            elif resp.xia_status != 0:
-                timestamped_print(f"<update_trigger_position_backend> backend: xia error: status = {resp.xia_status}")
-                reset_flag = True
-            elif resp.return_value != temp_value:
-                timestamped_print(f"<update_trigger_position_backend> backend returned a different value than seleced: {resp.return_value} (adc_units)")
-                reset_flag = True
-            else:
-                timestamped_print(f"<update_trigger_position_backend>: successfully updated trigger position to: {temp_value} (adc_units)")
-                self._trigger_position = temp_value * 16
-        else:
-            timestamped_print("<update_trace_length>: backend returned no response")
-            reset_flag = True
-
-        if reset_flag:
-            self.trigger_position_sl.set(self._trigger_position)
-            self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
-            self.graph.canvas.draw_idle()
-
+        timestamped_print(f"<update_trigger_position_backend>: successfully updated trigger position to: {temp_value * 16} (adc_units)")
+        self._trigger_position = temp_value * 16
 
     def toggle_fast_filter_settings(self):
         if self.slow_filter_enable.get() == 'normal' and self.fast_filter_enable.get() == 'normal':

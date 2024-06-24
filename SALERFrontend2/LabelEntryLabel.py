@@ -84,7 +84,7 @@ class LabelEntryLabelWidget(ctk.CTkFrame):
                 temp_value = math.ceil(temp_value / self.step_size) * self.step_size
 
         self.numeric_var = temp_value
-        print(f"Updated variable to {self.numeric_var}")
+        print(f"<label_entry_label> >Updated text variable to {self.numeric_var}")
         self.numeric_var_text.set(f'{self.numeric_var}')
 
 

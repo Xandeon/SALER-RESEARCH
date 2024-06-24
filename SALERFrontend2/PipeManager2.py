@@ -15,6 +15,26 @@ from TimestampPrint import timestamped_print, init_timestamp
 from dataclasses import dataclass
 from typing import List, Tuple, Any
 
+# generic error handler
+def ValidateResponse(resp, caller: str):
+    flag = False
+    err_type = []
+    if resp is not None:
+        if resp.other_err != 0:
+            timestamped_print(f"{caller} -> backend: other error: code = {resp.other_err}")
+            flag = True
+            err_type.append("Other backend error")
+        elif resp.xia_status != 0:
+            timestamped_print(f"{caller} -> backend: xia error: status = {resp.xia_status}")
+            flag = True
+            err_type.append(f"Backend XIA error: {resp.xia_status}")
+    else:
+        timestamped_print(f"{caller} -> backend returned no response")
+        flag = True
+        err_type.append("Backend returned no response")
+
+    return flag, err_type
+
 
 # --------------------------------------------- Callback system ---------------------------------------
 # Global task ID counter
