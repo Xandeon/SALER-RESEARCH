@@ -92,7 +92,8 @@ class TracePage(ctk.CTkFrame):
             "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",  # Repeated or new colors
             "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
             "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-            "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"
+            "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
+            "#bcbf02", "#1db609"
         ]
 
         self._traces = None
@@ -551,7 +552,7 @@ class TracePage(ctk.CTkFrame):
                 new_lines = [self._smooth_traces[i] for i in indexes]
             else:
                 new_lines = [self._traces[i] for i in indexes]
-            colors = [self.my_colors[i] for i in indexes]
+            colors = [self.channel_colors[i] for i in indexes]
 
             domain = np.arange(1, len(new_lines[0]) + 1)
 
