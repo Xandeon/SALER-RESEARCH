@@ -628,8 +628,8 @@ class TracePage(ctk.CTkFrame):
         save_file = save_file_dialog(title="Save Plot Image",
                                      filetypes=(("png files", "*.png"), ("All files", "*.*")))
         if save_file:
-            if not save_file.endswith(".csv"):
-                save_file += ".csv"
+            if not save_file.endswith(".png"):
+                save_file += ".png"
             timestamped_print(f"<save_trace_plot>: Saving Trace Plot to: {save_file}")
 
             if self._traces is not None:
