@@ -52,9 +52,9 @@ class TracePage(ctk.CTkFrame):
         self._num_detectors = 1 # todo get form ini or __init__ var
         self._num_channels = self._num_detectors * 32
         self._traces = None
-        self.smoothing = True
+        self.smoothing = False
         self._smooth_traces = None
-        self.smoothing_filter = normalized_box_blur_smooth
+        self.smoothing_filter = savitzky_golay_smooth
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
@@ -497,7 +497,8 @@ class TracePage(ctk.CTkFrame):
     def toggle_smoothing(self):
         self.smoothing = self.smoothing_switch.get()
         if self.smoothing:
-            self.smooth_lines() # make sure the smooth traces are up to date
+            self.smooth_lines()         # make sure the smooth traces are up to date
+            self.update_graph_lines()
 
     # todo add diagnostic for smoothing
     def smooth_lines(self):
