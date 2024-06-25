@@ -294,7 +294,7 @@ class TracePage(ctk.CTkFrame):
         self.save_trace_data_button = ctk.CTkButton(self.trace_actions_frame, text='Save Trace Data', command=self.save_trace_data)
         self.save_trace_data_button.grid(row=0, column=1, padx=2, pady=2, sticky='sw')
 
-        self.save_trace_plot_button = ctk.CTkButton(self.trace_actions_frame, text='Save Graph (png)')
+        self.save_trace_plot_button = ctk.CTkButton(self.trace_actions_frame, text='Save Graph (png)', command=self.save_trace_plot)
         self.save_trace_plot_button.grid(row=0, column=2, padx=2, pady=2, sticky='sw')
 
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
@@ -604,7 +604,7 @@ class TracePage(ctk.CTkFrame):
             timestamped_print(f"<save_trace_data>: Saving Traces to: {save_file}")
 
             if self._traces is not None:
-                # todo improve this header
+                # todo improve this header when other fields are implemented
                 header = f"trace_type               adc_trace\n" \
                          f"adc offset               {self._offset}\n"\
                          f"sampling_interval_ns     {self._sampling_interval}\n" \
@@ -623,6 +623,22 @@ class TracePage(ctk.CTkFrame):
 
         else:
             timestamped_print("<save_trace_date>: File not saved due to dialog error.")
+
+    def save_trace_plot(self):
+        save_file = save_file_dialog(title="Save Plot Image",
+                                     filetypes=(("png files", "*.png"), ("All files", "*.*")))
+        if save_file:
+            if not save_file.endswith(".csv"):
+                save_file += ".csv"
+            timestamped_print(f"<save_trace_plot>: Saving Trace Plot to: {save_file}")
+
+            if self._traces is not None:
+                self.graph.figure.savefig(save_file, dpi=300)
+            else:
+                timestamped_print("<save_trace_plot>: please capture a trace before saving")
+        else:
+            timestamped_print("<save_trace_plot>: File not saved due to dialog error.")
+
 
 
 def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):
