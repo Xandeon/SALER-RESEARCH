@@ -597,7 +597,7 @@ class TracePage(ctk.CTkFrame):
         self.update_graph_lines()
 
     def save_trace_data(self):
-        save_file = save_file_dialog(title="Save Raw Trace Data", filetypes=(("*.csv", "All files"),))
+        save_file = save_file_dialog(title="Save Raw Trace Data", filetypes=(("CSV files", "*.csv"), ("All files", "*.*")))
         if save_file:
             if not save_file.endswith(".csv"):
                 save_file += ".csv"
@@ -614,7 +614,7 @@ class TracePage(ctk.CTkFrame):
                          f"timestamp: UTC           {self._most_recent_timestamp}\n"
 
                 number_string = ''.join([f'{i:3d},' for i in range(self._num_channels)])[:-1]  # Remove the last comma
-                full_header = header + number_string + "\n"
+                full_header = header + number_string
 
                 transposed = np.transpose(self._traces)
                 np.savetxt(save_file, transposed, delimiter=',', header=full_header, comments='', fmt="%d")
