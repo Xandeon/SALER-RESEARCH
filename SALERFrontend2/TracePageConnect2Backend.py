@@ -54,7 +54,7 @@ class TracePage(ctk.CTkFrame):
         self._traces = None
         self.smoothing = True
         self._smooth_traces = None
-        self.smoothing_filter = savitzky_golay_smooth
+        self.smoothing_filter = normalized_box_blur_smooth
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
@@ -284,6 +284,15 @@ class TracePage(ctk.CTkFrame):
         self.trigger_position_line_show.grid(row=1, column=0, padx=5, pady=2, sticky='w')
         self.trigger_position_line_show.select()
 
+        # smoothing settings:
+        self.smoothing_settings_frame = ctk.CTkFrame(self.viewport_options_frame)
+        self.smoothing_settings_frame.grid(row=1, column=3, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+
+        self.smoothing_switch = ctk.CTkSwitch(self.smoothing_settings_frame, text='Visual Smoothing', onvalue=True,
+                                              offvalue=False, command=self.toggle_smoothing)
+        self.smoothing_switch.grid(row=0, column=0, padx=5, pady=2, sticky='w')
+        # todo method picker
+
     def update_sampling_interval(self, *args):
         self._sampling_interval = self.sampling_interval_lel.get_numeric_var()
         timestamped_print(
@@ -484,6 +493,11 @@ class TracePage(ctk.CTkFrame):
                 self.graph.add_line(domain, line, linewidth=0.5)
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
+
+    def toggle_smoothing(self):
+        self.smoothing = self.smoothing_switch.get()
+        if self.smoothing:
+            self.smooth_lines() # make sure the smooth traces are up to date
 
     # todo add diagnostic for smoothing
     def smooth_lines(self):
