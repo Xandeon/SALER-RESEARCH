@@ -315,6 +315,8 @@ class PipeManager():
         return TraceTaskResponse(details.num_channels, details.trace_length, details.elapsed_time, details.timestamp,
                                  traces, details.xia_status, details.other_err)
 
+
+
 # -------------------------------------------------- Response Data Classes --------------------------------------------
 
 @dataclass

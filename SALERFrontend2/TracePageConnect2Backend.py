@@ -9,6 +9,7 @@ from GraphWidgets import DynamicGraphWidget, StaticGraphWidget
 from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
 from SliderEntry import SliderEntryWidget
+from tkinter import filedialog
 
 from TimestampPrint import timestamped_print, init_timestamp
 import PipeManager2
@@ -52,6 +53,7 @@ class TracePage(ctk.CTkFrame):
         self._num_detectors = 1 # todo get form ini or __init__ var
         self._num_channels = self._num_detectors * 32
         self._traces = None
+        self._most_recent_timestamp = None
         self.smoothing = True
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
@@ -223,7 +225,7 @@ class TracePage(ctk.CTkFrame):
         self.capture_trace_button = ctk.CTkButton(self.trace_actions_frame, text='Capture Trace', command=self.capture_trace)
         self.capture_trace_button.grid(row=0, column=0, padx=2, pady=2, sticky='sw')
 
-        self.save_trace_data_button = ctk.CTkButton(self.trace_actions_frame, text='Save Trace Data')
+        self.save_trace_data_button = ctk.CTkButton(self.trace_actions_frame, text='Save Trace Data', command=self.save_trace_data)
         self.save_trace_data_button.grid(row=0, column=1, padx=2, pady=2, sticky='sw')
 
         self.save_trace_plot_button = ctk.CTkButton(self.trace_actions_frame, text='Save Graph (png)')
@@ -504,11 +506,50 @@ class TracePage(ctk.CTkFrame):
             return
 
         self._traces = resp.traces
+        self._most_recent_timestamp = resp.timestamp
         if self.smoothing:          # todo put this in switch method
             self.smooth_lines()
 
         self.update_graph_lines()
 
+    def save_trace_data(self):
+        save_file = save_file_dialog(title="Save Raw Trace Data", filetypes=(("*.csv", "All files"),))
+        if save_file:
+            if not save_file.endswith(".csv"):
+                save_file += ".csv"
+            timestamped_print(f"<save_trace_data>: Saving Traces to: {save_file}")
+
+            if self._traces is not None:
+                # todo improve this header
+                header = f"trace_type               adc_trace" \
+                         f"adc offset               {self._offset}"\
+                         f"sampling_interval_ns     {self._sampling_interval}" \
+                         f"trace_length             {self._trace_length}" \
+                         f"num_channels:            {self._num_channels}" \
+                         f"trigger_position_sample  {self._trigger_position}"\
+                         f"timestamp: UTC           {self._most_recent_timestamp}"
+
+                np.savetxt(save_file, self._traces, delimiter=',', header=header, comments='')
+
+        else:
+            print("File not saved.")
+
+
+
+
+
+
+# todo TEMPORARY
+def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):
+    try:
+        file_path = filedialog.asksaveasfilename(title=title, filetypes=filetypes)
+        if file_path:
+            return file_path
+        else:
+            return None
+    except Exception as e:
+        print(f"Error getting filepath: {e}")
+        return None
 
 def trapezoidal_filter(threshold, rise_time, flat_time, fall_time, num_points=100, min_time=0, max_time=40):
     total_time = max_time - min_time
