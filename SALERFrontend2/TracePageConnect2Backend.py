@@ -612,8 +612,12 @@ class TracePage(ctk.CTkFrame):
                          f"num_channels:            {self._num_channels}\n" \
                          f"trigger_position_sample  {self._trigger_position}\n"\
                          f"timestamp: UTC           {self._most_recent_timestamp}\n"
+
+                number_string = ''.join([f'{i:3d},' for i in range(self._num_channels)])[:-1]  # Remove the last comma
+                full_header = header + number_string + "\n"
+
                 transposed = np.transpose(self._traces)
-                np.savetxt(save_file, transposed, delimiter=',', header=header, comments='', fmt="%d")
+                np.savetxt(save_file, transposed, delimiter=',', header=full_header, comments='', fmt="%d")
             else:
                 timestamped_print("<save_trace_date>: please capture a trace before saving")
 
