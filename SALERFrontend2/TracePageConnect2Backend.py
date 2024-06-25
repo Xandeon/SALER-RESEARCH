@@ -612,8 +612,8 @@ class TracePage(ctk.CTkFrame):
                          f"num_channels:            {self._num_channels}\n" \
                          f"trigger_position_sample  {self._trigger_position}\n"\
                          f"timestamp: UTC           {self._most_recent_timestamp}\n"
-
-                np.savetxt(save_file, self._traces, delimiter=',', header=header, comments='', fmt="%d")
+                transposed = np.transpose(self._traces)
+                np.savetxt(save_file, transposed, delimiter=',', header=header, comments='', fmt="%d")
             else:
                 timestamped_print("<save_trace_date>: please capture a trace before saving")
 
