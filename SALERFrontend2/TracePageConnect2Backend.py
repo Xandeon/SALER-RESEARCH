@@ -605,25 +605,22 @@ class TracePage(ctk.CTkFrame):
 
             if self._traces is not None:
                 # todo improve this header
-                header = f"trace_type               adc_trace" \
-                         f"adc offset               {self._offset}"\
-                         f"sampling_interval_ns     {self._sampling_interval}" \
-                         f"trace_length             {self._trace_length}" \
-                         f"num_channels:            {self._num_channels}" \
-                         f"trigger_position_sample  {self._trigger_position}"\
-                         f"timestamp: UTC           {self._most_recent_timestamp}"
+                header = f"trace_type               adc_trace\n" \
+                         f"adc offset               {self._offset}\n"\
+                         f"sampling_interval_ns     {self._sampling_interval}\n" \
+                         f"trace_length             {self._trace_length}\n" \
+                         f"num_channels:            {self._num_channels}\n" \
+                         f"trigger_position_sample  {self._trigger_position}\n"\
+                         f"timestamp: UTC           {self._most_recent_timestamp}\n"
 
-                np.savetxt(save_file, self._traces, delimiter=',', header=header, comments='')
+                np.savetxt(save_file, self._traces, delimiter=',', header=header, comments='', fmt="%d")
+            else:
+                timestamped_print("<save_trace_date>: please capture a trace before saving")
 
         else:
-            print("File not saved.")
+            timestamped_print("<save_trace_date>: File not saved due to dialog error.")
 
 
-
-
-
-
-# todo TEMPORARY
 def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):
     try:
         file_path = filedialog.asksaveasfilename(title=title, filetypes=filetypes)
@@ -632,7 +629,7 @@ def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):
         else:
             return None
     except Exception as e:
-        print(f"Error getting filepath: {e}")
+        timestamped_print(f"<save_file_dialog>: Error getting filepath: {e}")
         return None
 
 def trapezoidal_filter(threshold, rise_time, flat_time, fall_time, num_points=100, min_time=0, max_time=40):
