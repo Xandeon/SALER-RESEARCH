@@ -498,7 +498,7 @@ class TracePage(ctk.CTkFrame):
         self.smoothing = self.smoothing_switch.get()
         if self.smoothing:
             self.smooth_lines()         # make sure the smooth traces are up to date
-            self.update_graph_lines()
+        self.update_graph_lines()
 
     # todo add diagnostic for smoothing
     def smooth_lines(self):
