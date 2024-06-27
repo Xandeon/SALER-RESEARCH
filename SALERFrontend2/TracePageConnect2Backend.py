@@ -582,7 +582,7 @@ class TracePage(ctk.CTkFrame):
         timestamped_print("<capture_trace> frontend: running trace task")
         resp = None
         try:
-            resp = pipes.trace_task_command(sampling_interval=int(self._sampling_interval))
+            resp = pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
             reset_flag, err = ValidateResponse(resp, "<capture_trace")
             if reset_flag:
                 return
@@ -639,7 +639,6 @@ class TracePage(ctk.CTkFrame):
                 timestamped_print("<save_trace_plot>: please capture a trace before saving")
         else:
             timestamped_print("<save_trace_plot>: File not saved due to dialog error.")
-
 
 
 def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):
@@ -705,7 +704,7 @@ if __name__ == "__main__":
 
     if args.file_path:
         pipes.init_handel_task_command(file_path=args.file_path)
-        time.sleep(1)
+        time.sleep(1)   # todo add these to senders directly if neccesary / fix callback race condition
         response = pipes.start_system_task_command()
         time.sleep(1)
 

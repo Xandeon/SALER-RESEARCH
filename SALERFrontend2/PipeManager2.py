@@ -251,9 +251,10 @@ class PipeManager():
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 
-    def trace_task_command(self, sampling_interval: int):
+    def trace_task_command(self, detChan: int, sampling_interval: int):
         command = commands_pb2.Command()
         command.id = get_next_task_id()
+        command.trace_task.detChan = detChan
         command.trace_task.sampling_interval = sampling_interval
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
@@ -314,7 +315,6 @@ class PipeManager():
         traces = [trace.trace_data for trace in details.trace]
         return TraceTaskResponse(details.num_channels, details.trace_length, details.elapsed_time, details.timestamp,
                                  traces, details.xia_status, details.other_err)
-
 
 
 # -------------------------------------------------- Response Data Classes --------------------------------------------

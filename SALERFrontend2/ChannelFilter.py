@@ -17,7 +17,7 @@ class ChannelFilterWidget(ctk.CTkFrame):
         # Vars
 
         self.num_detectors = num_detectors
-        self.detector_drop_values = initialize_string_list(self.num_detectors, prepend='All')
+        self.detector_drop_values = initialize_string_list(self.num_detectors)
         self.detector_setting = 'All'
 
         self.bank_setting = 'All'

@@ -1327,11 +1327,23 @@ const ProtobufCMessageDescriptor adjust_offset_task__descriptor =
   (ProtobufCMessageInit) adjust_offset_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor trace_task__field_descriptors[1] =
+static const ProtobufCFieldDescriptor trace_task__field_descriptors[2] =
 {
   {
-    "sampling_interval",
+    "detChan",
     1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(TraceTask, detchan),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "sampling_interval",
+    2,
     PROTOBUF_C_LABEL_NONE,
     PROTOBUF_C_TYPE_INT32,
     0,   /* quantifier_offset */
@@ -1343,12 +1355,13 @@ static const ProtobufCFieldDescriptor trace_task__field_descriptors[1] =
   },
 };
 static const unsigned trace_task__field_indices_by_name[] = {
-  0,   /* field[0] = sampling_interval */
+  0,   /* field[0] = detChan */
+  1,   /* field[1] = sampling_interval */
 };
 static const ProtobufCIntRange trace_task__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 1 }
+  { 0, 2 }
 };
 const ProtobufCMessageDescriptor trace_task__descriptor =
 {
@@ -1358,7 +1371,7 @@ const ProtobufCMessageDescriptor trace_task__descriptor =
   "TraceTask",
   "",
   sizeof(TraceTask),
-  1,
+  2,
   trace_task__field_descriptors,
   trace_task__field_indices_by_name,
   1,  trace_task__number_ranges,

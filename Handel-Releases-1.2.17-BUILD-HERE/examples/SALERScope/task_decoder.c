@@ -246,6 +246,7 @@ void handle_trace_task(TraceTask *task, int id) {
     
     args->type = TASK_TYPE_TRACE;
     args->task_id = id;
+    args->detChan = task->detchan;
     args->sampling_interval = task->sampling_interval;
 
     args->num_channels = 0;

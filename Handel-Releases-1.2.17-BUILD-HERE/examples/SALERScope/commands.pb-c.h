@@ -132,6 +132,7 @@ struct  AdjustOffsetTask
 struct  TraceTask
 {
   ProtobufCMessage base;
+  int32_t detchan;
   /*
    * nanoseconds
    */
@@ -139,7 +140,7 @@ struct  TraceTask
 };
 #define TRACE_TASK__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&trace_task__descriptor) \
-    , 0 }
+    , 0, 0 }
 
 
 typedef enum {

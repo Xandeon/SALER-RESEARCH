@@ -322,18 +322,18 @@ other_err:
 // todo, this is temporary as triggering needs to be disableable
 /* Helper function to trace task that sets defaults for trace triggering to work
 */
-int set_trigger_defaults(void){
+int set_trigger_defaults(int detChan){
 
     timestamped_printf("<set_trigger_defaults>: Initializing Trigger Defaults\n");
 
     int status = 0;
-    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACEMODE", 0))) != XIA_SUCCESS){return status;}
-    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACENUM", 4))) != XIA_SUCCESS){return status;}
-    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACETRIG", 1))) != XIA_SUCCESS){return status;}
-    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACETYPE", 0))) != XIA_SUCCESS){return status;}   // trace type like 'adc_trace' or 'scaled_energy'
-    if((status = CHECK_ERROR(xiaSetParameter(0, "TRACEWAIT", 4))) != XIA_SUCCESS){return status;}   // not a clue what this does but it works
-    if((status = CHECK_ERROR(xiaSetParameter(0, "TRIGENA", 1))) != XIA_SUCCESS){return status;}     // Trigger enable, seems like it should be tied to trace_trigger_enable
-    if((status = CHECK_ERROR(xiaSetParameter(0, "TRIGGERS", 0))) != XIA_SUCCESS){return status;} 
+    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACEMODE", 0))) != XIA_SUCCESS){return status;}
+    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACENUM", 4))) != XIA_SUCCESS){return status;}
+    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACETRIG", 1))) != XIA_SUCCESS){return status;}
+    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACETYPE", 0))) != XIA_SUCCESS){return status;}   // trace type like 'adc_trace' or 'scaled_energy'
+    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACEWAIT", 4))) != XIA_SUCCESS){return status;}   // not a clue what this does but it works
+    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRIGENA", 1))) != XIA_SUCCESS){return status;}     // Trigger enable, seems like it should be tied to trace_trigger_enable
+    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRIGGERS", 0))) != XIA_SUCCESS){return status;} 
 
     return XIA_SUCCESS;
 }
@@ -341,13 +341,13 @@ int set_trigger_defaults(void){
 /* Helper function to trace_task     
     Assumes correct settings outside, Assumes output will be read immediately after calling
 */
-int trace(const double* info){
+int trace(int detChan, const double* info){
 
     double overwrite_info[2];
     overwrite_info[0] = info[0];
     overwrite_info[1] = info[1];
     int status = 0;
-    status = CHECK_ERROR(xiaDoSpecialRun(0, "adc_trace", &overwrite_info));
+    status = CHECK_ERROR(xiaDoSpecialRun(detChan, "adc_trace", &overwrite_info));
     return status;
 
 }
@@ -378,10 +378,14 @@ void trace_task(void* arg){
     }
     int num_channels = num_detectors * 32;
     args->num_channels = num_channels;
+    
+    setConsoleColor(CMD_COLOR_YELLOW);
+    timestamped_printf("<Capture Trace>: set detChan%d, num channels: %d, num detectors, %d\n", args->detChan, num_channels, num_detectors);
+    setConsoleColor(CMD_COLOR_RESET);
 
     //get trace length
     unsigned short trace_len = 0;
-    if((status = CHECK_ERROR(xiaGetParameter(0, "TRACELEN", &trace_len))) != XIA_SUCCESS){
+    if((status = CHECK_ERROR(xiaGetParameter(args->detChan, "TRACELEN", &trace_len))) != XIA_SUCCESS){
         timestamped_printf("<trace_task>: There was an issue getting the trace length.\n");
         goto xia_err;
     }
@@ -405,7 +409,7 @@ void trace_task(void* arg){
     }
 
     //set the trigger defaults
-    set_trigger_defaults();
+    set_trigger_defaults(0);
 
     //set up timing variables
     LARGE_INTEGER start_time;
@@ -427,7 +431,7 @@ void trace_task(void* arg){
 
     QueryPerformanceCounter(&start_time);
 
-    if((status = trace(info)) != XIA_SUCCESS){     
+    if((status = trace(args->detChan, info)) != XIA_SUCCESS){     
         timestamped_printf("<trace_task>: There was an issue in trace()\n");
         goto xia_err;
     }

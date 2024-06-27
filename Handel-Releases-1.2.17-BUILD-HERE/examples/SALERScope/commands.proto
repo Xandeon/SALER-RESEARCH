@@ -49,7 +49,8 @@ message AdjustOffsetTask{
 }
 
 message TraceTask {
-  int32 sampling_interval = 1; // nanoseconds
+  int32 detChan = 1;
+  int32 sampling_interval = 2; // nanoseconds
 }
 
 message Command {

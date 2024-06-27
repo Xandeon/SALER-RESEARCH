@@ -161,6 +161,7 @@ typedef struct{
     TaskType type;
     int task_id;
     //command vars
+    int detChan;
     int sampling_interval; // nanoseconds // has to be passed like this since it is not a detector param
 
     //return vars;
@@ -174,8 +175,8 @@ typedef struct{
 } TraceTaskArgs;
 
 void trace_task(void* arg);
-int set_trigger_defaults(void);
-int trace(const double* info);
+int set_trigger_defaults(int detChan);
+int trace(int detChan, const double* info);
 
 
 
