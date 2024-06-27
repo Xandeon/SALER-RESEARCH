@@ -87,6 +87,102 @@ class TracePage(ctk.CTkFrame):
             "#FFFACD",  # Lemon Chiffon
             "#ADD8E6",  # Light Blue
             "#F0E68C"  # Khaki
+            "#FF0000",  # Bright Red
+            "#FFA500",  # Vivid Orange
+            "#FFFF00",  # Neon Yellow
+            "#32CD32",  # Lime Green
+            "#0000FF",  # Electric Blue
+            "#FF1493",  # Deep Pink
+            "#9400D3",  # Bright Purple
+            "#40E0D0",  # Turquoise
+            "#FF6347",  # Tomato Red
+            "#FFD700",  # Gold
+            "#00FF00",  # Bright Green
+            "#4B0082",  # Indigo
+            "#FFC0CB",  # Pink
+            "#800080",  # Purple
+            "#00FFFF",  # Aqua
+            "#FF4500",  # Orange Red
+            "#BA55D3",  # Medium Orchid
+            "#F08080",  # Light Coral
+            "#00008B",  # Dark Blue
+            "#FFDAB9",  # Peach Puff
+            "#B22222",  # Firebrick
+            "#8A2BE2",  # Blue Violet
+            "#FFDEAD",  # Navajo White
+            "#00BFFF",  # Deep Sky Blue
+            "#696969",  # Dim Gray
+            "#1E90FF",  # Dodger Blue
+            "#D2691E",  # Chocolate
+            "#E6E6FA",  # Lavender
+            "#7FFF00",  # Chartreuse
+            "#FFFACD",  # Lemon Chiffon
+            "#ADD8E6",  # Light Blue
+            "#F0E68C"  # Khaki
+            "#FF0000",  # Bright Red
+            "#FFA500",  # Vivid Orange
+            "#FFFF00",  # Neon Yellow
+            "#32CD32",  # Lime Green
+            "#0000FF",  # Electric Blue
+            "#FF1493",  # Deep Pink
+            "#9400D3",  # Bright Purple
+            "#40E0D0",  # Turquoise
+            "#FF6347",  # Tomato Red
+            "#FFD700",  # Gold
+            "#00FF00",  # Bright Green
+            "#4B0082",  # Indigo
+            "#FFC0CB",  # Pink
+            "#800080",  # Purple
+            "#00FFFF",  # Aqua
+            "#FF4500",  # Orange Red
+            "#BA55D3",  # Medium Orchid
+            "#F08080",  # Light Coral
+            "#00008B",  # Dark Blue
+            "#FFDAB9",  # Peach Puff
+            "#B22222",  # Firebrick
+            "#8A2BE2",  # Blue Violet
+            "#FFDEAD",  # Navajo White
+            "#00BFFF",  # Deep Sky Blue
+            "#696969",  # Dim Gray
+            "#1E90FF",  # Dodger Blue
+            "#D2691E",  # Chocolate
+            "#E6E6FA",  # Lavender
+            "#7FFF00",  # Chartreuse
+            "#FFFACD",  # Lemon Chiffon
+            "#ADD8E6",  # Light Blue
+            "#F0E68C"  # Khaki
+            "#FF0000",  # Bright Red
+            "#FFA500",  # Vivid Orange
+            "#FFFF00",  # Neon Yellow
+            "#32CD32",  # Lime Green
+            "#0000FF",  # Electric Blue
+            "#FF1493",  # Deep Pink
+            "#9400D3",  # Bright Purple
+            "#40E0D0",  # Turquoise
+            "#FF6347",  # Tomato Red
+            "#FFD700",  # Gold
+            "#00FF00",  # Bright Green
+            "#4B0082",  # Indigo
+            "#FFC0CB",  # Pink
+            "#800080",  # Purple
+            "#00FFFF",  # Aqua
+            "#FF4500",  # Orange Red
+            "#BA55D3",  # Medium Orchid
+            "#F08080",  # Light Coral
+            "#00008B",  # Dark Blue
+            "#FFDAB9",  # Peach Puff
+            "#B22222",  # Firebrick
+            "#8A2BE2",  # Blue Violet
+            "#FFDEAD",  # Navajo White
+            "#00BFFF",  # Deep Sky Blue
+            "#696969",  # Dim Gray
+            "#1E90FF",  # Dodger Blue
+            "#D2691E",  # Chocolate
+            "#E6E6FA",  # Lavender
+            "#7FFF00",  # Chartreuse
+            "#FFFACD",  # Lemon Chiffon
+            "#ADD8E6",  # Light Blue
+            "#F0E68C"  # Khaki
         ]
         self.my_colors = [
             "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
