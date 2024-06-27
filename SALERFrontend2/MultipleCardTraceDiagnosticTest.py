@@ -44,6 +44,7 @@ if __name__ == "__main__":
         timestamped_print("<main>: system was not initialized from command line")
 
 
+
     card1 = pipes.trace_task_command(detChan=0, sampling_interval=20)
     card2 = pipes.trace_task_command(detChan=32, sampling_interval=20)
     card3 = pipes.trace_task_command(detChan=64, sampling_interval=20)
@@ -70,7 +71,7 @@ if __name__ == "__main__":
     if len(card4.traces) > 0:
         graph.add_line(domain, card4.traces[0], color="magenta", alpha=0.7)
 
-
+    graph.plot_update()
 
     root.mainloop()
 
