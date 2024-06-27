@@ -370,25 +370,15 @@ void trace_task(void* arg){
     }
 
     int status = 0;
-    unsigned int num_detectors = 0;
-    //get number of detectors:
-    if((status = CHECK_ERROR(xiaGetNumDetectors(&num_detectors))) != XIA_SUCCESS){
-        timestamped_printf("<trace_task>: There was an issue getting the number of detectors.\n");
-        goto xia_err;
-    }
-    int num_channels = num_detectors * 32;
-    args->num_channels = num_channels;
     
-    // TEST CODE:
+    // get number of modules (card)
     unsigned int num_modules = 0;
     if((status = CHECK_ERROR(xiaGetNumModules(&num_modules))) != XIA_SUCCESS){
         timestamped_printf("<trace_task>: There was an issue getting the number of detectors.\n");
         goto xia_err;
     }
-
-    setConsoleColor(CMD_COLOR_YELLOW);
-    timestamped_printf("<Capture Trace>: set detChan%d, num channels: %d, num detectors, %d, num_modules=%d\n", args->detChan, num_channels, num_detectors, num_modules);
-    setConsoleColor(CMD_COLOR_RESET);
+    int num_channels = num_modules * 32;
+    args->num_channels = num_channels;
 
     //get trace length
     unsigned short trace_len = 0;
