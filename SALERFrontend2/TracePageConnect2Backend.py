@@ -184,15 +184,7 @@ class TracePage(ctk.CTkFrame):
             "#ADD8E6",  # Light Blue
             "#F0E68C"  # Khaki
         ]
-        self.my_colors = [
-            "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-            "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
-            "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",  # Repeated or new colors
-            "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
-            "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-            "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
-            "#bcbf02", "#1db609"
-        ]
+
 
         self._traces = None
         self._most_recent_timestamp = None
