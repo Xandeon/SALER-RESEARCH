@@ -5,6 +5,7 @@ import customtkinter as ctk
 import numpy as np
 import argparse
 import math
+import time
 from GraphWidgets import DynamicGraphWidget, StaticGraphWidget
 from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
@@ -51,7 +52,7 @@ class TracePage(ctk.CTkFrame):
         self.sf_filter_time = [0]
         self.sf_filter_points = [0]
 
-        self._num_detectors = 1  # todo get form ini or __init__ var
+        self._num_detectors = 4  # todo get form ini or __init__ var
         self._num_channels = self._num_detectors * 32
         self.channel_colors = [
             "#FF0000",  # Bright Red
@@ -300,7 +301,7 @@ class TracePage(ctk.CTkFrame):
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
 
         # channel_filter
-        self.channel_search = ChannelFilterWidget(self, num_detectors=1,
+        self.channel_search = ChannelFilterWidget(self, num_detectors=self._num_detectors,
                                                   command=self.update_graph_lines)  # todo get this value from backend
         self.channel_search.grid(row=1, column=1, padx=2, pady=2, sticky='ew')
 
@@ -704,7 +705,9 @@ if __name__ == "__main__":
 
     if args.file_path:
         pipes.init_handel_task_command(file_path=args.file_path)
+        time.sleep(1)
         response = pipes.start_system_task_command()
+        time.sleep(1)
 
         if response.xia_status != 0 or response.other_err != 0:
             timestamped_print("<main>: There was an issue starting the system>")
