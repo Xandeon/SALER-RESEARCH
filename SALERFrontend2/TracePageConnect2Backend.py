@@ -192,7 +192,7 @@ class TracePage(ctk.CTkFrame):
         self.smoothing = False
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
-        self._num_fft_chans = 32
+        self._num_fft_chans = 8
         self.num_fft_traces_averaged = 100
         self._fft_sig = None
         self._fft_freq = None
@@ -807,7 +807,10 @@ class TracePage(ctk.CTkFrame):
         if self._fft_sig is not None:
             self.graph.clear_lines()
             for sig in self._fft_sig:
-                self.graph.add_line(self._fft_freq, np.abs(sig), linewidth=0.5)
+                abs = np.abs(sig)
+                sig_half = np.roll(abs, len(abs)//2)
+                freq_half = np.roll(self._fft_freq, len(self._fft_freq)//2)
+                self.graph.add_line(freq_half, sig_half, linewidth=0.5)
                 print(self._fft_freq)
                 print(np.abs(sig))
 
