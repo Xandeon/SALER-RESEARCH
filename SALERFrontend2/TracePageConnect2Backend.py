@@ -192,6 +192,8 @@ class TracePage(ctk.CTkFrame):
         self.smoothing = False
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
+        self._num_fft_chans = 32
+        self.num_fft_traces_averaged = 100
         self._fft_sig = None
         self._fft_freq = None
 
@@ -391,6 +393,9 @@ class TracePage(ctk.CTkFrame):
 
         self.do_fft_run_button = ctk.CTkButton(self.trace_actions_frame, text=" Do FFT Run (DO NOT CLICK ANYTHING UNTIL DONE)", command=self.do_fft_run)
         self.do_fft_run_button.grid(row=0, column=3, padx=2, pady=2, sticky='sw')
+
+        self.save_fft_data_button = ctk.CTkButton(self.trace_actions_frame, text="Save FFT Data", command=self.save_fft_data)
+        self.save_fft_data_button.grid(row=0, column=4, padx=2, pady=2, sticky='sw')
 
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
 
@@ -654,7 +659,7 @@ class TracePage(ctk.CTkFrame):
             colors = [self.channel_colors[i] for i in indexes]
 
             domain = np.arange(1, len(new_lines[0]) + 1)
-
+            self.set_plot_axis("ADC Counts", "Samples")
             self.graph.clear_lines()
             for line, color in zip(new_lines, colors):
                 self.graph.add_line(domain, line, linewidth=0.5, color=color)
@@ -740,7 +745,7 @@ class TracePage(ctk.CTkFrame):
     def do_fft_run(self):
 
         num_traces = 20
-        fft_num_channels = 8 # todo for now we will only use 8 channels on the bank 0 of (card) as a crude way to not blow up the memory
+        fft_num_channels = self._num_fft_chans
         T = 1e-9 * self._sampling_interval
 
         ffts = [[] for _ in range(fft_num_channels)]
@@ -805,8 +810,54 @@ class TracePage(ctk.CTkFrame):
                 print(self._fft_freq)
                 print(np.abs(sig))
                 i += 1
+
+            self.set_plot_axis("Frequency (Hz)", "Magnitude")
+
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
+
+    # todo include this in graph widgets
+    def set_plot_axis(self, new_x: str, new_y: str):
+        self.graph.ax.set_xlabel(new_x)
+        self.graph.ax.set_ylabel(new_y)
+        self.graph.canvas.draw_idle()
+
+    def save_fft_data(self):
+
+        save_file = save_file_dialog(title="Save Raw Trace Data",
+                                     filetypes=(("CSV files", "*.csv"), ("All files", "*.*")))
+        if save_file:
+            if not save_file.endswith(".csv"):
+                save_file += ".csv"
+            timestamped_print(f"<save_trace_data>: Saving Traces to: {save_file}")
+
+            if self._fft_sig is not None:
+                header = f">>>FFT of Traces<<<\n" \
+                         f"adc offset               {self._offset}\n" \
+                         f"sampling_interval_ns     {self._sampling_interval}\n" \
+                         f"trace_length             {self._trace_length}\n" \
+                         f"num_channels             {self._num_fft_chans}\n" \
+                         f"number_averaged          {self.num_fft_traces_averaged}"\
+                         f"trigger_position_sample  {self._trigger_position}\n" \
+                         f"timestamp UTC            {self._most_recent_timestamp}\n"\
+                         f"Magnitudes (per channel): \n"
+
+                number_string = ''.join([f'{i:3d},' for i in range(self._num_fft_chans)])[:-1]  # Remove the last comma
+                full_header = header + number_string
+
+                transposed_fft = np.transpose(self._fft_sig)
+                # Open the file in append mode
+                with open(save_file, 'w') as f:
+                    np.savetxt(f, transposed_fft, delimiter=',', header=full_header, comments='')
+
+                # Append the second set of data
+                with open(save_file, 'a') as f:
+                    np.savetxt(f, self._fft_freq, delimiter=',', header="\n\n\n Frequency", comments='')
+            else:
+                timestamped_print("<save_trace_date>: please capture a trace before saving")
+
+        else:
+            timestamped_print("<save_trace_date>: File not saved due to dialog error.")
 
 
 
