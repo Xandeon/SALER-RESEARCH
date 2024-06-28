@@ -744,7 +744,7 @@ class TracePage(ctk.CTkFrame):
     # todo, add loading symbol / lock other gui elements
     def do_fft_run(self):
 
-        num_traces = 20
+        num_traces = self.num_fft_traces_averaged
         fft_num_channels = self._num_fft_chans
         T = 1e-9 * self._sampling_interval
 
@@ -804,12 +804,10 @@ class TracePage(ctk.CTkFrame):
 
         if self._fft_sig is not None:
             self.graph.clear_lines()
-            i = 0
             for sig in self._fft_sig:
-                self.graph.add_line(self._fft_freq, np.abs(sig), linewidth=0.5, color=self.channel_colors[i])
+                self.graph.add_line(self._fft_freq, np.abs(sig), linewidth=0.5)
                 print(self._fft_freq)
                 print(np.abs(sig))
-                i += 1
 
             self.set_plot_axis("Frequency (Hz)", "Magnitude")
 
