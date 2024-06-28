@@ -741,7 +741,7 @@ class TracePage(ctk.CTkFrame):
 
         num_traces = 20
         fft_num_channels = 8 # todo for now we will only use 8 channels on the bank 0 of (card) as a crude way to not blow up the memory
-        T = 1.0 / (1e-9 * self._sampling_interval)
+        T = 1e-9 * self._sampling_interval
 
         ffts = [[] for _ in range(fft_num_channels)]
         fft_avgs = []
