@@ -193,7 +193,7 @@ class TracePage(ctk.CTkFrame):
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
         self._num_fft_chans = 8
-        self.num_fft_traces_averaged = 100
+        self.num_fft_traces_averaged = 1000
         self._fft_sig = None
         self._fft_freq = None
 
