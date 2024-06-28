@@ -835,22 +835,18 @@ class TracePage(ctk.CTkFrame):
                          f"sampling_interval_ns     {self._sampling_interval}\n" \
                          f"trace_length             {self._trace_length}\n" \
                          f"num_channels             {self._num_fft_chans}\n" \
-                         f"number_averaged          {self.num_fft_traces_averaged}"\
+                         f"number_averaged          {self.num_fft_traces_averaged}\n"\
                          f"trigger_position_sample  {self._trigger_position}\n" \
                          f"timestamp UTC            {self._most_recent_timestamp}\n"\
                          f"Magnitudes (per channel): \n"
 
-                number_string = ''.join([f'{i:3d},' for i in range(self._num_fft_chans)])[:-1]  # Remove the last comma
+                number_string = 'Frequency'.join([f'{i:3d},' for i in range(self._num_fft_chans)])[:-1]  # Remove the last comma
                 full_header = header + number_string
 
-                transposed_fft = np.transpose(self._fft_sig)
-                # Open the file in append mode
-                with open(save_file, 'w') as f:
-                    np.savetxt(f, transposed_fft, delimiter=',', header=full_header, comments='')
+                stacked = np.stack(self._fft_freq, self._fft_sig)
+                transpose = np.transpose(stacked)
+                np.savetxt(save_file, stacked, delimiter=',', header=full_header, comments='')
 
-                # Append the second set of data
-                with open(save_file, 'a') as f:
-                    np.savetxt(f, self._fft_freq, delimiter=',', header="\n\n\n Frequency", comments='')
             else:
                 timestamped_print("<save_trace_date>: please capture a trace before saving")
 
