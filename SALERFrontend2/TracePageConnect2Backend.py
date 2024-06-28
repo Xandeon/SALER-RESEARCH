@@ -659,6 +659,8 @@ class TracePage(ctk.CTkFrame):
             colors = [self.channel_colors[i] for i in indexes]
 
             domain = np.arange(1, len(new_lines[0]) + 1)
+            self.graph.ax.set_yscale('linear')
+            self.graph.ax.set_title("Traces")
             self.set_plot_axis("ADC Counts", "Samples")
             self.graph.clear_lines()
             for line, color in zip(new_lines, colors):
@@ -809,6 +811,8 @@ class TracePage(ctk.CTkFrame):
                 print(self._fft_freq)
                 print(np.abs(sig))
 
+            self.graph.ax.set_yscale('log')
+            self.graph.ax.set_title("FFT Spectrum")
             self.set_plot_axis("Frequency (Hz)", "Magnitude")
 
             self.graph.plot_update()
@@ -831,7 +835,7 @@ class TracePage(ctk.CTkFrame):
 
             if self._fft_sig is not None:
                 header = f">>>FFT of Traces<<<\n" \
-                         f"adc offset               {self._offset}\n" \
+                         f"adc_offset               {self._offset}\n" \
                          f"sampling_interval_ns     {self._sampling_interval}\n" \
                          f"trace_length             {self._trace_length}\n" \
                          f"num_channels             {self._num_fft_chans}\n" \
@@ -840,7 +844,7 @@ class TracePage(ctk.CTkFrame):
                          f"timestamp UTC            {self._most_recent_timestamp}\n"\
                          f"Magnitudes (per channel): \n"
 
-                number_string = 'Frequency'.join([f'{i:3d},' for i in range(self._num_fft_chans)])[:-1]  # Remove the last comma
+                number_string = "Frequency," + ''.join([f'{i:3d},' for i in range(self._num_fft_chans)])[:-1]  # Remove the last comma
                 full_header = header + number_string
 
                 stack = np.vstack((self._fft_freq, self._fft_sig))
