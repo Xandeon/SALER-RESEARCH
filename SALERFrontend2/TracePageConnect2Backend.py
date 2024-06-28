@@ -843,9 +843,10 @@ class TracePage(ctk.CTkFrame):
                 number_string = 'Frequency'.join([f'{i:3d},' for i in range(self._num_fft_chans)])[:-1]  # Remove the last comma
                 full_header = header + number_string
 
-                stacked = np.stack(self._fft_freq, self._fft_sig)
-                transpose = np.transpose(stacked)
-                np.savetxt(save_file, stacked, delimiter=',', header=full_header, comments='')
+                stack = np.vstack((self._fft_freq, self._fft_sig))
+
+                transposed_stack = np.transpose(stack)
+                np.savetxt(save_file, transposed_stack, delimiter=',', header=full_header, comments='')
 
             else:
                 timestamped_print("<save_trace_date>: please capture a trace before saving")
