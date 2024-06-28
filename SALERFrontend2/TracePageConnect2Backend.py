@@ -802,6 +802,8 @@ class TracePage(ctk.CTkFrame):
             i = 0
             for sig in self._fft_sig:
                 self.graph.add_line(self._fft_freq, np.abs(sig), linewidth=0.5, color=self.channel_colors[i])
+                print(self._fft_freq)
+                print(np.abs(sig))
                 i += 1
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
