@@ -739,7 +739,7 @@ class TracePage(ctk.CTkFrame):
     # todo, add loading symbol / lock other gui elements
     def do_fft_run(self):
 
-        num_traces = 1
+        num_traces = 20
         fft_num_channels = 8 # todo for now we will only use 8 channels on the bank 0 of (card) as a crude way to not blow up the memory
         T = 1e-9 * self._sampling_interval
 
