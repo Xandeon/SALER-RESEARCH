@@ -21,6 +21,7 @@ typedef enum {
     TASK_TYPE_SET_PARAMETER_VALUE,
     TASK_TYPE_ADJUST_OFFSET,
     TASK_TYPE_TRACE,
+    TASK_TYPE_BIAS_SCAN,
     // Add other task types as needed
 } TaskType;
 
@@ -177,6 +178,31 @@ typedef struct{
 void trace_task(void* arg);
 int set_trigger_defaults(int detChan);
 int trace(int detChan, const double* info);
+
+
+// ------------------------------------------- BIAS SCANS ----------------------------------------
+
+
+typedef struct{
+    TaskType type;
+    int task_id;
+    // command_values
+    int bias_scan_steps;
+    int bias_scan_step_size;
+    int bias_scan_start_offset;
+    
+    //return vals
+    int num_channels;
+    int scan_length;
+    double elapsed_time;
+    char* timestamp;
+    unsigned long** scans;
+    int xia_status;
+    int other_err;
+} BiasScanTaskArgs;
+
+
+void bias_scan_task(void* arg);
 
 
 
