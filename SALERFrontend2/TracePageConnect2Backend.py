@@ -648,13 +648,9 @@ class TracePage(ctk.CTkFrame):
             # todo fix this garbage
             if self.smoothing:
                 new_lines = [self._smooth_traces[i] for i in indexes]
-                colors = [self.channel_colors[i] for i in indexes]
-            elif fft_run:
-                new_lines = [self._fft_out[i] for i in indexes if i < 8] # no idea id this works
-                colors = [self.channel_colors[i] for i in indexes if i < 8]
             else:
                 new_lines = [self._traces[i] for i in indexes]
-                colors = [self.channel_colors[i] for i in indexes]
+            colors = [self.channel_colors[i] for i in indexes]
 
             domain = np.arange(1, len(new_lines[0]) + 1)
 
@@ -750,7 +746,7 @@ class TracePage(ctk.CTkFrame):
 
         # capture traces and do fft in same loop to not blow up memory
         for i in range(1, num_traces):
-            timestamped_print(f"<do_fft_run>: capturing trace ({i} of {num_traces}")
+            timestamped_print(f"<do_fft_run>: capturing trace ({i} of {num_traces})")
             try:
                 resp = pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
                 reset_flag, err = ValidateResponse(resp, "<do_fft_run>")
@@ -766,7 +762,7 @@ class TracePage(ctk.CTkFrame):
                 try:
                     fft_trace = fft(trace)
                 except Exception as e:
-                    timestamped_print(f"<do_fft_run>: Issue running fft on trace{i}")
+                    timestamped_print(f"<do_fft_run>: Issue running fft on trace {i}: {e}")
                     return
 
                 if fft_trace is not None:
