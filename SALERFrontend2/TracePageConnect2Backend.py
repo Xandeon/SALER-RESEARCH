@@ -192,7 +192,8 @@ class TracePage(ctk.CTkFrame):
         self.smoothing = False
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
-        self._fft_out = None
+        self._fft_sig = None
+        self._fft_freq = None
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
@@ -640,12 +641,12 @@ class TracePage(ctk.CTkFrame):
         self.sf_preview_graph.ax.autoscale_view()
         self.sf_preview_graph.canvas.draw_idle()
 
-    def update_graph_lines(self, fft_run=False, *args):
+    def update_graph_lines(self, *args):
 
         if self._traces is not None:
             indexes = self.channel_search.get_index_list()
+            timestamped_print(f"<update_graph_lines>: indexes: {indexes}")
 
-            # todo fix this garbage
             if self.smoothing:
                 new_lines = [self._smooth_traces[i] for i in indexes]
             else:
@@ -737,14 +738,16 @@ class TracePage(ctk.CTkFrame):
 
     # todo, add loading symbol / lock other gui elements
     def do_fft_run(self):
-        num_traces = 20
 
-        fft_num_channels = 8
-        # todo for now we will only use 8 channels on the bank 0 of (card) as a crude way to not blow up the memory
-        ffts = [[] for i in range(fft_num_channels)]
+        num_traces = 20
+        fft_num_channels = 8 # todo for now we will only use 8 channels on the bank 0 of (card) as a crude way to not blow up the memory
+        T = 1.0 / (1e-9 * self._sampling_interval)
+
+        ffts = [[] for _ in range(fft_num_channels)]
         fft_avgs = []
 
         # capture traces and do fft in same loop to not blow up memory
+        resp = None
         for i in range(1, num_traces):
             timestamped_print(f"<do_fft_run>: capturing trace ({i} of {num_traces})")
             try:
@@ -760,7 +763,7 @@ class TracePage(ctk.CTkFrame):
             for j in range(fft_num_channels):
                 trace = resp.traces[j]
                 try:
-                    fft_trace = fft(trace)
+                    fft_trace = fft.fft(trace)
                 except Exception as e:
                     timestamped_print(f"<do_fft_run>: Issue running fft on trace {i}: {e}")
                     return
@@ -770,14 +773,38 @@ class TracePage(ctk.CTkFrame):
                 else:
                     return
 
-        # average the ffts over the 8 channels
+        # Average the FFTs over the 8 channels
         for i in range(fft_num_channels):
-            average = np.mean(ffts[i], axis=0)
-            fft_avgs.append(average)
+            if len(ffts[i]) > 0:
+                # Stack the FFTs for the current channel to a 2D array for averaging
+                fft_stack = np.vstack(ffts[i])
+                # Calculate the average FFT for the current channel
+                average = np.mean(fft_stack, axis=0)
+                fft_avgs.append(average)
+            else:
+                fft_avgs.append(None)  # Handle the case where no FFTs were captured for this channel
 
-        self._fft_out = fft_avgs
-        self.update_graph_lines(fft_run=True)
+        # get frequencies
+        frequencies = None
+        if resp is not None:
+            num_samples = len(resp.traces[0])  # Assuming all traces have the same number of samples
+            frequencies = fft.fftfreq(num_samples, T)
 
+        self._fft_sig = fft_avgs
+        self._fft_freq = frequencies
+        self.update_plot_fft()
+
+    def update_plot_fft(self):
+        # temporary # todo make not shit
+
+        if self._fft_sig is not None:
+            self.graph.clear_lines()
+            i = 0
+            for sig in self._fft_sig:
+                self.graph.add_line(self._fft_freq, np.abs(sig), linewidth=0.5, colors=self.channel_colors[i])
+                i += 1
+            self.graph.plot_update()
+            self.graph.canvas.draw_idle()
 
 
 
