@@ -16,6 +16,7 @@ from TimestampPrint import timestamped_print, init_timestamp
 import PipeManager2
 from PipeManager2 import ValidateResponse
 from SignalProcessing import savitzky_golay_smooth, normalized_box_blur_smooth
+from scipy import fft
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("themes/shego.json")
@@ -191,6 +192,7 @@ class TracePage(ctk.CTkFrame):
         self.smoothing = False
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
+        self._fft_out = None
 
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
@@ -385,6 +387,9 @@ class TracePage(ctk.CTkFrame):
 
         self.save_trace_plot_button = ctk.CTkButton(self.trace_actions_frame, text='Save Graph (png)', command=self.save_trace_plot)
         self.save_trace_plot_button.grid(row=0, column=2, padx=2, pady=2, sticky='sw')
+
+        self.do_fft_run_button = ctk.CTkButton(self.trace_actions_frame, text=" Do FFT Run (DO NOT CLICK ANYTHING UNTIL DONE)", command=self.do_fft_run)
+        self.do_fft_run_button.grid(row=0, column=3, padx=2, pady=2, sticky='sw')
 
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
 
@@ -635,12 +640,15 @@ class TracePage(ctk.CTkFrame):
         self.sf_preview_graph.ax.autoscale_view()
         self.sf_preview_graph.canvas.draw_idle()
 
-    def update_graph_lines(self, *args):
+    def update_graph_lines(self, fft_run=False, *args):
+
         if self._traces is not None:
             indexes = self.channel_search.get_index_list()
 
             if self.smoothing:
                 new_lines = [self._smooth_traces[i] for i in indexes]
+            if fft_run:
+                new_lines = [self._fft_out[i] for i in indexes if i < 8] # no idea id this works
             else:
                 new_lines = [self._traces[i] for i in indexes]
             colors = [self.channel_colors[i] for i in indexes]
@@ -727,6 +735,70 @@ class TracePage(ctk.CTkFrame):
                 timestamped_print("<save_trace_plot>: please capture a trace before saving")
         else:
             timestamped_print("<save_trace_plot>: File not saved due to dialog error.")
+
+    # todo, add loading symbol / lock other gui elements
+    def do_fft_run(self):
+        num_traces = 20
+
+        fft_num_channels = 8
+        # todo for now we will only use 8 channels on the bank 0 of (card) as a crude way to not blow up the memory
+        ffts = [[] for i in range(fft_num_channels)]
+        fft_avgs = []
+
+        # capture traces and do fft in same loop to not blow up memory
+        for i in range(1, num_traces):
+            timestamped_print(f"<do_fft_run>: capturing trace ({i} of {num_traces}")
+            try:
+                resp = pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
+                reset_flag, err = ValidateResponse(resp, "<do_fft_run>")
+                if reset_flag:
+                    return
+            except Exception as e:
+                timestamped_print("<do_fft_run>: There was an issue communicating with the backend")
+                return
+
+            # get bank 0 traces and FFT, Todo calculate N/2 for normalization
+            for j in range(fft_num_channels):
+                trace = resp.traces[j]
+                try:
+                    fft_trace = fft(trace)
+                except Exception as e:
+                    timestamped_print(f"<do_fft_run>: Issue running fft on trace{i}")
+                    return
+
+                if fft_trace is not None:
+                    ffts[j].append(fft_trace)
+                else:
+                    return
+
+        # average the ffts over the 8 channels
+        for i in range(fft_num_channels):
+            average = np.mean(ffts[i], axis=0)
+            fft_avgs.append(average)
+
+        self._fft_out = fft_avgs
+        self.update_graph_lines(fft_run=True)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):

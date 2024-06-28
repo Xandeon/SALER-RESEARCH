@@ -377,7 +377,7 @@ void trace_task(void* arg){
         timestamped_printf("<trace_task>: There was an issue getting the number of detectors.\n");
         goto xia_err;
     }
-    int num_channels = num_modules * 32;
+    int num_channels = 1;  // num_modules * 32; TODO revert when needed
     args->num_channels = num_channels;
 
     //get trace length
