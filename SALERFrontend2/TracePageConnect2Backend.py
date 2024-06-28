@@ -645,13 +645,16 @@ class TracePage(ctk.CTkFrame):
         if self._traces is not None:
             indexes = self.channel_search.get_index_list()
 
+            # todo fix this garbage
             if self.smoothing:
                 new_lines = [self._smooth_traces[i] for i in indexes]
-            if fft_run:
+                colors = [self.channel_colors[i] for i in indexes]
+            elif fft_run:
                 new_lines = [self._fft_out[i] for i in indexes if i < 8] # no idea id this works
+                colors = [self.channel_colors[i] for i in indexes if i < 8]
             else:
                 new_lines = [self._traces[i] for i in indexes]
-            colors = [self.channel_colors[i] for i in indexes]
+                colors = [self.channel_colors[i] for i in indexes]
 
             domain = np.arange(1, len(new_lines[0]) + 1)
 
