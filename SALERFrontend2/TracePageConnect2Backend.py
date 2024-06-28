@@ -748,7 +748,7 @@ class TracePage(ctk.CTkFrame):
 
         # capture traces and do fft in same loop to not blow up memory
         resp = None
-        for i in range(1, num_traces):
+        for i in range(0, num_traces):
             timestamped_print(f"<do_fft_run>: capturing trace ({i} of {num_traces})")
             try:
                 resp = pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
