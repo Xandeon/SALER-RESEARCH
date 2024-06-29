@@ -843,6 +843,11 @@ class TracePage(ctk.CTkFrame):
         self.graph.ax.set_ylabel(new_y)
         self.graph.canvas.draw_idle()
 
+
+    def toggle_pulser(self):
+        pass
+
+
     def save_fft_data(self):
 
         save_file = save_file_dialog(title="Save Raw Trace Data",
@@ -970,8 +975,8 @@ if __name__ == "__main__":
             exit(1)
         timestamped_print("<main>: system initialized successfully")
 
-        pipes.set_parameter_value_task(0, "PULSERENA", 1)  # disable pulser
-        pipes.set_parameter_value_task(0, "AMRELAY", 0)
+        pipes.set_parameter_value_task(0, "PULSERENA", 1)  # disable/enable pulser
+        pipes.set_parameter_value_task(0, "AMRELAY", 1)
         pipes.adjust_offset_task_command(0, 512)
         pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
 
