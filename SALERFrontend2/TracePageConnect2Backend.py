@@ -11,6 +11,7 @@ from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
 from SliderEntry import SliderEntryWidget
 from tkinter import filedialog
+from matplotlib import colormaps
 
 from TimestampPrint import timestamped_print, init_timestamp
 import PipeManager2
@@ -22,6 +23,7 @@ ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("themes/shego.json")
 mpl_theme = "themes/basic_dark.mplstyle"
 init_timestamp(1, 0)
+
 
 
 class TracePage(ctk.CTkFrame):
@@ -193,7 +195,7 @@ class TracePage(ctk.CTkFrame):
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
         self._num_fft_chans = 8
-        self.num_fft_traces_averaged = 1000
+        self.num_fft_traces_averaged = 100
         self._fft_sig = None
         self._fft_freq = None
 
@@ -646,6 +648,20 @@ class TracePage(ctk.CTkFrame):
         self.sf_preview_graph.ax.autoscale_view()
         self.sf_preview_graph.canvas.draw_idle()
 
+    def get_channel_color(self, channel: int):
+        min_val = 0
+        max_val = self._num_channels
+
+        if not (min_val <= channel < max_val):
+            timestamped_print("<get_channel_color>: Channel out of bounds")
+
+        cmap = colormaps['gist_rainbow']
+        norm_value = (channel - min_val) / (max_val - min_val)
+
+        return cmap(norm_value)
+
+
+
     def update_graph_lines(self, *args):
 
         if self._traces is not None:
@@ -656,7 +672,7 @@ class TracePage(ctk.CTkFrame):
                 new_lines = [self._smooth_traces[i] for i in indexes]
             else:
                 new_lines = [self._traces[i] for i in indexes]
-            colors = [self.channel_colors[i] for i in indexes]
+            colors = [self.get_channel_color(i) for i in indexes]
 
             domain = np.arange(1, len(new_lines[0]) + 1)
             self.graph.ax.set_yscale('linear')
