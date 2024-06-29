@@ -227,7 +227,7 @@ class TracePage(ctk.CTkFrame):
         self.trace_settings_label.grid(row=0, column=0, padx=10, sticky='w')
 
         self.sampling_interval_lel = LabelEntryLabelWidget(self.trace_side_bar, "Sampling Interval", "ns",
-                                                           def_value=20.0, min_value=20, max_value=100000, step_size=20,
+                                                           def_value=20.0, min_value=20, max_value=100000000, step_size=20,
                                                            global_padding=1, entry_width=60,
                                                            command=self.update_sampling_interval)
         self.sampling_interval_lel.grid(row=1, column=0, sticky='nsew')
