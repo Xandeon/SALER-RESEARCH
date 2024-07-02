@@ -483,6 +483,12 @@ void listmode_start_task(void* arg){
     }
     ListmodeStartTaskArgs* args = (ListmodeStartTaskArgs*) arg;
 
+    // validate initialization
+    if (!sys_init && !sys_start){
+        timestamped_printf("<trace_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+
     ListmodeManagerThreadParams* params = (ListmodeManagerThreadParams*)malloc(sizeof(ListmodeManagerThreadParams));
     params->num_modules = 4;  // Example number of modules
     params->folder_path = NULL;  // needs to be in args
@@ -518,10 +524,33 @@ void listmode_stop_task(void* arg){
 
 }
 
-
 void listmode_get_status_task(void* arg){
 
     return;
+}
+
+
+// ------------------------ internal functions
+
+// all internal functions are called from tasks which check if the system is on
+
+void listmode_get_buffer_status(void* arg){
+
+    ListmodeGetBufferStatusArgs* args = (ListmodeGetBufferStatusArgs*) arg;
+
+    char bufString[15];
+    sprintf(bufString, "buffer_full_%c", args->buf);
+
+    int status = 0;
+    if(CHECK_ERROR(status = xiaGetRunData(args->detChan, bufString, (void*)&(args->isFull))) != XIA_SUCCESS){
+        args->xia_status = status;
+        return;
+    }
+    if(CHECK_ERROR(status = xiaGetRunData(args->detChan, "current_pixel", (void*)&(args->pixel))) != XIA_SUCCESS){
+        args->xia_status = status;
+        return;
+    }
+    
 }
 
 

@@ -133,36 +133,39 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         
         // ------------------- ALL THIs to jsut send one function. This is going to need to be a helper 
 
-        InternalTaskArgs* argument = (InternalTaskArgs*)malloc(sizeof(InternalTaskArgs));
-        argument->type = TASK_TYPE_INTERNAL_TASK;
+        ListmodeGetBufferStatusArgs* argument = (ListmodeGetBufferStatusArgs*)malloc(sizeof(ListmodeGetBufferStatusArgs));
+        argument->type = TASK_TYPE_LISTMODE_GET_BUFFER_STATUS;
         argument->route = TASK_ROUTE_SEND_INTERNAL;
 
         InitializeCriticalSection(&(argument->cs));
         InitializeConditionVariable(&(argument->cv));
         argument->task_complete = 0;
-        
-        argument->task_id = NULL;
         argument->other_err = 0;
         argument->xia_status = 0;
-        argument->test_int = 69;
+        argument->isFull = 0;
+        argument->pixel = 0;
+
+        argument->buf = 'a';
 
         HandelAPITask queue_task;
-        queue_task.function = internal_task;
+        queue_task.function = listmode_get_buffer_status;
         queue_task.argument = argument;
 
         char caller[40];
         sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
+        
+        while(!argument->isFull || !shutdownThreadFlag){
+            queue_handel_api_task(&queue_task, caller);
 
-        queue_handel_api_task(&queue_task, caller);
+            EnterCriticalSection(&(argument->cs));
+            while(!argument->task_complete){
+                SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
+            }
+            LeaveCriticalSection(&(argument->cs));
 
-        EnterCriticalSection(&(argument->cs));
-        while(!argument->task_complete){
-            SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
+            timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c, isFull=%d, pixel=%d\n", info->id, argument->buf, argument->isFull, argument->pixel);
         }
-        LeaveCriticalSection(&(argument->cs));
-
-        timestamped_printf("[ListmodeModuleThread_%d]: Got back test_int %d, from API call\n", info->id, argument->test_int);
-
+        
         // cleanup
         DeleteCriticalSection(&(argument->cs));
         free(argument);
@@ -206,9 +209,6 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         Sleep(1000);
         timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);
     }
-
-
-
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
 

@@ -26,6 +26,7 @@ typedef enum {
     TASK_TYPE_LISTMODE_START,
     TASK_TYPE_LISTMODE_STOP,
     TASK_TYPE_INTERNAL_TASK,
+    TASK_TYPE_LISTMODE_GET_BUFFER_STATUS,
     // Add other task types as needed
 } TaskType;
 
@@ -243,8 +244,6 @@ typedef struct{
     TaskRoute route;
     int task_id;
 
-
-
     int xia_status; // this might not return xia_status
     int other_err;
 } ListmodeGetStatusArgs;
@@ -262,12 +261,30 @@ void listmode_start_task(void* arg);
 void listmode_stop_task(void* arg);
 void listmode_get_status_task(void* arg);
 
-
-// ALL internal Tasks need thes variable
+// internal tasks for listmode:
 typedef struct{
     TaskType type;
     TaskRoute route;
-    int task_id;
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE cv;
+    int task_complete;      
+
+    int detChan;            // needs to be thread id * 32
+    char buf;               // current buffer
+    unsigned short isFull;  // status of buffer
+    unsigned long pixel;    // current pixel, not named particulaly well. remnant from old devices
+
+    int xia_status;
+    int other_err;
+} ListmodeGetBufferStatusArgs;
+
+void listmode_get_buffer_status(void* arg);
+
+
+// ALL internal Tasks need these variable
+typedef struct{
+    TaskType type;
+    TaskRoute route;
     CRITICAL_SECTION cs;
     CONDITION_VARIABLE cv;
     int task_complete;
@@ -277,7 +294,6 @@ typedef struct{
 typedef struct{
     TaskType type;
     TaskRoute route;
-    int task_id;
 
     //Thread control vars
     CRITICAL_SECTION cs;
@@ -286,7 +302,6 @@ typedef struct{
 
     //internal vars
     int test_int;
-
 
     int xia_status;
     int other_err;
