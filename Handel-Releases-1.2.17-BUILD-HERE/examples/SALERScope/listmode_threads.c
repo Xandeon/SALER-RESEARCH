@@ -158,7 +158,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
             queue_handel_api_task(&queue_task, caller);
 
             EnterCriticalSection(&(argument->cs));
-            while(!argument->task_complete){
+            while(!argument->task_complete && !shutdownThreadFlag){
                 SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
             }
             LeaveCriticalSection(&(argument->cs));
