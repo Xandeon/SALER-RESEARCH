@@ -69,16 +69,21 @@ void execute_handel_api_task() {
     WakeConditionVariable(&queueNotFull);
     LeaveCriticalSection(&api_queue_lock);
 
-    task.function(task.argument);
+    task.function(task.argument); // <- run the task
     totalTaskCount++;
 
-    TaskType task_type = ((TestTaskArgs*)task.argument)->type;
-    // Create the task wrapper and pass it to process_response
-    TaskWrapper task_wrapper = { .type = task_type, .args = task.argument };
-    process_response(&task_wrapper);
+    TaskRoute task_route = ((TestTaskArgs*)task.argument)->route;
+
+    if(task_route == TASK_ROUTE_SEND_RESPONSE){
+        TaskType task_type = ((TestTaskArgs*)task.argument)->type;
+        // Create the task wrapper and pass it to process_response
+        TaskWrapper task_wrapper = { .type = task_type, .args = task.argument };
+        process_response(&task_wrapper);    
+    }else if(task_route == TASK_ROUTE_SEND_INTERNAL){
+        timestamped_printf("<execute_handel_api_task>: Internal Task Detected\n");
+    }
+
+
 }
 
 
-// todo create init fucntion that initilizes critical sections / variables
-
-// todo create cleanup function

@@ -16,6 +16,9 @@
 
 // ------------------------------ Critical Sections and Other Management Variables ---------------
 
+//tells the threads what information to populate the status update section with
+// 1 = minimal, for fast listmode runs
+int status_update_mode = 1; 
 
 BOOL shutdownThreadFlag = FALSE;
 CRITICAL_SECTION shutdown_flag_lock;
@@ -44,8 +47,6 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     ListmodeManagerThreadParams* info = (ListmodeManagerThreadParams*) lpParam;
 
     int status_code = 0; // 0 is no error
-
-
 
     HANDLE* ModuleThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
     HANDLE* WriteThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));

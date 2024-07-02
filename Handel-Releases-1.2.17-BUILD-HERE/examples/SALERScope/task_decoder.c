@@ -22,6 +22,7 @@ void handle_test_task(TestTask *task, int id){
     if((args = (TestTaskArgs*)malloc(sizeof(TestTaskArgs))) == NULL){goto error;}
     
     args->type = TASK_TYPE_TEST;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->user_string = _strdup(task->user_string);
     
@@ -57,6 +58,7 @@ void handle_init_handel_task(InitHandelTask *task, int id){
     
     // init struct
     args->type = TASK_TYPE_INIT_HANDEL;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->filePath = NULL;
     args->xia_status = 0;
@@ -86,6 +88,7 @@ void handle_start_system_task(StartSystemTask *task, int id){
     
     //init struct
     args->type = TASK_TYPE_START_SYSTEM;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->xia_status = 0;
     args->other_err = 0;
@@ -111,6 +114,7 @@ void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
     
     //init struct
     args->type = TASK_TYPE_GET_ACQUISITION_VALUE;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->detChan = task->detchan;
     //return vars
@@ -140,6 +144,7 @@ void handle_set_acquisition_value_task(SetAcquisitionValueTask *task, int id){
     if((args = (SetAcquisitionValueArgs*)malloc(sizeof(SetAcquisitionValueArgs)))== NULL){goto error;}
 
     args->type = TASK_TYPE_SET_ACQUISITION_VALUE;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->detChan = task->detchan;
     args->value = task->value;
@@ -166,6 +171,7 @@ void handle_get_parameter_value_task(GetParameterValueTask *task, int id){
     if((args = (GetParameterValueArgs*)malloc(sizeof(GetParameterValueArgs)))== NULL){goto error;}
 
     args->type = TASK_TYPE_GET_PARAMETER_VALUE;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->detChan = task->detchan;
     args->value = 0;
@@ -191,6 +197,7 @@ void handle_set_parameter_value_task(SetParameterValueTask *task, int id){
     if((args = (SetParameterValueArgs*)malloc(sizeof(SetParameterValueArgs)))== NULL){goto error;}
 
     args->type = TASK_TYPE_SET_PARAMETER_VALUE;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->detChan = task->detchan;
     args->value = (unsigned short) task->value;
@@ -218,6 +225,7 @@ void handle_adjust_offset_task(AdjustOffsetTask *task, int id) {
     if ((args = (AdjustOffsetArgs*)malloc(sizeof(AdjustOffsetArgs))) == NULL) { goto error; }
     
     args->type = TASK_TYPE_ADJUST_OFFSET;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->detChan = task->detchan;
     args->offset = task->offset;
@@ -245,6 +253,7 @@ void handle_trace_task(TraceTask *task, int id) {
     if ((args = (TraceTaskArgs*)malloc(sizeof(TraceTaskArgs))) == NULL) { goto error; }
     
     args->type = TASK_TYPE_TRACE;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->detChan = task->detchan;
     args->sampling_interval = task->sampling_interval;
@@ -278,6 +287,7 @@ void handle_listmode_start_task(ListmodeStartTask *task, int id){
     if((args = (ListmodeStartTaskArgs*)malloc(sizeof(ListmodeStartTaskArgs))) == NULL){goto error;}
     
     args->type = TASK_TYPE_LISTMODE_START;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->mode = task->mode;
 
@@ -305,6 +315,7 @@ void handle_listmode_stop_task(ListmodeStopTask *task, int id){
     if((args = (ListmodeStopTaskArgs*)malloc(sizeof(ListmodeStopTaskArgs))) == NULL){goto error;}
     
     args->type = TASK_TYPE_LISTMODE_STOP;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
 
     args->other_err = 0;
@@ -325,7 +336,6 @@ error:
 done:
     return;
 }
-
 
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);

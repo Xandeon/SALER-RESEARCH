@@ -506,7 +506,6 @@ cleanup:
     return;
 }
 
-
 void listmode_stop_task(void* arg){
     set_shutdown_flag(TRUE);
 

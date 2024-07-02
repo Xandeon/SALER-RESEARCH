@@ -27,6 +27,12 @@ typedef enum {
     // Add other task types as needed
 } TaskType;
 
+// task routes 
+typedef enum{
+    TASK_ROUTE_SEND_RESPONSE,
+    TASK_ROUTE_SEND_INTERNAL,
+} TaskRoute;
+
 typedef struct {
     TaskType type;
     int task_id;
@@ -36,6 +42,7 @@ typedef struct {
 
 typedef struct {
     TaskType type;
+    TaskRoute route;
     int task_id;
     // command and response
     char* user_string;
@@ -47,6 +54,7 @@ void test_task(void* arg);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     // command values
     char* filePath;
@@ -68,6 +76,7 @@ void init_handel_task_UNITTEST(void);               // n/a
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     //return vars
     int xia_status;
@@ -82,6 +91,7 @@ void start_system_task(void* arg);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     // command vars
     int detChan;
@@ -97,6 +107,7 @@ void get_acquisition_value_task(void* arg);           //unregistered
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     //command vars
     int detChan;
@@ -113,6 +124,7 @@ void set_acquisition_value_task(void* arg);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     //command vars
     int detChan;
@@ -128,6 +140,7 @@ void get_parameter_value_task(void* arg);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     //command vars
     int detChan;
@@ -143,6 +156,7 @@ void set_parameter_value_task(void* arg);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     //command vars
     int detChan;
@@ -162,6 +176,7 @@ void adjust_offset_task(void* arg);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     //command vars
     int detChan;
@@ -187,6 +202,7 @@ int trace(int detChan, const double* info);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
     // command_values
     int bias_scan_steps;
@@ -211,6 +227,7 @@ void bias_scan_task(void* arg);
 
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
 
     int mode;
@@ -221,6 +238,7 @@ typedef struct{
   
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
 
 
@@ -231,6 +249,7 @@ typedef struct{
     
 typedef struct{
     TaskType type;
+    TaskRoute route;
     int task_id;
 
     int xia_status;
