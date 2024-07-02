@@ -154,7 +154,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         char caller[40];
         sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
         
-        while(!argument->isFull || !shutdownThreadFlag){
+        while(!argument->isFull && !shutdownThreadFlag){
             queue_handel_api_task(&queue_task, caller);
 
             EnterCriticalSection(&(argument->cs));
