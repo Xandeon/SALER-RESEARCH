@@ -466,3 +466,23 @@ cleanup:
     return;
 }
 
+// ---------------------------------------- BIAS SCANS -----------------------------------------
+
+// --------------------------------------- LISTMODE ---------------------------------------------
+
+void listmode_start_task(void* arg){
+
+    return;
+}
+
+
+void listmode_stop_task(void* arg){
+
+    return;
+}
+
+
+void listmode_get_status_task(void* arg){
+
+    return;
+}

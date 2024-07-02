@@ -20,7 +20,8 @@ sample_code_env.ComponentProgram('SALERScope', ['SALERScope/SALERScope.c',
                                                 'SALERScope/commands.pb-c.c',
                                                 'SALERScope/protobuf-c.c',              # <<<<< ------ very import external library for commands to work
                                                 'SALERScope/task_decoder.c',
-                                                'SALERScope/response_encoder.c'])             
+                                                'SALERScope/response_encoder.c',
+                                                'SALERScope/listmode_threads.c'])             
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-=-=-=-=
 

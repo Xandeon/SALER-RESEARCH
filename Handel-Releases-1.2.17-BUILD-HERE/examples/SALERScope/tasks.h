@@ -205,5 +205,26 @@ typedef struct{
 void bias_scan_task(void* arg);
 
 
+// ------------------------------------------- Listmode --------------------------------------------
+
+typedef struct{
+    TaskType type;
+    int task_id;
+} ListmodeStartTaskArgs;
+  
+typedef struct{
+    TaskType type;
+    int task_id;
+} ListmodeGetStatusArgs;
+    
+typedef struct{
+    TaskType type;
+    int task_id;
+} ListmodeStopTaskArgs;
+
+void listmode_start_task(void* arg);
+void listmode_stop_task(void* arg);
+void listmode_get_status_task(void* arg);
+
 
 #endif // TASKS_H
