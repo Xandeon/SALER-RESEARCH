@@ -11,39 +11,99 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 
 // ------------------------------ Critical Sections and Other Management Variables ---------------
 
 
 
-
+BOOL ShutdownThreads = FALSE;
 
 
 
 // -------------------------------------- List Mode Manager Thread -------------------------------
 
-
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     ListmodeManagerThreadParams* info = (ListmodeManagerThreadParams*) lpParam;
+
+    int status_code = 0; // 0 is no error
+
+    HANDLE* ModuleThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
+    HANDLE* WriteThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
+    if(ModuleThreads == NULL || WriteThreads == NULL){
+        timestamped_printf("[ListmodeManagerThread]: There was an issue allocating memory for listmode thread handles\n");
+        status_code = 1; // 1 = memory allocation issue
+        goto error;
+    }
     
+    int i = 0;
+    for(i = 0; i < info->num_modules; i++){
+        timestamped_printf("[ListmodeManagerThread]: Spawning listmode threads for module %d\n");
+
+        // Setup info for module thread - TODO load in from params or generate
+        ListmodeModuleThreadParams* mod_params = (ListmodeModuleThreadParams*)malloc(sizeof(ListmodeModuleThreadParams));
+        if(mod_params == NULL){
+            timestamped_printf("[ListmodeManagerThread]: There was an issue allocating memory for thread %d parameters\n", i);
+            status_code = 1;
+            goto error;
+        }
+        
+        mod_params->id = i;
+        
+        ListmodeFileWriteThreadParams* write_params = (ListmodeFileWriteThreadParams*)malloc(sizeof(ListmodeFileWriteThreadParams));
+        if(write_params == NULL){
+            timestamped_printf("[ListmodeManagerThread]: There was an issue allocating memory for thread %d parameters\n", i);
+            status_code = 1;
+            goto error;
+        }
+
+        write_params->id = i;
+        write_params->file_path = NULL;
+
+        //spawn threads
+        ModuleThreads[i] = CreateThread(NULL, 0, ListmodeModuleThread, mod_params, 0, NULL);
+        WriteThreads[i] = CreateThread(NULL, 0, ListmodeFileWriteThread, write_params, 0, NULL);
+        if(ModuleThreads[i] == NULL || WriteThreads[i] == NULL){
+            timestamped_printf("[ListmodeManagerThread]: There was an issue spawning threads for module %d\n", i);
+            status_code = 2; // 2 = creation error
+            goto error;
+        }
+
+    }
+
+    //wait for threads to close (by stop command) // waits for all to stop as to not stop an important operation such as a write
+    WaitForMultipleObjects(info->num_modules, ModuleThreads, TRUE, INFINITE);
+    WaitForMultipleObjects(info->num_modules, WriteThreads, TRUE, INFINITE);
+
+    goto cleanup;
+error:
+    ShutdownThreads = TRUE;
+cleanup:
+    for(int j = 0; j <= i; j++){
+        CloseHandle(ModuleThreads[i]);
+        CloseHandle(WriteThreads[i]);
+    }
+    free(ModuleThreads);
+    free(WriteThreads);
 
 
-
-    timestamped_printf("[ListmodeManagerThread]: Exiting\n");
-    return 0;
+    timestamped_printf("[ListmodeManagerThread]: Exiting with status code: %d\n", status_code);
+    return status_code;
 }
 
 // -------------------------------------- Module Threads -----------------------------------------
 
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     ListmodeModuleThreadParams* info = (ListmodeModuleThreadParams*) lpParam;
+    timestamped_printf("[ListmodeModuleThread_%d]: Initialized\n", info->id);
 
 
-
-
-
+    Sleep(1000);
+    
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
+
+    free(info);
     return 0;
 }
 
@@ -57,12 +117,52 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
 DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     ListmodeFileWriteThreadParams* info = (ListmodeFileWriteThreadParams*) lpParam;
+    timestamped_printf("[ListmodeFileWriteThread_%d]: Initialized\n", info->id);
 
+
+    Sleep(1000);
 
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
+
+    free(info->file_path);
+    free(info);
     return 0;
 }
 
 
 // --------------------------------- File Writing Helper Functions -------------------------------
+
+
+
+
+// --------------------------------- Testing Utilities -------------------------------------------
+void TestListmodeManagerThread() {
+    // Initialize parameters for the manager thread
+    ListmodeManagerThreadParams params;
+    params.num_modules = 5;  // Example number of modules
+    params.folder_path = "example_path";  // Example folder path
+
+    // Create the manager thread
+    HANDLE managerThread = CreateThread(
+        NULL,                      // Default security attributes
+        0,                         // Default stack size
+        ListmodeManagerThread,     // Thread function
+        &params,                   // Thread function arguments
+        0,                         // Default creation flags
+        NULL                       // Receive thread identifier
+    );
+
+    if (managerThread == NULL) {
+        fprintf(stderr, "Error creating manager thread: %d\n", GetLastError());
+        return;
+    }
+
+    // Wait for the manager thread to complete
+    WaitForSingleObject(managerThread, INFINITE);
+
+    // Close the handle to the manager thread
+    CloseHandle(managerThread);
+
+    timestamped_printf("<TestListmodeManagerThread>: Manager thread has completed.\n");
+}

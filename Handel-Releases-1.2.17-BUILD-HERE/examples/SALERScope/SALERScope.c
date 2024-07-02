@@ -35,6 +35,9 @@
 #include "timestamp_print.h"
 #include "tasks.h"
 
+#include "listmode_threads.h"
+
+
 
 int main(void){
 
@@ -46,6 +49,7 @@ int main(void){
     InitializeConditionVariable(&queueNotEmpty);
     InitializeConditionVariable(&queueNotFull);
 
+    TestListmodeManagerThread();
     
     //setup thread pool
     int numThreads = 0;

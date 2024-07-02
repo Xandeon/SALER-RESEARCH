@@ -17,13 +17,15 @@ typedef struct{
 
 typedef struct{
     int id;
-    char* out_file_path;
+    char* file_path;
 } ListmodeFileWriteThreadParams;
 
 
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam);
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam);
 DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam);
+
+void TestListmodeManagerThread();
 
 
 #endif // LISTMODE_THREADS_H
