@@ -412,6 +412,96 @@ void   trace_task__free_unpacked
   assert(message->base.descriptor == &trace_task__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   listmode_start_task__init
+                     (ListmodeStartTask         *message)
+{
+  static const ListmodeStartTask init_value = LISTMODE_START_TASK__INIT;
+  *message = init_value;
+}
+size_t listmode_start_task__get_packed_size
+                     (const ListmodeStartTask *message)
+{
+  assert(message->base.descriptor == &listmode_start_task__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t listmode_start_task__pack
+                     (const ListmodeStartTask *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &listmode_start_task__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t listmode_start_task__pack_to_buffer
+                     (const ListmodeStartTask *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &listmode_start_task__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+ListmodeStartTask *
+       listmode_start_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (ListmodeStartTask *)
+     protobuf_c_message_unpack (&listmode_start_task__descriptor,
+                                allocator, len, data);
+}
+void   listmode_start_task__free_unpacked
+                     (ListmodeStartTask *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &listmode_start_task__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   listmode_stop_task__init
+                     (ListmodeStopTask         *message)
+{
+  static const ListmodeStopTask init_value = LISTMODE_STOP_TASK__INIT;
+  *message = init_value;
+}
+size_t listmode_stop_task__get_packed_size
+                     (const ListmodeStopTask *message)
+{
+  assert(message->base.descriptor == &listmode_stop_task__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t listmode_stop_task__pack
+                     (const ListmodeStopTask *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &listmode_stop_task__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t listmode_stop_task__pack_to_buffer
+                     (const ListmodeStopTask *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &listmode_stop_task__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+ListmodeStopTask *
+       listmode_stop_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (ListmodeStopTask *)
+     protobuf_c_message_unpack (&listmode_stop_task__descriptor,
+                                allocator, len, data);
+}
+void   listmode_stop_task__free_unpacked
+                     (ListmodeStopTask *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &listmode_stop_task__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   command__init
                      (Command         *message)
 {
@@ -907,6 +997,96 @@ void   trace__free_unpacked
   assert(message->base.descriptor == &trace__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   listmode_start_task_response__init
+                     (ListmodeStartTaskResponse         *message)
+{
+  static const ListmodeStartTaskResponse init_value = LISTMODE_START_TASK_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t listmode_start_task_response__get_packed_size
+                     (const ListmodeStartTaskResponse *message)
+{
+  assert(message->base.descriptor == &listmode_start_task_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t listmode_start_task_response__pack
+                     (const ListmodeStartTaskResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &listmode_start_task_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t listmode_start_task_response__pack_to_buffer
+                     (const ListmodeStartTaskResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &listmode_start_task_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+ListmodeStartTaskResponse *
+       listmode_start_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (ListmodeStartTaskResponse *)
+     protobuf_c_message_unpack (&listmode_start_task_response__descriptor,
+                                allocator, len, data);
+}
+void   listmode_start_task_response__free_unpacked
+                     (ListmodeStartTaskResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &listmode_start_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   listmode_stop_task_response__init
+                     (ListmodeStopTaskResponse         *message)
+{
+  static const ListmodeStopTaskResponse init_value = LISTMODE_STOP_TASK_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t listmode_stop_task_response__get_packed_size
+                     (const ListmodeStopTaskResponse *message)
+{
+  assert(message->base.descriptor == &listmode_stop_task_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t listmode_stop_task_response__pack
+                     (const ListmodeStopTaskResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &listmode_stop_task_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t listmode_stop_task_response__pack_to_buffer
+                     (const ListmodeStopTaskResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &listmode_stop_task_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+ListmodeStopTaskResponse *
+       listmode_stop_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (ListmodeStopTaskResponse *)
+     protobuf_c_message_unpack (&listmode_stop_task_response__descriptor,
+                                allocator, len, data);
+}
+void   listmode_stop_task_response__free_unpacked
+                     (ListmodeStopTaskResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &listmode_stop_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   response__init
                      (Response         *message)
 {
@@ -1378,7 +1558,63 @@ const ProtobufCMessageDescriptor trace_task__descriptor =
   (ProtobufCMessageInit) trace_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor command__field_descriptors[10] =
+static const ProtobufCFieldDescriptor listmode_start_task__field_descriptors[1] =
+{
+  {
+    "mode",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(ListmodeStartTask, mode),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned listmode_start_task__field_indices_by_name[] = {
+  0,   /* field[0] = mode */
+};
+static const ProtobufCIntRange listmode_start_task__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor listmode_start_task__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "ListmodeStartTask",
+  "ListmodeStartTask",
+  "ListmodeStartTask",
+  "",
+  sizeof(ListmodeStartTask),
+  1,
+  listmode_start_task__field_descriptors,
+  listmode_start_task__field_indices_by_name,
+  1,  listmode_start_task__number_ranges,
+  (ProtobufCMessageInit) listmode_start_task__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+#define listmode_stop_task__field_descriptors NULL
+#define listmode_stop_task__field_indices_by_name NULL
+#define listmode_stop_task__number_ranges NULL
+const ProtobufCMessageDescriptor listmode_stop_task__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "ListmodeStopTask",
+  "ListmodeStopTask",
+  "ListmodeStopTask",
+  "",
+  sizeof(ListmodeStopTask),
+  0,
+  listmode_stop_task__field_descriptors,
+  listmode_stop_task__field_indices_by_name,
+  0,  listmode_stop_task__number_ranges,
+  (ProtobufCMessageInit) listmode_stop_task__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor command__field_descriptors[12] =
 {
   {
     "id",
@@ -1500,6 +1736,30 @@ static const ProtobufCFieldDescriptor command__field_descriptors[10] =
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "listmode_start_task",
+    11,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Command, command_case),
+    offsetof(Command, listmode_start_task),
+    &listmode_start_task__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "listmode_stop_task",
+    12,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Command, command_case),
+    offsetof(Command, listmode_stop_task),
+    &listmode_stop_task__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned command__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task */
@@ -1507,6 +1767,8 @@ static const unsigned command__field_indices_by_name[] = {
   6,   /* field[6] = get_parameter_value_task */
   0,   /* field[0] = id */
   2,   /* field[2] = init_handel_task */
+  10,   /* field[10] = listmode_start_task */
+  11,   /* field[11] = listmode_stop_task */
   5,   /* field[5] = set_acquisition_value_task */
   7,   /* field[7] = set_parameter_value_task */
   3,   /* field[3] = start_system_task */
@@ -1516,7 +1778,7 @@ static const unsigned command__field_indices_by_name[] = {
 static const ProtobufCIntRange command__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 10 }
+  { 0, 12 }
 };
 const ProtobufCMessageDescriptor command__descriptor =
 {
@@ -1526,7 +1788,7 @@ const ProtobufCMessageDescriptor command__descriptor =
   "Command",
   "",
   sizeof(Command),
-  10,
+  12,
   command__field_descriptors,
   command__field_indices_by_name,
   1,  command__number_ranges,
@@ -2134,7 +2396,109 @@ const ProtobufCMessageDescriptor trace__descriptor =
   (ProtobufCMessageInit) trace__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[10] =
+static const ProtobufCFieldDescriptor listmode_start_task_response__field_descriptors[2] =
+{
+  {
+    "xia_status",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(ListmodeStartTaskResponse, xia_status),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "other_err",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(ListmodeStartTaskResponse, other_err),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned listmode_start_task_response__field_indices_by_name[] = {
+  1,   /* field[1] = other_err */
+  0,   /* field[0] = xia_status */
+};
+static const ProtobufCIntRange listmode_start_task_response__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 2 }
+};
+const ProtobufCMessageDescriptor listmode_start_task_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "ListmodeStartTaskResponse",
+  "ListmodeStartTaskResponse",
+  "ListmodeStartTaskResponse",
+  "",
+  sizeof(ListmodeStartTaskResponse),
+  2,
+  listmode_start_task_response__field_descriptors,
+  listmode_start_task_response__field_indices_by_name,
+  1,  listmode_start_task_response__number_ranges,
+  (ProtobufCMessageInit) listmode_start_task_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor listmode_stop_task_response__field_descriptors[2] =
+{
+  {
+    "xia_status",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(ListmodeStopTaskResponse, xia_status),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "other_err",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(ListmodeStopTaskResponse, other_err),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned listmode_stop_task_response__field_indices_by_name[] = {
+  1,   /* field[1] = other_err */
+  0,   /* field[0] = xia_status */
+};
+static const ProtobufCIntRange listmode_stop_task_response__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 2 }
+};
+const ProtobufCMessageDescriptor listmode_stop_task_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "ListmodeStopTaskResponse",
+  "ListmodeStopTaskResponse",
+  "ListmodeStopTaskResponse",
+  "",
+  sizeof(ListmodeStopTaskResponse),
+  2,
+  listmode_stop_task_response__field_descriptors,
+  listmode_stop_task_response__field_indices_by_name,
+  1,  listmode_stop_task_response__number_ranges,
+  (ProtobufCMessageInit) listmode_stop_task_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor response__field_descriptors[12] =
 {
   {
     "id",
@@ -2256,6 +2620,30 @@ static const ProtobufCFieldDescriptor response__field_descriptors[10] =
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "listmode_start_task_response",
+    11,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, listmode_start_task_response),
+    &listmode_start_task_response__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "listmode_stop_task_response",
+    12,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, listmode_stop_task_response),
+    &listmode_stop_task_response__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned response__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task_response */
@@ -2263,6 +2651,8 @@ static const unsigned response__field_indices_by_name[] = {
   6,   /* field[6] = get_parameter_value_task_response */
   0,   /* field[0] = id */
   2,   /* field[2] = init_handel_task_response */
+  10,   /* field[10] = listmode_start_task_response */
+  11,   /* field[11] = listmode_stop_task_response */
   5,   /* field[5] = set_acquisition_value_task_response */
   7,   /* field[7] = set_parameter_value_task_response */
   3,   /* field[3] = start_system_task_response */
@@ -2272,7 +2662,7 @@ static const unsigned response__field_indices_by_name[] = {
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 10 }
+  { 0, 12 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -2282,7 +2672,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  10,
+  12,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

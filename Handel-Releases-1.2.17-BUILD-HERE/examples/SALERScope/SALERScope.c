@@ -44,13 +44,13 @@ int main(void){
     int return_value = 0;
     init_timestamp(1, 0); // use microsecond precision / do not include date
 
+    init_listmode_vars(); // initialize critical sections for Listmode
+
     // Initialize critical section and condition variables
     InitializeCriticalSection(&api_queue_lock);
     InitializeConditionVariable(&queueNotEmpty);
     InitializeConditionVariable(&queueNotFull);
 
-    TestListmodeManagerThread();
-    
     //setup thread pool
     int numThreads = 0;
     HANDLE threads[10]; 
@@ -87,8 +87,8 @@ int main(void){
 
 
 error:
-        return_value = 1;
-        goto cleanup;
+    return_value = 1;
+    goto cleanup;
 
 cleanup:
     
@@ -96,6 +96,7 @@ cleanup:
         CloseHandle(threads[i]);
     }
     DeleteCriticalSection(&api_queue_lock);
+    cleanup_listmode_vars();
     
     return 0;
 

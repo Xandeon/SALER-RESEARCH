@@ -273,6 +273,60 @@ done:
     return;
 }
 
+void handle_listmode_start_task(ListmodeStartTask *task, int id){
+    ListmodeStartTaskArgs* args = NULL;
+    if((args = (ListmodeStartTaskArgs*)malloc(sizeof(ListmodeStartTaskArgs))) == NULL){goto error;}
+    
+    args->type = TASK_TYPE_LISTMODE_START;
+    args->task_id = id;
+    args->mode = task->mode;
+
+    args->other_err = 0;
+    args->xia_status = 0;
+
+    timestamped_printf("<handle_listmode_start_task>: Mode: %d\n", args->mode);
+
+    HandelAPITask queue_task;
+    queue_task.function = listmode_start_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_listmode_start_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_listmode_start_task>: There was an error preparing the API task\n");
+    free(args);
+done:
+    return;
+}
+
+void handle_listmode_stop_task(ListmodeStopTask *task, int id){
+    ListmodeStopTaskArgs* args = NULL;
+    if((args = (ListmodeStopTaskArgs*)malloc(sizeof(ListmodeStopTaskArgs))) == NULL){goto error;}
+    
+    args->type = TASK_TYPE_LISTMODE_STOP;
+    args->task_id = id;
+
+    args->other_err = 0;
+    args->xia_status = 0;
+
+    timestamped_printf("<handle_listmode_stop_task>: Task ID: %d\n", args->task_id);
+
+    HandelAPITask queue_task;
+    queue_task.function = listmode_stop_task;
+    queue_task.argument = args;
+
+    priority_queue_handel_api_task(&queue_task, "<handle_listmode_stop_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_listmode_stop_task>: There was an error preparing the API task\n");
+    free(args);
+done:
+    return;
+}
+
+
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
     if (command == NULL) {
@@ -309,6 +363,12 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_TRACE_TASK:
             handle_trace_task(command->trace_task, command->id);
+            break;
+        case COMMAND__COMMAND_LISTMODE_START_TASK:
+            handle_listmode_start_task(command->listmode_start_task, command->id);
+            break;
+        case COMMAND__COMMAND_LISTMODE_STOP_TASK:
+            handle_listmode_stop_task(command->listmode_stop_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

@@ -86,6 +86,8 @@ class PipeManager():
             "set_parameter_value_task_response": self.handle_set_parameter_value_response,
             "adjust_offset_task_response": self.handle_adjust_offset_task_response,
             "trace_task_response": self.handle_trace_task_response,
+            "listmode_start_task_response": self.handle_listmode_start_task_response,
+            "listmode_stop_task_response": self.handle_listmode_stop_task_response,
         }
 
     def _open_pipes(self):
@@ -259,6 +261,19 @@ class PipeManager():
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 
+    def listmode_start_task_command(self, mode: int):
+        command = commands_pb2.Command()
+        command.id = get_next_task_id()
+        command.listmode_start_task.mode = mode
+        serialized_command = command.SerializeToString()
+        return self.send_command(serialized_command, command.id)
+
+    def listmode_stop_task_command(self) -> bytes:
+        command = commands_pb2.Command()
+        command.id = get_next_task_id()
+        command.listmode_stop_task.SetInParent()
+        serialized_command = command.SerializeToString()
+        return self.send_command(serialized_command, command.id)
     # ------------------------------------------------- Response Handlers --------------------------------------------
 
     def handle_test_task_response(self, response):
@@ -316,6 +331,19 @@ class PipeManager():
         return TraceTaskResponse(details.num_channels, details.trace_length, details.elapsed_time, details.timestamp,
                                  traces, details.xia_status, details.other_err)
 
+    def handle_listmode_start_task_response(self, response):
+        details = response.listmode_start_task_response
+        timestamped_print(
+            f"Response id: {response.id}: ListmodeStartTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}"
+        )
+        return ListmodeStartTaskResponse(details.xia_status, details.other_err)
+
+    def handle_listmode_stop_task_response(self, response):
+        details = response.listmode_stop_task_response
+        timestamped_print(
+            f"Response id: {response.id}: ListmodeStopTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}"
+        )
+        return ListmodeStopTaskResponse(details.xia_status, details.other_err)
 
 # -------------------------------------------------- Response Data Classes --------------------------------------------
 
@@ -369,6 +397,16 @@ class TraceTaskResponse:
     elapsed_time: float
     timestamp: float
     traces: List[List[int]]
+    xia_status: int
+    other_err: int
+
+@dataclass
+class ListmodeStartTaskResponse:
+    xia_status: int
+    other_err: int
+
+@dataclass
+class ListmodeStopTaskResponse:
     xia_status: int
     other_err: int
 

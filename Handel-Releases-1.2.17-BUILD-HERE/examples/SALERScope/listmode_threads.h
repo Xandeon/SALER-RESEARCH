@@ -5,6 +5,8 @@
 
 #include <Windows.h>
 
+extern CRITICAL_SECTION shutdown_flag_lock;
+
 typedef struct{
     int num_modules;
 
@@ -20,6 +22,10 @@ typedef struct{
     char* file_path;
 } ListmodeFileWriteThreadParams;
 
+
+void init_listmode_vars();
+void cleanup_listmode_vars();
+void set_shutdown_flag(BOOL setting);
 
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam);
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam);

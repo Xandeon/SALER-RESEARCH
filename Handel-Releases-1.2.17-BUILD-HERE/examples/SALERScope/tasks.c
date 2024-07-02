@@ -1,11 +1,11 @@
 
 
-//#include "tasks.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <windows.h>
 #include "tasks.h"
 #include "handel_api_queue.h"
+#include "listmode_threads.h"
 
 // XIA Libraries
 #include "handel.h"
@@ -470,15 +470,54 @@ cleanup:
 
 // --------------------------------------- LISTMODE ---------------------------------------------
 
-void listmode_start_task(void* arg){
 
+HANDLE managerThread;
+
+void listmode_start_task(void* arg){
+    
+    set_shutdown_flag(FALSE); // reset if it was already run
+
+    int status = 0;
+    if(arg==NULL){
+        timestamped_printf("<listmode_start_task>: arg is NULL");
+        goto other_err;
+    }
+    ListmodeStartTaskArgs* args = (ListmodeStartTaskArgs*) arg;
+
+    ListmodeManagerThreadParams* params = (ListmodeManagerThreadParams*)malloc(sizeof(ListmodeManagerThreadParams));
+    params->num_modules = 4;  // Example number of modules
+    params->folder_path = NULL;  // needs to be in args
+
+    // Create the manager thread and store to global
+    managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
+
+    if (managerThread == NULL) {
+        timestamped_printf("<listmode_start_task>: Error creating manager thread: %d\n", GetLastError());
+        goto other_err;
+    }
+    
+    return;
+xia_err:
+    args->xia_status = status;
+    goto cleanup;
+other_err:
+    args->other_err = 1;
+cleanup:
     return;
 }
 
 
 void listmode_stop_task(void* arg){
+    set_shutdown_flag(TRUE);
 
-    return;
+    /*
+        TODO add logic here that waits for condition variable set by listmode thread manager
+    */
+
+    WaitForSingleObject(managerThread, INFINITE);
+
+    CloseHandle(managerThread);
+
 }
 
 

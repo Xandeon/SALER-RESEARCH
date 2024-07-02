@@ -176,6 +176,32 @@ void send_trace_task_response(TraceTaskArgs* args) {
     free(args);
 }
 
+void send_listmode_start_task_response(ListmodeStartTaskArgs* args){
+    ListmodeStartTaskResponse listmode_start_task_response = LISTMODE_START_TASK_RESPONSE__INIT;
+    listmode_start_task_response.xia_status = args->xia_status;
+    listmode_start_task_response.other_err = args->other_err;
+
+    serialize_and_send_response((ProtobufCMessage*)&listmode_start_task_response,
+                                RESPONSE__RESPONSE_LISTMODE_START_TASK_RESPONSE, 
+                                args->task_id);
+    
+    free(args);
+}
+
+void send_listmode_stop_task_response(ListmodeStopTaskArgs* args){
+    ListmodeStopTaskResponse listmode_stop_task_response = LISTMODE_STOP_TASK_RESPONSE__INIT;
+    listmode_stop_task_response.xia_status = args->xia_status;
+    listmode_stop_task_response.other_err = args->other_err;
+
+    serialize_and_send_response((ProtobufCMessage*)&listmode_stop_task_response,
+                                RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE, 
+                                args->task_id);
+    
+    free(args);
+}
+
+
+
 /* process responses
 */
 void process_response(TaskWrapper *task_wrapper) {
@@ -213,6 +239,12 @@ void process_response(TaskWrapper *task_wrapper) {
             break;
         case TASK_TYPE_TRACE:
             send_trace_task_response((TraceTaskArgs *)task_wrapper->args);
+            break;
+        case TASK_TYPE_LISTMODE_START:
+            send_listmode_start_task_response((ListmodeStartTaskArgs *)task_wrapper->args);
+            break;    
+        case TASK_TYPE_LISTMODE_STOP:
+            send_listmode_stop_task_response((ListmodeStopTaskArgs *)task_wrapper->args);
             break;    
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
@@ -268,6 +300,12 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
         case RESPONSE__RESPONSE_TRACE_TASK_RESPONSE:
             response.trace_task_response = (TraceTaskResponse *)inner_message;
             break;
+        case RESPONSE__RESPONSE_LISTMODE_START_TASK_RESPONSE:
+            response.listmode_start_task_response = (ListmodeStartTaskResponse *)inner_message;
+            break;
+        case RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE:
+            response.listmode_stop_task_response = (ListmodeStopTaskResponse *)inner_message;
+            break;        
         default:
             fprintf(stderr, "Unknown response case\n");
             free(inner_buffer);

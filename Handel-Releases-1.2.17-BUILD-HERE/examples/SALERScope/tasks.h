@@ -22,6 +22,8 @@ typedef enum {
     TASK_TYPE_ADJUST_OFFSET,
     TASK_TYPE_TRACE,
     TASK_TYPE_BIAS_SCAN,
+    TASK_TYPE_LISTMODE_START,
+    TASK_TYPE_LISTMODE_STOP,
     // Add other task types as needed
 } TaskType;
 
@@ -210,16 +212,29 @@ void bias_scan_task(void* arg);
 typedef struct{
     TaskType type;
     int task_id;
+
+    int mode;
+
+    int xia_status;
+    int other_err;
 } ListmodeStartTaskArgs;
   
 typedef struct{
     TaskType type;
     int task_id;
+
+
+
+    int xia_status; // this might not return xia_status
+    int other_err;
 } ListmodeGetStatusArgs;
     
 typedef struct{
     TaskType type;
     int task_id;
+
+    int xia_status;
+    int other_err;
 } ListmodeStopTaskArgs;
 
 void listmode_start_task(void* arg);

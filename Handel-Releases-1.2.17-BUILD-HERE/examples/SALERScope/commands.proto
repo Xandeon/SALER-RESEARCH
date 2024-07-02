@@ -53,6 +53,16 @@ message TraceTask {
   int32 sampling_interval = 2; // nanoseconds
 }
 
+
+message ListmodeStartTask{
+  int32 mode = 1;
+}
+
+message ListmodeStopTask{
+  // no fields
+}
+
+
 message Command {
   int32 id = 1;
   oneof command {
@@ -65,6 +75,8 @@ message Command {
     SetParameterValueTask set_parameter_value_task = 8;
     AdjustOffsetTask adjust_offset_task = 9;
     TraceTask trace_task = 10;
+    ListmodeStartTask listmode_start_task = 11;
+    ListmodeStopTask listmode_stop_task = 12;
   }
 }
 
@@ -128,6 +140,18 @@ message Trace {
   repeated uint64 trace_data = 1; // Trace data for each channel
 }
 
+
+message ListmodeStartTaskResponse{
+  int32 xia_status = 1;
+  int32 other_err= 2;
+}
+
+message ListmodeStopTaskResponse{
+  int32 xia_status = 1;
+  int32 other_err= 2;
+}
+
+
 message Response{
   int32 id = 1;
   oneof response{
@@ -140,5 +164,7 @@ message Response{
     SetParameterValueTaskResponse set_parameter_value_task_response = 8;
     AdjustOffsetTaskResponse adjust_offset_task_response = 9;
     TraceTaskResponse trace_task_response = 10;
+    ListmodeStartTaskResponse listmode_start_task_response = 11;
+    ListmodeStopTaskResponse listmode_stop_task_response = 12;
   } 
 }

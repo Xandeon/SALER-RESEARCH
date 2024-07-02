@@ -24,6 +24,8 @@ typedef struct GetParameterValueTask GetParameterValueTask;
 typedef struct SetParameterValueTask SetParameterValueTask;
 typedef struct AdjustOffsetTask AdjustOffsetTask;
 typedef struct TraceTask TraceTask;
+typedef struct ListmodeStartTask ListmodeStartTask;
+typedef struct ListmodeStopTask ListmodeStopTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
@@ -35,6 +37,8 @@ typedef struct SetParameterValueTaskResponse SetParameterValueTaskResponse;
 typedef struct AdjustOffsetTaskResponse AdjustOffsetTaskResponse;
 typedef struct TraceTaskResponse TraceTaskResponse;
 typedef struct Trace Trace;
+typedef struct ListmodeStartTaskResponse ListmodeStartTaskResponse;
+typedef struct ListmodeStopTaskResponse ListmodeStopTaskResponse;
 typedef struct Response Response;
 
 
@@ -143,6 +147,25 @@ struct  TraceTask
 , 0, 0 }
 
 
+struct  ListmodeStartTask
+{
+  ProtobufCMessage base;
+  int32_t mode;
+};
+#define LISTMODE_START_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&listmode_start_task__descriptor) \
+, 0 }
+
+
+struct  ListmodeStopTask
+{
+  ProtobufCMessage base;
+};
+#define LISTMODE_STOP_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&listmode_stop_task__descriptor) \
+ }
+
+
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
   COMMAND__COMMAND_TEST_TASK = 2,
@@ -153,7 +176,9 @@ typedef enum {
   COMMAND__COMMAND_GET_PARAMETER_VALUE_TASK = 7,
   COMMAND__COMMAND_SET_PARAMETER_VALUE_TASK = 8,
   COMMAND__COMMAND_ADJUST_OFFSET_TASK = 9,
-  COMMAND__COMMAND_TRACE_TASK = 10
+  COMMAND__COMMAND_TRACE_TASK = 10,
+  COMMAND__COMMAND_LISTMODE_START_TASK = 11,
+  COMMAND__COMMAND_LISTMODE_STOP_TASK = 12
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
@@ -172,6 +197,8 @@ struct  Command
     SetParameterValueTask *set_parameter_value_task;
     AdjustOffsetTask *adjust_offset_task;
     TraceTask *trace_task;
+    ListmodeStartTask *listmode_start_task;
+    ListmodeStopTask *listmode_stop_task;
   };
 };
 #define COMMAND__INIT \
@@ -307,6 +334,28 @@ struct  Trace
 , 0,NULL }
 
 
+struct  ListmodeStartTaskResponse
+{
+  ProtobufCMessage base;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define LISTMODE_START_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&listmode_start_task_response__descriptor) \
+, 0, 0 }
+
+
+struct  ListmodeStopTaskResponse
+{
+  ProtobufCMessage base;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define LISTMODE_STOP_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&listmode_stop_task_response__descriptor) \
+, 0, 0 }
+
+
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
@@ -317,7 +366,9 @@ typedef enum {
   RESPONSE__RESPONSE_GET_PARAMETER_VALUE_TASK_RESPONSE = 7,
   RESPONSE__RESPONSE_SET_PARAMETER_VALUE_TASK_RESPONSE = 8,
   RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE = 9,
-  RESPONSE__RESPONSE_TRACE_TASK_RESPONSE = 10
+  RESPONSE__RESPONSE_TRACE_TASK_RESPONSE = 10,
+  RESPONSE__RESPONSE_LISTMODE_START_TASK_RESPONSE = 11,
+  RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE = 12
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -336,6 +387,8 @@ struct  Response
     SetParameterValueTaskResponse *set_parameter_value_task_response;
     AdjustOffsetTaskResponse *adjust_offset_task_response;
     TraceTaskResponse *trace_task_response;
+    ListmodeStartTaskResponse *listmode_start_task_response;
+    ListmodeStopTaskResponse *listmode_stop_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -513,6 +566,44 @@ TraceTask *
                       const uint8_t       *data);
 void   trace_task__free_unpacked
                      (TraceTask *message,
+                      ProtobufCAllocator *allocator);
+/* ListmodeStartTask methods */
+void   listmode_start_task__init
+                     (ListmodeStartTask         *message);
+size_t listmode_start_task__get_packed_size
+                     (const ListmodeStartTask   *message);
+size_t listmode_start_task__pack
+                     (const ListmodeStartTask   *message,
+                      uint8_t             *out);
+size_t listmode_start_task__pack_to_buffer
+                     (const ListmodeStartTask   *message,
+                      ProtobufCBuffer     *buffer);
+ListmodeStartTask *
+       listmode_start_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   listmode_start_task__free_unpacked
+                     (ListmodeStartTask *message,
+                      ProtobufCAllocator *allocator);
+/* ListmodeStopTask methods */
+void   listmode_stop_task__init
+                     (ListmodeStopTask         *message);
+size_t listmode_stop_task__get_packed_size
+                     (const ListmodeStopTask   *message);
+size_t listmode_stop_task__pack
+                     (const ListmodeStopTask   *message,
+                      uint8_t             *out);
+size_t listmode_stop_task__pack_to_buffer
+                     (const ListmodeStopTask   *message,
+                      ProtobufCBuffer     *buffer);
+ListmodeStopTask *
+       listmode_stop_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   listmode_stop_task__free_unpacked
+                     (ListmodeStopTask *message,
                       ProtobufCAllocator *allocator);
 /* Command methods */
 void   command__init
@@ -723,6 +814,44 @@ Trace *
 void   trace__free_unpacked
                      (Trace *message,
                       ProtobufCAllocator *allocator);
+/* ListmodeStartTaskResponse methods */
+void   listmode_start_task_response__init
+                     (ListmodeStartTaskResponse         *message);
+size_t listmode_start_task_response__get_packed_size
+                     (const ListmodeStartTaskResponse   *message);
+size_t listmode_start_task_response__pack
+                     (const ListmodeStartTaskResponse   *message,
+                      uint8_t             *out);
+size_t listmode_start_task_response__pack_to_buffer
+                     (const ListmodeStartTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+ListmodeStartTaskResponse *
+       listmode_start_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   listmode_start_task_response__free_unpacked
+                     (ListmodeStartTaskResponse *message,
+                      ProtobufCAllocator *allocator);
+/* ListmodeStopTaskResponse methods */
+void   listmode_stop_task_response__init
+                     (ListmodeStopTaskResponse         *message);
+size_t listmode_stop_task_response__get_packed_size
+                     (const ListmodeStopTaskResponse   *message);
+size_t listmode_stop_task_response__pack
+                     (const ListmodeStopTaskResponse   *message,
+                      uint8_t             *out);
+size_t listmode_stop_task_response__pack_to_buffer
+                     (const ListmodeStopTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+ListmodeStopTaskResponse *
+       listmode_stop_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   listmode_stop_task_response__free_unpacked
+                     (ListmodeStopTaskResponse *message,
+                      ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
                      (Response         *message);
@@ -771,6 +900,12 @@ typedef void (*AdjustOffsetTask_Closure)
 typedef void (*TraceTask_Closure)
                  (const TraceTask *message,
                   void *closure_data);
+typedef void (*ListmodeStartTask_Closure)
+                 (const ListmodeStartTask *message,
+                  void *closure_data);
+typedef void (*ListmodeStopTask_Closure)
+                 (const ListmodeStopTask *message,
+                  void *closure_data);
 typedef void (*Command_Closure)
                  (const Command *message,
                   void *closure_data);
@@ -804,6 +939,12 @@ typedef void (*TraceTaskResponse_Closure)
 typedef void (*Trace_Closure)
                  (const Trace *message,
                   void *closure_data);
+typedef void (*ListmodeStartTaskResponse_Closure)
+                 (const ListmodeStartTaskResponse *message,
+                  void *closure_data);
+typedef void (*ListmodeStopTaskResponse_Closure)
+                 (const ListmodeStopTaskResponse *message,
+                  void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
                   void *closure_data);
@@ -822,6 +963,8 @@ extern const ProtobufCMessageDescriptor get_parameter_value_task__descriptor;
 extern const ProtobufCMessageDescriptor set_parameter_value_task__descriptor;
 extern const ProtobufCMessageDescriptor adjust_offset_task__descriptor;
 extern const ProtobufCMessageDescriptor trace_task__descriptor;
+extern const ProtobufCMessageDescriptor listmode_start_task__descriptor;
+extern const ProtobufCMessageDescriptor listmode_stop_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
@@ -833,6 +976,8 @@ extern const ProtobufCMessageDescriptor set_parameter_value_task_response__descr
 extern const ProtobufCMessageDescriptor adjust_offset_task_response__descriptor;
 extern const ProtobufCMessageDescriptor trace_task_response__descriptor;
 extern const ProtobufCMessageDescriptor trace__descriptor;
+extern const ProtobufCMessageDescriptor listmode_start_task_response__descriptor;
+extern const ProtobufCMessageDescriptor listmode_stop_task_response__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

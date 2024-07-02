@@ -17,9 +17,25 @@
 // ------------------------------ Critical Sections and Other Management Variables ---------------
 
 
+BOOL shutdownThreadFlag = FALSE;
+CRITICAL_SECTION shutdown_flag_lock;
 
-BOOL ShutdownThreads = FALSE;
 
+void init_listmode_vars(){
+    InitializeCriticalSection(&shutdown_flag_lock);
+}
+
+void cleanup_listmode_vars(){
+    DeleteCriticalSection(&shutdown_flag_lock);
+}
+
+void set_shutdown_flag(BOOL setting){
+    EnterCriticalSection(&shutdown_flag_lock);
+
+    shutdownThreadFlag = setting;
+    timestamped_printf("<set_shutdown_flag>: setting listmode shutdown flag to %d\n", setting);
+    LeaveCriticalSection(&shutdown_flag_lock);
+}
 
 
 // -------------------------------------- List Mode Manager Thread -------------------------------
@@ -28,6 +44,8 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     ListmodeManagerThreadParams* info = (ListmodeManagerThreadParams*) lpParam;
 
     int status_code = 0; // 0 is no error
+
+
 
     HANDLE* ModuleThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
     HANDLE* WriteThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
@@ -39,7 +57,7 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     
     int i = 0;
     for(i = 0; i < info->num_modules; i++){
-        timestamped_printf("[ListmodeManagerThread]: Spawning listmode threads for module %d\n");
+        timestamped_printf("[ListmodeManagerThread]: Spawning listmode threads for module %d\n", i);
 
         // Setup info for module thread - TODO load in from params or generate
         ListmodeModuleThreadParams* mod_params = (ListmodeModuleThreadParams*)malloc(sizeof(ListmodeModuleThreadParams));
@@ -78,7 +96,7 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
 
     goto cleanup;
 error:
-    ShutdownThreads = TRUE;
+    set_shutdown_flag(TRUE);
 cleanup:
     for(int j = 0; j <= i; j++){
         CloseHandle(ModuleThreads[i]);
@@ -87,6 +105,8 @@ cleanup:
     free(ModuleThreads);
     free(WriteThreads);
 
+    free(info->folder_path);
+    free(info);
 
     timestamped_printf("[ListmodeManagerThread]: Exiting with status code: %d\n", status_code);
     return status_code;
@@ -98,9 +118,22 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     ListmodeModuleThreadParams* info = (ListmodeModuleThreadParams*) lpParam;
     timestamped_printf("[ListmodeModuleThread_%d]: Initialized\n", info->id);
 
+    int num_cycles = 0;
+    while(TRUE){
+        
+        EnterCriticalSection(&shutdown_flag_lock);
+        
+        if(shutdownThreadFlag){
+            LeaveCriticalSection(&shutdown_flag_lock);
+            break;
+        }
+        LeaveCriticalSection(&shutdown_flag_lock);
 
-    Sleep(1000);
-    
+        Sleep(1000);
+        timestamped_printf("[ListmodeModuleThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);
+    }
+
+
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
 
     free(info);
@@ -120,7 +153,22 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     timestamped_printf("[ListmodeFileWriteThread_%d]: Initialized\n", info->id);
 
 
-    Sleep(1000);
+    int num_cycles = 0;
+    while(TRUE){
+        
+        EnterCriticalSection(&shutdown_flag_lock);
+        
+        if(shutdownThreadFlag){
+            LeaveCriticalSection(&shutdown_flag_lock);
+            break;
+        }
+        LeaveCriticalSection(&shutdown_flag_lock);
+
+        Sleep(1000);
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);
+    }
+
+
 
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
@@ -138,9 +186,12 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
 // --------------------------------- Testing Utilities -------------------------------------------
 void TestListmodeManagerThread() {
+    
+    init_listmode_vars();
+    
     // Initialize parameters for the manager thread
     ListmodeManagerThreadParams params;
-    params.num_modules = 5;  // Example number of modules
+    params.num_modules = 4;  // Example number of modules
     params.folder_path = "example_path";  // Example folder path
 
     // Create the manager thread
@@ -158,11 +209,18 @@ void TestListmodeManagerThread() {
         return;
     }
 
+    // test stop condition
+    Sleep(10000); // should cause 10 cycles
+    set_shutdown_flag(TRUE);
+
+
     // Wait for the manager thread to complete
     WaitForSingleObject(managerThread, INFINITE);
 
     // Close the handle to the manager thread
     CloseHandle(managerThread);
+
+    cleanup_listmode_vars();
 
     timestamped_printf("<TestListmodeManagerThread>: Manager thread has completed.\n");
 }
