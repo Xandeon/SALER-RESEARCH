@@ -81,6 +81,17 @@ void execute_handel_api_task() {
         process_response(&task_wrapper);    
     }else if(task_route == TASK_ROUTE_SEND_INTERNAL){
         timestamped_printf("<execute_handel_api_task>: Internal Task Detected\n");
+        
+        
+        //tell the thread that called the task to wake up and do something with the data
+
+        DefaultInternalTask* argument = (DefaultInternalTask*)task.argument;
+
+        EnterCriticalSection(&(argument->cs));
+        argument->task_complete = 1;
+        WakeConditionVariable(&(argument->cv));
+        LeaveCriticalSection(&(argument->cs));
+
     }
 
 

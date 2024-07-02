@@ -42,7 +42,7 @@ if __name__ == "__main__":
 
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(10)
+    time.sleep(5)
 
     pipes.listmode_stop_task_command()
 

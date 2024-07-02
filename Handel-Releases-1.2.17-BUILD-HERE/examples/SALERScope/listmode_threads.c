@@ -130,13 +130,43 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         }
         LeaveCriticalSection(&shutdown_flag_lock);
 
-
-        //create internal task
         
+        // ------------------- ALL THIs to jsut send one function. This is going to need to be a helper 
 
+        InternalTaskArgs* argument = (InternalTaskArgs*)malloc(sizeof(InternalTaskArgs));
+        argument->type = TASK_TYPE_INTERNAL_TASK;
+        argument->route = TASK_ROUTE_SEND_INTERNAL;
 
+        InitializeCriticalSection(&(argument->cs));
+        InitializeConditionVariable(&(argument->cv));
+        argument->task_complete = 0;
+        
+        argument->task_id = NULL;
+        argument->other_err = 0;
+        argument->xia_status = 0;
+        argument->test_int = 69;
 
+        HandelAPITask queue_task;
+        queue_task.function = internal_task;
+        queue_task.argument = argument;
 
+        char caller[40];
+        sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
+
+        queue_handel_api_task(&queue_task, caller);
+
+        EnterCriticalSection(&(argument->cs));
+        while(!argument->task_complete){
+            SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
+        }
+        LeaveCriticalSection(&(argument->cs));
+
+        timestamped_printf("[ListmodeModuleThread_%d]: Got back test_int %d, from API call\n", info->id, argument->test_int);
+
+        // cleanup
+        DeleteCriticalSection(&(argument->cs));
+        free(argument);
+        // ----------------------------------------------------------------------------------------------------
 
         Sleep(1000);
         timestamped_printf("[ListmodeModuleThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);

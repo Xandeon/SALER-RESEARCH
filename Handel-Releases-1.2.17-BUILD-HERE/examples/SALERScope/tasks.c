@@ -2,7 +2,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
 #include "tasks.h"
 #include "handel_api_queue.h"
 #include "listmode_threads.h"
@@ -535,9 +534,10 @@ void internal_task(void* arg){
 
     InternalTaskArgs* args = (InternalTaskArgs*) arg;
 
+    timestamped_printf("<internal_task>: got test_int = %d\n", args->test_int);
     
-
-
+    args->test_int = 420;
     
+    timestamped_printf("<internal_task>: updated test_int to %d\n", args->test_int);
 
 }

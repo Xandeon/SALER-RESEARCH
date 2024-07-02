@@ -10,6 +10,7 @@
 #define TASKS_H
 
 #include "md_generic.h"
+#include <windows.h>
 
 typedef enum {
     TASK_TYPE_TEST,
@@ -24,6 +25,7 @@ typedef enum {
     TASK_TYPE_BIAS_SCAN,
     TASK_TYPE_LISTMODE_START,
     TASK_TYPE_LISTMODE_STOP,
+    TASK_TYPE_INTERNAL_TASK,
     // Add other task types as needed
 } TaskType;
 
@@ -261,17 +263,35 @@ void listmode_stop_task(void* arg);
 void listmode_get_status_task(void* arg);
 
 
+// ALL internal Tasks need thes variable
+typedef struct{
+    TaskType type;
+    TaskRoute route;
+    int task_id;
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE cv;
+    int task_complete;
+} DefaultInternalTask;
+
+
 typedef struct{
     TaskType type;
     TaskRoute route;
     int task_id;
 
+    //Thread control vars
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE cv;
+    int task_complete;
+
     //internal vars
     int test_int;
+
 
     int xia_status;
     int other_err;
 } InternalTaskArgs;
 
+void internal_task(void* arg);
 
 #endif // TASKS_H
