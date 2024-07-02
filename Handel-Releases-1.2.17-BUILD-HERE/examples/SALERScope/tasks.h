@@ -261,4 +261,17 @@ void listmode_stop_task(void* arg);
 void listmode_get_status_task(void* arg);
 
 
+typedef struct{
+    TaskType type;
+    TaskRoute route;
+    int task_id;
+
+    //internal vars
+    int test_int;
+
+    int xia_status;
+    int other_err;
+} InternalTaskArgs;
+
+
 #endif // TASKS_H

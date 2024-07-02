@@ -130,6 +130,14 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         }
         LeaveCriticalSection(&shutdown_flag_lock);
 
+
+        //create internal task
+        
+
+
+
+
+
         Sleep(1000);
         timestamped_printf("[ListmodeModuleThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);
     }

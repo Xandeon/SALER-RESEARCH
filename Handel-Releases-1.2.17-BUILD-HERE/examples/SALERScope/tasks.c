@@ -524,3 +524,20 @@ void listmode_get_status_task(void* arg){
 
     return;
 }
+
+
+void internal_task(void* arg){
+    
+    if(arg==NULL){
+        timestamped_printf("<internal_task>: arg is NULL");
+        return;
+    }
+
+    InternalTaskArgs* args = (InternalTaskArgs*) arg;
+
+    
+
+
+    
+
+}
