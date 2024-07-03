@@ -38,14 +38,15 @@ if __name__ == "__main__":
     # set these acquisition values before starting the run
 
     for i in range(4):
-        pipes.set_parameter_value_task(i*32, "PULSERENA", 1)  # disable/enable pulser
-        pipes.set_parameter_value_task(i*32, "AMRELAY", 1)
+        pipes.set_parameter_value_task(i * 32, "PULSERENA", 1)  # enable pulser
+        pipes.set_parameter_value_task(i * 32, "PULSERINV", 1)
         pipes.adjust_offset_task_command(0, 512)
-        pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
-        pipes.set_acquisition_value_task_command(detChan=i*32, name="mapping_mode", value=3.0)
+        pipes.set_acquisition_value_task_command(detChan=i * 32, name="mapping_mode", value=3.0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=10)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels", value=0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels_per_buffer", value=-1)
+
+    pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
 
     pipes.listmode_start_task_command(mode=1)
 
