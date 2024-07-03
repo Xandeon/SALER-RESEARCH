@@ -77,14 +77,11 @@ int main(void){
     // Main loop to execute tasks (simplified example)
     timestamped_printf("[MAIN]: setup successful, waiting for queue items\n");
     while (1) {                         // todo Adjust condition to allow user to kill program nicely
-        
-        timestamped_printf("<MAIN>: debug A\n");
-        
+             
         execute_handel_api_task();
         /*
             add break condition here
         */
-        timestamped_printf("<MAIN>: debug B\n");
 
     }
 

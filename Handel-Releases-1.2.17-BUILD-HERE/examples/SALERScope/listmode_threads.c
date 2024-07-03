@@ -169,7 +169,6 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
             EnterCriticalSection(&(argument->cs));
             while(!argument->task_complete){
                 if(get_shutdown_flag_setting()){break;}
-                timestamped_printf("[ListmodeModuleThread_%d]: Waiting on condition variable\n", info->id);
                 SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
             }
             LeaveCriticalSection(&(argument->cs));
