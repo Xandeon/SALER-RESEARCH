@@ -120,17 +120,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     timestamped_printf("[ListmodeModuleThread_%d]: Initialized\n", info->id);
 
     int num_cycles = 0;
-    while(TRUE){
-        
-        EnterCriticalSection(&shutdown_flag_lock);
-        
-        if(shutdownThreadFlag){
-            LeaveCriticalSection(&shutdown_flag_lock);
-            break;
-        }
-        LeaveCriticalSection(&shutdown_flag_lock);
-
-        
+    while(!shutdownThreadFlag){  
+     
         // ------------------- ALL THIs to jsut send one function. This is going to need to be a helper 
 
         ListmodeGetBufferStatusArgs* argument = (ListmodeGetBufferStatusArgs*)malloc(sizeof(ListmodeGetBufferStatusArgs));
