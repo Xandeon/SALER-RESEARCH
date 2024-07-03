@@ -203,21 +203,12 @@ void set_acquisition_value_task(void* arg){
     }
 
     int status = 0;
-    if((status = CHECK_ERROR(xiaSetAcquisitionValues(args->detChan, args->name, &(args->value)))) != XIA_SUCCESS){
-        goto xia_error;
-    };
-
-    unsigned int ignored;
-    if((status = CHECK_ERROR(xiaBoardOperation(args->detChan, "apply", (void *)&ignored))) != XIA_SUCCESS){
-        goto xia_error;
-    }
+    CHECK_ERROR((status = xiaSetAcquisitionValues(args->detChan, args->name, &(args->value))));
+    args->xia_status = status;
 
    goto done;
 other_err:
     args->other_err = 1;
-    goto done;
-xia_error:
-    args->xia_status = status;
 done:
     return; 
 }
