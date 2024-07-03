@@ -537,6 +537,9 @@ void listmode_get_status_task(void* arg){
 // all internal functions are called from tasks which check if the system is on
 
 void listmode_get_buffer_status(void* arg){
+    if(get_shutdown_flag_setting()){
+        return;
+    }
 
     ListmodeGetBufferStatusArgs* args = (ListmodeGetBufferStatusArgs*) arg;
 

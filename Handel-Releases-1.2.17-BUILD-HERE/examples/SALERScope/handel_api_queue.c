@@ -94,13 +94,15 @@ void execute_handel_api_task() {
     }else if(task_route == TASK_ROUTE_SEND_INTERNAL){
  
         //tell the thread that called the task to wake up and do something with the data
+        if(!get_shutdown_flag_setting()){ 
+            
+            DefaultInternalTask* argument = (DefaultInternalTask*)task.argument;
 
-        DefaultInternalTask* argument = (DefaultInternalTask*)task.argument;
-
-        EnterCriticalSection(&(argument->cs));
-        argument->task_complete = 1;
-        WakeConditionVariable(&(argument->cv));
-        LeaveCriticalSection(&(argument->cs));
+            EnterCriticalSection(&(argument->cs));
+            argument->task_complete = 1;
+            WakeConditionVariable(&(argument->cv));
+            LeaveCriticalSection(&(argument->cs));
+        }
 
     }
 
