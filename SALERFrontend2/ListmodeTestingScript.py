@@ -43,7 +43,7 @@ if __name__ == "__main__":
         pipes.adjust_offset_task_command(0, 512)
         pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
         pipes.set_acquisition_value_task_command(detChan=i*32, name="mapping_mode", value=3.0)
-        pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=8.0)
+        pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=10)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels", value=0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels_per_buffer", value=-1)
 
@@ -52,8 +52,6 @@ if __name__ == "__main__":
     time.sleep(1)
 
     pipes.listmode_stop_task_command()
-
-
 
 
     # try:
