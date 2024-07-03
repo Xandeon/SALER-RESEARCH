@@ -69,7 +69,6 @@ void execute_handel_api_task() {
 
     while (queueTaskCount == 0) {
         SleepConditionVariableCS(&queueNotEmpty, &api_queue_lock, INFINITE);
-        timestamped_printf("stuck in infinite loop\n");
     }
 
     HandelAPITask task = handelAPIqueue[0];
