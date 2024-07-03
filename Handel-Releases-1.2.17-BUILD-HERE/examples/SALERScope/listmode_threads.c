@@ -38,6 +38,11 @@ void set_shutdown_flag(int setting){
     shutdownThreadFlag = setting;
     timestamped_printf("<set_shutdown_flag>: setting listmode shutdown flag to %d\n", setting);
     LeaveCriticalSection(&shutdown_flag_lock);
+
+    // Signal all waiting threads to wake up
+    WakeAllConditionVariable(&queueNotFull);
+    WakeAllConditionVariable(&queueNotEmpty);
+
 }
 
 int get_shutdown_flag_setting(){
@@ -202,13 +207,7 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     int num_cycles = 0;
     while(TRUE){
         
-        EnterCriticalSection(&shutdown_flag_lock);
-        
-        if(shutdownThreadFlag){
-            LeaveCriticalSection(&shutdown_flag_lock);
-            break;
-        }
-        LeaveCriticalSection(&shutdown_flag_lock);
+        if(get_shutdown_flag_setting()){break;}
 
         Sleep(1000);
         timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);

@@ -97,10 +97,10 @@ void execute_handel_api_task() {
 
         DefaultInternalTask* argument = (DefaultInternalTask*)task.argument;
 
-        // EnterCriticalSection(&(argument->cs));
-        // argument->task_complete = 1;
-        // WakeConditionVariable(&(argument->cv));
-        // LeaveCriticalSection(&(argument->cs));
+        EnterCriticalSection(&(argument->cs));
+        argument->task_complete = 1;
+        WakeConditionVariable(&(argument->cv));
+        LeaveCriticalSection(&(argument->cs));
 
     }
 
