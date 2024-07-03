@@ -127,8 +127,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     //start listmode run here
 
-    int num_cycles = 0;
     while(TRUE){  
+        timestamped_printf("[ListmodeModuleThread_%d]: Entering Main Loop\n", info->id);
         if(get_shutdown_flag_setting()){break;}
 
 
@@ -155,6 +155,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         char caller[40];
         sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
         
+        timestamped_printf("[ListmodeModuleThread_%d]: Queueing task\n", info->id);
         while(!argument->isFull){
             if(get_shutdown_flag_setting()){break;}
             queue_handel_api_task(&queue_task, caller);
@@ -162,6 +163,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
             EnterCriticalSection(&(argument->cs));
             while(!argument->task_complete){
                 if(get_shutdown_flag_setting()){break;}
+                timestamped_printf("[ListmodeModuleThread_%d]: Waiting on condition variable\n", info->id);
                 SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
             }
             LeaveCriticalSection(&(argument->cs));
@@ -170,6 +172,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         }
         
         // cleanup
+        timestamped_printf("[ListmodeModuleThread_%d]: Cleaning up\n", info->id);
         DeleteCriticalSection(&(argument->cs));
         free(argument);
         // ----------------------------------------------------------------------------------------------------
