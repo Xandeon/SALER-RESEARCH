@@ -40,6 +40,13 @@ if __name__ == "__main__":
     else:
         timestamped_print("<main>: system was not initialized from command line")
 
+    # set these acquisition values before starting the run
+
+    # "mapping_mode"
+    # "list_mode_variant"
+    # "num_map_pixels"
+    # "num_map_pixels_per_buffer"
+
     pipes.listmode_start_task_command(mode=1)
 
     time.sleep(2)

@@ -13,6 +13,11 @@
 #include <string.h>
 #include <time.h>
 
+// xia libs
+#include "handel.h"
+#include "handel_errors.h"
+#include "handel_generic.h"
+
 
 // ------------------------------ Critical Sections and Other Management Variables ---------------
 
@@ -135,12 +140,28 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     HandelAPITask queue_task;
 
-    // Arguments
+    // Argument initialization
+    ListmodeStartInternalArgs* startArgs = INIT__ListmodeStartInternalArgs(info->id);
     ListmodeGetBufferStatusArgs* getBufferStatusArgs = INIT__ListmodeGetBufferStatusArgs(info->id);
 
+    //Start Listmode
+    timestamped_printf("[ListmodeModuleThread_%d]: Starting Listmode\n", info->id);
 
+    EnterCriticalSection(&(startArgs->cs));
+    while(!startArgs->task_complete){
+        if(get_shutdown_flag_setting()){break;}
+        SleepConditionVariableCS(&(startArgs->cv), &(startArgs->cs), INFINITE);
+    }
+    LeaveCriticalSection(&(startArgs->cs));
+    
+    if(startArgs->xia_status != XIA_SUCCESS){
+        timestamped_printf("[ListmodeModuleThread_%d]: Failed to start listmode\n", info->id);
+        goto cleanup;
+    }
+
+    //Acquisition Loop
     while(TRUE){  
-        timestamped_printf("[ListmodeModuleThread_%d]: Entering Main Loop\n", info->id);
+        timestamped_printf("[ListmodeModuleThread_%d]: Entering Main Acquisition Loop\n", info->id);
         if(get_shutdown_flag_setting()){break;}
 
 
@@ -166,23 +187,54 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         }
 
         // ---------- implement read buffer here
-        
    
     }
 
+
+    // Stop Listmode
+
+
+
+cleanup:
     // cleanup everything here
     timestamped_printf("[ListmodeModuleThread_%d]: Cleaning up\n", info->id);
+    CLEANUP__ListmodeStartInternalArgs(startArgs);
     CLEANUP__ListmodeGetBufferStatusArgs(getBufferStatusArgs);
 
 
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
-
     free(info);
     return 0;
 }
 
 
 // -------------------------------- Module Thread Helper Functions -------------------------------
+
+ListmodeStartInternalArgs* INIT__ListmodeStartInternalArgs(int module_number){
+    ListmodeStartInternalArgs* args = NULL;
+    args = (ListmodeStartInternalArgs*)malloc(sizeof(ListmodeStartInternalArgs));
+    if(args==NULL){
+        timestamped_printf("<INIT__ListmodeStartInternalArgs>: memory allocation for args failed\n");
+        return NULL;
+    }
+    args->type = TASK_TYPE_LISTMODE_START_INTERNAL;
+    args->route = TASK_ROUTE_SEND_INTERNAL;
+    InitializeCriticalSection(&(args->cs));
+    InitializeConditionVariable(&(args->cv));
+    args->task_complete = 0;
+    args->other_err = 0;
+    args->xia_status = 0;
+
+    args->detChan = module_number * 32;
+
+    return args;
+}
+
+void CLEANUP__ListmodeStartInternalArgs(ListmodeStartInternalArgs* args){
+    DeleteCriticalSection(&(args->cs));
+    free(args);
+}
+
 
 ListmodeGetBufferStatusArgs* INIT__ListmodeGetBufferStatusArgs(int module_number){
     ListmodeGetBufferStatusArgs* args = NULL;
