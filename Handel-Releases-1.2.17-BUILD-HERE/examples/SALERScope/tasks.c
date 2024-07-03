@@ -522,6 +522,8 @@ void listmode_stop_task(void* arg){
 
     CloseHandle(managerThread);
 
+    set_shutdown_flag(0); //reset the flag
+
 }
 
 void listmode_get_status_task(void* arg){

@@ -330,7 +330,7 @@ void handle_listmode_stop_task(ListmodeStopTask *task, int id){
     queue_task.function = listmode_stop_task;
     queue_task.argument = args;
 
-    priority_handel_api_task(&queue_task, "<handle_listmode_stop_task>");
+    priority_queue_handel_api_task(&queue_task, "<handle_listmode_stop_task>");
 
     goto done;
 error:

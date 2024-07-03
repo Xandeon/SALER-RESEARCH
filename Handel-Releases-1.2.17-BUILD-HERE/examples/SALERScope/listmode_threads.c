@@ -40,7 +40,9 @@ void set_shutdown_flag(int setting){
     LeaveCriticalSection(&shutdown_flag_lock);
 }
 
-
+int get_shutdown_flag_setting(){
+    return shutdownThreadFlag;
+}
 // -------------------------------------- List Mode Manager Thread -------------------------------
 
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){

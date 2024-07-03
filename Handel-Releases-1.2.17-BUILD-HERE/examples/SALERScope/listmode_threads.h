@@ -25,7 +25,8 @@ typedef struct{
 
 void init_listmode_vars();
 void cleanup_listmode_vars();
-void set_shutdown_flag(BOOL setting);
+void set_shutdown_flag(int setting);
+int get_shutdown_flag_setting();
 
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam);
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam);
