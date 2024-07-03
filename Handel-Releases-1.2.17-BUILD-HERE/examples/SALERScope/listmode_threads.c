@@ -239,7 +239,6 @@ void CLEANUP__ListmodeStartInternalArgs(ListmodeStartInternalArgs* args){
     free(args);
 }
 
-
 ListmodeGetBufferStatusArgs* INIT__ListmodeGetBufferStatusArgs(int module_number){
     ListmodeGetBufferStatusArgs* args = NULL;
     args = (ListmodeGetBufferStatusArgs*)malloc(sizeof(ListmodeGetBufferStatusArgs));
@@ -268,7 +267,6 @@ void CLEANUP__ListmodeGetBufferStatusArgs(ListmodeGetBufferStatusArgs* args){
     DeleteCriticalSection(&(args->cs));
     free(args);
 }
-
 
 
 

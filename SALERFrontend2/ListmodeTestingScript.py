@@ -47,9 +47,15 @@ if __name__ == "__main__":
     # "num_map_pixels"
     # "num_map_pixels_per_buffer"
 
+    for i in range(4):
+        pipes.set_acquisition_value_task_command(detChan=i*32, name="mapping_mode", value=3.0)
+        pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=8.0)
+        pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels", value=0)
+        pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels_per_buffer", value=-1)
+
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(2)
+    time.sleep(1)
 
     pipes.test_task_command(user_string="Queue Still Working 1")
 
