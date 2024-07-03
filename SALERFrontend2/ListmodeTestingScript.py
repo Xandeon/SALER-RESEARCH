@@ -44,9 +44,11 @@ if __name__ == "__main__":
 
     time.sleep(5)
 
+    pipes.test_task_command(user_string="Queue Still Working 1")
+
     pipes.listmode_stop_task_command()
 
-    pipes.test_task_command(user_string="Queue Still Working")
+    pipes.test_task_command(user_string="Queue Still Working 1")
 
 
     try:
