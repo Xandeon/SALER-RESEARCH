@@ -32,6 +32,13 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam);
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam);
 DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam);
 
+
+// module threda helpers:
+ListmodeGetBufferStatusArgs* INIT__ListmodeGetBufferStatusArgs(int module_number);
+void CLEANUP__ListmodeGetBufferStatusArgs(ListmodeGetBufferStatusArgs* args);
+
+
+
 void TestListmodeManagerThread();
 
 

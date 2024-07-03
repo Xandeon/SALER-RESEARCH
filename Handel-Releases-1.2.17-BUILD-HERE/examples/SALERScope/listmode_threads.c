@@ -130,59 +130,50 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     ListmodeModuleThreadParams* info = (ListmodeModuleThreadParams*) lpParam;
     timestamped_printf("[ListmodeModuleThread_%d]: Initialized\n", info->id);
 
-    //start listmode run here
+    char caller[40];
+    sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
+
+    HandelAPITask queue_task;
+
+    // Arguments
+    ListmodeGetBufferStatusArgs* getBufferStatusArgs = INIT__ListmodeGetBufferStatusArgs(info->id);
+
 
     while(TRUE){  
         timestamped_printf("[ListmodeModuleThread_%d]: Entering Main Loop\n", info->id);
         if(get_shutdown_flag_setting()){break;}
 
 
-        // ------------------- ALL THIs to jsut send one function. This is going to need to be a helper 
-
-        ListmodeGetBufferStatusArgs* argument = (ListmodeGetBufferStatusArgs*)malloc(sizeof(ListmodeGetBufferStatusArgs));
-        argument->type = TASK_TYPE_LISTMODE_GET_BUFFER_STATUS;
-        argument->route = TASK_ROUTE_SEND_INTERNAL;
-
-        InitializeCriticalSection(&(argument->cs));
-        InitializeConditionVariable(&(argument->cv));
-        argument->task_complete = 0;
-        argument->other_err = 0;
-        argument->xia_status = 0;
-        argument->isFull = 0;
-        argument->pixel = 0;
-
-        argument->detChan = info->id * 32;
-        argument->buf = 'a';
-
-        HandelAPITask queue_task;
+        // ---------------------------------------------- Loop to asks the buffer if it is full ---------------------
         queue_task.function = listmode_get_buffer_status;
-        queue_task.argument = argument;
+        queue_task.argument = getBufferStatusArgs;
 
-        char caller[40];
-        sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
-        
-        timestamped_printf("[ListmodeModuleThread_%d]: Queueing task\n", info->id);
-        while(!argument->isFull){
+        timestamped_printf("[ListmodeModuleThread_%d]: queueing get buffer status task for card: %d, buffer: %c\n", 
+            info->id, info->id, getBufferStatusArgs->buf);
+        while(!getBufferStatusArgs->isFull){
             if(get_shutdown_flag_setting()){break;}
             queue_handel_api_task(&queue_task, caller);
 
-            EnterCriticalSection(&(argument->cs));
-            while(!argument->task_complete){
+            EnterCriticalSection(&(getBufferStatusArgs->cs));
+            while(!getBufferStatusArgs->task_complete){
                 if(get_shutdown_flag_setting()){break;}
-                SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
+                SleepConditionVariableCS(&(getBufferStatusArgs->cv), &(getBufferStatusArgs->cs), INFINITE);
             }
-            LeaveCriticalSection(&(argument->cs));
+            LeaveCriticalSection(&(getBufferStatusArgs->cs));
 
-            timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c, isFull=%d, pixel=%d\n", info->id, argument->buf, argument->isFull, argument->pixel);
+            timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c, isFull=%d, pixel=%d\n", 
+                info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
+
+        // ---------- implement read buffer here
         
-        // cleanup
-        timestamped_printf("[ListmodeModuleThread_%d]: Cleaning up\n", info->id);
-        DeleteCriticalSection(&(argument->cs));
-        free(argument);
-        // ----------------------------------------------------------------------------------------------------
    
     }
+
+    // cleanup everything here
+    timestamped_printf("[ListmodeModuleThread_%d]: Cleaning up\n", info->id);
+    CLEANUP__ListmodeGetBufferStatusArgs(getBufferStatusArgs);
+
 
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
 
@@ -192,6 +183,36 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
 
 // -------------------------------- Module Thread Helper Functions -------------------------------
+
+ListmodeGetBufferStatusArgs* INIT__ListmodeGetBufferStatusArgs(int module_number){
+    ListmodeGetBufferStatusArgs* args = NULL;
+    args = (ListmodeGetBufferStatusArgs*)malloc(sizeof(ListmodeGetBufferStatusArgs));
+    if(args==NULL){
+        timestamped_printf("<INIT__ListmodeGetBufferStatusArgs>: memory allocation for args failed\n");
+        return NULL;
+    }
+    args->type = TASK_TYPE_LISTMODE_GET_BUFFER_STATUS;
+    args->route = TASK_ROUTE_SEND_INTERNAL;
+
+    InitializeCriticalSection(&(args->cs));
+    InitializeConditionVariable(&(args->cv));
+    args->task_complete = 0;
+    args->other_err = 0;
+    args->xia_status = 0;
+    args->isFull = 0;
+    args->pixel = 0;
+
+    args->detChan = module_number * 32;
+    args->buf = 'a';
+
+    return args;
+}
+
+void CLEANUP__ListmodeGetBufferStatusArgs(ListmodeGetBufferStatusArgs* args){
+    DeleteCriticalSection(&(args->cs));
+    free(args);
+}
+
 
 
 
