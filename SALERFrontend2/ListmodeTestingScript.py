@@ -46,6 +46,8 @@ if __name__ == "__main__":
 
     pipes.listmode_stop_task_command()
 
+    pipes.test_task_command(user_string="Queue Still Working")
+
 
     try:
         while True:
