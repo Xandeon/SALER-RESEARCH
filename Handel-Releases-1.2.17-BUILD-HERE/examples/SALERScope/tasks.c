@@ -203,12 +203,21 @@ void set_acquisition_value_task(void* arg){
     }
 
     int status = 0;
-    CHECK_ERROR((status = xiaSetAcquisitionValues(args->detChan, args->name, &(args->value))));
-    args->xia_status = status;
-    
+    if((status = CHECK_ERROR(xiaSetAcquisitionValues(args->detChan, args->name, &(args->value)))) != XIA_SUCCESS){
+        goto xia_error;
+    };
+
+    unsigned int ignored;
+    if((status = CHECK_ERROR(xiaBoardOperation(args->detChan, "apply", (void *)&ignored))) != XIA_SUCCESS){
+        goto xia_error;
+    }
+
    goto done;
 other_err:
     args->other_err = 1;
+    goto done;
+xia_error:
+    args->xia_status = status;
 done:
     return; 
 }
@@ -283,6 +292,8 @@ void adjust_offset_task(void* arg){
     unsigned long run_active = 10;
 
     timestamped_printf("<adjust_offset_task>: Adjusting Offest to %.2f\n", args->offset);
+
+    //todo this needs to loop over modules
 
     if((status = CHECK_ERROR(xiaDoSpecialRun(0, "adjust_offsets", &(args->offset)))) != XIA_SUCCESS){
         timestamped_printf("<adjust_offset_task>: There was an issue adjusting the ADC offset in xiaDoSpecialRun.\n");
