@@ -42,7 +42,7 @@ if __name__ == "__main__":
 
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(5)
+    time.sleep(2)
 
     pipes.test_task_command(user_string="Queue Still Working 1")
 
@@ -51,9 +51,9 @@ if __name__ == "__main__":
     pipes.test_task_command(user_string="Queue Still Working 2")
 
 
-    try:
-        while True:
-            time.sleep(1)
-    except KeyboardInterrupt:
-        pipes.close()
-        timestamped_print("Main program terminated")
+    # try:
+    #     while True:
+    #         time.sleep(1)
+    # except KeyboardInterrupt:
+    #     pipes.close()
+    #     timestamped_print("Main program terminated")

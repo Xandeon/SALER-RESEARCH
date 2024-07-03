@@ -173,11 +173,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         DeleteCriticalSection(&(argument->cs));
         free(argument);
         // ----------------------------------------------------------------------------------------------------
-
-        Sleep(1000);
-        timestamped_printf("[ListmodeModuleThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);
+   
     }
-
 
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
 

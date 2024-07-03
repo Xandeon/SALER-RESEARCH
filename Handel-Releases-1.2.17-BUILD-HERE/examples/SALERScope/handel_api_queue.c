@@ -76,6 +76,7 @@ void execute_handel_api_task() {
         handelAPIqueue[i] = handelAPIqueue[i + 1];
     }
     queueTaskCount--;
+    timestamped_printf("<execute_handel_api_task>: Executing task, queue size: %d\n", queueTaskCount);
 
     WakeConditionVariable(&queueNotFull);
     LeaveCriticalSection(&api_queue_lock);
