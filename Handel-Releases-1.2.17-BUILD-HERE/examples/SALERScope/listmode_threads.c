@@ -41,7 +41,7 @@ void set_shutdown_flag(int setting){
 
     // Signal all waiting threads to wake up
     WakeAllConditionVariable(&queueNotFull);
-    //WakeAllConditionVariable(&queueNotEmpty);
+    WakeAllConditionVariable(&queueNotEmpty);
 
 }
 
@@ -193,7 +193,6 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
 
 // -------------------------------- Module Thread Helper Functions -------------------------------
-
 
 
 
