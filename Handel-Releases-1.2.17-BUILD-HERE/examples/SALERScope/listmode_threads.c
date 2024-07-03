@@ -146,6 +146,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         argument->isFull = 0;
         argument->pixel = 0;
 
+        argument->detChan = info->id * 32;
         argument->buf = 'a';
 
         HandelAPITask queue_task;
