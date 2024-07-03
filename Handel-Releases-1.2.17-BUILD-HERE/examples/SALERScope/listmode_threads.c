@@ -41,7 +41,11 @@ void set_shutdown_flag(int setting){
 }
 
 int get_shutdown_flag_setting(){
-    return shutdownThreadFlag;
+    int setting = 0;
+    EnterCriticalSection(&shutdown_flag_lock);
+    setting = shutdownThreadFlag;
+    LeaveCriticalSection(&shutdown_flag_lock);
+    return setting;
 }
 // -------------------------------------- List Mode Manager Thread -------------------------------
 
@@ -124,7 +128,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     //start listmode run here
 
     int num_cycles = 0;
-    while(!shutdownThreadFlag){  
+    while(!get_shutdown_flag_setting()){  
      
         // ------------------- ALL THIs to jsut send one function. This is going to need to be a helper 
 
@@ -149,11 +153,11 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         char caller[40];
         sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
         
-        while(!argument->isFull && !shutdownThreadFlag){
+        while(!argument->isFull && !get_shutdown_flag_setting()){
             queue_handel_api_task(&queue_task, caller);
 
             EnterCriticalSection(&(argument->cs));
-            while(!argument->task_complete && !shutdownThreadFlag){
+            while(!argument->task_complete && !get_shutdown_flag_setting()){
                 SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
             }
             LeaveCriticalSection(&(argument->cs));
