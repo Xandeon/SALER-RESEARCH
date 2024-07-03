@@ -136,34 +136,38 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     timestamped_printf("[ListmodeModuleThread_%d]: Initialized\n", info->id);
 
     char caller[40];
-    sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
+    sprintf(caller, "ListmodeModuleThread_%d", info->id);
 
     HandelAPITask queue_task;
 
     // Argument initialization
-    ListmodeStartInternalArgs* startArgs = INIT__ListmodeStartInternalArgs(info->id);
+    ListmodeStartInternalArgs* listmodeStartArgs = INIT__ListmodeStartInternalArgs(info->id);
     ListmodeGetBufferStatusArgs* getBufferStatusArgs = INIT__ListmodeGetBufferStatusArgs(info->id);
 
     //Start Listmode
     timestamped_printf("[ListmodeModuleThread_%d]: Starting Listmode\n", info->id);
 
-    EnterCriticalSection(&(startArgs->cs));
-    while(!startArgs->task_complete){
+    queue_task.function = listmode_start_internal;
+    queue_task.argument = listmodeStartArgs;
+    queue_handel_api_task(&queue_task, caller);
+
+    EnterCriticalSection(&(listmodeStartArgs->cs));
+    while(!listmodeStartArgs->task_complete){
         if(get_shutdown_flag_setting()){break;}
-        SleepConditionVariableCS(&(startArgs->cv), &(startArgs->cs), INFINITE);
+        SleepConditionVariableCS(&(listmodeStartArgs->cv), &(listmodeStartArgs->cs), INFINITE);
     }
-    LeaveCriticalSection(&(startArgs->cs));
+    LeaveCriticalSection(&(listmodeStartArgs->cs));
     
-    if(startArgs->xia_status != XIA_SUCCESS){
+    if(listmodeStartArgs->xia_status != XIA_SUCCESS){
         timestamped_printf("[ListmodeModuleThread_%d]: Failed to start listmode\n", info->id);
         goto cleanup;
     }
 
-    //Acquisition Loop
-    while(TRUE){  
-        timestamped_printf("[ListmodeModuleThread_%d]: Entering Main Acquisition Loop\n", info->id);
-        if(get_shutdown_flag_setting()){break;}
+    //Start acquisition loop
+    timestamped_printf("[ListmodeModuleThread_%d]: Entering Main Acquisition Loop\n", info->id);
 
+    while(TRUE){  
+        if(get_shutdown_flag_setting()){break;}
 
         // ---------------------------------------------- Loop to asks the buffer if it is full ---------------------
         queue_task.function = listmode_get_buffer_status;
@@ -198,7 +202,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 cleanup:
     // cleanup everything here
     timestamped_printf("[ListmodeModuleThread_%d]: Cleaning up\n", info->id);
-    CLEANUP__ListmodeStartInternalArgs(startArgs);
+    CLEANUP__ListmodeStartInternalArgs(listmodeStartArgs);
     CLEANUP__ListmodeGetBufferStatusArgs(getBufferStatusArgs);
 
 
