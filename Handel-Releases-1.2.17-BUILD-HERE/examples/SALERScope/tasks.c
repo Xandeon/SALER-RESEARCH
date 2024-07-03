@@ -522,8 +522,6 @@ void listmode_stop_task(void* arg){
 
     CloseHandle(managerThread);
 
-    set_shutdown_flag(0); //reset the flag
-
 }
 
 void listmode_get_status_task(void* arg){
@@ -538,6 +536,7 @@ void listmode_get_status_task(void* arg){
 
 void listmode_get_buffer_status(void* arg){
     if(get_shutdown_flag_setting()){
+        timestamped_printf("<listmode_get_buffer_status_task>: Listmode has shutdown, clearing remaining tasks\n");
         return;
     }
 
