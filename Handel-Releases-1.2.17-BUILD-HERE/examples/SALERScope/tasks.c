@@ -474,7 +474,7 @@ HANDLE managerThread;
 
 void listmode_start_task(void* arg){
     
-    set_shutdown_flag(FALSE); // reset if it was already run
+    set_shutdown_flag(0); // reset if it was already run
 
     int status = 0;
     if(arg==NULL){
@@ -512,7 +512,7 @@ cleanup:
 }
 
 void listmode_stop_task(void* arg){
-    set_shutdown_flag(TRUE);
+    set_shutdown_flag(1);
 
     /*
         TODO add logic here that waits for condition variable set by listmode thread manager

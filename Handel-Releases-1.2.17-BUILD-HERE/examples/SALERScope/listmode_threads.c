@@ -20,7 +20,7 @@
 // 1 = minimal, for fast listmode runs
 int status_update_mode = 1; 
 
-BOOL shutdownThreadFlag = FALSE;
+volatile int shutdownThreadFlag = 0;
 CRITICAL_SECTION shutdown_flag_lock;
 
 
@@ -32,7 +32,7 @@ void cleanup_listmode_vars(){
     DeleteCriticalSection(&shutdown_flag_lock);
 }
 
-void set_shutdown_flag(BOOL setting){
+void set_shutdown_flag(int setting){
     EnterCriticalSection(&shutdown_flag_lock);
 
     shutdownThreadFlag = setting;
@@ -118,6 +118,8 @@ cleanup:
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     ListmodeModuleThreadParams* info = (ListmodeModuleThreadParams*) lpParam;
     timestamped_printf("[ListmodeModuleThread_%d]: Initialized\n", info->id);
+
+    //start listmode run here
 
     int num_cycles = 0;
     while(!shutdownThreadFlag){  
