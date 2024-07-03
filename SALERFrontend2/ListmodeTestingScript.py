@@ -32,22 +32,16 @@ if __name__ == "__main__":
             exit(1)
         timestamped_print("<main>: system initialized successfully")
 
-        pipes.set_parameter_value_task(0, "PULSERENA", 1)  # disable/enable pulser
-        pipes.set_parameter_value_task(0, "AMRELAY", 1)
-        pipes.adjust_offset_task_command(0, 512)
-        pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
-
     else:
         timestamped_print("<main>: system was not initialized from command line")
 
     # set these acquisition values before starting the run
 
-    # "mapping_mode"
-    # "list_mode_variant"
-    # "num_map_pixels"
-    # "num_map_pixels_per_buffer"
-
     for i in range(4):
+        pipes.set_parameter_value_task(i*32, "PULSERENA", 1)  # disable/enable pulser
+        pipes.set_parameter_value_task(i*32, "AMRELAY", 1)
+        pipes.adjust_offset_task_command(0, 512)
+        pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
         pipes.set_acquisition_value_task_command(detChan=i*32, name="mapping_mode", value=3.0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=8.0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels", value=0)
@@ -57,11 +51,9 @@ if __name__ == "__main__":
 
     time.sleep(1)
 
-    pipes.test_task_command(user_string="Queue Still Working 1")
-
     pipes.listmode_stop_task_command()
 
-    pipes.test_task_command(user_string="Queue Still Working 2")
+
 
 
     # try:
