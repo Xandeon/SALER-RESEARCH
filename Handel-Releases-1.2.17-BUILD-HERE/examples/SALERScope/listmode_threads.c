@@ -40,7 +40,7 @@ void set_shutdown_flag(int setting){
     LeaveCriticalSection(&shutdown_flag_lock);
 
     // Signal all waiting threads to wake up
-    WakeAllConditionVariable(&queueNotFull);
+    //WakeAllConditionVariable(&queueNotFull);
     WakeAllConditionVariable(&queueNotEmpty);
 
 }
