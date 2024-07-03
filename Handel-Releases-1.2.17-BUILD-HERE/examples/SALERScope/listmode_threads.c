@@ -128,8 +128,10 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     //start listmode run here
 
     int num_cycles = 0;
-    while(!get_shutdown_flag_setting()){  
-     
+    while(TRUE){  
+        if(get_shutdown_flag_setting()){break;}
+
+
         // ------------------- ALL THIs to jsut send one function. This is going to need to be a helper 
 
         ListmodeGetBufferStatusArgs* argument = (ListmodeGetBufferStatusArgs*)malloc(sizeof(ListmodeGetBufferStatusArgs));
@@ -153,11 +155,13 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         char caller[40];
         sprintf(caller, "[ListmodeModuleThread_%d]", info->id);
         
-        while(!argument->isFull && !get_shutdown_flag_setting()){
+        while(!argument->isFull){
+            if(get_shutdown_flag_setting()){break;}
             queue_handel_api_task(&queue_task, caller);
 
             EnterCriticalSection(&(argument->cs));
-            while(!argument->task_complete && !get_shutdown_flag_setting()){
+            while(!argument->task_complete){
+                if(get_shutdown_flag_setting()){break;}
                 SleepConditionVariableCS(&(argument->cv), &(argument->cs), INFINITE);
             }
             LeaveCriticalSection(&(argument->cs));
