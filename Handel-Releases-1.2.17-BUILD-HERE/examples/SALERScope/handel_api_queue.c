@@ -21,7 +21,7 @@ int queueTaskCount = 0;
 int totalTaskCount = 0;
 
 
-void priority_queue_handel_api_task(HandelAPITask* task) {
+void priority_queue_handel_api_task(HandelAPITask* task, char* caller) {
     EnterCriticalSection(&api_queue_lock);
 
     while (queueTaskCount == MAX_HANDEL_TASKS) {
@@ -39,6 +39,7 @@ void priority_queue_handel_api_task(HandelAPITask* task) {
 
     handelAPIqueue[0] = *task;
     queueTaskCount++;
+    timestamped_printf("[handel_api_queue]: added task from [%s], queue size: %d\n", caller, queueTaskCount);
     WakeConditionVariable(&queueNotEmpty);
 
     LeaveCriticalSection(&api_queue_lock);
