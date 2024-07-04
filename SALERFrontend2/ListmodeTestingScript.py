@@ -50,12 +50,11 @@ if __name__ == "__main__":
 
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(1)
+    time.sleep(0.010)
 
     pipes.listmode_stop_task_command()
 
     pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
-
 
 
 

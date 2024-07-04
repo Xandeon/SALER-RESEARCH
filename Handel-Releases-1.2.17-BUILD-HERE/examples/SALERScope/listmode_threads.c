@@ -173,10 +173,10 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         queue_task.function = listmode_get_buffer_status;
         queue_task.argument = getBufferStatusArgs;
 
-        timestamped_printf("[ListmodeModuleThread_%d]: queueing get buffer status task for card: %d, buffer: %c\n", 
-            info->id, info->id, getBufferStatusArgs->buf);
         while(!getBufferStatusArgs->isFull){
             if(get_shutdown_flag_setting()){break;}
+            timestamped_printf("[ListmodeModuleThread_%d]: queueing get buffer status task for card: %d, buffer: %c\n", 
+                info->id, info->id, getBufferStatusArgs->buf);
             queue_handel_api_task(&queue_task, caller);
 
             EnterCriticalSection(&(getBufferStatusArgs->cs));
