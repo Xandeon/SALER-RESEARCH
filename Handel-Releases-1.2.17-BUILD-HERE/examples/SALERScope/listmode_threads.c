@@ -46,7 +46,7 @@ void set_shutdown_flag(int setting){
 
     // Signal all waiting threads to wake up
     WakeAllConditionVariable(&queueNotFull);
-    //WakeAllConditionVariable(&queueNotEmpty);
+    WakeAllConditionVariable(&queueNotEmpty);
 
 }
 
