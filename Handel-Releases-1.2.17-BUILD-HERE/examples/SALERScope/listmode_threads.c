@@ -220,7 +220,15 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         
         queue_task.function = listmode_stop_internal;
         queue_task.argument = listmodeStopArgs;
-        queue_and_wait(&queue_task, caller, listmodeStopArgs);
+
+        queue_handel_api_task(&queue_task, caller);
+        EnterCriticalSection(&(listmodeStopArgs->cs));
+        while(!listmodeStopArgs->task_complete){
+            if(get_shutdown_flag_setting()){break;}
+            SleepConditionVariableCS(&(listmodeStopArgs->cv), &(listmodeStopArgs->cs), INFINITE);
+        }
+        LeaveCriticalSection(&(listmodeStopArgs->cs));
+
     }
 
 
