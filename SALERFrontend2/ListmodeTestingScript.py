@@ -42,7 +42,7 @@ if __name__ == "__main__":
         pipes.set_parameter_value_task(i * 32, "PULSERINV", 0)  # make sure the pulse is positive
         pipes.adjust_offset_task_command(i * 32, 512)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="mapping_mode", value=3.0)
-        pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=10)
+        pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=11)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels", value=0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels_per_buffer", value=-1)
 
@@ -50,9 +50,13 @@ if __name__ == "__main__":
 
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(30)
+    time.sleep(1)
 
     pipes.listmode_stop_task_command()
+
+    pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
+
+
 
 
     # try:
