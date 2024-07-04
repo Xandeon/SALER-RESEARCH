@@ -536,6 +536,7 @@ void listmode_get_status_task(void* arg){
 
 // all internal functions are called from tasks which check if the system is on
 
+
 void listmode_start_internal(void* arg){
     if(get_shutdown_flag_setting()){
         timestamped_printf("<listmode_get_buffer_status_task>: Listmode has shutdown, clearing remaining tasks\n");
@@ -549,7 +550,6 @@ void listmode_start_internal(void* arg){
     args->xia_status = status;
 
 }
-
 
 void listmode_get_buffer_status(void* arg){
     if(get_shutdown_flag_setting()){
@@ -574,20 +574,3 @@ void listmode_get_buffer_status(void* arg){
     
 }
 
-
-void internal_task(void* arg){
-    
-    if(arg==NULL){
-        timestamped_printf("<internal_task>: arg is NULL");
-        return;
-    }
-
-    InternalTaskArgs* args = (InternalTaskArgs*) arg;
-
-    timestamped_printf("<internal_task>: got test_int = %d\n", args->test_int);
-    
-    args->test_int = 420;
-    
-    timestamped_printf("<internal_task>: updated test_int to %d\n", args->test_int);
-
-}

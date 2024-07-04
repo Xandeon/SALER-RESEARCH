@@ -1637,7 +1637,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, test_task),
     &test_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1649,7 +1649,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, init_handel_task),
     &init_handel_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1661,7 +1661,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, start_system_task),
     &start_system_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1673,7 +1673,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, get_acquisition_value_task),
     &get_acquisition_value_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1685,7 +1685,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, set_acquisition_value_task),
     &set_acquisition_value_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1697,7 +1697,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, get_parameter_value_task),
     &get_parameter_value_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1709,7 +1709,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, set_parameter_value_task),
     &set_parameter_value_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1721,7 +1721,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, adjust_offset_task),
     &adjust_offset_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1733,7 +1733,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, trace_task),
     &trace_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1745,7 +1745,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, listmode_start_task),
     &listmode_start_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1757,7 +1757,7 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     offsetof(Command, listmode_stop_task),
     &listmode_stop_task__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
 };
@@ -2369,7 +2369,7 @@ static const ProtobufCFieldDescriptor trace__field_descriptors[1] =
     offsetof(Trace, trace_data),
     NULL,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_PACKED,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_PACKED,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
 };
@@ -2521,7 +2521,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, test_task_response),
     &test_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2533,7 +2533,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, init_handel_task_response),
     &init_handel_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2545,7 +2545,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, start_system_task_response),
     &start_system_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2557,7 +2557,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, get_acquisition_value_task_response),
     &get_acquisition_value_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2569,7 +2569,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, set_acquisition_value_task_response),
     &set_acquisition_value_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2581,7 +2581,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, get_parameter_value_task_response),
     &get_parameter_value_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2593,7 +2593,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, set_parameter_value_task_response),
     &set_parameter_value_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2605,7 +2605,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, adjust_offset_task_response),
     &adjust_offset_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2617,7 +2617,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, trace_task_response),
     &trace_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2629,7 +2629,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, listmode_start_task_response),
     &listmode_start_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -2641,7 +2641,7 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     offsetof(Response, listmode_stop_task_response),
     &listmode_stop_task_response__descriptor,
     NULL,
-    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
 };

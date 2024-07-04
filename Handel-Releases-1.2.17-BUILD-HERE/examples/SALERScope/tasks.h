@@ -263,6 +263,17 @@ void listmode_stop_task(void* arg);
 void listmode_get_status_task(void* arg);
 
 // internal tasks for listmode:
+
+// ALL internal Tasks need these variable
+typedef struct{
+    TaskType type;
+    TaskRoute route;
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE cv;
+    int task_complete;
+} DefaultInternalTask;
+
+
 typedef struct{
     TaskType type;
     TaskRoute route;
@@ -280,35 +291,6 @@ typedef struct{
 } ListmodeGetBufferStatusArgs;
 
 void listmode_get_buffer_status(void* arg);
-
-
-// ALL internal Tasks need these variable
-typedef struct{
-    TaskType type;
-    TaskRoute route;
-    CRITICAL_SECTION cs;
-    CONDITION_VARIABLE cv;
-    int task_complete;
-} DefaultInternalTask;
-
-
-typedef struct{
-    TaskType type;
-    TaskRoute route;
-
-    //Thread control vars
-    CRITICAL_SECTION cs;
-    CONDITION_VARIABLE cv;
-    int task_complete;
-
-    //internal vars
-    int test_int;
-
-    int xia_status;
-    int other_err;
-} InternalTaskArgs;
-
-void internal_task(void* arg);
 
 
 typedef struct{
