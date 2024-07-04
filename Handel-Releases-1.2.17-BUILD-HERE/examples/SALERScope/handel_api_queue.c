@@ -39,7 +39,7 @@ void priority_queue_handel_api_task(HandelAPITask* task, char* caller) {
 
     handelAPIqueue[0] = *task;
     queueTaskCount++;
-    timestamped_printf("[handel_api_queue]: added task from [%s], queue size: %d\n", caller, queueTaskCount);
+    timestamped_printf("[handel_api_queue]: added PRIORITY task from [%s], queue size: %d\n", caller, queueTaskCount);
     WakeConditionVariable(&queueNotEmpty);
 
     LeaveCriticalSection(&api_queue_lock);
