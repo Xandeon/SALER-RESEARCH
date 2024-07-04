@@ -223,8 +223,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         priority_queue_handel_api_task(&queue_task, caller);
         EnterCriticalSection(&(listmodeStopArgs->cs));
-        while(!listmodeStopArgs->task_complete){
-            if(get_shutdown_flag_setting()){break;}
+        while(!listmodeStopArgs->task_complete){ // can't break out if shutdown here as this has to finish
             SleepConditionVariableCS(&(listmodeStopArgs->cv), &(listmodeStopArgs->cs), INFINITE);
         }
         LeaveCriticalSection(&(listmodeStopArgs->cs));
