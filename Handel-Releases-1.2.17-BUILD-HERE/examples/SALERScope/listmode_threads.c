@@ -216,12 +216,12 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     // ------------------------------------------- Stop Listmode
     if(getRunStateArgs->runActive){
-        timestamped_printf("[ListmodeModuleThread_%d]: run still active, stopping the run", info->id);
+        timestamped_printf("[ListmodeModuleThread_%d]: run still active, stopping the run\n", info->id);
         
         queue_task.function = listmode_stop_internal;
         queue_task.argument = listmodeStopArgs;
 
-        queue_handel_api_task(&queue_task, caller);
+        priority_queue_handel_api_task(&queue_task, caller);
         EnterCriticalSection(&(listmodeStopArgs->cs));
         while(!listmodeStopArgs->task_complete){
             if(get_shutdown_flag_setting()){break;}
