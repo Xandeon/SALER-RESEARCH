@@ -221,7 +221,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     queue_task.function = listmode_get_runstate;
     queue_task.argument = getRunStateArgs;
 
-    timestamped_printf("[ListmodeModuleThread_%d]: attempting to get the runstate\n");
+    timestamped_printf("[ListmodeModuleThread_%d]: attempting to get the runstate\n", info->id);
     queue_handel_api_task(&queue_task, caller);
     EnterCriticalSection(&(getRunStateArgs->cs));
     while(!getRunStateArgs->task_complete){
@@ -241,6 +241,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         EnterCriticalSection(&(listmodeStopArgs->cs));
         while(!listmodeStopArgs->task_complete){ // can't break out if shutdown here as this has to finish
             SleepConditionVariableCS(&(listmodeStopArgs->cv), &(listmodeStopArgs->cs), INFINITE);
+            timestamped_printf("[ListmodeModuleThread_%d]: AHHHHHHHHHHHHH\n", info->id);
         }
         LeaveCriticalSection(&(listmodeStopArgs->cs));
 
@@ -262,7 +263,7 @@ cleanup:
 
 // -------------------------------- Module Thread Helper Functions -------------------------------
 
-// queues the task and does the waiting routing
+// queues the task and does the waiting routine
 void queue_and_wait(HandelAPITask* task, char* caller, void* arg){
 
     queue_handel_api_task(task, caller);
