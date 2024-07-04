@@ -221,6 +221,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     queue_task.function = listmode_get_runstate;
     queue_task.argument = getRunStateArgs;
 
+    timestamped_printf("[ListmodeModuleThread_%d]: attempting to get the runstate\n");
     queue_handel_api_task(&queue_task, caller);
     EnterCriticalSection(&(getRunStateArgs->cs));
     while(!getRunStateArgs->task_complete){
@@ -231,7 +232,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     // ------------------------------------------- Stop Listmode
     if(getRunStateArgs->runActive){
-        timestamped_printf("[ListmodeModuleThread_%d]: run still active, attmepting to stop the run\n", info->id);
+        timestamped_printf("[ListmodeModuleThread_%d]: run still active, attempting to stop the run\n", info->id);
         
         queue_task.function = listmode_stop_internal;
         queue_task.argument = listmodeStopArgs;
@@ -250,6 +251,7 @@ cleanup:
     // cleanup everything here
     timestamped_printf("[ListmodeModuleThread_%d]: Cleaning up\n", info->id);
     CLEANUP__ListmodeStartInternalArgs(listmodeStartArgs);
+    CLEANUP__ListmodeStopInternalArgs(listmodeStopArgs);
     CLEANUP__ListmodeGetBufferStatusArgs(getBufferStatusArgs);
     CLEANUP__ListmodeGetRunStateArgs(getRunStateArgs);
 

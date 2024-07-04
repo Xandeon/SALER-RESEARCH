@@ -471,7 +471,7 @@ cleanup:
 
 // --------------------------------------- LISTMODE ---------------------------------------------
 
-HANDLE managerThread;
+
 
 void listmode_start_task(void* arg){
     
@@ -486,7 +486,7 @@ void listmode_start_task(void* arg){
 
     // validate initialization
     if (!sys_init && !sys_start){
-        timestamped_printf("<trace_task>: system has not been initialized and started\n");
+        timestamped_printf("<listmode_start_task>: system has not been initialized and started\n");
         goto other_err;
     }
 
@@ -495,7 +495,7 @@ void listmode_start_task(void* arg){
     params->folder_path = NULL;  // needs to be in args
 
     // Create the manager thread and store to global
-    managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
+    HANDLE managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
     params->thread_handle = managerThread;
 
     if (managerThread == NULL) {
@@ -545,8 +545,9 @@ void listmode_start_internal(void* arg){
 void listmode_stop_internal(void* arg){
 
     //don't want to exit this one if it is shutting down
-    timestamped_printf("<listmode_stop_internal>: Stopping the run\n");
     ListmodeStopInternalArgs* args = (ListmodeStopInternalArgs*) arg;
+    
+    timestamped_printf("<listmode_stop_internal>: Stopping the run for card %d\n", (int)(args->detChan / 32));
 
     int status = 0;
     CHECK_ERROR(status = xiaStopRun(args->detChan));
