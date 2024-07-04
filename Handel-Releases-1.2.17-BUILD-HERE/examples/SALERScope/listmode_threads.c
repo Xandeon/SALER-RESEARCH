@@ -45,7 +45,7 @@ void set_shutdown_flag(int setting){
     LeaveCriticalSection(&shutdown_flag_lock);
 
     // Signal all waiting threads to wake up
-    //WakeAllConditionVariable(&queueNotFull);
+    WakeAllConditionVariable(&queueNotFull);
     //WakeAllConditionVariable(&queueNotEmpty);
 
 }
@@ -237,7 +237,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         queue_task.function = listmode_stop_internal;
         queue_task.argument = listmodeStopArgs;
 
-        queue_handel_api_task(&queue_task, caller);
+        priority_queue_handel_api_task(&queue_task, caller);
         EnterCriticalSection(&(listmodeStopArgs->cs));
         while(!listmodeStopArgs->task_complete){ // can't break out if shutdown here as this has to finish
             SleepConditionVariableCS(&(listmodeStopArgs->cv), &(listmodeStopArgs->cs), INFINITE);
