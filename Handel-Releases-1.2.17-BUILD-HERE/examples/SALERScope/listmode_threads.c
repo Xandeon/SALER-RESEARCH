@@ -142,6 +142,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     // Argument initialization
     ListmodeStartInternalArgs* listmodeStartArgs = INIT__ListmodeStartInternalArgs(info->id);
+    ListmodeStopInternalArgs* listmodeStopArgs = INIT__ListmodeStopInternalArgs(info->id);
     ListmodeGetBufferStatusArgs* getBufferStatusArgs = INIT__ListmodeGetBufferStatusArgs(info->id);
     ListmodeGetRunstateArgs* getRunStateArgs = INIT__ListmodeGetRunStateArgs(info->id);
 
@@ -216,8 +217,12 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     // ------------------------------------------- Stop Listmode
     if(getRunStateArgs->runActive){
         timestamped_printf("[ListmodeModuleThread_%d]: run still active, stopping the run", info->id);
-        //implement actual stop
+        
+        queue_task.function = listmode_stop_internal;
+        queue_task.argument = listmodeStopArgs;
+        queue_and_wait(&queue_task, caller, listmodeStopArgs);
     }
+
 
 cleanup:
     // cleanup everything here
@@ -226,14 +231,28 @@ cleanup:
     CLEANUP__ListmodeGetBufferStatusArgs(getBufferStatusArgs);
     CLEANUP__ListmodeGetRunStateArgs(getRunStateArgs);
 
-
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
     free(info);
     return 0;
 }
 
-
 // -------------------------------- Module Thread Helper Functions -------------------------------
+
+// queues the task and does the waiting routing
+void queue_and_wait(HandelAPITask* task, char* caller, void* arg){
+
+    queue_handel_api_task(task, caller);
+
+    DefaultInternalTask* args = (DefaultInternalTask*) args;
+
+    EnterCriticalSection(&(args->cs));
+    while(!args->task_complete){
+        if(get_shutdown_flag_setting()){break;}
+        SleepConditionVariableCS(&(args->cv), &(args->cs), INFINITE);
+    }
+    LeaveCriticalSection(&(args->cs));
+
+}
 
 ListmodeStartInternalArgs* INIT__ListmodeStartInternalArgs(int module_number){
     ListmodeStartInternalArgs* args = NULL;
@@ -310,6 +329,32 @@ ListmodeGetRunstateArgs* INIT__ListmodeGetRunStateArgs(int module_number){
 }
 
 void CLEANUP__ListmodeGetRunStateArgs(ListmodeGetRunstateArgs* args){
+    DeleteCriticalSection(&(args->cs));
+    free(args);
+}
+
+ListmodeStopInternalArgs* INIT__ListmodeStopInternalArgs(int module_number){
+
+    ListmodeStopInternalArgs* args = NULL;
+    args = (ListmodeStopInternalArgs*)malloc(sizeof(ListmodeStopInternalArgs));
+    if(args==NULL){
+        timestamped_printf("<INIT__ListmodeStopInternalArgs>: memory allocation for args failed\n");
+        return NULL;
+    }
+
+    args->type = TASK_TYPE_LISTMODE_STOP_INTERNAL;
+    args->route = TASK_ROUTE_SEND_INTERNAL;
+    InitializeCriticalSection(&(args->cs));
+    InitializeConditionVariable(&(args->cv));
+    args->task_complete = 0;
+    args->xia_status = 0;
+
+    args->detChan = module_number * 32;
+
+    return args;
+}
+
+void CLEANUP__ListmodeStopInternalArgs(ListmodeStopInternalArgs* args){
     DeleteCriticalSection(&(args->cs));
     free(args);
 }

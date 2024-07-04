@@ -266,7 +266,7 @@ void listmode_get_status_task(void* arg);
 
 // internal tasks for listmode:
 
-// ALL internal Tasks need these variable
+// ALL internal Tasks need these variable, AND they need to be at the same offset
 typedef struct{
     TaskType type;
     TaskRoute route;

@@ -554,7 +554,7 @@ void listmode_start_internal(void* arg){
 void listmode_stop_internal(void* arg){
 
     //don't want to exit this one if it is shutting down
-
+    timestamped_printf("<listmode_stop_internal>: Stopping the run\n");
     ListmodeStopInternalArgs* args = (ListmodeStopInternalArgs*) arg;
 
     int status = 0;
