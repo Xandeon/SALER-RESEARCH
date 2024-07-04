@@ -551,6 +551,18 @@ void listmode_start_internal(void* arg){
 
 }
 
+void listmode_stop_internal(void* arg){
+
+    //don't want to exit this one if it is shutting down
+
+    ListmodeStopInternalArgs* args = (ListmodeStopInternalArgs*) arg;
+
+    int status = 0;
+    CHECK_ERROR(status = xiaStopRun(args->detChan));
+    args->xia_status = status;
+
+}
+
 void listmode_get_runstate(void* arg){
     if(get_shutdown_flag_setting()){
         timestamped_printf("<listmode_get_runstate>: Listmode has shutdown, clearing remaining tasks\n");
