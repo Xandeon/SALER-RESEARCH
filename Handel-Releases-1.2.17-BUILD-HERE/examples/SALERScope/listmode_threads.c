@@ -387,7 +387,7 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         
         if(get_shutdown_flag_setting()){break;}
 
-        Sleep(1000);
+        Sleep(100);
         timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);
     }
 

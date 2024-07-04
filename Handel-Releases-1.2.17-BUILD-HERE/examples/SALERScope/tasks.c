@@ -471,7 +471,7 @@ cleanup:
 
 // --------------------------------------- LISTMODE ---------------------------------------------
 
-
+HANDLE managerThread;
 
 void listmode_start_task(void* arg){
     
@@ -495,7 +495,7 @@ void listmode_start_task(void* arg){
     params->folder_path = NULL;  // needs to be in args
 
     // Create the manager thread and store to global
-    HANDLE managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
+    managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
     params->thread_handle = managerThread;
 
     if (managerThread == NULL) {
