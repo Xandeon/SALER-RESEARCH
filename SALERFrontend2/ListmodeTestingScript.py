@@ -39,8 +39,8 @@ if __name__ == "__main__":
 
     for i in range(4):
         pipes.set_parameter_value_task(i * 32, "PULSERENA", 1)  # enable pulser
-        pipes.set_parameter_value_task(i * 32, "PULSERINV", 1)
-        pipes.adjust_offset_task_command(0, 512)
+        pipes.set_parameter_value_task(i * 32, "PULSERINV", 0)  # make sure the pulse is positive
+        pipes.adjust_offset_task_command(i * 32, 512)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="mapping_mode", value=3.0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=10)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels", value=0)
