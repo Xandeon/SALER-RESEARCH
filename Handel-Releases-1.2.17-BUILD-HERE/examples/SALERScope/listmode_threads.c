@@ -143,6 +143,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     // Argument initialization
     ListmodeStartInternalArgs* listmodeStartArgs = INIT__ListmodeStartInternalArgs(info->id);
     ListmodeGetBufferStatusArgs* getBufferStatusArgs = INIT__ListmodeGetBufferStatusArgs(info->id);
+    ListmodeGetRunstateArgs* getRunStateArgs = INIT__ListmodeGetRunStateArgs(info->id);
 
     //Start Listmode
     timestamped_printf("[ListmodeModuleThread_%d]: Starting Listmode\n", info->id);
@@ -160,6 +161,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     
     if(listmodeStartArgs->xia_status != XIA_SUCCESS){
         timestamped_printf("[ListmodeModuleThread_%d]: Failed to start listmode\n", info->id);
+        set_shutdown_flag(1);
         goto cleanup;
     }
 
@@ -190,20 +192,39 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
 
+        //----------- swap buffer
+
         // ---------- implement read buffer here
-   
+
+        // ---------- send buffer to write thread
+
+        // ---------- update status update struct
     }
 
+    //---------------------------------------------- find out if the run is still active   
+    queue_task.function = listmode_get_runstate;
+    queue_task.argument = getRunStateArgs;
 
-    // Stop Listmode
+    queue_handel_api_task(&queue_task, caller);
+    EnterCriticalSection(&(getRunStateArgs->cs));
+    while(!getRunStateArgs->task_complete){
+        if(get_shutdown_flag_setting()){break;}
+        SleepConditionVariableCS(&(getRunStateArgs->cv), &(getRunStateArgs->cs), INFINITE);
+    }
+    LeaveCriticalSection(&(getRunStateArgs->cs));
 
-
+    // ------------------------------------------- Stop Listmode
+    if(getRunStateArgs->runActive){
+        timestamped_printf("[ListmodeModuleThread_%d]: run still active, stopping the run", info->id);
+        //implement actual stop
+    }
 
 cleanup:
     // cleanup everything here
     timestamped_printf("[ListmodeModuleThread_%d]: Cleaning up\n", info->id);
     CLEANUP__ListmodeStartInternalArgs(listmodeStartArgs);
     CLEANUP__ListmodeGetBufferStatusArgs(getBufferStatusArgs);
+    CLEANUP__ListmodeGetRunStateArgs(getRunStateArgs);
 
 
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
@@ -268,7 +289,30 @@ void CLEANUP__ListmodeGetBufferStatusArgs(ListmodeGetBufferStatusArgs* args){
     free(args);
 }
 
+ListmodeGetRunstateArgs* INIT__ListmodeGetRunStateArgs(int module_number){
+    ListmodeGetRunstateArgs* args = NULL;
+    args = (ListmodeGetRunstateArgs*)malloc(sizeof(ListmodeGetRunstateArgs));
+    if(args==NULL){
+        timestamped_printf("<INIT__ListmodeStartInternalArgs>: memory allocation for args failed\n");
+        return NULL;
+    }
+    args->type = TASK_TYPE_LISTMODE_GET_RUNSTATE;
+    args->route = TASK_ROUTE_SEND_INTERNAL;
+    InitializeCriticalSection(&(args->cs));
+    InitializeConditionVariable(&(args->cv));
+    args->task_complete = 0;
+    args->xia_status = 0;
 
+    args->detChan = module_number * 32;
+    args->runActive = 10;
+
+    return args;
+}
+
+void CLEANUP__ListmodeGetRunStateArgs(ListmodeGetRunstateArgs* args){
+    DeleteCriticalSection(&(args->cs));
+    free(args);
+}
 
 // -------------------------------------- File Writing Threads -----------------------------------
 

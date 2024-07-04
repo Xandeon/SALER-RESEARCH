@@ -28,6 +28,8 @@ typedef enum {
     TASK_TYPE_INTERNAL_TASK,
     TASK_TYPE_LISTMODE_GET_BUFFER_STATUS,
     TASK_TYPE_LISTMODE_START_INTERNAL,
+    TASK_TYPE_LISTMODE_GET_RUNSTATE,
+    TASK_TYPE_LISTMODE_STOP_INTERNAL,
     // Add other task types as needed
 } TaskType;
 
@@ -310,6 +312,42 @@ typedef struct{
 
 void listmode_start_internal(void* arg);
 
+
+typedef struct{
+    TaskType type;
+    TaskRoute route;
+    //Thread control vars
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE cv;
+    int task_complete;
+
+    //vars
+    int detChan;
+
+    int xia_status;
+} ListmodeStopInternalArgs;
+
+void listmode_stop_internal(void* arg);
+
+
+typedef struct{
+    TaskType type;
+    TaskRoute route;
+    //Thread control vars
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE cv;
+    int task_complete;
+
+    //vars
+    int detChan;
+
+    //return
+    unsigned long runActive; // 0 if not active
+
+    int xia_status;
+} ListmodeGetRunstateArgs;
+
+void listmode_get_runstate(void* arg);
 
 
 #endif // TASKS_H

@@ -539,7 +539,7 @@ void listmode_get_status_task(void* arg){
 
 void listmode_start_internal(void* arg){
     if(get_shutdown_flag_setting()){
-        timestamped_printf("<listmode_get_buffer_status_task>: Listmode has shutdown, clearing remaining tasks\n");
+        timestamped_printf("<listmode_start_internal>: Listmode has shutdown, clearing remaining tasks\n");
         return;
     }
 
@@ -550,6 +550,21 @@ void listmode_start_internal(void* arg){
     args->xia_status = status;
 
 }
+
+void listmode_get_runstate(void* arg){
+    if(get_shutdown_flag_setting()){
+        timestamped_printf("<listmode_get_runstate>: Listmode has shutdown, clearing remaining tasks\n");
+        return;
+    }
+
+    ListmodeGetRunstateArgs* args = (ListmodeGetRunstateArgs*) arg;
+
+    int status = 0;
+    CHECK_ERROR(status = xiaGetRunData(args->detChan, "run_active", &(args->runActive)));
+    args->xia_status = status;
+
+}
+
 
 void listmode_get_buffer_status(void* arg){
     if(get_shutdown_flag_setting()){
