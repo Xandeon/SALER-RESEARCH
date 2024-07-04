@@ -59,8 +59,15 @@ int get_shutdown_flag_setting(){
 }
 // -------------------------------------- List Mode Manager Thread -------------------------------
 
-void kill_manager_thread(HANDLE thread){
-    CloseHandle(thread);
+void kill_manager_thread(LPVOID lpParam){
+    ListmodeManagerThreadParams* info = (ListmodeManagerThreadParams*) lpParam;
+    
+    CloseHandle(info->thread_handle);
+
+    free(info->folder_path);
+    free(info);
+
+    timestamped_printf("<kill_thread_manager>: Successfully cleaned up thread manager\n");
 }
 
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
@@ -119,6 +126,8 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
 error:
     set_shutdown_flag(TRUE);
 cleanup:
+    timestamped_printf("[ListmodeManagerThread]: Starting cleanup\n");
+
     for(int j = 0; j <= i; j++){
         if (ModuleThreads[j] != NULL) {
             CloseHandle(ModuleThreads[j]);
@@ -130,11 +139,8 @@ cleanup:
     free(ModuleThreads);
     free(WriteThreads);
 
-    free(info->folder_path);
-    free(info);
-
     timestamped_printf("[ListmodeManagerThread]: Exiting with status code: %d\n", status_code);
-    kill_manager_thread(info->thread_handle);
+    kill_manager_thread(lpParam); // remove from handle process table
     return status_code;
 }
 

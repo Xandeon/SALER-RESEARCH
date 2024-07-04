@@ -28,7 +28,7 @@ void init_listmode_vars();
 void cleanup_listmode_vars();
 void set_shutdown_flag(int setting);
 int get_shutdown_flag_setting();
-void kill_manager_thread(HANDLE thread);
+void kill_manager_thread(LPVOID lpParam);
 
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam);
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam);
