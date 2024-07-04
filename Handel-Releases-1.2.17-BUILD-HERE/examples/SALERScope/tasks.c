@@ -472,7 +472,6 @@ cleanup:
 // --------------------------------------- LISTMODE ---------------------------------------------
 
 
-HANDLE managerThread;
 
 void listmode_start_task(void* arg){
     
@@ -496,7 +495,8 @@ void listmode_start_task(void* arg){
     params->folder_path = NULL;  // needs to be in args
 
     // Create the manager thread and store to global
-    managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
+    HANDLE managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
+    params->thread_handle = managerThread;
 
     if (managerThread == NULL) {
         timestamped_printf("<listmode_start_task>: Error creating manager thread: %d\n", GetLastError());
@@ -515,15 +515,6 @@ cleanup:
 
 void listmode_stop_task(void* arg){
     set_shutdown_flag(1);
-
-    /*
-        TODO add logic here that waits for condition variable set by listmode thread manager
-    */
-
-    WaitForSingleObject(managerThread, INFINITE);
-
-    CloseHandle(managerThread);
-
 }
 
 void listmode_get_status_task(void* arg){

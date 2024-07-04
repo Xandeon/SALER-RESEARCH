@@ -9,6 +9,7 @@ extern CRITICAL_SECTION shutdown_flag_lock;
 
 typedef struct{
     int num_modules;
+    HANDLE thread_handle;
 
     char* folder_path;
 } ListmodeManagerThreadParams;

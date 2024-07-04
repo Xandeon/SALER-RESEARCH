@@ -59,6 +59,10 @@ int get_shutdown_flag_setting(){
 }
 // -------------------------------------- List Mode Manager Thread -------------------------------
 
+void kill_manager_thread(HANDLE thread){
+    CloseHandle(thread);
+}
+
 DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     ListmodeManagerThreadParams* info = (ListmodeManagerThreadParams*) lpParam;
 
@@ -116,8 +120,12 @@ error:
     set_shutdown_flag(TRUE);
 cleanup:
     for(int j = 0; j <= i; j++){
-        CloseHandle(ModuleThreads[i]);
-        CloseHandle(WriteThreads[i]);
+        if (ModuleThreads[j] != NULL) {
+            CloseHandle(ModuleThreads[j]);
+        }
+        if (WriteThreads[j] != NULL) {
+            CloseHandle(WriteThreads[j]);
+        }
     }
     free(ModuleThreads);
     free(WriteThreads);
@@ -126,6 +134,7 @@ cleanup:
     free(info);
 
     timestamped_printf("[ListmodeManagerThread]: Exiting with status code: %d\n", status_code);
+    kill_manager_thread(info->thread_handle);
     return status_code;
 }
 
