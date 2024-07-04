@@ -7,6 +7,24 @@
 
 extern CRITICAL_SECTION shutdown_flag_lock;
 
+// ---------------------- queue structs
+typedef struct {
+    unsigned long* buffer;
+    unsigned long bufferLen;
+} ListmodeQueueItem;
+
+typedef struct{
+    ListmodeQueueItem* queue;
+    int queue_size;
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE queueNotEmpty;
+    CONDITION_VARIABLE queueNotFull;
+
+    int module;
+
+} ListmodeWriteBufferQueue;
+
+// ------------------------ param structs 
 typedef struct{
     int num_modules;
     HANDLE thread_handle;
@@ -16,11 +34,15 @@ typedef struct{
 
 typedef struct{
     int id; // corresponds to writing thread id
+    ListmodeWriteBufferQueue queue;     // has to correspons to the writing thread queue
+
 } ListmodeModuleThreadParams;
 
 typedef struct{
     int id;
-    char* file_path;
+    char* folder_path;
+    ListmodeWriteBufferQueue queue;
+
 } ListmodeFileWriteThreadParams;
 
 
@@ -52,7 +74,15 @@ void CLEANUP__ListmodeGetBufferStatusArgs(ListmodeGetBufferStatusArgs* args);
 void CLEANUP__ListmodeGetRunStateArgs(ListmodeGetRunstateArgs* args);
 void CLEANUP__ListmodeReadBufferArgs(ListmodeReadBufferArgs* args);
 
+// file write thread helpers:
 
+#define MAX_LISTMODE_WRITE_QUEUE_SIZE = 10;
+
+ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number);
+ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long bufferLen);
+void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue);
+void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, unsigned long bufferLen);
+ListmodeQueueItem read_buffer_for_write(ListmodeWriteBufferQueue* queue);
 
 void TestListmodeManagerThread();
 

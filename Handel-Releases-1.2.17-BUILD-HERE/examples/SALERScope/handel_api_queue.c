@@ -45,7 +45,6 @@ void queue_handel_api_task(HandelAPITask* task, char* caller) {
     EnterCriticalSection(&api_queue_lock);
 
     while (queueTaskCount == MAX_HANDEL_TASKS) {
-
         SleepConditionVariableCS(&queueNotFull, &api_queue_lock, INFINITE);
     }
 

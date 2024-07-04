@@ -44,10 +44,6 @@ void set_shutdown_flag(int setting){
     timestamped_printf("<set_shutdown_flag>: setting listmode shutdown flag to %d\n", setting);
     LeaveCriticalSection(&shutdown_flag_lock);
 
-    // Signal all waiting threads to wake up
-    //WakeAllConditionVariable(&queueNotFull);
-    //WakeAllConditionVariable(&queueNotEmpty);
-
 }
 
 int get_shutdown_flag_setting(){
@@ -95,6 +91,8 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
             goto error;
         }
         
+        
+
         mod_params->id = i;
         
         ListmodeFileWriteThreadParams* write_params = (ListmodeFileWriteThreadParams*)malloc(sizeof(ListmodeFileWriteThreadParams));
@@ -105,7 +103,7 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
         }
 
         write_params->id = i;
-        write_params->file_path = NULL;
+        write_params->folder_path = info->folder_path;
 
         //spawn threads
         ModuleThreads[i] = CreateThread(NULL, 0, ListmodeModuleThread, mod_params, 0, NULL);
@@ -160,7 +158,6 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     ListmodeStopInternalArgs* listmodeStopArgs = INIT__ListmodeStopInternalArgs(info->id);
     ListmodeGetBufferStatusArgs* getBufferStatusArgs = INIT__ListmodeGetBufferStatusArgs(info->id);
     ListmodeReadBufferArgs* readBufferArgs = INIT__ListmodeReadBufferArgs(info->id);
-    ListmodeGetRunstateArgs* getRunStateArgs = INIT__ListmodeGetRunStateArgs(info->id);
 
     //Start Listmode
     timestamped_printf("[ListmodeModuleThread_%d]: Starting Listmode\n", info->id);
@@ -222,27 +219,11 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         }
         LeaveCriticalSection(&(readBufferArgs->cs));
 
-
-
-
         // ---------- send buffer to write thread
 
         // ---------- update status update struct
     }
 
-    //---------------------------------------------- find out if the run is still active 
-    // --------------------------------------------- this has been (mostly) redundant  
-    // queue_task.function = listmode_get_runstate;
-    // queue_task.argument = getRunStateArgs;
-
-    // timestamped_printf("[ListmodeModuleThread_%d]: attempting to get the runstate\n", info->id);
-    // queue_handel_api_task(&queue_task, caller);
-    // EnterCriticalSection(&(getRunStateArgs->cs));
-    // while(!getRunStateArgs->task_complete){
-    //     if(get_shutdown_flag_setting()){break;}
-    //     SleepConditionVariableCS(&(getRunStateArgs->cv), &(getRunStateArgs->cs), INFINITE);
-    // }
-    // LeaveCriticalSection(&(getRunStateArgs->cs));
 
     // ------------------------------------ Stop Listmode --------------
     timestamped_printf("[ListmodeModuleThread_%d]: attempting to stop the run\n", info->id);
@@ -252,8 +233,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     priority_queue_handel_api_task(&queue_task, caller);
     EnterCriticalSection(&(listmodeStopArgs->cs));
-    while(!listmodeStopArgs->task_complete){ // can't break out if shutdown here as this has to finish
-        if(listmodeStartArgs->task_complete){break;} // this is reduntant but might make it work
+    while(!listmodeStopArgs->task_complete){ // can't break out if shutdown flag = 1 here as this has to finish
         SleepConditionVariableCS(&(listmodeStopArgs->cv), &(listmodeStopArgs->cs), INFINITE);
     }
     LeaveCriticalSection(&(listmodeStopArgs->cs));
@@ -265,7 +245,6 @@ cleanup:
     CLEANUP__ListmodeStartInternalArgs(listmodeStartArgs);
     CLEANUP__ListmodeStopInternalArgs(listmodeStopArgs);
     CLEANUP__ListmodeGetBufferStatusArgs(getBufferStatusArgs);
-    CLEANUP__ListmodeGetRunStateArgs(getRunStateArgs);
     CLEANUP__ListmodeReadBufferArgs(readBufferArgs);
 
     timestamped_printf("[ListmodeModuleThread_%d]: Exiting\n", info->id);
@@ -445,7 +424,7 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
 
-    free(info->file_path);
+    free(info->folder_path);
     free(info);
     return 0;
 }
@@ -453,6 +432,129 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
 // --------------------------------- File Writing Helper Functions -------------------------------
 
+ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number) {
+    ListmodeWriteBufferQueue* queue = (ListmodeWriteBufferQueue*)malloc(sizeof(ListmodeWriteBufferQueue));
+    InitializeCriticalSection(&(queue->cs));
+    InitializeConditionVariable(&(queue->queueNotEmpty));
+    InitializeConditionVariable(&(queue->queueNotFull));
+    queue->queue = (ListmodeQueueItem*)malloc(MAX_LISTMODE_WRITE_QUEUE_SIZE * sizeof(ListmodeQueueItem));
+    queue->module = module_number;
+    queue->queue_size = 0;
+    return queue;
+}
+
+void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue){
+    DeleteCriticalSection(&(queue->cs));
+    for (int i = 0; i < queue->queue_size; i++) {
+        if(queue->queue[i].buffer != NULL){
+            free(queue->queue[i].buffer);
+        }
+    }
+    free(queue->queue);
+    free(queue);
+}
+
+ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long bufferLen) {
+    ListmodeQueueItem* item = (ListmodeQueueItem*)malloc(sizeof(ListmodeQueueItem));
+    if (item == NULL) {
+        return NULL;
+    }
+    item->buffer = (unsigned long*)malloc(bufferLen * sizeof(unsigned long));
+    if (item->buffer == NULL) {
+        free(item);
+        return NULL;
+    }
+    memcpy(item->buffer, buffer, bufferLen * sizeof(unsigned long));
+    item->bufferLen = bufferLen;
+    return item;
+}
+
+// ---------------------------------------------- queue handlers -------------------
+
+void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, unsigned long bufferLen) {
+    EnterCriticalSection(&(queue->cs));
+
+    while (queue->queue_size == MAX_LISTMODE_WRITE_QUEUE_SIZE) {
+        SleepConditionVariableCS(&(queue->queueNotFull), &(queue->cs), INFINITE);
+    }
+
+    ListmodeQueueItem* newItem = allocate_queue_item(buffer, bufferLen);
+    if (newItem == NULL) {
+        timestamped_printf("<queue_write_buffer>: there was an issue allocating memory for a buffer in the queue\n");
+        LeaveCriticalSection(&(queue->cs));
+        return;
+    }
+
+    queue->queue[queue->queue_size] = *newItem;
+    queue->queue_size++;
+
+    WakeConditionVariable(&(queue->queueNotEmpty));
+    LeaveCriticalSection(&(queue->cs));
+}
+
+ListmodeQueueItem read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
+    EnterCriticalSection(&(queue->cs));
+
+    while (queue->queue_size == 0) {
+        SleepConditionVariableCS(&(queue->queueNotEmpty), &(queue->cs), INFINITE);
+    }
+
+    ListmodeQueueItem item = queue->queue[0];
+
+    // Shift the remaining elements in the queue
+    for (int i = 1; i < queue->queue_size; i++) {
+        queue->queue[i - 1] = queue->queue[i];
+    }
+    queue->queue_size--;
+
+    LeaveCriticalSection(&(queue->cs));
+    WakeConditionVariable(&(queue->queueNotFull));
+    
+    return item;
+}
+
+/** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
+ */
+static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f){
+    
+    unsigned short* parsed;
+    size_t source_bytes = (size_t)buffer_len * sizeof(unsigned long);
+    size_t parsed_bytes = (size_t)buffer_len * sizeof(unsigned short);
+
+    parsed = malloc(parsed_bytes);
+    if (!parsed) {return 1;}
+    
+    ConvertBuffer(source_bytes, buffer, parsed);
+    
+    int result = 0;
+    result = fwrite(parsed, parsed_bytes, 1, f);
+    if(result < 0){
+        printf("Error writing buffer to output file\n");
+        return 1;
+    }
+    free(parsed);
+
+    return 0;
+}
+
+/** Converts a list mode buffer to unsigned short as ProSpect does for writing
+ * binary files. The mapping data is expected as unsigned longs, of which we
+ * will pick off only the lower 16-bits.
+ */
+static int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed){
+    unsigned long i;
+    unsigned long j;
+
+    unsigned short *us_data = NULL;
+
+    us_data = (unsigned short *)data;
+  
+    for (i = 0, j = 0; i < (n_bytes / 2); i += 2, j++) {
+        parsed[j] = us_data[i];
+    }
+
+    return 0;
+}
 
 
 
