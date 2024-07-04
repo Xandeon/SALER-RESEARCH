@@ -54,7 +54,8 @@ if __name__ == "__main__":
 
     pipes.listmode_stop_task_command()
 
-    pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
+    for i in range(4):
+        pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
 
 
 
