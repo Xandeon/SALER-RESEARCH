@@ -1681,6 +1681,7 @@ static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f)
         printf("Error writing buffer to output file\n");
         return 1;
     }
+    free(parsed);
 
     return 0;
 }

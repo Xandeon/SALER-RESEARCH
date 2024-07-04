@@ -569,7 +569,6 @@ void listmode_get_runstate(void* arg){
 
 }
 
-
 void listmode_get_buffer_status(void* arg){
     if(get_shutdown_flag_setting()){
         timestamped_printf("<listmode_get_buffer_status_task>: Listmode has shutdown, clearing remaining tasks\n");
@@ -593,3 +592,48 @@ void listmode_get_buffer_status(void* arg){
     
 }
 
+void listmode_read_buffer(void* arg){
+    if(get_shutdown_flag_setting()){
+        timestamped_printf("<listmode_read_buffer>: Listmode has shutdown, clearing remaining tasks\n");
+        return;
+    }
+    ListmodeReadBufferArgs* args = (ListmodeReadBufferArgs*) arg;
+
+    char bufString[100];
+
+    int status = 0;
+    //get the length of the buffer to read
+    sprintf(bufString, "list_buffer_len_%c", args->buf);
+    if(CHECK_ERROR(status = xiaGetRunData(args->detChan, bufString, (void *)&(args->bufferLen))) != XIA_SUCCESS){
+        goto xia_error;
+    }
+    
+    args->buffer = (unsigned long*)malloc(args->bufferLen * sizeof(unsigned long));
+
+    if (args->buffer == NULL) {
+        timestamped_printf("<listmode_read_buffer>: Error allocating memory to read buffer %c, card %d\n", args->buf, (int)(args->detChan / 32));
+        goto other_err;
+    }
+
+    sprintf(bufString, "buffer_%c", args->buf);
+    if(CHECK_ERROR(status =xiaGetRunData(args->detChan, bufString, (void *)args->buffer)) != XIA_SUCCESS){
+        goto xia_error;
+    }
+
+    //free the buffer for more data
+    if(status = CHECK_ERROR(xiaBoardOperation(args->detChan, "buffer_done", (void*)&(args->buf))) != XIA_SUCCESS){
+        goto xia_error;
+    }
+
+    timestamped_printf("<listmode_read_buffer>: Success reading buffer %c, card %d\n", args->buf, (int)(args->detChan / 32));
+
+    return;
+xia_error:
+    args->xia_status = status;
+    goto cleanup;
+other_err:
+    args->other_err = 1;
+cleanup:
+    free(args->buffer);
+    return;
+}

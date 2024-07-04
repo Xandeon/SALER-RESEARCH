@@ -50,7 +50,7 @@ if __name__ == "__main__":
 
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(30)
+    time.sleep(10)
 
     pipes.listmode_stop_task_command()
 

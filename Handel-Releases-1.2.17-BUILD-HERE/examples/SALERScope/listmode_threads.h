@@ -42,6 +42,7 @@ ListmodeStartInternalArgs* INIT__ListmodeStartInternalArgs(int module_number);
 ListmodeStopInternalArgs* INIT__ListmodeStopInternalArgs(int module_number);
 ListmodeGetBufferStatusArgs* INIT__ListmodeGetBufferStatusArgs(int module_number);
 ListmodeGetRunstateArgs* INIT__ListmodeGetRunStateArgs(int module_number);
+ListmodeReadBufferArgs* INIT__ListmodeReadBufferArgs(int module_number);
 
 // these can be generic in refactor as long as no strings // internal buffers
 // might be better to keep non generic
@@ -49,6 +50,7 @@ void CLEANUP__ListmodeStartInternalArgs(ListmodeStartInternalArgs* args);
 void CLEANUP__ListmodeStopInternalArgs(ListmodeStopInternalArgs* args);
 void CLEANUP__ListmodeGetBufferStatusArgs(ListmodeGetBufferStatusArgs* args);
 void CLEANUP__ListmodeGetRunStateArgs(ListmodeGetRunstateArgs* args);
+void CLEANUP__ListmodeReadBufferArgs(ListmodeReadBufferArgs* args);
 
 
 
