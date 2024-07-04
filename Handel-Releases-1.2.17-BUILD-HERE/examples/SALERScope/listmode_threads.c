@@ -217,7 +217,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         // ---------- update status update struct
     }
 
-    //---------------------------------------------- find out if the run is still active   
+    //---------------------------------------------- find out if the run is still active 
+    // --------------------------------------------- this has been (mostly) redundant  
     // queue_task.function = listmode_get_runstate;
     // queue_task.argument = getRunStateArgs;
 
@@ -230,23 +231,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     // }
     // LeaveCriticalSection(&(getRunStateArgs->cs));
 
-    // ------------------------------------------- Stop Listmode
-    // if(getRunStateArgs->runActive){
-    //     timestamped_printf("[ListmodeModuleThread_%d]: run still active, attempting to stop the run\n", info->id);
-        
-    //     queue_task.function = listmode_stop_internal;
-    //     queue_task.argument = listmodeStopArgs;
-
-    //     priority_queue_handel_api_task(&queue_task, caller);
-    //     EnterCriticalSection(&(listmodeStopArgs->cs));
-    //     while(!listmodeStopArgs->task_complete){ // can't break out if shutdown here as this has to finish
-    //         SleepConditionVariableCS(&(listmodeStopArgs->cv), &(listmodeStopArgs->cs), INFINITE);
-    //         timestamped_printf("[ListmodeModuleThread_%d]: AHHHHHHHHHHHHH\n", info->id);
-    //     }
-    //     LeaveCriticalSection(&(listmodeStopArgs->cs));
-
-    // }
-
+    // ------------------------------------ Stop Listmode --------------
     timestamped_printf("[ListmodeModuleThread_%d]: attempting to stop the run\n", info->id);
         
     queue_task.function = listmode_stop_internal;
@@ -256,7 +241,6 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     EnterCriticalSection(&(listmodeStopArgs->cs));
     while(!listmodeStopArgs->task_complete){ // can't break out if shutdown here as this has to finish
         SleepConditionVariableCS(&(listmodeStopArgs->cv), &(listmodeStopArgs->cs), INFINITE);
-        timestamped_printf("[ListmodeModuleThread_%d]: AHHHHHHHHHHHHH\n", info->id);
     }
     LeaveCriticalSection(&(listmodeStopArgs->cs));
 
