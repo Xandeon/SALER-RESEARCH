@@ -4,8 +4,11 @@
 #define LISTMODE_THREADS_H
 
 #include <Windows.h>
+#include <stdio.h>
 
 extern CRITICAL_SECTION shutdown_flag_lock;
+
+#define MAX_LISTMODE_WRITE_QUEUE_SIZE 10
 
 // ---------------------- queue structs
 typedef struct {
@@ -76,15 +79,14 @@ void CLEANUP__ListmodeReadBufferArgs(ListmodeReadBufferArgs* args);
 
 // file write thread helpers:
 
-#define MAX_LISTMODE_WRITE_QUEUE_SIZE = 10;
-
 ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number);
 ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long bufferLen);
 void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue);
+
 void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, unsigned long bufferLen);
 ListmodeQueueItem read_buffer_for_write(ListmodeWriteBufferQueue* queue);
 
-void TestListmodeManagerThread();
-
+int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE* f);
+int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed);
 
 #endif // LISTMODE_THREADS_H

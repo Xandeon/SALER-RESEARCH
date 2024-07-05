@@ -437,7 +437,7 @@ ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number) {
     InitializeCriticalSection(&(queue->cs));
     InitializeConditionVariable(&(queue->queueNotEmpty));
     InitializeConditionVariable(&(queue->queueNotFull));
-    queue->queue = (ListmodeQueueItem*)malloc(MAX_LISTMODE_WRITE_QUEUE_SIZE * sizeof(ListmodeQueueItem));
+    queue->queue = (ListmodeQueueItem*)malloc(MAX_LISTMODE_WRITE_QUEUE_SIZE*sizeof(ListmodeQueueItem));
     queue->module = module_number;
     queue->queue_size = 0;
     return queue;
@@ -469,12 +469,12 @@ ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long buff
     return item;
 }
 
-// ---------------------------------------------- queue handlers -------------------
+// // ---------------------------------------------- queue handlers -------------------
 
 void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, unsigned long bufferLen) {
     EnterCriticalSection(&(queue->cs));
 
-    while (queue->queue_size == MAX_LISTMODE_WRITE_QUEUE_SIZE) {
+    while (queue->queue_size == 10) {
         SleepConditionVariableCS(&(queue->queueNotFull), &(queue->cs), INFINITE);
     }
 
@@ -513,9 +513,9 @@ ListmodeQueueItem read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
     return item;
 }
 
-/** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
- */
-static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f){
+// /** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
+//  */
+int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f){
     
     unsigned short* parsed;
     size_t source_bytes = (size_t)buffer_len * sizeof(unsigned long);
@@ -537,11 +537,11 @@ static int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f)
     return 0;
 }
 
-/** Converts a list mode buffer to unsigned short as ProSpect does for writing
- * binary files. The mapping data is expected as unsigned longs, of which we
- * will pick off only the lower 16-bits.
- */
-static int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed){
+// /** Converts a list mode buffer to unsigned short as ProSpect does for writing
+//  * binary files. The mapping data is expected as unsigned longs, of which we
+//  * will pick off only the lower 16-bits.
+//  */
+int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed){
     unsigned long i;
     unsigned long j;
 
@@ -556,45 +556,3 @@ static int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned sh
     return 0;
 }
 
-
-
-// --------------------------------- Testing Utilities -------------------------------------------
-void TestListmodeManagerThread() {
-    
-    init_listmode_vars();
-    
-    // Initialize parameters for the manager thread
-    ListmodeManagerThreadParams params;
-    params.num_modules = 4;  // Example number of modules
-    params.folder_path = "example_path";  // Example folder path
-
-    // Create the manager thread
-    HANDLE managerThread = CreateThread(
-        NULL,                      // Default security attributes
-        0,                         // Default stack size
-        ListmodeManagerThread,     // Thread function
-        &params,                   // Thread function arguments
-        0,                         // Default creation flags
-        NULL                       // Receive thread identifier
-    );
-
-    if (managerThread == NULL) {
-        fprintf(stderr, "Error creating manager thread: %d\n", GetLastError());
-        return;
-    }
-
-    // test stop condition
-    Sleep(10000); // should cause 10 cycles
-    set_shutdown_flag(TRUE);
-
-
-    // Wait for the manager thread to complete
-    WaitForSingleObject(managerThread, INFINITE);
-
-    // Close the handle to the manager thread
-    CloseHandle(managerThread);
-
-    cleanup_listmode_vars();
-
-    timestamped_printf("<TestListmodeManagerThread>: Manager thread has completed.\n");
-}

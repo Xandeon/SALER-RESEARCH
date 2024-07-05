@@ -21,7 +21,7 @@ extern CRITICAL_SECTION api_queue_lock;
 extern CONDITION_VARIABLE queueNotEmpty;
 extern CONDITION_VARIABLE queueNotFull;
 
-void priority_queue_handel_api_task(HandelAPITask* task);
+void priority_queue_handel_api_task(HandelAPITask* task, char* caller);
 void queue_handel_api_task(HandelAPITask* task, char* caller);
 void execute_handel_api_task();
 
