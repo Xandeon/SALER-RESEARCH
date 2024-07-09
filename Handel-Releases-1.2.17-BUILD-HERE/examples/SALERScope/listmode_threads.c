@@ -130,6 +130,9 @@ cleanup:
     timestamped_printf("[ListmodeManagerThread]: Starting cleanup\n");
 
     for(int j = 0; j <= i; j++){
+        if (queues[j] != NULL){
+            CLEANUP_ListmodeWriteBufferQueue(queues[j]);
+        }
         if (ModuleThreads[j] != NULL) {
             CloseHandle(ModuleThreads[j]);
         }
@@ -209,7 +212,6 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
 
-        //----------- swap buffer
 
         // ---------- implement read buffer here
         queue_task.function = listmode_read_buffer;
@@ -229,6 +231,16 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
 
         // ---------- update status update struct
+        
+        //----------- swap buffer
+        if(getBufferStatusArgs->buf == 'a'){
+            getBufferStatusArgs->buf = 'b';
+            readBufferArgs->buf = 'b';
+        }else{
+            getBufferStatusArgs->buf = 'a';
+            readBufferArgs->buf = 'a';
+        }
+    
     }
 
 
@@ -431,6 +443,10 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
         timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d, buffer size: %lu\n", 
             info->id, num_cycles++, info->queue->module, write_item->bufferLen);
+
+
+        free(write_item->buffer);
+        free(write_item);
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
