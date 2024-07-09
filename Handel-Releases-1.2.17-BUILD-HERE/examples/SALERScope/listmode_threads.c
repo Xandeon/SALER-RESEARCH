@@ -522,10 +522,10 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
         queue->queue[i - 1] = queue->queue[i];
     }
     queue->queue_size--;
-
+    
     LeaveCriticalSection(&(queue->cs));
     WakeConditionVariable(&(queue->queueNotFull));
-    
+    return item;
 }
 
 /** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
