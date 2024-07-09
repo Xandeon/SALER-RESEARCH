@@ -197,8 +197,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         while(!getBufferStatusArgs->isFull){
             if(get_shutdown_flag_setting()){break;}
-            timestamped_printf("[ListmodeModuleThread_%d]: queueing get buffer status task for card: %d, buffer: %c\n", 
-                info->id, info->id, getBufferStatusArgs->buf);
+            // timestamped_printf("[ListmodeModuleThread_%d]: queueing get buffer status task for card: %d, buffer: %c\n", 
+            //     info->id, info->id, getBufferStatusArgs->buf);
             queue_handel_api_task(&queue_task, caller);
 
             EnterCriticalSection(&(getBufferStatusArgs->cs));
@@ -234,14 +234,19 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         //----------- swap buffer
 
-        timestamped_printf("[ListmodeModuleThread_%d]: swapping buffers\n");
         if(getBufferStatusArgs->buf == 'a'){
+            timestamped_printf("[ListmodeModuleThread_%d]: swapping to buffer b\n", info->id);
             getBufferStatusArgs->buf = 'b';
             readBufferArgs->buf = 'b';
         }else{
+            timestamped_printf("[ListmodeModuleThread_%d]: swapping to buffer a\n", info->id);
             getBufferStatusArgs->buf = 'a';
             readBufferArgs->buf = 'a';
         }
+        //reset args
+        getBufferStatusArgs->task_complete = 0;
+        getBufferStatusArgs->isFull = 0;
+        readBufferArgs->task_complete = 0;
     
     }
 
