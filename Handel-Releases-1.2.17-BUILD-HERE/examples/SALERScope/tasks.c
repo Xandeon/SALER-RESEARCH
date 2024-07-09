@@ -491,7 +491,7 @@ void listmode_start_task(void* arg){
     }
 
     ListmodeManagerThreadParams* params = (ListmodeManagerThreadParams*)malloc(sizeof(ListmodeManagerThreadParams));
-    params->num_modules = 1;  // Example number of modules
+    params->num_modules = 4;  // Example number of modules
     params->folder_path = NULL;  // needs to be in args
 
     // Create the manager thread and store to global
