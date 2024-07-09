@@ -37,14 +37,14 @@ typedef struct{
 
 typedef struct{
     int id; // corresponds to writing thread id
-    ListmodeWriteBufferQueue queue;     // has to correspons to the writing thread queue
+    ListmodeWriteBufferQueue* queue;     // has to correspons to the writing thread queue
 
 } ListmodeModuleThreadParams;
 
 typedef struct{
     int id;
     char* folder_path;
-    ListmodeWriteBufferQueue queue;
+    ListmodeWriteBufferQueue* queue;
 
 } ListmodeFileWriteThreadParams;
 

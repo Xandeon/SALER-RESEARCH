@@ -70,20 +70,23 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     ListmodeManagerThreadParams* info = (ListmodeManagerThreadParams*) lpParam;
 
     int status_code = 0; // 0 is no error
-
+    ListmodeWriteBufferQueue* queues[4];
     HANDLE* ModuleThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
     HANDLE* WriteThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
-    if(ModuleThreads == NULL || WriteThreads == NULL){
+    if(ModuleThreads == NULL || WriteThreads == NULL || queues == NULL){
         timestamped_printf("[ListmodeManagerThread]: There was an issue allocating memory for listmode thread handles\n");
         status_code = 1; // 1 = memory allocation issue
         goto error;
     }
-    
+
     int i = 0;
     for(i = 0; i < info->num_modules; i++){
         timestamped_printf("[ListmodeManagerThread]: Spawning listmode threads for module %d\n", i);
 
-        // Setup info for module thread - TODO load in from params or generate
+        //setup file write queue for thread module / file write pair
+        queues[i] = INIT__ListmodeWriteBufferQueue(i);
+
+        // Setup info for module thread 
         ListmodeModuleThreadParams* mod_params = (ListmodeModuleThreadParams*)malloc(sizeof(ListmodeModuleThreadParams));
         if(mod_params == NULL){
             timestamped_printf("[ListmodeManagerThread]: There was an issue allocating memory for thread %d parameters\n", i);
@@ -91,9 +94,8 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
             goto error;
         }
         
-        
-
         mod_params->id = i;
+        mod_params->queue = queues[i];
         
         ListmodeFileWriteThreadParams* write_params = (ListmodeFileWriteThreadParams*)malloc(sizeof(ListmodeFileWriteThreadParams));
         if(write_params == NULL){
@@ -104,6 +106,7 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
 
         write_params->id = i;
         write_params->folder_path = info->folder_path;
+        write_params->queue = queues[i];
 
         //spawn threads
         ModuleThreads[i] = CreateThread(NULL, 0, ListmodeModuleThread, mod_params, 0, NULL);
@@ -220,6 +223,10 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         LeaveCriticalSection(&(readBufferArgs->cs));
 
         // ---------- send buffer to write thread
+
+        setConsoleColor(CMD_COLOR_GREEN);
+        timestamped_printf("[ListmodeModuleThread_%d]: TEST, corresponding write thread successfully accessed: %d", info->id, info->queue->module);
+        setConsoleColor(CMD_COLOR_GREEN);
 
         // ---------- update status update struct
     }
@@ -411,7 +418,8 @@ void CLEANUP__ListmodeReadBufferArgs(ListmodeReadBufferArgs* args){
 DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     ListmodeFileWriteThreadParams* info = (ListmodeFileWriteThreadParams*) lpParam;
     timestamped_printf("[ListmodeFileWriteThread_%d]: Initialized\n", info->id);
-
+    
+    //open file handle
 
     int num_cycles = 0;
     while(TRUE){
@@ -419,16 +427,17 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         if(get_shutdown_flag_setting()){break;}
 
         Sleep(100);
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d\n", info->id, num_cycles++);
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d\n", info->id, num_cycles++, info->queue->module);
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
+
+    //close file handle
 
     free(info->folder_path);
     free(info);
     return 0;
 }
-
 
 // --------------------------------- File Writing Helper Functions -------------------------------
 
