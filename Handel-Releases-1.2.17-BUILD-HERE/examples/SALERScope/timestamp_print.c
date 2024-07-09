@@ -20,8 +20,11 @@
 int use_microseconds = 0;
 int include_date = 1;
 
+CRITICAL_SECTION print_cs;
+
 // Initialization function to set the toggles
 void init_timestamp(int use_microsec, int include_dt) {
+    InitializeCriticalSection(&print_cs);
     use_microseconds = use_microsec;
     include_date = include_dt;
 }
@@ -67,8 +70,9 @@ void timestamped_printf(const char *format, ...) {
     va_start(args, format);
     vsnprintf(buffer, sizeof(buffer), format, args);
     va_end(args);
-
+    EnterCriticalSection(&print_cs);
     printf("%s: %s", timestamp, buffer);
+    EnterCriticalSection(&print_cs);
 }
 
 

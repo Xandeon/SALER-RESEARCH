@@ -98,6 +98,7 @@ cleanup:
         CloseHandle(threads[i]);
     }
     DeleteCriticalSection(&api_queue_lock);
+    DeleteCriticalSection(&print_cs);
     cleanup_listmode_vars();
     
     return 0;
