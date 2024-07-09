@@ -426,7 +426,7 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
         ListmodeQueueItem* write_item = read_buffer_for_write(info->queue);
 
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d, buffer size: %d\n", 
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d, buffer size: %lu\n", 
             info->id, num_cycles++, info->queue->module, write_item->buffer);
     }
 
@@ -496,6 +496,8 @@ void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, 
 
     queue->queue[queue->queue_size] = *newItem;
     queue->queue_size++;
+
+    timestamped_printf("<queue_write_buffer>: module: %d, buffer size before alloc: %lu, buffer size after alloc: %lu", queue->module, bufferLen, newItem->bufferLen);
 
     WakeConditionVariable(&(queue->queueNotEmpty));
     LeaveCriticalSection(&(queue->cs));
