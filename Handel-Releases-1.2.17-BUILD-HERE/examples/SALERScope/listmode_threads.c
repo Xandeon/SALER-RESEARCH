@@ -231,8 +231,10 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
 
         // ---------- update status update struct
-        
+
         //----------- swap buffer
+
+        timestamped_printf("[ListmodeModuleThread_%d]: swapping buffers\n");
         if(getBufferStatusArgs->buf == 'a'){
             getBufferStatusArgs->buf = 'b';
             readBufferArgs->buf = 'b';
