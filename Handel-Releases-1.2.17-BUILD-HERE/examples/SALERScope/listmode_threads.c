@@ -25,16 +25,20 @@
 // 1 = minimal, for fast listmode runs
 int status_update_mode = 1; 
 
+int num_buffers_saved = 0;
+
 volatile int shutdownThreadFlag = 0;
 CRITICAL_SECTION shutdown_flag_lock;
-
+CRITICAL_SECTION status_update_lock;
 
 void init_listmode_vars(){
     InitializeCriticalSection(&shutdown_flag_lock);
+    InitializeCriticalSection(&status_update_lock);
 }
 
 void cleanup_listmode_vars(){
     DeleteCriticalSection(&shutdown_flag_lock);
+    DeleteCriticalSection(&status_update_lock);
 }
 
 void set_shutdown_flag(int setting){
@@ -445,12 +449,11 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         if(get_shutdown_flag_setting()){break;}
 
         ListmodeQueueItem* write_item = read_buffer_for_write(info->queue);
-
-        timestamped_printf("[ListmodeFileWriteThread_%d]: buffer length: %lu\n", info->id, write_item->bufferLen);
-
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d, buffer size: %lu\n", 
-            info->id, num_cycles++, info->queue->module, write_item->bufferLen);
-
+        
+        EnterCriticalSection(&status_update_lock);
+        num_buffers_saved++;
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Successfuly saved, Number of buffers Saved: %d", info->id, num_buffers_saved);
+        LeaveCriticalSection(&status_update_lock);
 
         free(write_item->buffer);
         free(write_item);
