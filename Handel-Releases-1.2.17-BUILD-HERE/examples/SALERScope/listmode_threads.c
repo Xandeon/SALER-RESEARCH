@@ -224,7 +224,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         // ---------- send buffer to write thread
 
-        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, from card %d to write queue\n", info->id, readBufferArgs->bufferLen, readBufferArgs->buf, info->id);
+        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, from card %d to write queue\n", 
+            info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
 
         // ---------- update status update struct
