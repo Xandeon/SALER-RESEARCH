@@ -84,7 +84,7 @@ ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long buff
 void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue);
 
 void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, unsigned long bufferLen);
-ListmodeQueueItem read_buffer_for_write(ListmodeWriteBufferQueue* queue);
+ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue);
 
 int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE* f);
 int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed);

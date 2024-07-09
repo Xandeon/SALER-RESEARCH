@@ -224,7 +224,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         // ---------- send buffer to write thread
 
-        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, from card %d to write queue\n", info->id, readBufferArgs->buf, info->id);
+        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, from card %d to write queue\n", info->id, readBufferArgs->bufferLen, readBufferArgs->buf, info->id);
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
 
         // ---------- update status update struct
@@ -424,10 +424,10 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     while(TRUE){
         if(get_shutdown_flag_setting()){break;}
 
-        ListmodeQueueItem write_item = read_buffer_for_write(info->queue);
-        
+        ListmodeQueueItem* write_item = read_buffer_for_write(info->queue);
+
         timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d, buffer size: %d\n", 
-            info->id, num_cycles++, info->queue->module, write_item.buffer);
+            info->id, num_cycles++, info->queue->module, write_item->buffer);
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
@@ -501,14 +501,14 @@ void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, 
     LeaveCriticalSection(&(queue->cs));
 }
 
-ListmodeQueueItem read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
+ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
     EnterCriticalSection(&(queue->cs));
 
     while (queue->queue_size == 0) {
         SleepConditionVariableCS(&(queue->queueNotEmpty), &(queue->cs), INFINITE);
     }
 
-    ListmodeQueueItem item = queue->queue[0];
+    ListmodeQueueItem* item = &(queue->queue[0]);
 
     // Shift the remaining elements in the queue
     for (int i = 1; i < queue->queue_size; i++) {
