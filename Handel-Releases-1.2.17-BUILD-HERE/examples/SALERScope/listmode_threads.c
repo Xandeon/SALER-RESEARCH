@@ -250,6 +250,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         //reset args
         getBufferStatusArgs->task_complete = 0;
         getBufferStatusArgs->isFull = 0;
+        getBufferStatusArgs->pixel = 0;
         readBufferArgs->task_complete = 0;
     
     }
