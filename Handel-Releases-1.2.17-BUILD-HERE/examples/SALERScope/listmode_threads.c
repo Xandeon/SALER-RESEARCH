@@ -513,8 +513,8 @@ ListmodeQueueItem read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
     return item;
 }
 
-// /** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
-//  */
+/** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
+ */
 int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f){
     
     unsigned short* parsed;
@@ -537,10 +537,10 @@ int WriteBuffer(unsigned long *buffer, unsigned long buffer_len, FILE *f){
     return 0;
 }
 
-// /** Converts a list mode buffer to unsigned short as ProSpect does for writing
-//  * binary files. The mapping data is expected as unsigned longs, of which we
-//  * will pick off only the lower 16-bits.
-//  */
+/** Converts a list mode buffer to unsigned short as ProSpect does for writing
+ * binary files. The mapping data is expected as unsigned longs, of which we
+ * will pick off only the lower 16-bits.
+ */
 int ConvertBuffer(unsigned long n_bytes, unsigned long *data, unsigned short *parsed){
     unsigned long i;
     unsigned long j;

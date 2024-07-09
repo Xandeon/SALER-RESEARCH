@@ -18,6 +18,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description='Provide a file path for the system task.')
     parser.add_argument('--file_path', type=str, help='The file path to the configuration file.')
+    parser.add_argument('--duration', type=int, help='The duration to run listmode in seconds.')
 
     args = parser.parse_args()
 
@@ -50,7 +51,7 @@ if __name__ == "__main__":
 
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(10)
+    time.sleep(args.duration)
 
     pipes.listmode_stop_task_command()
 
