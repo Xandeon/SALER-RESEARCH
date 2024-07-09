@@ -5,7 +5,7 @@
 
 #include <stdlib.h>
 #include "commands.pb-c.h"
-#include "Windows.h"
+#include "windows.h"
 
 #define MAX_HEX_PRINT 512
 

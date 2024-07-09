@@ -72,7 +72,7 @@ void timestamped_printf(const char *format, ...) {
     va_end(args);
     EnterCriticalSection(&print_cs);
     printf("%s: %s", timestamp, buffer);
-    EnterCriticalSection(&print_cs);
+    LeaveCriticalSection(&print_cs);
 }
 
 
