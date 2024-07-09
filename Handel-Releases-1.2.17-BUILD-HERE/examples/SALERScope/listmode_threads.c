@@ -224,9 +224,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         // ---------- send buffer to write thread
 
-        setConsoleColor(CMD_COLOR_GREEN);
-        timestamped_printf("[ListmodeModuleThread_%d]: TEST, corresponding write thread successfully accessed: %d", info->id, info->queue->module);
-        setConsoleColor(CMD_COLOR_GREEN);
+        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, from card %d to write queue\n", info->id, readBufferArgs->buf, info->id);
+        queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
 
         // ---------- update status update struct
     }
@@ -423,11 +422,12 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
     int num_cycles = 0;
     while(TRUE){
-        
         if(get_shutdown_flag_setting()){break;}
 
-        Sleep(100);
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d\n", info->id, num_cycles++, info->queue->module);
+        ListmodeQueueItem write_item = read_buffer_for_write(info->queue);
+        
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d, buffer size: %d\n", 
+            info->id, num_cycles++, info->queue->module, write_item.buffer);
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
