@@ -427,6 +427,8 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
         ListmodeQueueItem* write_item = read_buffer_for_write(info->queue);
 
+        timestamped_printf("[ListmodeFileWriteThread_%d]: buffer length: %lu\n", info->id, write_item->bufferLen);
+
         timestamped_printf("[ListmodeFileWriteThread_%d]: Simulating run, cycles = %d, queue module #: %d, buffer size: %lu\n", 
             info->id, num_cycles++, info->queue->module, write_item->bufferLen);
     }
@@ -513,7 +515,7 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
 
     ListmodeQueueItem* item = &(queue->queue[0]);
 
-    timestamped_printf("<read_buffer_for_write>: buffer size out of queue: %lu", item->bufferLen);
+    timestamped_printf("<read_buffer_for_write>: buffer size out of queue: %lu\n", item->bufferLen);
 
     // Shift the remaining elements in the queue
     for (int i = 1; i < queue->queue_size; i++) {
