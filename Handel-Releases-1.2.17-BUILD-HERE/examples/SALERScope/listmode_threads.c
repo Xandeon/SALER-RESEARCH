@@ -513,6 +513,8 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
 
     ListmodeQueueItem* item = &(queue->queue[0]);
 
+    timestamped_printf("<read_buffer_for_write>: buffer size out of queue: %lu", item->bufferLen);
+
     // Shift the remaining elements in the queue
     for (int i = 1; i < queue->queue_size; i++) {
         queue->queue[i - 1] = queue->queue[i];
