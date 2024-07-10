@@ -71,8 +71,6 @@ int main(void){
     numThreads++;
 
     // set up any other persistet threads here
-
-    // timestamped_printf("Starting init_handel_task in test_task_no_args;");                   // <-------------------- run test tasks here
    
     // Main loop to execute tasks (simplified example)
     timestamped_printf("[MAIN]: setup successful, waiting for queue items\n");
@@ -84,6 +82,8 @@ int main(void){
         */
 
     }
+
+    timestamped_printf("<THIS MAY IMPLY A CRASH IN MAIN>\n");
 
     goto cleanup; // if the code gets here no error occured and we skip over it
 

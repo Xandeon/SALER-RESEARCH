@@ -106,7 +106,6 @@ void execute_handel_api_task() {
             LeaveCriticalSection(&(argument->cs));
         }
         
-
     }
 
 
