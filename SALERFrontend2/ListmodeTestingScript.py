@@ -51,7 +51,8 @@ if __name__ == "__main__":
 
     pipes.listmode_start_task_command(mode=1)
 
-    time.sleep(args.duration)
+    # Pause until the user presses Enter
+    input("Press Enter to continue...")
 
     pipes.listmode_stop_task_command()
 
