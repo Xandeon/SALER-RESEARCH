@@ -519,17 +519,20 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         }
     }
 
-    timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
+    timestamped_printf("[ListmodeFileWriteThread_%d]: Cleaning up\n", info->id);
 
 cleanup:
 
     //close file handle
-    if (write_item->buffer != NULL) {
-        free(write_item->buffer);
-        write_item->buffer = NULL; // Avoid dangling pointer
+    if(write_item != NULL){
+        if (write_item->buffer != NULL) {
+            free(write_item->buffer);
+            write_item->buffer = NULL; // Avoid dangling pointer
+        } 
     }
     free(info->folder_path);
     free(info);
+    timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
     return 0;
 }
 
