@@ -16,7 +16,7 @@ void init_timestamp(int use_microsec, int include_dt);
 void timestamped_printf(const char *format, ...);
 char* get_timestamp();
 void log_out_hex(const uint8_t *data, size_t len);
-void PrintBufferHex(const unsigned long *data, unsigned long len, char* caller);
+void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller);
  
 
 #endif // TIMESTAMP_PRINT_H

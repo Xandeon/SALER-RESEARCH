@@ -660,7 +660,7 @@ void listmode_read_buffer(void* arg){
     }
 
     timestamped_printf("<listmode_read_buffer>: reading the buffer successful, notifying the board it is ready for new data\n");
-    PrintBufferHex(args->buffer, args->bufferLen, "listmode_read_buffer");
+    PrintBufferHex((unsigned char*)args->buffer, args->bufferLen, "listmode_read_buffer");
 
     //free the buffer for more data
     if(CHECK_ERROR(status = xiaBoardOperation(args->detChan, "buffer_done", (void*)&(args->buf))) != XIA_SUCCESS){
