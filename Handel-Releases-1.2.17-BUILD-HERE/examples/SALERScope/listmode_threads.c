@@ -234,11 +234,13 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, to write queue\n", 
             info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
-        free(readBufferArgs->buffer); // make more space
 
         // ---------- update status update struct
 
         //----------- swap buffer
+
+        EnterCriticalSection(&(getBufferStatusArgs->cs));
+        EnterCriticalSection(&(readBufferArgs->cs));
 
         if(getBufferStatusArgs->buf == 'a'){
             timestamped_printf("[ListmodeModuleThread_%d]: swapping to buffer b\n", info->id);
@@ -250,14 +252,13 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
             readBufferArgs->buf = 'a';
         }
         //reset args
-        EnterCriticalSection(&(getBufferStatusArgs->cs));
         getBufferStatusArgs->task_complete = 0;
         getBufferStatusArgs->isFull = 0;
-        LeaveCriticalSection(&(getBufferStatusArgs->cs));
-
-        EnterCriticalSection(&(readBufferArgs->cs));
         readBufferArgs->task_complete = 0;
+        free(readBufferArgs->buffer); // make space for next buffer
+
         LeaveCriticalSection(&(readBufferArgs->cs));
+        LeaveCriticalSection(&(getBufferStatusArgs->cs));
     
     }
 
