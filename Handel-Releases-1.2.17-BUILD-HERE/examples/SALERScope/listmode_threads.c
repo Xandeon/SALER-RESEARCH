@@ -556,6 +556,11 @@ ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number) {
 
 void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue){
     DeleteCriticalSection(&(queue->cs));
+
+
+    printf("BAAAHHHH\n");
+
+
     for (int i = 0; i < queue->queue_size; i++) {
         if(queue->queue[i].buffer != NULL){
             free(queue->queue[i].buffer);
