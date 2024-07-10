@@ -118,7 +118,15 @@ void log_out_hex(const uint8_t *data, size_t len){
 void log_out_hex_safe(const unsigned long *data, unsigned long len){
     
     EnterCriticalSection(&log_out_hex_cs);
-    for (unsigned long i = 0; i < len; ++i) {
+
+    unsigned long range;
+    if(len > MAX_HEX_PRINT){
+        range = MAX_HEX_PRINT;
+    }else{
+        range = len;
+    }
+
+    for (unsigned long i = 0; i < range; ++i) {
         printf("%02x", data[i]);
     }
     printf("\n");
