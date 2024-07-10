@@ -231,6 +231,13 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         // ---------- send buffer to write thread
 
+        // ----------------------------------- DEBUG ---------------------------------
+        char t_caller[100];
+        sprintf(t_caller, "ListmodeModuleThread_%d-(pre-queue)", info->id);
+        PrintBufferHex((unsigned char*)readBufferArgs->buffer, readBufferArgs->bufferLen, t_caller);
+        // ----------------------------------- DEBUG ---------------------------------
+
+
         timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, to write queue\n", 
             info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
