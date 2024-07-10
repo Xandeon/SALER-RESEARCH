@@ -13,6 +13,7 @@
 #include <windows.h>
 #include "commands.pb-c.h"
 #include "timestamp_print.h"
+#include "color_console.h"
 
 // TODO include critical section for printing so that print output doesnt get all jank
 
@@ -21,12 +22,12 @@ int use_microseconds = 0;
 int include_date = 1;
 
 CRITICAL_SECTION print_cs;
-CRITICAL_SECTION log_out_hex_cs;
+CRITICAL_SECTION print_buffer_hex_cs;
 
 // Initialization function to set the toggles
 void init_timestamp(int use_microsec, int include_dt) {
     InitializeCriticalSection(&print_cs);
-    InitializeCriticalSection(&log_out_hex_cs);
+    InitializeCriticalSection(&print_buffer_hex_cs);
     use_microseconds = use_microsec;
     include_date = include_dt;
 }
@@ -72,9 +73,9 @@ void timestamped_printf(const char *format, ...) {
     va_start(args, format);
     vsnprintf(buffer, sizeof(buffer), format, args);
     va_end(args);
-    //EnterCriticalSection(&print_cs);
+    EnterCriticalSection(&print_buffer_hex_cs);
     printf("%s: %s", timestamp, buffer);
-    //LeaveCriticalSection(&print_cs);
+    LeaveCriticalSection(&print_buffer_hex_cs);
 }
 
 
@@ -101,6 +102,8 @@ char* get_timestamp() {
 /* good for printing protobuf messages in hex
 */
 void log_out_hex(const uint8_t *data, size_t len){
+
+    EnterCriticalSection(&print_buffer_hex_cs);
     
     if(len > MAX_HEX_PRINT){
         printf(" HEX String longer than %d bytes\n", MAX_HEX_PRINT);
@@ -111,13 +114,19 @@ void log_out_hex(const uint8_t *data, size_t len){
         printf("%02x", data[i]);
     }
     printf("\n");
+
+    LeaveCriticalSection(&print_buffer_hex_cs);
 }
 
 
 //enters a critical section to ensure the whole thing is printed, for buffers
-void log_out_hex_safe(const unsigned long *data, unsigned long len){
+void PrintBufferHex(const unsigned long *data, unsigned long len, char* caller){
     
-    EnterCriticalSection(&log_out_hex_cs);
+    EnterCriticalSection(&print_buffer_hex_cs);
+
+    setConsoleColor(CMD_COLOR_YELLOW);
+
+    printf("\nBuffer Info @ [%s] -----------------------------------\n", caller);
 
     unsigned long range;
     if(len > MAX_HEX_PRINT){
@@ -126,11 +135,22 @@ void log_out_hex_safe(const unsigned long *data, unsigned long len){
         range = len;
     }
 
+    printf("\t- Buffer size (bytes): %lu\n, shown(%lu)\n", len, range);
+
+    printf("\t Data (hex):\n");
+
+    setConsoleColor(CMD_COLOR_BLUE);
     for (unsigned long i = 0; i < range; ++i) {
-        printf("%02x", data[i]);
+        printf("%02x ", data[i]);
     }
     printf("\n");
-    LeaveCriticalSection(&log_out_hex_cs);
+    setConsoleColor(CMD_COLOR_YELLOW);
+
+    printf("---------------------------------------------------------\n");
+
+    setConsoleColor(CMD_COLOR_RESET);
+
+    LeaveCriticalSection(&print_buffer_hex_cs);
 
 }
 
