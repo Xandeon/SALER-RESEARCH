@@ -180,7 +180,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     EnterCriticalSection(&(listmodeStartArgs->cs));
     while(!listmodeStartArgs->task_complete){
-        if(get_shutdown_flag_setting()){break;}
+        CHECK_SHUTDOWN_FLAG
         SleepConditionVariableCS(&(listmodeStartArgs->cv), &(listmodeStartArgs->cs), INFINITE);
     }
     LeaveCriticalSection(&(listmodeStartArgs->cs));
@@ -202,26 +202,24 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         queue_task.argument = getBufferStatusArgs;
 
         while(!getBufferStatusArgs->isFull){
-            if(get_shutdown_flag_setting()) break;
-            // timestamped_printf("[ListmodeModuleThread_%d]: queueing get buffer status task for card: %d, buffer: %c\n", 
-            //     info->id, info->id, getBufferStatusArgs->buf);
+            CHECK_SHUTDOWN_FLAG
             queue_handel_api_task(&queue_task, caller);
 
             EnterCriticalSection(&(getBufferStatusArgs->cs));
             while(!getBufferStatusArgs->task_complete){ 
-                if(get_shutdown_flag_setting()){break;}
+                CHECK_SHUTDOWN_FLAG
                 SleepConditionVariableCS(&(getBufferStatusArgs->cv), &(getBufferStatusArgs->cs), INFINITE);
             }
             LeaveCriticalSection(&(getBufferStatusArgs->cs));
-            if(get_shutdown_flag_setting()){break;}
+            CHECK_SHUTDOWN_FLAG
 
             Sleep(10);
             timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c, isFull=%d, pixel=%d\n", 
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
-        if(get_shutdown_flag_setting()){break;}
+        CHECK_SHUTDOWN_FLAG
 
-        //timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full, Reading the buffer\n", info->id, getBufferStatusArgs->buf);
+        timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full, Reading the buffer\n", info->id, getBufferStatusArgs->buf);
 
         // ---------- implement read buffer here
         queue_task.function = listmode_read_buffer;
@@ -229,28 +227,29 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         queue_handel_api_task(&queue_task, caller);
         EnterCriticalSection(&(readBufferArgs->cs));
         while(!readBufferArgs->task_complete){ 
-            if(get_shutdown_flag_setting()){break;}
+            CHECK_SHUTDOWN_FLAG
             SleepConditionVariableCS(&(readBufferArgs->cv), &(readBufferArgs->cs), INFINITE);
         }
         LeaveCriticalSection(&(readBufferArgs->cs));
-        if(get_shutdown_flag_setting()){break;}
+        CHECK_SHUTDOWN_FLAG
 
-        // // ---------- send buffer to write thread
+        // ---------- send buffer to write thread
 
         // // ----------------------------------- DEBUG ---------------------------------
         // char t_caller[100];
         // sprintf(t_caller, "ListmodeModuleThread_%d-(pre-queue)", info->id);
         // PrintBufferHex((unsigned char*)readBufferArgs->buffer, readBufferArgs->bufferLen, t_caller);
         // // ----------------------------------- DEBUG ---------------------------------
-
+        
+        // ---------- send buffer to write thread
         timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, to write queue\n", 
             info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
-
+        CHECK_SHUTDOWN_FLAG
+        
         // ---------- update status update struct
 
         //----------- swap buffer
-
         EnterCriticalSection(&(getBufferStatusArgs->cs));
         EnterCriticalSection(&(readBufferArgs->cs));
 
@@ -274,6 +273,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         
         LeaveCriticalSection(&(readBufferArgs->cs));
         LeaveCriticalSection(&(getBufferStatusArgs->cs));
+        CHECK_SHUTDOWN_FLAG
     
     }
 
@@ -469,9 +469,10 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
     int num_cycles = 0;
     while(TRUE){
-        if(get_shutdown_flag_setting()){break;}
+        CHECK_SHUTDOWN_FLAG
 
         ListmodeQueueItem* write_item = read_buffer_for_write(info->queue);
+        CHECK_SHUTDOWN_FLAG
         if (write_item == NULL) {
             timestamped_printf("[ListmodeFileWriteThread_%d]: read_buffer\n", info->id);
             goto cleanup;
@@ -491,11 +492,12 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         // // ----------------------------------- DEBUG ---------------------------------
 
         //where the buffer would actually be written
-
+        CHECK_SHUTDOWN_FLAG
         EnterCriticalSection(&status_update_lock);
         num_buffers_saved++;
         timestamped_printf("[ListmodeFileWriteThread_%d]: Successfully saved, total number of buffers saved: %d\n", info->id, num_buffers_saved);
         LeaveCriticalSection(&status_update_lock);
+        CHECK_SHUTDOWN_FLAG
 
         if (write_item->buffer != NULL) {
             free(write_item->buffer);
@@ -587,6 +589,10 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
     EnterCriticalSection(&(queue->cs));
 
     while (queue->queue_size == 0) {
+        if(get_shutdown_flag_setting()){
+            timestamped_printf("<read_buffer_for_write>: listmode has shut down, exiting\n");
+            return NULL;
+        }
         SleepConditionVariableCS(&(queue->queueNotEmpty), &(queue->cs), INFINITE);
     }
 
