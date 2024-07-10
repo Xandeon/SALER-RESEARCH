@@ -7,6 +7,7 @@
 #include "timestamp_print.h"
 #include "color_console.h"
 #include "listmode_threads.h"
+#include "response_encoder.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +31,12 @@ int num_buffers_saved = 0;
 volatile int shutdownThreadFlag = 0;
 CRITICAL_SECTION shutdown_flag_lock;
 CRITICAL_SECTION status_update_lock;
+ListmodeStopTaskArgs* stop_task_args;
+
+//allows the api_queue_handler to send args directly to this global variable
+void listmode_set_stop_task_args(ListmodeStopTaskArgs* args){
+    stop_task_args = args;
+}
 
 void init_listmode_vars(){
     InitializeCriticalSection(&shutdown_flag_lock);
@@ -74,7 +81,7 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     ListmodeManagerThreadParams* info = (ListmodeManagerThreadParams*) lpParam;
 
     int status_code = 0; // 0 is no error
-    ListmodeWriteBufferQueue* queues[4];
+    ListmodeWriteBufferQueue** queues = (ListmodeWriteBufferQueue**)malloc(info->num_modules * sizeof(ListmodeWriteBufferQueue*));
     HANDLE* ModuleThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
     HANDLE* WriteThreads = (HANDLE*)malloc(info->num_modules * sizeof(HANDLE));
     if(ModuleThreads == NULL || WriteThreads == NULL || queues == NULL){
@@ -128,11 +135,11 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     WaitForMultipleObjects(info->num_modules, WriteThreads, TRUE, INFINITE);
 
     //send async response that listmode is actually stopped
-    
-
+    send_listmode_stop_task_response(stop_task_args);
 
     goto cleanup;
 error:
+    //this needs to be handled more gracefully
     set_shutdown_flag(TRUE);
 cleanup:
     timestamped_printf("[ListmodeManagerThread]: Starting cleanup\n");
@@ -469,9 +476,10 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     ListmodeFileWriteThreadParams* info = (ListmodeFileWriteThreadParams*) lpParam;
     timestamped_printf("[ListmodeFileWriteThread_%d]: Initialized\n", info->id);
     
-    //open file handle
+    //open file handle here
 
-    int num_cycles = 0;
+
+
     while(TRUE){
         CHECK_SHUTDOWN_FLAG
 
@@ -595,6 +603,7 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
     while (queue->queue_size == 0) {
         if(get_shutdown_flag_setting()){
             timestamped_printf("<read_buffer_for_write>: listmode has shut down, exiting\n");
+            LeaveCriticalSection(&(queue->cs));
             return NULL;
         }
         SleepConditionVariableCS(&(queue->queueNotEmpty), &(queue->cs), INFINITE);

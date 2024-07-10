@@ -108,7 +108,7 @@ void execute_handel_api_task() {
         }
         
     }else if(task_route == TASK_ROUTE_ASYNC_LISTMODE_STOP){
-        free(task.argument); //free as it has to be remade elsewhere
+        listmode_set_stop_task_args((ListmodeStopTaskArgs*)task.argument);
     }
 
 

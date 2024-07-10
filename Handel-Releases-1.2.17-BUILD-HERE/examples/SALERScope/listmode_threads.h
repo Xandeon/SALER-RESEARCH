@@ -7,6 +7,7 @@
 #include <stdio.h>
 
 extern CRITICAL_SECTION shutdown_flag_lock;
+extern CRITICAL_SECTION status_update_lock;
 
 #define MAX_LISTMODE_WRITE_QUEUE_SIZE 10
 
@@ -48,7 +49,7 @@ typedef struct{
 
 } ListmodeFileWriteThreadParams;
 
-
+void listmode_set_stop_task_args(ListmodeStopTaskArgs* args);
 void init_listmode_vars();
 void cleanup_listmode_vars();
 void set_shutdown_flag(int setting);
