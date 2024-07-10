@@ -153,7 +153,14 @@ void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
             printf("\n");
         }
     }
-    printf("\n");
+
+    setConsoleColor(CMD_COLOR_BLUE);
+    if(len > MAX_HEX_PRINT){
+        printf("...\n");
+    }else{
+        printf("\n");
+    }
+    
     setConsoleColor(CMD_COLOR_YELLOW);
 
     printf("---------------------------------------------------------\n");
