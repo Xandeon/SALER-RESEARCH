@@ -521,7 +521,7 @@ void listmode_start_task(void* arg){
     }
 
     ListmodeManagerThreadParams* params = (ListmodeManagerThreadParams*)malloc(sizeof(ListmodeManagerThreadParams));
-    params->num_modules = 2;  // Example number of modules
+    params->num_modules = 4;  // Example number of modules
     params->folder_path = NULL;  // needs to be in args
 
     // Create the manager thread and store to global
@@ -579,7 +579,7 @@ void listmode_stop_internal(void* arg){
     
     timestamped_printf("<listmode_stop_internal>: Stopping the run for card %d\n", (int)(args->detChan / 32));
 
-    
+
 
     int status = 0;
     CHECK_ERROR(status = xiaStopRun(args->detChan));

@@ -146,15 +146,12 @@ cleanup:
 
     for(int j = 0; j < i; j++){
         if(queues[j] != NULL){
-            printf("clearing queue %d\n", j);
             CLEANUP_ListmodeWriteBufferQueue(queues[j]);
         }
         if (ModuleThreads[j] != NULL) {
-            printf("clearing module thread %d\n", j);
             CloseHandle(ModuleThreads[j]);
         }
         if (WriteThreads[j] != NULL) {
-            printf("clearing writethread %d\n", j);
             CloseHandle(WriteThreads[j]);
         }
     }
@@ -559,9 +556,6 @@ ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number) {
 
 void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue){
 
-    printf("BAAAHHHH\n");
-
-
     for (int i = 0; i < queue->queue_size; i++) {
         if(queue->queue[i].buffer != NULL){
             free(queue->queue[i].buffer);
@@ -571,8 +565,6 @@ void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue){
     DeleteCriticalSection(&(queue->cs));
     free(queue);
 
-
-    printf("BAAAAAH 2\n");
 }
 
 ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long bufferLen) {
