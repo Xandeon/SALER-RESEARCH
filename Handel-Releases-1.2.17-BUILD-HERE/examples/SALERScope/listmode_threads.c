@@ -144,14 +144,17 @@ error:
 cleanup:
     timestamped_printf("[ListmodeManagerThread]: Starting cleanup\n");
 
-    for(int j = 0; j <= i; j++){
+    for(int j = 0; j < i; j++){
         if(queues[j] != NULL){
+            printf("clearing queue %d\n", j);
             CLEANUP_ListmodeWriteBufferQueue(queues[j]);
         }
         if (ModuleThreads[j] != NULL) {
+            printf("clearing module thread %d\n", j);
             CloseHandle(ModuleThreads[j]);
         }
         if (WriteThreads[j] != NULL) {
+            printf("clearing writethread %d\n", j);
             CloseHandle(WriteThreads[j]);
         }
     }
@@ -555,8 +558,6 @@ ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number) {
 }
 
 void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue){
-    DeleteCriticalSection(&(queue->cs));
-
 
     printf("BAAAHHHH\n");
 
@@ -567,7 +568,9 @@ void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue){
         }
     }
     free(queue->queue);
+    DeleteCriticalSection(&(queue->cs));
     free(queue);
+
 
     printf("BAAAAAH 2\n");
 }
