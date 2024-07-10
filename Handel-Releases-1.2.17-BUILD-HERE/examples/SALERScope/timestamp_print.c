@@ -135,13 +135,16 @@ void PrintBufferHex(const unsigned long *data, unsigned long len, char* caller){
         range = len;
     }
 
-    printf("\t- Buffer size (bytes): %lu\n, shown(%lu)\n", len, range);
+    printf("\t- Buffer size (bytes): %lu, shown(%lu)\n", len, range);
 
     printf("\t Data (hex):\n");
 
     setConsoleColor(CMD_COLOR_BLUE);
     for (unsigned long i = 0; i < range; ++i) {
-        printf("%02x ", data[i]);
+        printf("%02lx ", data[i]);
+        if ((i + 1) % 16 == 0) { // print a new line every 16 values
+            printf("\n");
+        }
     }
     printf("\n");
     setConsoleColor(CMD_COLOR_YELLOW);
@@ -151,7 +154,6 @@ void PrintBufferHex(const unsigned long *data, unsigned long len, char* caller){
     setConsoleColor(CMD_COLOR_RESET);
 
     LeaveCriticalSection(&print_buffer_hex_cs);
-
 }
 
 
