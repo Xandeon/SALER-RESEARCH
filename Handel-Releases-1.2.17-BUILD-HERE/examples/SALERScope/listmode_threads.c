@@ -157,6 +157,7 @@ cleanup:
     }
     free(ModuleThreads);
     free(WriteThreads);
+    free(queues);
 
     timestamped_printf("[ListmodeManagerThread]: Exiting with status code: %d\n", status_code);
     kill_manager_thread(lpParam); // remove from handle process table
@@ -304,6 +305,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
     // wake up queue condition variables:
     WakeAllConditionVariable(&(info->queue->queueNotEmpty));
+    WakeAllConditionVariable(&(info->queue->queueNotFull));
 
 cleanup:
     // cleanup everything here
@@ -531,8 +533,8 @@ cleanup:
         } 
     }
     free(info->folder_path);
-    free(info);
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
+    free(info);
     return 0;
 }
 
@@ -581,6 +583,11 @@ void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, 
     EnterCriticalSection(&(queue->cs));
 
     while (queue->queue_size == MAX_LISTMODE_WRITE_QUEUE_SIZE) {
+        if(get_shutdown_flag_setting()){
+            timestamped_printf("<queue_write_buffer>: listmode has shut down, exiting\n");
+            LeaveCriticalSection(&(queue->cs));
+            return;
+        }
         SleepConditionVariableCS(&(queue->queueNotFull), &(queue->cs), INFINITE);
     }
 
