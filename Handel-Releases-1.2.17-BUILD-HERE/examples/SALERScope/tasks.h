@@ -41,6 +41,7 @@ const char* getTaskTypeName(TaskType type);
 typedef enum{
     TASK_ROUTE_SEND_RESPONSE,
     TASK_ROUTE_SEND_INTERNAL,
+    TASK_ROUTE_ASYNC_LISTMODE_STOP,
 } TaskRoute;
 
 typedef struct {

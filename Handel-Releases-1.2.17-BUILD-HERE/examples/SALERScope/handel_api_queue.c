@@ -107,6 +107,8 @@ void execute_handel_api_task() {
             LeaveCriticalSection(&(argument->cs));
         }
         
+    }else if(task_route == TASK_ROUTE_ASYNC_LISTMODE_STOP){
+        free(task.argument); //free as it has to be remade elsewhere
     }
 
 

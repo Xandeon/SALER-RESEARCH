@@ -127,6 +127,10 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
     WaitForMultipleObjects(info->num_modules, ModuleThreads, TRUE, INFINITE);
     WaitForMultipleObjects(info->num_modules, WriteThreads, TRUE, INFINITE);
 
+    //send async response that listmode is actually stopped
+    
+
+
     goto cleanup;
 error:
     set_shutdown_flag(TRUE);

@@ -318,7 +318,7 @@ void handle_listmode_stop_task(ListmodeStopTask *task, int id){
     if((args = (ListmodeStopTaskArgs*)malloc(sizeof(ListmodeStopTaskArgs))) == NULL){goto error;}
     
     args->type = TASK_TYPE_LISTMODE_STOP;
-    args->route = TASK_ROUTE_SEND_RESPONSE;
+    args->route = TASK_ROUTE_ASYNC_LISTMODE_STOP;
     args->task_id = id;
 
     args->other_err = 0;

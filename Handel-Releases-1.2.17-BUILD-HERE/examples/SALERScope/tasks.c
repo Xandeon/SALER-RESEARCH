@@ -579,6 +579,8 @@ void listmode_stop_internal(void* arg){
     
     timestamped_printf("<listmode_stop_internal>: Stopping the run for card %d\n", (int)(args->detChan / 32));
 
+    
+
     int status = 0;
     CHECK_ERROR(status = xiaStopRun(args->detChan));
     args->xia_status = status;
