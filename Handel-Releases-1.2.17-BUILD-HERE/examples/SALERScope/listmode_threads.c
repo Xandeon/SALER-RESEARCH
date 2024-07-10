@@ -457,17 +457,27 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         if(get_shutdown_flag_setting()){break;}
 
         ListmodeQueueItem* write_item = read_buffer_for_write(info->queue);
-        
+        if (write_item == NULL) {
+            timestamped_printf("[ListmodeFileWriteThread_%d]: read_buffer\n", info->id);
+            goto cleanup;
+        }
+
         EnterCriticalSection(&status_update_lock);
         num_buffers_saved++;
         timestamped_printf("[ListmodeFileWriteThread_%d]: Successfully saved, total number of buffers saved: %d\n", info->id, num_buffers_saved);
         LeaveCriticalSection(&status_update_lock);
 
-        free(write_item->buffer);
+        if (write_item->buffer != NULL) {
+            free(write_item->buffer);
+            write_item->buffer = NULL; // Avoid dangling pointer
+        }
         free(write_item);
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
+
+    
+cleanup:
 
     //close file handle
 
