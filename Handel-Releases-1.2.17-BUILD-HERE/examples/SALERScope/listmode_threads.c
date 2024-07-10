@@ -216,6 +216,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
 
+        timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full\n");
 
         // ---------- implement read buffer here
         queue_task.function = listmode_read_buffer;
@@ -230,9 +231,10 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
 
         // ---------- send buffer to write thread
 
-        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, from card %d to write queue\n", 
+        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, to write queue\n", 
             info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
         queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
+        free(readBufferArgs->buffer); // make more space
 
         // ---------- update status update struct
 
@@ -250,7 +252,6 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         //reset args
         getBufferStatusArgs->task_complete = 0;
         getBufferStatusArgs->isFull = 0;
-        getBufferStatusArgs->pixel = 0;
         readBufferArgs->task_complete = 0;
     
     }
