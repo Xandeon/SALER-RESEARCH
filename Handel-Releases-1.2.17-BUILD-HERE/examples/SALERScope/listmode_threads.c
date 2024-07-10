@@ -562,7 +562,9 @@ void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, 
     queue->queue[queue->queue_size] = *newItem;
     queue->queue_size++;
 
-    timestamped_printf("<queue_write_buffer>: module: %d, buffer size before alloc: %lu, buffer size after alloc: %lu\n", queue->module, bufferLen, newItem->bufferLen);
+    char t_caller[100];
+    sprintf(t_caller, "queue_write_buffer_%d-(in-queue)", queue->module);
+    PrintBufferHex((unsigned char*)newItem->buffer, newItem->bufferLen, t_caller);
 
     WakeConditionVariable(&(queue->queueNotEmpty));
     LeaveCriticalSection(&(queue->cs));
