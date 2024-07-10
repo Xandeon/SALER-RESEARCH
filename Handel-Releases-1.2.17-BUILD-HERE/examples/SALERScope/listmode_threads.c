@@ -475,8 +475,15 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         if (write_item->buffer == NULL) {
             timestamped_printf("[ListmodeFileWriteThread_%d]: Error - buffer is NULL\n", info->id);
             free(write_item);
+            write_item = NULL;
             continue;
         }
+
+        // ----------------------------------- DEBUG ---------------------------------
+        char t_caller[100];
+        sprintf(t_caller, "ListmodeFileWriteThread_%d-(post-queue)", info->queue->module);
+        PrintBufferHex((unsigned char*)write_item->buffer, write_item->bufferLen, t_caller);
+        // ----------------------------------- DEBUG ---------------------------------
 
 
         EnterCriticalSection(&status_update_lock);
