@@ -211,7 +211,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
                 SleepConditionVariableCS(&(getBufferStatusArgs->cv), &(getBufferStatusArgs->cs), INFINITE);
             }
             LeaveCriticalSection(&(getBufferStatusArgs->cs));
-
+            Sleep(10);
             timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c, isFull=%d, pixel=%d\n", 
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
