@@ -465,6 +465,13 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
             goto cleanup;
         }
 
+        if (write_item->buffer == NULL) {
+            timestamped_printf("[ListmodeFileWriteThread_%d]: Error - buffer is NULL\n", info->id);
+            free(write_item);
+            continue;
+        }
+
+
         EnterCriticalSection(&status_update_lock);
         num_buffers_saved++;
         timestamped_printf("[ListmodeFileWriteThread_%d]: Successfully saved, total number of buffers saved: %d\n", info->id, num_buffers_saved);
@@ -533,7 +540,7 @@ ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long buff
 void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, unsigned long bufferLen) {
     EnterCriticalSection(&(queue->cs));
 
-    while (queue->queue_size == 10) {
+    while (queue->queue_size == MAX_LISTMODE_WRITE_QUEUE_SIZE) {
         SleepConditionVariableCS(&(queue->queueNotFull), &(queue->cs), INFINITE);
     }
 
@@ -543,7 +550,8 @@ void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, 
         LeaveCriticalSection(&(queue->cs));
         return;
     }
-
+    
+    //add the item to the queue
     queue->queue[queue->queue_size] = *newItem;
     queue->queue_size++;
 
