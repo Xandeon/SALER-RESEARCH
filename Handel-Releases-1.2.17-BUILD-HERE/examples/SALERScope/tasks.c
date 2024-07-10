@@ -600,12 +600,25 @@ void listmode_get_runstate(void* arg){
 }
 
 void listmode_get_buffer_status(void* arg){
+
     if(get_shutdown_flag_setting()){
-        timestamped_printf("<listmode_get_buffer_status_task>: Listmode has shutdown, clearing remaining tasks\n");
+        timestamped_printf("<listmode_get_buffer_status>: Listmode has shutdown, clearing remaining tasks\n");
         return;
     }
 
-    ListmodeGetBufferStatusArgs* args = (ListmodeGetBufferStatusArgs*) arg;
+    ListmodeGetBufferStatusArgs* args;
+
+    // This is a possible solution to args not being real. we just make a new arg on the spot, and then call it complete, setting
+    // the other error field to some value to indicate this happened
+     // Handle null pointer case
+    if (arg == NULL) {
+        timestamped_printf("<listmode_get_buffer_status>: arg is NULL\n");
+        args = INIT__ListmodeGetBufferStatusArgs(-1);
+        args->other_err = 5;
+        return;
+    } else {
+        args = (ListmodeGetBufferStatusArgs*) arg;
+    }
 
     char bufString[15];
     sprintf(bufString, "buffer_full_%c", args->buf);
