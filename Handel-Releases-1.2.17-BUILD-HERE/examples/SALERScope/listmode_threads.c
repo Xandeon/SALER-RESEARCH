@@ -250,9 +250,14 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
             readBufferArgs->buf = 'a';
         }
         //reset args
+        EnterCriticalSection(&(getBufferStatusArgs->cs));
         getBufferStatusArgs->task_complete = 0;
         getBufferStatusArgs->isFull = 0;
+        LeaveCriticalSection(&(getBufferStatusArgs->cs));
+
+        EnterCriticalSection(&(readBufferArgs->cs));
         readBufferArgs->task_complete = 0;
+        LeaveCriticalSection(&(readBufferArgs->cs));
     
     }
 
