@@ -484,13 +484,12 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         PrintBufferHex((unsigned char*)write_item->buffer, write_item->bufferLen, t_caller);
         // ----------------------------------- DEBUG ---------------------------------
 
-
         //where the buffer would actually be written
 
-        // EnterCriticalSection(&status_update_lock);
-        // num_buffers_saved++;
-        // timestamped_printf("[ListmodeFileWriteThread_%d]: Successfully saved, total number of buffers saved: %d\n", info->id, num_buffers_saved);
-        // LeaveCriticalSection(&status_update_lock);
+        EnterCriticalSection(&status_update_lock);
+        num_buffers_saved++;
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Successfully saved, total number of buffers saved: %d\n", info->id, num_buffers_saved);
+        LeaveCriticalSection(&status_update_lock);
 
         if (write_item->buffer != NULL) {
             free(write_item->buffer);
