@@ -21,6 +21,36 @@
 int sys_init = 0;
 int sys_start = 0;
 
+// helper function to get string for task type
+
+const char* TaskTypeNames[] = {
+    "TASK_TYPE_TEST",
+    "TASK_TYPE_INIT_HANDEL",
+    "TASK_TYPE_START_SYSTEM",
+    "TASK_TYPE_GET_ACQUISITION_VALUE",
+    "TASK_TYPE_SET_ACQUISITION_VALUE",
+    "TASK_TYPE_GET_PARAMETER_VALUE",
+    "TASK_TYPE_SET_PARAMETER_VALUE",
+    "TASK_TYPE_ADJUST_OFFSET",
+    "TASK_TYPE_TRACE",
+    "TASK_TYPE_BIAS_SCAN",
+    "TASK_TYPE_LISTMODE_START",
+    "TASK_TYPE_LISTMODE_STOP",
+    "TASK_TYPE_LISTMODE_GET_BUFFER_STATUS",
+    "TASK_TYPE_LISTMODE_START_INTERNAL",
+    "TASK_TYPE_LISTMODE_GET_RUNSTATE",
+    "TASK_TYPE_LISTMODE_STOP_INTERNAL",
+    "TASK_TYPE_LISTMODE_READ_BUFFER",
+    // Add other task types as needed
+};
+
+const char* getTaskTypeName(TaskType type) {
+    if (type >= 0 && type < TASK_TYPE_COUNT) {
+        return TaskTypeNames[type];
+    } else {
+        return "UNKNOWN_TASK_TYPE";
+    }
+}
 
 // ---------------------------------------- Test Task ------------------------------------
 

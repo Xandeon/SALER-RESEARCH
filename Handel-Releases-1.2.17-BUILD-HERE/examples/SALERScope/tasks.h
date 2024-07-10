@@ -31,7 +31,11 @@ typedef enum {
     TASK_TYPE_LISTMODE_STOP_INTERNAL,
     TASK_TYPE_LISTMODE_READ_BUFFER,
     // Add other task types as needed
+    TASK_TYPE_COUNT // This should always be the last element
 } TaskType;
+
+extern const char* TaskTypeNames[];
+const char* getTaskTypeName(TaskType type);
 
 // task routes 
 typedef enum{

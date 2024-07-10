@@ -76,8 +76,9 @@ void execute_handel_api_task() {
     }
     queueTaskCount--;
 
-    if(!silenced){
-        timestamped_printf("<execute_handel_api_task>: Executing task, queue size: %d\n", queueTaskCount);
+
+    if(!silenced || 1){
+        timestamped_printf("<execute_handel_api_task>: Executing task %s, queue size: %d\n", getTaskTypeName(((TestTaskArgs*)task.argument)->type), queueTaskCount);
     }
 
     WakeConditionVariable(&queueNotFull);
