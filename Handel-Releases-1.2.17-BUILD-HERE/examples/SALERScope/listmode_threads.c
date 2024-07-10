@@ -154,6 +154,8 @@ cleanup:
 
 // -------------------------------------- Module Threads -----------------------------------------
 
+#define CHECK_SHUTDOWN_FLAG if(get_shutdown_flag_setting()) break;
+
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     ListmodeModuleThreadParams* info = (ListmodeModuleThreadParams*) lpParam;
     timestamped_printf("[ListmodeModuleThread_%d]: Initialized\n", info->id);
@@ -193,14 +195,14 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     timestamped_printf("[ListmodeModuleThread_%d]: Entering Main Acquisition Loop\n", info->id);
 
     while(TRUE){  
-        if(get_shutdown_flag_setting()){break;}
+        CHECK_SHUTDOWN_FLAG
 
         // ---------------------------------------------- Loop to asks the buffer if it is full ---------------------
         queue_task.function = listmode_get_buffer_status;
         queue_task.argument = getBufferStatusArgs;
 
         while(!getBufferStatusArgs->isFull){
-            if(get_shutdown_flag_setting()){break;}
+            if(get_shutdown_flag_setting()) break;
             // timestamped_printf("[ListmodeModuleThread_%d]: queueing get buffer status task for card: %d, buffer: %c\n", 
             //     info->id, info->id, getBufferStatusArgs->buf);
             queue_handel_api_task(&queue_task, caller);
@@ -211,10 +213,13 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
                 SleepConditionVariableCS(&(getBufferStatusArgs->cv), &(getBufferStatusArgs->cs), INFINITE);
             }
             LeaveCriticalSection(&(getBufferStatusArgs->cs));
+            if(get_shutdown_flag_setting()){break;}
+
             Sleep(10);
             timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c, isFull=%d, pixel=%d\n", 
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
+        if(get_shutdown_flag_setting()){break;}
 
         //timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full, Reading the buffer\n", info->id, getBufferStatusArgs->buf);
 
@@ -228,14 +233,15 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
             SleepConditionVariableCS(&(readBufferArgs->cv), &(readBufferArgs->cs), INFINITE);
         }
         LeaveCriticalSection(&(readBufferArgs->cs));
+        if(get_shutdown_flag_setting()){break;}
 
         // // ---------- send buffer to write thread
 
-        // ----------------------------------- DEBUG ---------------------------------
-        char t_caller[100];
-        sprintf(t_caller, "ListmodeModuleThread_%d-(pre-queue)", info->id);
-        PrintBufferHex((unsigned char*)readBufferArgs->buffer, readBufferArgs->bufferLen, t_caller);
-        // ----------------------------------- DEBUG ---------------------------------
+        // // ----------------------------------- DEBUG ---------------------------------
+        // char t_caller[100];
+        // sprintf(t_caller, "ListmodeModuleThread_%d-(pre-queue)", info->id);
+        // PrintBufferHex((unsigned char*)readBufferArgs->buffer, readBufferArgs->bufferLen, t_caller);
+        // // ----------------------------------- DEBUG ---------------------------------
 
         timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, to write queue\n", 
             info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
@@ -478,11 +484,11 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
             continue;
         }
 
-        // ----------------------------------- DEBUG ---------------------------------
-        char t_caller[100];
-        sprintf(t_caller, "ListmodeFileWriteThread_%d-(post-queue)", info->queue->module);
-        PrintBufferHex((unsigned char*)write_item->buffer, write_item->bufferLen, t_caller);
-        // ----------------------------------- DEBUG ---------------------------------
+        // // ----------------------------------- DEBUG ---------------------------------
+        // char t_caller[100];
+        // sprintf(t_caller, "ListmodeFileWriteThread_%d-(post-queue)", info->queue->module);
+        // PrintBufferHex((unsigned char*)write_item->buffer, write_item->bufferLen, t_caller);
+        // // ----------------------------------- DEBUG ---------------------------------
 
         //where the buffer would actually be written
 
@@ -495,12 +501,10 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
             free(write_item->buffer);
             write_item->buffer = NULL; // Avoid dangling pointer
         }
-        // //free(write_item);
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
 
-    
 cleanup:
 
     //close file handle
@@ -569,11 +573,11 @@ void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, 
     queue->queue[queue->queue_size] = *newItem;
     queue->queue_size++;
 
-    // ----------------------------------- DEBUG ---------------------------------
-    char t_caller[100];
-    sprintf(t_caller, "queue_write_buffer_%d-(in-queue)", queue->module);
-    PrintBufferHex((unsigned char*)newItem->buffer, newItem->bufferLen, t_caller);
-    // ----------------------------------- DEBUG ---------------------------------
+    // // ----------------------------------- DEBUG ---------------------------------
+    // char t_caller[100];
+    // sprintf(t_caller, "queue_write_buffer_%d-(in-queue)", queue->module);
+    // PrintBufferHex((unsigned char*)newItem->buffer, newItem->bufferLen, t_caller);
+    // // ----------------------------------- DEBUG ---------------------------------
 
     WakeConditionVariable(&(queue->queueNotEmpty));
     LeaveCriticalSection(&(queue->cs));
@@ -596,11 +600,11 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
     }
     queue->queue_size--;
 
-    // ----------------------------------- DEBUG ---------------------------------
-    char t_caller[100];
-    sprintf(t_caller, "read_buffer_for_write_%d-(post-queue)", queue->module);
-    PrintBufferHex((unsigned char*)item->buffer, item->bufferLen, t_caller);
-    // ----------------------------------- DEBUG ---------------------------------
+    // // ----------------------------------- DEBUG ---------------------------------
+    // char t_caller[100];
+    // sprintf(t_caller, "read_buffer_for_write_%d-(post-queue)", queue->module);
+    // PrintBufferHex((unsigned char*)item->buffer, item->bufferLen, t_caller);
+    // // ----------------------------------- DEBUG ---------------------------------
     
     LeaveCriticalSection(&(queue->cs));
     WakeConditionVariable(&(queue->queueNotFull));
