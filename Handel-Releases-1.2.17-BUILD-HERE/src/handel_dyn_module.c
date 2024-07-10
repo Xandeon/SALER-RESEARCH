@@ -1270,7 +1270,8 @@ HANDEL_STATIC Token HANDEL_API xiaGetNameToken(const char *name)
         return token;    
     }
 
-    strcpy(tmpName, name); // <----- crash error here
+    // changed to from strcpy to strncpy by BEN 
+    strncpy(tmpName, name, len + 1); // <----- crash error here
 
     /* Do the simple tests first and then the tougher ones */
     if (STREQ(tmpName, "module_type"))
