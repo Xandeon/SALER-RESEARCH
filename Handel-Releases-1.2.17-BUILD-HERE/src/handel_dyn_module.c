@@ -1255,9 +1255,22 @@ HANDEL_STATIC Token HANDEL_API xiaGetNameToken(const char *name)
 
     Token token = BAD_TOK;
 
+    // code added by BEN:
+    // strcpy is causing crash via heap corruption if name is 
+    if(name == NULL){
+        return token;
+    }
+
     len = (int)strlen(name);
     tmpName = (char *)handel_md_alloc((len + 1) * sizeof(char));
-    strcpy(tmpName, name);
+
+    //code added by BEN:
+    // this would cause a null assignment
+    if(tmpName == NULL){
+        return token;    
+    }
+
+    strcpy(tmpName, name); // <----- crash error here
 
     /* Do the simple tests first and then the tougher ones */
     if (STREQ(tmpName, "module_type"))
