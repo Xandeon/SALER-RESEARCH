@@ -145,9 +145,6 @@ cleanup:
     timestamped_printf("[ListmodeManagerThread]: Starting cleanup\n");
 
     for(int j = 0; j <= i; j++){
-        if (queues[j] != NULL){
-            CLEANUP_ListmodeWriteBufferQueue(queues[j]);
-        }
         if (ModuleThreads[j] != NULL) {
             CloseHandle(ModuleThreads[j]);
         }
@@ -533,6 +530,7 @@ cleanup:
         } 
     }
     free(info->folder_path);
+    CLEANUP_ListmodeWriteBufferQueue(info->queue);
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
     free(info);
     return 0;
