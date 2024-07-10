@@ -255,8 +255,11 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
         getBufferStatusArgs->task_complete = 0;
         getBufferStatusArgs->isFull = 0;
         readBufferArgs->task_complete = 0;
-        free(readBufferArgs->buffer); // make space for next buffer
-
+        if(readBufferArgs){
+            free(readBufferArgs->buffer); // make space for next buffer
+            readBufferArgs->buffer = NULL;
+        }
+        
         LeaveCriticalSection(&(readBufferArgs->cs));
         LeaveCriticalSection(&(getBufferStatusArgs->cs));
     
