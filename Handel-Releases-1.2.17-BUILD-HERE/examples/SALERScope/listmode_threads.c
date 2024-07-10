@@ -302,6 +302,8 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     }
     LeaveCriticalSection(&(listmodeStopArgs->cs));
 
+    // wake up queue condition variables:
+    WakeAllConditionVariable(&(info->queue->queueNotEmpty));
 
 cleanup:
     // cleanup everything here
@@ -478,12 +480,12 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     
     //open file handle here
 
-
+    ListmodeQueueItem* write_item = NULL;
 
     while(TRUE){
         CHECK_SHUTDOWN_FLAG
 
-        ListmodeQueueItem* write_item = read_buffer_for_write(info->queue);
+        write_item = read_buffer_for_write(info->queue);
         CHECK_SHUTDOWN_FLAG
         if (write_item == NULL) {
             timestamped_printf("[ListmodeFileWriteThread_%d]: read_buffer\n", info->id);
@@ -522,7 +524,10 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 cleanup:
 
     //close file handle
-
+    if (write_item->buffer != NULL) {
+        free(write_item->buffer);
+        write_item->buffer = NULL; // Avoid dangling pointer
+    }
     free(info->folder_path);
     free(info);
     return 0;
