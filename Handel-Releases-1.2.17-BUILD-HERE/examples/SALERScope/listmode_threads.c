@@ -216,7 +216,7 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
 
-        timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full\n");
+        timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full, Reading the buffer\n", info->id, getBufferStatusArgs->buf);
 
         // ---------- implement read buffer here
         queue_task.function = listmode_read_buffer;

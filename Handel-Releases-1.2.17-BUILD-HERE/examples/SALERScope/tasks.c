@@ -603,10 +603,16 @@ void listmode_read_buffer(void* arg){
 
     int status = 0;
     //get the length of the buffer to read
+
+    timestamped_printf("<listmode_read_buffer>: reading the buffer length\n");
+
     sprintf(bufString, "list_buffer_len_%c", args->buf);
     if(CHECK_ERROR(status = xiaGetRunData(args->detChan, bufString, (void *)&(args->bufferLen))) != XIA_SUCCESS){
+        timestamped_printf("<listmode_read_buffer>: xia_error = %d\n", status);
         goto xia_error;
     }
+
+    timestamped_printf("<listmode_read_buffer>: Buffer length: %lu, Allocating memory For buffer\n", args->bufferLen);
     
     args->buffer = (unsigned long*)malloc(args->bufferLen * sizeof(unsigned long));
 
@@ -615,17 +621,23 @@ void listmode_read_buffer(void* arg){
         goto other_err;
     }
 
+    timestamped_printf("<listmode_read_buffer>: allocation successful, reading the buffer\n");
+
     sprintf(bufString, "buffer_%c", args->buf);
     if(CHECK_ERROR(status = xiaGetRunData(args->detChan, bufString, (void *)args->buffer)) != XIA_SUCCESS){
+        timestamped_printf("<listmode_read_buffer>: xia_error = %d\n", status);
         goto xia_error;
     }
+
+    timestamped_printf("<listmode_read_buffer>: reading the buffer successful, notifying the board it is ready for new data\n");
 
     //free the buffer for more data
     if(CHECK_ERROR(status = xiaBoardOperation(args->detChan, "buffer_done", (void*)&(args->buf))) != XIA_SUCCESS){
+        timestamped_printf("<listmode_read_buffer>: xia_error = %d\n", status);
         goto xia_error;
     }
 
-    timestamped_printf("<listmode_read_buffer>: Success reading buffer %c, card %d\n", args->buf, (int)(args->detChan / 32));
+    timestamped_printf("<listmode_read_buffer>: Success notifying board for buffer %c, card %d\n", args->buf, (int)(args->detChan / 32));
 
     return;
 xia_error:
