@@ -21,10 +21,12 @@ int use_microseconds = 0;
 int include_date = 1;
 
 CRITICAL_SECTION print_cs;
+CRITICAL_SECTION log_out_hex_cs;
 
 // Initialization function to set the toggles
 void init_timestamp(int use_microsec, int include_dt) {
     InitializeCriticalSection(&print_cs);
+    InitializeCriticalSection(&log_out_hex_cs);
     use_microseconds = use_microsec;
     include_date = include_dt;
 }
@@ -109,6 +111,19 @@ void log_out_hex(const uint8_t *data, size_t len){
         printf("%02x", data[i]);
     }
     printf("\n");
+}
+
+
+//enters a critical section to ensure the whole thing is printed, for buffers
+void log_out_hex_safe(const unsigned long *data, unsigned long len){
+    
+    EnterCriticalSection(&log_out_hex_cs);
+    for (unsigned long i = 0; i < len; ++i) {
+        printf("%02x", data[i]);
+    }
+    printf("\n");
+    LeaveCriticalSection(&log_out_hex_cs);
+
 }
 
 
