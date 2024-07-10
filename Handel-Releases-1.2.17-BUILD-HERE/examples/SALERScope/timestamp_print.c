@@ -141,6 +141,13 @@ void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
 
     setConsoleColor(CMD_COLOR_BLUE);
     for (unsigned long i = 0; i < range; ++i) {
+
+        if(data[i] == 0){
+            setConsoleColor(CMD_COLOR_BLUE);
+        }else{
+            setConsoleColor(CMD_COLOR_MAGENTA);
+        }
+
         printf("%02x ", data[i]);
         if ((i + 1) % 16 == 0) { // print a new line every 16 values
             printf("\n");
