@@ -562,9 +562,11 @@ void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, 
     queue->queue[queue->queue_size] = *newItem;
     queue->queue_size++;
 
+    // ----------------------------------- DEBUG ---------------------------------
     char t_caller[100];
     sprintf(t_caller, "queue_write_buffer_%d-(in-queue)", queue->module);
     PrintBufferHex((unsigned char*)newItem->buffer, newItem->bufferLen, t_caller);
+    // ----------------------------------- DEBUG ---------------------------------
 
     WakeConditionVariable(&(queue->queueNotEmpty));
     LeaveCriticalSection(&(queue->cs));
@@ -586,6 +588,12 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
         queue->queue[i - 1] = queue->queue[i];
     }
     queue->queue_size--;
+
+    // ----------------------------------- DEBUG ---------------------------------
+    char t_caller[100];
+    sprintf(t_caller, "read_buffer_for_write_%d-(post-queue)", queue->module);
+    PrintBufferHex((unsigned char*)item->buffer, item->bufferLen, t_caller);
+    // ----------------------------------- DEBUG ---------------------------------
     
     LeaveCriticalSection(&(queue->cs));
     WakeConditionVariable(&(queue->queueNotFull));
