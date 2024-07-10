@@ -216,31 +216,31 @@ DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
                 info->id, getBufferStatusArgs->buf, getBufferStatusArgs->isFull, getBufferStatusArgs->pixel);
         }
 
-        timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full, Reading the buffer\n", info->id, getBufferStatusArgs->buf);
+        //timestamped_printf("[ListmodeModuleThread_%d]: Buffer %c is full, Reading the buffer\n", info->id, getBufferStatusArgs->buf);
 
-        // ---------- implement read buffer here
-        queue_task.function = listmode_read_buffer;
-        queue_task.argument = readBufferArgs;
-        queue_handel_api_task(&queue_task, caller);
-        EnterCriticalSection(&(readBufferArgs->cs));
-        while(!readBufferArgs->task_complete){ 
-            if(get_shutdown_flag_setting()){break;}
-            SleepConditionVariableCS(&(readBufferArgs->cv), &(readBufferArgs->cs), INFINITE);
-        }
-        LeaveCriticalSection(&(readBufferArgs->cs));
+        // // ---------- implement read buffer here
+        // queue_task.function = listmode_read_buffer;
+        // queue_task.argument = readBufferArgs;
+        // queue_handel_api_task(&queue_task, caller);
+        // EnterCriticalSection(&(readBufferArgs->cs));
+        // while(!readBufferArgs->task_complete){ 
+        //     if(get_shutdown_flag_setting()){break;}
+        //     SleepConditionVariableCS(&(readBufferArgs->cv), &(readBufferArgs->cs), INFINITE);
+        // }
+        // LeaveCriticalSection(&(readBufferArgs->cs));
 
-        // ---------- send buffer to write thread
+        // // ---------- send buffer to write thread
 
-        // ----------------------------------- DEBUG ---------------------------------
-        char t_caller[100];
-        sprintf(t_caller, "ListmodeModuleThread_%d-(pre-queue)", info->id);
-        PrintBufferHex((unsigned char*)readBufferArgs->buffer, readBufferArgs->bufferLen, t_caller);
-        // ----------------------------------- DEBUG ---------------------------------
+        // // ----------------------------------- DEBUG ---------------------------------
+        // char t_caller[100];
+        // sprintf(t_caller, "ListmodeModuleThread_%d-(pre-queue)", info->id);
+        // PrintBufferHex((unsigned char*)readBufferArgs->buffer, readBufferArgs->bufferLen, t_caller);
+        // // ----------------------------------- DEBUG ---------------------------------
 
 
-        timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, to write queue\n", 
-            info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
-        queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
+        // timestamped_printf("[ListmodeModuleThread_%d]: sending buffer %c, size: %lu, to write queue\n", 
+        //     info->id, readBufferArgs->buf, readBufferArgs->bufferLen, info->id);
+        // queue_write_buffer(info->queue, readBufferArgs->buffer, readBufferArgs->bufferLen);
 
         // ---------- update status update struct
 
