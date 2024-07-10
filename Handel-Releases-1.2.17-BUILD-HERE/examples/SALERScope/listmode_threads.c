@@ -568,6 +568,8 @@ void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue){
     }
     free(queue->queue);
     free(queue);
+
+    printf("BAAAAAH 2\n");
 }
 
 ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long bufferLen) {
