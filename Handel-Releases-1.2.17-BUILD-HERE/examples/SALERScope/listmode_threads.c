@@ -144,7 +144,7 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
 
     goto cleanup;
 error:
-    //this needs to be handled more gracefully
+    //todo this needs to be handled more gracefully, it needs to notify frontend somehow
     set_shutdown_flag(TRUE);
 cleanup:
     timestamped_printf("[ListmodeManagerThread]: Starting cleanup\n");
@@ -487,7 +487,20 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     ListmodeFileWriteThreadParams* info = (ListmodeFileWriteThreadParams*) lpParam;
     timestamped_printf("[ListmodeFileWriteThread_%d]: Initialized\n", info->id);
     
-    //open file handle here
+    //setup file saving
+    char* filepath = generate_filepath(info->folder_path, info->id);
+    if(filepath != NULL){
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath generated: %s\n,", info->id, filepath);
+    }else{
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath came back null\n,", info->id);
+        goto error;
+    }
+    
+    FILE *file = fopen(filepath, "wb");
+    if(file == NULL){
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Failed to open the file for writing\n");
+        goto error;
+    }
 
     ListmodeQueueItem* write_item = NULL;
 
@@ -497,8 +510,9 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         write_item = read_buffer_for_write(info->queue);
         CHECK_SHUTDOWN_FLAG
         if (write_item == NULL) {
-            timestamped_printf("[ListmodeFileWriteThread_%d]: read_buffer\n", info->id);
-            goto cleanup;
+            // todo, this never seems to happen but there should be a counter the closes after 5 tries
+            timestamped_printf("[ListmodeFileWriteThread_%d]: read_buffer_for_write returned NULL\n", info->id);
+            continue;
         }
 
         if (write_item->buffer == NULL) {
@@ -514,7 +528,12 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
         // PrintBufferHex((unsigned char*)write_item->buffer, write_item->bufferLen, t_caller);
         // // ----------------------------------- DEBUG ---------------------------------
 
-        //where the buffer would actually be written
+        //write the buffer to the output file
+        CHECK_SHUTDOWN_FLAG
+        WriteBuffer(write_item->buffer, write_item->bufferLen, file);
+        CHECK_SHUTDOWN_FLAG
+
+        // update the status struct
         CHECK_SHUTDOWN_FLAG
         EnterCriticalSection(&status_update_lock);
         num_buffers_saved++;
@@ -530,26 +549,26 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Cleaning up\n", info->id);
 
+    goto cleanup;
+error:
+    set_shutdown_flag(1);
+    // need notifier function for frontend
 cleanup:
 
-    char* filepath = generate_filepath(info->folder_path, info->id);
-    if(filepath != NULL){
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath generated: %s\n,", info->id, filepath);
-        free(filepath);
-    }else{
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath Came Back Null\n,", info->id);
-    }
-    
-
     //close file handle
+    fclose(file);
+    free(filepath);
+    free(info->folder_path);
+
+    //cleanup remaining queue items
     if(write_item != NULL){
         if (write_item->buffer != NULL) {
             free(write_item->buffer);
             write_item->buffer = NULL; // Avoid dangling pointer
         } 
     }
-    free(info->folder_path);
     info->queue = NULL;
+
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
     Sleep(10); 
     free(info);
@@ -612,7 +631,7 @@ char* generate_filepath(char* folder_path, int module){
     char filename[256];
 
     snprintf(filename, sizeof(filename), "listmode_11_card_%d_UTC_%s", module, timestamp);
-    
+
     timestamped_printf("<generate_filepath>: generated filename: %s\n", filename);
 
     // Check if the folder path is valid

@@ -18,7 +18,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description='Provide a file path for the system task.')
     parser.add_argument('--file_path', type=str, help='The file path to the configuration file.')
-    parser.add_argument('--save_folder', type=str, help='location top save the listmode output files')
+    parser.add_argument('--save_folder', type=str, help='The location to save the listmode output files, e.g. C:\users\you\save_location')
     parser.add_argument('--duration', type=int, help='The duration to run listmode in seconds.')
 
     args = parser.parse_args()
