@@ -28,8 +28,8 @@ BOOL shutdownReadThread = FALSE;
 void allocate_write_queue_item(WriteQueueItem* item, size_t length) {
     item->buffer = (uint8_t*)malloc(length);
     if (item->buffer == NULL) {
-        fprintf(stderr, "Memory allocation failed\n");
-        exit(EXIT_FAILURE);
+        timestamped_printf("<allocate_write_queue_item>: Memory allocation failed\n");
+        return;
     }
     item->length = length;
 }
@@ -47,10 +47,12 @@ void queue_pipe_write(const uint8_t* response, size_t length) {
     writeQueue[writeQueueTaskCount].length = length;
     writeQueueTaskCount++;
 
-    WakeConditionVariable(&writeQueueNotEmpty);
+    WakeAllConditionVariable(&writeQueueNotEmpty);
     timestamped_printf("[pipe_write_queue]: queued write task, queue size: %d\n", writeQueueTaskCount);
 
     LeaveCriticalSection(&write_queue_lock);
+
+    timestamped_printf("[COOOOOOOOOOOOOOOOOOOKED 1]\n");
 }
 
 /*
@@ -95,6 +97,13 @@ DWORD WINAPI PipeReadThread(LPVOID lpParam){
     timestamped_printf("[PipeReadThread]: Exiting\n"); 
     return 0;
 }
+
+
+
+
+
+
+
 
 DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
     HANDLE hPipe = *(HANDLE*)lpParam;
