@@ -10,6 +10,7 @@ extern CRITICAL_SECTION shutdown_flag_lock;
 extern CRITICAL_SECTION status_update_lock;
 
 #define MAX_LISTMODE_WRITE_QUEUE_SIZE 10
+#define CHECK_SHUTDOWN_FLAG if(get_shutdown_flag_setting()) break;
 
 // ---------------------- queue structs
 typedef struct {

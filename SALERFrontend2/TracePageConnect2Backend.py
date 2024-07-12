@@ -976,7 +976,7 @@ if __name__ == "__main__":
         timestamped_print("<main>: system initialized successfully")
 
         pipes.set_parameter_value_task(0, "PULSERENA", 1)  # disable/enable pulser
-        pipes.set_parameter_value_task(0, "AMRELAY", 1)
+        pipes.set_parameter_value_task(0, "AMRELAY", 0)
         pipes.adjust_offset_task_command(0, 512)
         pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
 

@@ -171,7 +171,6 @@ cleanup:
 
 // -------------------------------------- Module Threads -----------------------------------------
 
-#define CHECK_SHUTDOWN_FLAG if(get_shutdown_flag_setting()) break;
 
 DWORD WINAPI ListmodeModuleThread(LPVOID lpParam){
     ListmodeModuleThreadParams* info = (ListmodeModuleThreadParams*) lpParam;
