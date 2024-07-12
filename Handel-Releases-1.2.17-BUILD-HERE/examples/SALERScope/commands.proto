@@ -56,6 +56,9 @@ message TraceTask {
 
 message ListmodeStartTask{
   int32 mode = 1;
+  int32 num_modules = 2;
+  // add ability to do specific module
+  string folder_path = 3;
 }
 
 message ListmodeStopTask{

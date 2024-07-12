@@ -1558,7 +1558,7 @@ const ProtobufCMessageDescriptor trace_task__descriptor =
   (ProtobufCMessageInit) trace_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor listmode_start_task__field_descriptors[1] =
+static const ProtobufCFieldDescriptor listmode_start_task__field_descriptors[3] =
 {
   {
     "mode",
@@ -1572,14 +1572,40 @@ static const ProtobufCFieldDescriptor listmode_start_task__field_descriptors[1] 
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "num_modules",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(ListmodeStartTask, num_modules),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "folder_path",
+    3,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(ListmodeStartTask, folder_path),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned listmode_start_task__field_indices_by_name[] = {
+  2,   /* field[2] = folder_path */
   0,   /* field[0] = mode */
+  1,   /* field[1] = num_modules */
 };
 static const ProtobufCIntRange listmode_start_task__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 1 }
+  { 0, 3 }
 };
 const ProtobufCMessageDescriptor listmode_start_task__descriptor =
 {
@@ -1589,7 +1615,7 @@ const ProtobufCMessageDescriptor listmode_start_task__descriptor =
   "ListmodeStartTask",
   "",
   sizeof(ListmodeStartTask),
-  1,
+  3,
   listmode_start_task__field_descriptors,
   listmode_start_task__field_indices_by_name,
   1,  listmode_start_task__number_ranges,

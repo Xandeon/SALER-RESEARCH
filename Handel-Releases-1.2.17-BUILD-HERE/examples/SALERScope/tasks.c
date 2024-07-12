@@ -501,8 +501,6 @@ cleanup:
 
 // --------------------------------------- LISTMODE ---------------------------------------------
 
-
-
 void listmode_start_task(void* arg){
     
     set_shutdown_flag(0); // reset if it was already run
@@ -520,13 +518,14 @@ void listmode_start_task(void* arg){
         goto other_err;
     }
 
+    //setup params
     ListmodeManagerThreadParams* params = (ListmodeManagerThreadParams*)malloc(sizeof(ListmodeManagerThreadParams));
-    params->num_modules = 4;  // Example number of modules
-    params->folder_path = NULL;  // needs to be in args
+    params->num_modules = args->num_modules;  
+    if((params->folder_path = _strdup(args->folder_path)) == NULL){goto other_err;}
 
-    // Create the manager thread and store to global
+    // Create the manager thread and store thread params so thread can remove itself from process pool
     HANDLE managerThread = CreateThread(NULL, 0, ListmodeManagerThread, params, 0, NULL);
-    params->thread_handle = managerThread;
+    params->thread_handle = managerThread; 
 
     if (managerThread == NULL) {
         timestamped_printf("<listmode_start_task>: Error creating manager thread: %d\n", GetLastError());

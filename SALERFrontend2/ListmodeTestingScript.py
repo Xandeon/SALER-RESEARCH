@@ -18,6 +18,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description='Provide a file path for the system task.')
     parser.add_argument('--file_path', type=str, help='The file path to the configuration file.')
+    parser.add_argument('--save_folder', type=str, help='location top save the listmode output files')
     parser.add_argument('--duration', type=int, help='The duration to run listmode in seconds.')
 
     args = parser.parse_args()
@@ -49,7 +50,13 @@ if __name__ == "__main__":
 
     pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
 
-    pipes.listmode_start_task_command(mode=1)
+
+    if args.save_folder is not None:
+        path = args.save_folder
+    else:
+        path = '.'
+
+    pipes.listmode_start_task_command(mode=1, num_modules=4, folder_path=path)
 
     # Pause until the user presses Enter
     input("Press Enter to continue...")
@@ -58,7 +65,6 @@ if __name__ == "__main__":
 
     for i in range(4):
         pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
-
 
 
     # try:

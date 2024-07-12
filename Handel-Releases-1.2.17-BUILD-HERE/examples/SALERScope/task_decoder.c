@@ -290,6 +290,8 @@ void handle_listmode_start_task(ListmodeStartTask *task, int id){
     args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->mode = task->mode;
+    args->num_modules = task->num_modules;
+    if((args->folder_path = _strdup(task->folder_path)) == NULL){goto error;}
 
     args->other_err = 0;
     args->xia_status = 0;

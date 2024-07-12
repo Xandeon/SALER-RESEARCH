@@ -527,6 +527,10 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
 cleanup:
 
+    char* filepath = generate_filepath(info->folder_path, info->id);
+    timestamped_printf("[ListmodeFileWriteThread_%d]: outpath: %s\n,", info->id, filepath);
+    free(filepath);
+
     //close file handle
     if(write_item != NULL){
         if (write_item->buffer != NULL) {
@@ -581,6 +585,34 @@ ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long buff
     item->bufferLen = bufferLen;
     return item;
 }
+
+// generetes listmode file path for the given module at the the UTC timestamp of the beginning of the run
+char* generate_filepath(char* folder_path, int module){
+
+    char* path = (char*)malloc(MAX_PATH_LEN * sizeof(char));
+    if(path == NULL){
+        timestamped_printf("<generate_filepath>: card %d, Failed to allocate memory for filepath\n", module);
+    }
+
+    const char* extension = ".bin";
+    char* timestamp = get_timestamp();
+    char filename[256];
+
+    snprintf(filename, sizeof(filename), "listmode_11_card_%d_UTC_%s", module, timestamp);
+
+    // Check if the folder path is valid
+    DWORD dwAttrib = GetFileAttributes(folder_path);
+    if (dwAttrib == INVALID_FILE_ATTRIBUTES || !(dwAttrib & FILE_ATTRIBUTE_DIRECTORY)) {
+        timestamped_printf("<generate_filepath>: card %d, Invalid folder path: %s\n", module, folder_path);
+        free(path);
+        return NULL;
+    }
+    
+    snprintf(path, sizeof(path), "%s\\%s%s", folder_path, filename, extension);
+    
+    return path;
+}
+
 
 // // ---------------------------------------------- queue handlers -------------------
 
@@ -649,6 +681,8 @@ ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue) {
     WakeConditionVariable(&(queue->queueNotFull));
     return item;
 }
+
+
 
 /** Writes the buffer to a binary file in the same format as ProSpect (16-bit words).
  */

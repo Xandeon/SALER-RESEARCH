@@ -151,10 +151,15 @@ struct  ListmodeStartTask
 {
   ProtobufCMessage base;
   int32_t mode;
+  int32_t num_modules;
+  /*
+   * add ability to do specific module
+   */
+  char *folder_path;
 };
 #define LISTMODE_START_TASK__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&listmode_start_task__descriptor) \
-, 0 }
+, 0, 0, (char *)protobuf_c_empty_string }
 
 
 struct  ListmodeStopTask

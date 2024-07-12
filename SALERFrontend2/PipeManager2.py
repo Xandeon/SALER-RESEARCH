@@ -261,10 +261,12 @@ class PipeManager():
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 
-    def listmode_start_task_command(self, mode: int):
+    def listmode_start_task_command(self, mode: int, num_modules: int, folder_path: str):
         command = commands_pb2.Command()
         command.id = get_next_task_id()
         command.listmode_start_task.mode = mode
+        command.listmode_start_task.num_modules = num_modules
+        command.listmode_start_task.folder_path = folder_path
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 

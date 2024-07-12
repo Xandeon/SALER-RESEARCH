@@ -242,6 +242,8 @@ typedef struct{
     int task_id;
 
     int mode;
+    int num_modules;
+    char* folder_path;
 
     int xia_status;
     int other_err;
