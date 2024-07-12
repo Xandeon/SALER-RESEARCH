@@ -52,7 +52,6 @@ void queue_pipe_write(const uint8_t* response, size_t length) {
 
     LeaveCriticalSection(&write_queue_lock);
 
-    timestamped_printf("[COOOOOOOOOOOOOOOOOOOKED 1]\n");
 }
 
 /*
