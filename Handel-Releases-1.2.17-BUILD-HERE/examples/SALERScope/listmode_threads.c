@@ -612,6 +612,8 @@ char* generate_filepath(char* folder_path, int module){
     char filename[256];
 
     snprintf(filename, sizeof(filename), "listmode_11_card_%d_UTC_%s", module, timestamp);
+    
+    timestamped_printf("<generate_filepath>: generated filename: %s\n", filename);
 
     // Check if the folder path is valid
     DWORD dwAttrib = GetFileAttributes(folder_path);
@@ -620,8 +622,12 @@ char* generate_filepath(char* folder_path, int module){
         free(path);
         return NULL;
     }
-    
-    snprintf(path, sizeof(path), "%s\\%s%s", folder_path, filename, extension);
+
+    // Construct the full path
+    snprintf(path, MAX_PATH_LEN, "%s\\%s%s", folder_path, filename, extension);
+
+    // Print debug information for the generated path
+    timestamped_printf("<generate_filepath>: generated path: %s\n", path);
     
     return path;
 }
