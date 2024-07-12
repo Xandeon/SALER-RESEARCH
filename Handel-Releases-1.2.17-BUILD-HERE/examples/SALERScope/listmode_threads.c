@@ -117,6 +117,11 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
 
         write_params->id = i;
         write_params->folder_path = info->folder_path;
+        if((write_params->folder_path = _strdup(info->folder_path)) == NULL){
+            timestamped_printf("[ListmodeManagerThread]: Error sending folder path to write threads\n");
+            status_code = 3;
+            goto error;
+        }
         write_params->queue = queues[i];
 
         //spawn threads
@@ -528,8 +533,13 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 cleanup:
 
     char* filepath = generate_filepath(info->folder_path, info->id);
-    timestamped_printf("[ListmodeFileWriteThread_%d]: outpath: %s\n,", info->id, filepath);
-    free(filepath);
+    if(filepath != NULL){
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath Came Back Null: %s\n,", info->id, filepath);
+        free(filepath);
+    }else{
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath Came Back Null: %s\n,", info->id, filepath);
+    }
+    
 
     //close file handle
     if(write_item != NULL){
@@ -541,6 +551,7 @@ cleanup:
     free(info->folder_path);
     info->queue = NULL;
     timestamped_printf("[ListmodeFileWriteThread_%d]: Exiting\n", info->id);
+    Sleep(10); 
     free(info);
     return 0;
 }
