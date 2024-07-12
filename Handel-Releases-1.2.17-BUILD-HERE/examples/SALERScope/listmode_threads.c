@@ -534,10 +534,10 @@ cleanup:
 
     char* filepath = generate_filepath(info->folder_path, info->id);
     if(filepath != NULL){
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath Came Back Null: %s\n,", info->id, filepath);
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath generated: %s\n,", info->id, filepath);
         free(filepath);
     }else{
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath Came Back Null: %s\n,", info->id, filepath);
+        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath Came Back Null\n,", info->id);
     }
     
 
@@ -599,6 +599,8 @@ ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long buff
 
 // generetes listmode file path for the given module at the the UTC timestamp of the beginning of the run
 char* generate_filepath(char* folder_path, int module){
+
+    timestamped_printf("<generate_filepath>: supplied folder_path: %s\n", folder_path);
 
     char* path = (char*)malloc(MAX_PATH_LEN * sizeof(char));
     if(path == NULL){
