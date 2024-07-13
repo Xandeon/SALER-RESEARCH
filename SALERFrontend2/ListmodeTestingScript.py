@@ -50,8 +50,6 @@ if __name__ == "__main__":
 
     pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
 
-    pipes.trace_task_command(0, 20) # does this break here or just gui
-
     if args.save_folder is not None:
         path = args.save_folder
     else:
