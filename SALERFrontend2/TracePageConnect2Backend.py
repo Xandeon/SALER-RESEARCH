@@ -614,11 +614,7 @@ class TracePage(ctk.CTkFrame):
 
     def update_fast_filter_settings(self, *args):
 
-        # get the variable that changed and the name for the backend
-        if_success_value = None
-        temp_value = None
-        setting_name = None
-        lel = None
+        # get the setting that actually needs to change
         if self._ff_thresh != self.ff_thresh_lel.get_numeric_var():
             temp_value = self.ff_thresh_lel.get_numeric_var()
             setting_name = "trigger_threshold"
@@ -637,12 +633,16 @@ class TracePage(ctk.CTkFrame):
             timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
             if_success_value = ['_ff_flat']
             lel = [self.ff_flat_lel]
+        else:
+            timestamped_print("<update_fast_filter_settings>: No detected changes to variables")
+            return
 
         if (if_success_value is None) or (temp_value is None) or (setting_name is None) or (lel is None):
             timestamped_print("<update_fast_filter_settings>: There was an issue getting ready for a variable setting task")
             return
 
         # do the backend setting
+        # todo this kind of variable setting could be generalized even further
         resp = []
         try:
             for module in range(self._num_detectors):
@@ -667,15 +667,67 @@ class TracePage(ctk.CTkFrame):
         self.update_fast_filter_preview()
         return
 
-
     def update_slow_filter_settings(self, *args):
-        self._sf_thresh = self.sf_thresh_lel.get_numeric_var()
-        self._sf_rise = self.sf_rise_lel.get_numeric_var()
-        self._sf_flat = self.sf_flat_lel.get_numeric_var()
-        self._sf_fall = self.sf_fall_lel.get_numeric_var()
+
+        if self._sf_thresh != self.sf_thresh_lel.get_numeric_var():
+            temp_value = self.sf_thresh_lel.get_numeric_var()
+            setting_name = "energy_threshold"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = ['_sf_thresh']  # store string of attribute name
+            lel = [self.sf_thresh_lel]  # this is the stupidest way ever to get a pointers
+        elif self._sf_rise != self.sf_rise_lel.get_numeric_var():
+            temp_value = self.sf_rise_lel.get_numeric_var()
+            setting_name = "peaking_time"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = ['_sf_rise']
+            lel = [self.sf_rise_lel]
+        elif self._sf_flat != self.sf_flat_lel.get_numeric_var():
+            temp_value = self.sf_flat_lel.get_numeric_var()
+            setting_name = "minimum_gap_time"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = ['_sf_flat']
+            lel = [self.sf_flat_lel]
+        elif self._sf_fall != self.sf_fall_lel.get_numeric_var():
+            temp_value = self.sf_fall_lel.get_numeric_var()
+            setting_name = "decay_time"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = ['_sf_fall']
+            lel = [self.sf_fall_lel]
+        else:
+            timestamped_print("<update_slow_filter_settings>: No detected changes to variables")
+            return
+
+        if (if_success_value is None) or (temp_value is None) or (setting_name is None) or (lel is None):
+            timestamped_print(
+                "<update_slow_filter_settings>: There was an issue getting ready for a variable setting task")
+            return
+
+        # do the backend setting
+        resp = []
+        try:
+            for module in range(self._num_detectors):
+                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
+                                                                     value=temp_value))
+                reset_flag, err = ValidateResponse(resp[module], "<update_slow_filter_settings>")
+                if reset_flag:
+                    timestamped_print(f"<update_slow_filter_settings>: backend errors: {err}")
+                    lel[0].set_numeric_var(getattr(self, if_success_value[0]))  # reset the lel of interest
+                    return
+        except Exception as e:
+            timestamped_print(f"<update_slow_filter_settings>: Error communicating with backend: {e}")
+            return
+
+        timestamped_print(
+            f"<update_slow_filter_settings>: Successfully updated backend filter \u03C4 setting {setting_name}")
+        new_value = resp[0].return_value
+        setattr(self, if_success_value[0], new_value)  # update the class variable
+        lel[0].set_numeric_var(new_value)  # update what the GUI says to what the backend returned
+        # TODO: figure out what to do when different cards set the variable differently
+
         timestamped_print(
             f"<update_slow_filter_settings> frontend: Slow Filter Settings Updated: Thresh={self._sf_thresh}, Rise={self._sf_rise}, Flat={self._sf_flat}, Fall={self._sf_fall}")
         self.update_slow_filter_preview()
+        return
 
     def update_fast_filter_preview(self):
         self.ff_filter_time, self.ff_filter_points = trapezoidal_filter(self._ff_thresh, self._ff_rise, self._ff_flat,
