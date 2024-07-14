@@ -646,7 +646,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for module in range(self._num_detectors):
-                resp[module] = pipes.set_acquisition_value_task_command(detChan=(module*32), name=setting_name, value=temp_value)
+                resp.append(pipes.set_acquisition_value_task_command(detChan=(module*32), name=setting_name, value=temp_value))
                 reset_flag, err = ValidateResponse(resp[module], "<update_fast_filter_settings>")
                 if reset_flag:
                     timestamped_print(f"<update_fast_filter_settings>: backend errors: {err}")
