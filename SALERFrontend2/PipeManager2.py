@@ -55,12 +55,12 @@ def wait_for_response(callback_event: Event, response_holder: dict, timeout=None
 
     if timeout is not None:
         if callback_event.wait(timeout):
-            return response_holder["response"]
+            return response_holder.get("response")
         else:
             raise TimeoutError("Timed out waiting for a response")
     else:
         callback_event.wait()
-        return response_holder["response"]
+        return response_holder.get("response")
 
 # -------- Class def
 
