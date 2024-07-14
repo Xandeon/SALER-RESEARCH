@@ -660,8 +660,6 @@ class TracePage(ctk.CTkFrame):
 
         return cmap(norm_value)
 
-
-
     def update_graph_lines(self, *args):
 
         if self._traces is not None:

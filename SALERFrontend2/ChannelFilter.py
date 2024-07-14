@@ -8,17 +8,18 @@ class ChannelFilterWidget(ctk.CTkFrame):
     def __init__(self,
                  parent,
                  num_detectors,
-                 command=None
+                 command=None,
+                 hide_detector=False
                  ):
         super().__init__(parent)
         self.parent = parent
         self.command = command
-
+        self.hide_detector = hide_detector
         # Vars
 
         self.num_detectors = num_detectors
-        self.detector_drop_values = initialize_string_list(self.num_detectors)
-        self.detector_setting = '0'
+        self.detector_drop_values = ['X'] if self.hide_detector else initialize_string_list(self.num_detectors)
+        self.detector_setting = 'X' if self.hide_detector else 'All'
 
         self.bank_setting = 'All'
 
@@ -49,6 +50,8 @@ class ChannelFilterWidget(ctk.CTkFrame):
         self.detector_dropdown = ctk.CTkOptionMenu(self, values=self.detector_drop_values, width=40, height=25,
                                                    command=self.update_detector_setting)
         self.detector_dropdown.grid(row=0, column=3, padx=2, pady=2, sticky='w')
+        if self.hide_detector:
+            self.detector_dropdown.configure(state='disabled')
 
         # banks
         self.bank_label = ctk.CTkLabel(self, text='Bank:')
@@ -77,6 +80,8 @@ class ChannelFilterWidget(ctk.CTkFrame):
         self.all_switch = ctk.CTkSwitch(self, text='All in Range', onvalue=True, offvalue=False,
                                         command=self.update_channel_entry_text)
         self.all_switch.grid(row=0, column=10, padx=2, pady=2, sticky='w')
+
+        self.generate_valid_channels_list() # init the list
 
     def get_index_list(self):
         if self.all_switch.get():

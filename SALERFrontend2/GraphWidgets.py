@@ -105,7 +105,7 @@ class DynamicGraphWidget(tk.Frame):
     def home(self, event):
         self.ax.set_xlim(self.home_xlim)
         self.ax.set_ylim(self.home_ylim)
-        self.canvas.draw()
+        self.canvas.draw_idle()
 
     def pan_start(self, event):
         """ Record the starting point for the pan """

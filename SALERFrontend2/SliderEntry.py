@@ -42,11 +42,12 @@ class SliderEntryWidget(ctk.CTkFrame):
         self.value = self.slider_from
 
         # Slider setup
+        self.num_steps = int(np.abs(self.slider_to-self.slider_from)/self.slider_step_size)
         self.slider = ctk.CTkSlider(self,
                                     width=self.slider_width,
                                     from_=self.slider_from,
                                     to=self.slider_to,
-                                    number_of_steps=int(np.abs(self.slider_to-self.slider_from)/self.slider_step_size),
+                                    number_of_steps=self.num_steps,
                                     command=self.update_slider)
         self.slider.set(self.slider_default)
         self.slider.bind('<ButtonRelease-1>', self.do_release_command)
@@ -129,7 +130,6 @@ class SliderEntryWidget(ctk.CTkFrame):
             self.command(self.value)    # return the internal value to the command
 
     def do_release_command(self, *args):
-        print("here")
         if self.release_command is not None:
             self.release_command(self.value)
 
