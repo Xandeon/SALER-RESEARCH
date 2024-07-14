@@ -41,14 +41,14 @@ class TracePage(ctk.CTkFrame):
         self._trigger_position = 512
         self.trigger_position_line_color = 'red'
 
-        self._ff_thresh = 100
+        self._ff_thresh = 0.0
         self._ff_rise = 0.1  # microseconds, trigger_peaking_time
         self._ff_flat = 0.0  # gap time,     trigger_gap_time
         self._ff_fall = 0.001  # Todo change to max width
         self.ff_filter_time = [0]
         self.ff_filter_points = [0]
 
-        self._sf_thresh = 100  # eV ?
+        self._sf_thresh = 0.0  # eV ?
         self._sf_rise = 1.0  # peaking_time
         self._sf_flat = 0.060  # gap_time, minimum_gap_time
         self._sf_fall = 10.0  # decay_time
