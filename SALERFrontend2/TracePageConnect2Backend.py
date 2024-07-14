@@ -263,7 +263,7 @@ class TracePage(ctk.CTkFrame):
         self.trigger_settings_label.grid(row=4, column=0, padx=10, sticky='w')
 
         # enable button
-        self.trigger_enable_switch = ctk.CTkSwitch(self.trace_side_bar, text='Enable Trigger')
+        self.trigger_enable_switch = ctk.CTkSwitch(self.trace_side_bar, text='Enable Trigger', command=self.toggle_trigger_enable)
         self.trigger_enable_switch.grid(row=5, column=0, padx=10, sticky='w')
         self.trigger_enable_switch.select()  # default on
 
