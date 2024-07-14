@@ -615,47 +615,57 @@ class TracePage(ctk.CTkFrame):
     def update_fast_filter_settings(self, *args):
 
         # get the variable that changed and the name for the backend
-        variable_map = {
-            'trigger_threshold': {'value': self._ff_thresh, 'lel': self.ff_thresh_lel,
-                                  'get': self.ff_thresh_lel.get_numeric_var},
-            'trigger_peaking_time': {'value': self._ff_rise, 'lel': self.ff_rise_lel,
-                                     'get': self.ff_rise_lel.get_numeric_var},
-            'trigger_gap_time': {'value': self._ff_flat, 'lel': self.ff_flat_lel,
-                                 'get': self.ff_flat_lel.get_numeric_var}
-        }
+        if_success_value = None
+        temp_value = None
+        setting_name = None
+        lel = None
+        if self._ff_thresh != self.ff_thresh_lel.get_numeric_var():
+            temp_value = self.ff_thresh_lel.get_numeric_var()
+            setting_name = "trigger_threshold"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = ['_ff_thresh']           # store string of attribute name
+            lel = [self.ff_thresh_lel]                  # this is the stupidest way ever to get a pointers
+        elif self._ff_rise != self.ff_rise_lel.get_numeric_var():
+            temp_value = self.ff_rise_lel.get_numeric_var()
+            setting_name = "trigger_peaking_time"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = ['_ff_rise']
+            lel = [self.ff_rise_lel]
+        elif self._ff_flat != self.ff_flat_lel.get_numeric_var():
+            temp_value = self.ff_flat_lel.get_numeric_var()
+            setting_name = "trigger_gap_time"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = ['_ff_flat']
+            lel = [self.ff_flat_lel]
 
-        for setting_name, data in variable_map.items():
-            current_value = data['get']()
-            if data['value'] != current_value:
-                temp_value = current_value
-                timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+        if (if_success_value is None) or (temp_value is None) or (setting_name is None) or (lel is None):
+            timestamped_print("<update_fast_filter_settings>: There was an issue getting ready for a variable setting task")
+            return
 
-                resp = []
-                try:
-                    for module in range(self._num_detectors):
-                        resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
-                                                                             value=temp_value))
-                        reset_flag, err = ValidateResponse(resp[module], "<update_fast_filter_settings>")
-                        if reset_flag:
-                            timestamped_print(f"<update_fast_filter_settings>: backend errors: {err}")
-                            data['lel'].set_numeric_var(data['value'])  # reset the lel of interest
-                            return
-                except Exception as e:
-                    timestamped_print(f"<update_fast_filter_settings>: Error communicating with backend: {e}")
+        # do the backend setting
+        resp = []
+        try:
+            for module in range(self._num_detectors):
+                resp.append(pipes.set_acquisition_value_task_command(detChan=(module*32), name=setting_name, value=temp_value))
+                reset_flag, err = ValidateResponse(resp[module], "<update_fast_filter_settings>")
+                if reset_flag:
+                    timestamped_print(f"<update_fast_filter_settings>: backend errors: {err}")
+                    lel[0].set_numeric_var(getattr(self, if_success_value[0]))   # reset the lel of interest
                     return
+        except Exception as e:
+            timestamped_print(f"<update_fast_filter_settings>: Error communicating with backend: {e}")
+            return
 
-                timestamped_print(
-                    f"<update_fast_filter_settings>: Successfully updated backend filter \u03C4 setting {setting_name}")
-                new_value = resp[0].return_value
-                setattr(self, data['lel'].__class__.__name__.lower().replace('lel', ''), new_value)
-                data['lel'].set_numeric_var(new_value)  # update what the gui says to what the backend returned
-                timestamped_print(
-                    f"<update_fast_filter_settings> frontend: Fast Filter Settings Updated: Thresh={self._ff_thresh}, "
-                    f"Rise={self._ff_rise}, Flat={self._ff_flat}, Fall={self._ff_fall}")
-                self.update_fast_filter_preview()
-                return
+        timestamped_print(f"<update_fast_filter_settings>: Successfully updated backend filter \u03C4 setting {setting_name}")
+        new_value = resp[0].return_value
+        setattr(self, if_success_value[0], new_value)  # update the class variable
+        lel[0].set_numeric_var(new_value)    # update what the gui says to what the backend returned
+        # todo figure out what to do when different cards set the variable differently
 
-        timestamped_print("<update_fast_filter_settings>: No changes detected")
+        timestamped_print(
+            f"<update_fast_filter_settings> frontend: Fast Filter Settings Updated: Thresh={self._ff_thresh}, Rise={self._ff_rise}, Flat={self._ff_flat}, Fall={self._ff_fall}")
+        self.update_fast_filter_preview()
+        return
 
 
     def update_slow_filter_settings(self, *args):
