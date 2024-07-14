@@ -573,6 +573,30 @@ class TracePage(ctk.CTkFrame):
             f"<update_trigger_position_backend>: successfully updated trigger position to: {temp_value * 16} (adc_units)")
         self._trigger_position = temp_value * 16
 
+    def toggle_trigger_enable(self, *args):
+        trigena = 1 if self.fast_filter_enable.get() == 'normal' else 0
+
+        # do the backend setting
+        resp = []
+        try:
+            for module in range(self._num_detectors):
+
+                resp.append(pipes.set_parameter_value_task(detChan=(module * 32), name="TRIGENA", value=trigena))
+                reset_flag, err = ValidateResponse(resp[module], "<toggle_trigger_enable>")
+                if reset_flag:
+                    timestamped_print(f"<toggle_trigger_enable>: backend errors: {err}")
+                    return
+
+                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name="trace_trigger_enable", value=trigena))
+                reset_flag, err = ValidateResponse(resp[module], "<toggle_trigger_enable>")
+                if reset_flag:
+                    timestamped_print(f"<toggle_trigger_enable>: backend errors: {err}")
+                    return
+
+        except Exception as e:
+            timestamped_print(f"<toggle_trigger_enable>: Error communicating with backend: {e}")
+            return
+
     def toggle_fast_filter_settings(self):
         if self.slow_filter_enable.get() == 'normal' and self.fast_filter_enable.get() == 'normal':
             self.slow_filter_enable.deselect()
@@ -585,7 +609,24 @@ class TracePage(ctk.CTkFrame):
         # self.ff_fall_lel.set_state(setting)
         self.ff_flat_lel.set_state(setting)
 
-        # todo set enable param in backend
+        # update backend
+
+        setting_name = "trigger_threshold"
+        value = self._ff_thresh if self.fast_filter_enable.get() == 'normal' else 0
+        # do the backend setting
+        resp = []
+        try:
+            for module in range(self._num_detectors):
+                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
+                                                                     value=value))
+                reset_flag, err = ValidateResponse(resp[module], "<toggle_fast_filter_settings>")
+                if reset_flag:
+                    timestamped_print(f"<toggle_fast_filter_settings>: backend errors: {err}")
+                    return
+
+        except Exception as e:
+            timestamped_print(f"<toggle_fast_filter_settings>: Error communicating with backend: {e}")
+            return
 
     def toggle_slow_filter_settings(self):
         if self.fast_filter_enable.get() == 'normal' and self.slow_filter_enable.get() == 'normal':
@@ -599,7 +640,23 @@ class TracePage(ctk.CTkFrame):
         self.sf_fall_lel.set_state(setting)
         self.sf_flat_lel.set_state(setting)
 
-        # todo set enable param in backend
+        setting_name = "energy_threshold"
+        value = self._sf_thresh if self.slow_filter_enable.get() == 'normal' else 0 # this is a way to change the variable, the users frontend setting is still stored.
+
+        # do the backend setting
+        resp = []
+        try:
+            for module in range(self._num_detectors):
+                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
+                                                                     value=value))
+                reset_flag, err = ValidateResponse(resp[module], "<toggle_fast_filter_settings>")
+                if reset_flag:
+                    timestamped_print(f"<toggle_fast_filter_settings>: backend errors: {err}")
+                    return
+
+        except Exception as e:
+            timestamped_print(f"<toggle_fast_filter_settings>: Error communicating with backend: {e}")
+            return
 
     def set_grid(self):
         self.graph.ax.grid(self.graph_grid_switch.get())
