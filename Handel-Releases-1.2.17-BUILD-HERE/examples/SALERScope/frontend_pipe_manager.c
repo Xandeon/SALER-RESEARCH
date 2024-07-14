@@ -121,6 +121,11 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
         while (writeQueueTaskCount == 0 && !shutdownWriteThread) {
             timestamped_printf("[PipeWriteThread]: sleeping\n");
             SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, INFINITE);
+
+            if (writeQueueTaskCount > 0){
+                timestamped_printf("[PipeWriteThread]: Stupid break statement\n");
+                break;
+            }
         }
 
         if (shutdownWriteThread) {
