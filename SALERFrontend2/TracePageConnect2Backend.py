@@ -657,11 +657,14 @@ class TracePage(ctk.CTkFrame):
             return
 
         timestamped_print(f"<update_fast_filter_settings>: Successfully updated backend filter \u03C4 setting {setting_name}")
-        if_success_value[0] = resp[0].return_value
+        if_success_value[0] = resp[0].return_value      # update what the gui says to what the backend returned
+        lel[0].set_numeric_var(resp[0].return_value)    # update what the gui says to what the backend returned
 
         timestamped_print(
             f"<update_fast_filter_settings> frontend: Fast Filter Settings Updated: Thresh={self._ff_thresh}, Rise={self._ff_rise}, Flat={self._ff_flat}, Fall={self._ff_fall}")
         self.update_fast_filter_preview()
+        return
+
 
     def update_slow_filter_settings(self, *args):
         self._sf_thresh = self.sf_thresh_lel.get_numeric_var()
