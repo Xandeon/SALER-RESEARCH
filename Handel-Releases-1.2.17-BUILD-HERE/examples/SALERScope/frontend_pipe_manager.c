@@ -120,7 +120,12 @@ DWORD WINAPI PipeWriteThread(LPVOID lpParam) {
 
         while (writeQueueTaskCount == 0 && !shutdownWriteThread) {
             timestamped_printf("[PipeWriteThread]: sleeping\n");
-            SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, INFINITE);
+            BOOL waitResult = SleepConditionVariableCS(&writeQueueNotEmpty, &write_queue_lock, 5000); // 5-second timeout for debugging
+            if (!waitResult) {
+                timestamped_printf("[PipeWriteThread]: SleepConditionVariableCS timed out or failed. writeQueueTaskCount=%d, shutdownWriteThread=%d\n", writeQueueTaskCount, shutdownWriteThread);
+            } else {
+                timestamped_printf("[PipeWriteThread]: Woke up from SleepConditionVariableCS. writeQueueTaskCount=%d, shutdownWriteThread=%d\n", writeQueueTaskCount, shutdownWriteThread);
+            }
 
             if (writeQueueTaskCount > 0){
                 timestamped_printf("[PipeWriteThread]: Stupid break statement\n");
