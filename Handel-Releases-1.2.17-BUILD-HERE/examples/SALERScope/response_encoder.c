@@ -12,6 +12,12 @@
 #include "response_encoder.h"
 #include "commands.pb-c.h"
 
+void dummy_function(){
+    int a = 0;
+    int b = 2;
+    int c = a + b;
+    return;
+}
 
 /* Function to encode and send TestTaskResponse
 */ 
@@ -211,6 +217,7 @@ void process_response(TaskWrapper *task_wrapper) {
     }
 
     TaskType type = task_wrapper->type;  // Read the type field
+    timestamped_printf("<process_response>: sending response for: %s\n", getTaskTypeName(type));
 
     switch (type) {
         case TASK_TYPE_TEST:
@@ -238,6 +245,7 @@ void process_response(TaskWrapper *task_wrapper) {
             send_adjust_offset_task_response((AdjustOffsetArgs *)task_wrapper->args);
             break;
         case TASK_TYPE_TRACE:
+            dummy_function();
             send_trace_task_response((TraceTaskArgs *)task_wrapper->args);
             break;
         case TASK_TYPE_LISTMODE_START:
