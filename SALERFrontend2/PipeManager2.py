@@ -51,11 +51,17 @@ def sanitize_string(input_string: str) -> str:
     sanitized_string = ''.join(ch for ch in sanitized_string if ch.isprintable())
     return sanitized_string
 
-def wait_for_response(callback_event: Event, response_holder: dict):
-    if callback_event.wait(2):
-        return response_holder["response"]
+def wait_for_response(callback_event: Event, response_holder: dict, timeout=None):
+
+    if timeout is not None:
+        if callback_event.wait(timeout):
+            return response_holder["response"]
+        else:
+            raise TimeoutError("Timed out waiting for a response")
     else:
-        raise TimeoutError("Timed out waiting for a response")
+        callback_event.wait()
+        return response_holder["response"]
+
 # -------- Class def
 
 class PipeManager():
@@ -183,11 +189,11 @@ class PipeManager():
         else:
             timestamped_print("PipeManager.close: pipes have not been connected")
 
-    def send_command(self, command: bytes, command_id: int):
+    def send_command(self, command: bytes, command_id: int, timeout=None):
         callback_event = Event()
         response_holder = {}
         self.write_queue.put((command, command_id, callback_event, response_holder))
-        return wait_for_response(callback_event, response_holder)
+        return wait_for_response(callback_event, response_holder, timeout=timeout)
 
     # -------------------------------------------- commands senders ------------------------------------------------
 
@@ -260,7 +266,7 @@ class PipeManager():
         command.trace_task.detChan = detChan
         command.trace_task.sampling_interval = sampling_interval
         serialized_command = command.SerializeToString()
-        return self.send_command(serialized_command, command.id)
+        return self.send_command(serialized_command, command.id, timeout=3)
 
     def listmode_start_task_command(self, mode: int, num_modules: int, folder_path: str):
         command = commands_pb2.Command()
