@@ -401,14 +401,7 @@ void trace_task(void* arg){
     }
 
     int status = 0;
-    
-    // get number of modules (card)
-    unsigned int num_modules = 0;
-    if((status = CHECK_ERROR(xiaGetNumModules(&num_modules))) != XIA_SUCCESS){
-        timestamped_printf("<trace_task>: There was an issue getting the number of detectors.\n");
-        goto xia_err;
-    }
-    int num_channels = num_modules * 32; //TODO revert when needed
+    int num_channels = 32; 
     args->num_channels = num_channels;
 
     //get trace length
