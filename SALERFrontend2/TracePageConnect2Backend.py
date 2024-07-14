@@ -628,7 +628,7 @@ class TracePage(ctk.CTkFrame):
             timestamped_print(f"<toggle_fast_filter_settings>: Error communicating with backend: {e}")
             return
 
-        setattr(self, 'ff_thresh', resp[0].return_value) # todo figure out the mutli card difference issue
+        self.ff_thresh_lel.set_numeric_var(resp[0].return_value) # todo figure out the mutli card difference issue
 
 
     def toggle_slow_filter_settings(self):
@@ -661,7 +661,7 @@ class TracePage(ctk.CTkFrame):
             timestamped_print(f"<toggle_fast_filter_settings>: Error communicating with backend: {e}")
             return
 
-        setattr(self, 'sf_thresh', resp[0].return_value)
+        self.sf_thresh_lel.set_numeric_var(resp[0].return_value)
 
     def set_grid(self):
         self.graph.ax.grid(self.graph_grid_switch.get())
