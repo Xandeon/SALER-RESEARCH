@@ -13,6 +13,7 @@
 #include "commands.pb-c.h"
 
 void dummy_function(){
+    timestamped_printf("<dummy function>");
     int a = 0;
     int b = 2;
     int c = a + b;
