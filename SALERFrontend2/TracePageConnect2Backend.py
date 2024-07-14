@@ -28,7 +28,7 @@ init_timestamp(1, 0)
 
 class TracePage(ctk.CTkFrame):
 
-    def __init__(self, parent, pipe_manager: PipeManager2.PipeManager):
+    def __init__(self, parent, pipe_manager: PipeManager2.PipeManager, num_detectors=1):
         super().__init__(parent)
         self.parent = parent
         self.pipe = pipe_manager  # <-------- must be passed a valid and setup pipe manager from outside
@@ -55,7 +55,7 @@ class TracePage(ctk.CTkFrame):
         self.sf_filter_time = [0]
         self.sf_filter_points = [0]
 
-        self._num_detectors = 4  # todo get form ini or __init__ var
+        self._num_detectors = num_detectors  # todo get form ini or __init__ var
         self._num_channels = self._num_detectors * 32
         self.channel_colors = [
             "#FF0000",  # Bright Red
@@ -317,11 +317,11 @@ class TracePage(ctk.CTkFrame):
                                                  command=self.update_fast_filter_settings)
         self.ff_flat_lel.grid(row=3, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
 
-        self.ff_fall_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Fall \u03C4', 'us', def_value=self._ff_fall,
-                                                 min_value=0.0,
-                                                 max_value=1000.0, state=self.fast_filter_enable.get(),
-                                                 command=self.update_fast_filter_settings)
-        self.ff_fall_lel.grid(row=4, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+        # self.ff_fall_lel = LabelEntryLabelWidget(self.fast_filter_frame, 'Fall \u03C4', 'us', def_value=self._ff_fall,
+        #                                          min_value=0.0,
+        #                                          max_value=1000.0, state=self.fast_filter_enable.get(),
+        #                                          command=self.update_fast_filter_settings)
+        # self.ff_fall_lel.grid(row=4, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
 
         self.ff_preview_label = ctk.CTkLabel(self.fast_filter_frame, text='Preview:')
         self.ff_preview_label.grid(row=5, column=0, padx=5, sticky='w')
@@ -582,7 +582,7 @@ class TracePage(ctk.CTkFrame):
         timestamped_print(f"<toggle_fast_filter_settings> frontend: Set fast filter settings to '{setting}'")
         self.ff_thresh_lel.set_state(setting)
         self.ff_rise_lel.set_state(setting)
-        self.ff_fall_lel.set_state(setting)
+        # self.ff_fall_lel.set_state(setting)
         self.ff_flat_lel.set_state(setting)
 
         # todo set enable param in backend
@@ -613,10 +613,52 @@ class TracePage(ctk.CTkFrame):
         self.graph.canvas.draw_idle()
 
     def update_fast_filter_settings(self, *args):
-        self._ff_thresh = self.ff_thresh_lel.get_numeric_var()
-        self._ff_rise = self.ff_rise_lel.get_numeric_var()
-        self._ff_flat = self.ff_flat_lel.get_numeric_var()
-        self._ff_fall = self.ff_fall_lel.get_numeric_var()
+
+        # get the variable that changed and the name for the backend
+        if_success_value = None
+        temp_value = None
+        setting_name = None
+        lel = None
+        if self._ff_thresh != self.ff_thresh_lel.get_numeric_var():
+            temp_value = self.ff_thresh_lel.get_numeric_var()
+            setting_name = "trigger_threshold"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = [self._ff_thresh]            # this is the stupidest way ever to get a pointers
+            lel = [self.ff_thresh_lel]
+        elif self._ff_rise != self.ff_rise_lel.get_numeric_var():
+            temp_value = self.ff_rise_lel.get_numeric_var()
+            setting_name = "trigger_peaking_time"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = [self._ff_rise]
+            lel = [self.ff_rise_lel]
+        elif self._ff_flat != self.ff_flat_lel.get_numeric_var():
+            temp_value = self.ff_flat_lel.get_numeric_var()
+            setting_name = "trigger_gap_time"
+            timestamped_print(f"Attempting to update {setting_name} to {temp_value}")
+            if_success_value = [self._ff_flat]
+            lel = [self.ff_flat_lel]
+
+        if (if_success_value is None) or (temp_value is None) or (setting_name is None) or (lel is None):
+            timestamped_print("<update_fast_filter_settings>: There was an issue getting ready for a variable setting task")
+            return
+
+        # do the backend setting
+        resp = []
+        try:
+            for module in range(self._num_detectors):
+                resp[module] = pipes.set_acquisition_value_task_command(detChan=(module*32), name=setting_name, value=temp_value)
+                reset_flag, err = ValidateResponse(resp[module], "<update_fast_filter_settings>")
+                if reset_flag:
+                    timestamped_print(f"<update_fast_filter_settings>: backend errors: {err}")
+                    lel[0].set_numeric_var(if_success_value[0])   # reset the lel of interest
+                    return
+        except Exception as e:
+            timestamped_print(f"<update_fast_filter_settings>: Error communicating with backend: {e}")
+            return
+
+        timestamped_print(f"<update_fast_filter_settings>: Successfully updated backend filter \u03C4 setting {setting_name}")
+        if_success_value[0] = resp[0].return_value
+
         timestamped_print(
             f"<update_fast_filter_settings> frontend: Fast Filter Settings Updated: Thresh={self._ff_thresh}, Rise={self._ff_rise}, Flat={self._ff_flat}, Fall={self._ff_fall}")
         self.update_fast_filter_preview()
@@ -836,15 +878,11 @@ class TracePage(ctk.CTkFrame):
             self.graph.canvas.draw_idle()
 
     # todo include this in graph widgets
+    # change the axis names
     def set_plot_axis(self, new_x: str, new_y: str):
         self.graph.ax.set_xlabel(new_x)
         self.graph.ax.set_ylabel(new_y)
         self.graph.canvas.draw_idle()
-
-
-    def toggle_pulser(self):
-        pass
-
 
     def save_fft_data(self):
 
@@ -880,24 +918,8 @@ class TracePage(ctk.CTkFrame):
         else:
             timestamped_print("<save_trace_date>: File not saved due to dialog error.")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    def toggle_pulser(self):
+        pass
 
 
 
@@ -955,10 +977,11 @@ if __name__ == "__main__":
 
     pipes = PipeManager2.PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
-    # todo: need a real gui for selecting the ini file and starting. for now just hardcoding
+    # todo: need a real gui for selecting the ini file and starting. for now just passing args
 
     parser = argparse.ArgumentParser(description='Provide a file path for the system task.')
     parser.add_argument('--file_path', type=str, help='The file path to the configuration file.')
+    parser.add_argument('--num_detectors', default=1, type=int, help='The number of XIA cards in the system')
 
     args = parser.parse_args()
 
@@ -973,25 +996,24 @@ if __name__ == "__main__":
             exit(1)
         timestamped_print("<main>: system initialized successfully")
 
-        pipes.set_parameter_value_task(0, "PULSERENA", 1)  # disable/enable pulser
-        pipes.set_parameter_value_task(0, "AMRELAY", 0)
-        pipes.adjust_offset_task_command(0, 512)
-        pipes.set_acquisition_value_task_command(0, "trace_trigger_position", 32)
-
+        for i in range(args.num_detectors):
+            pipes.set_parameter_value_task(i*32, "PULSERENA", 1)  # disable/enable pulser
+            pipes.set_parameter_value_task(i*32, "AMRELAY", 0)
+            pipes.adjust_offset_task_command(i*32, 512)
+            pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
     else:
         timestamped_print("<main>: system was not initialized from command line")
 
     # app initialization
 
     app_width_default = 1400
-
     app_height_default = 800
     root = ctk.CTk()
 
     root.title("Trace Page Test")
     root.geometry(f'{app_width_default}x{app_height_default}')
 
-    page = TracePage(root, pipes)  # <-Frame holds everything
+    page = TracePage(root, pipes, num_detectors=args.num_detectors)  # <-Frame holds everything
     page.pack(side='top', fill='y', expand=True)  # place in main app differently
 
     root.mainloop()

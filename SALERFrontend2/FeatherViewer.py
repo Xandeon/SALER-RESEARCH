@@ -1,4 +1,4 @@
-# Benjamin Waters | CSM Saler Research | 7/13/2024
+# Benjamin Waters | CSM SALER Research | 7/13/2024
 
 import pandas as pd
 import numpy as np
@@ -22,9 +22,20 @@ init_timestamp(1, 0)
 
 
 class FeatherViewer(ctk.CTkFrame):
-    def __init__(self, parent):
-        super().__init__(parent)
-        self.parent = parent
+    def __init__(self, root):
+        super().__init__(root)
+        self.root = root
+
+        self.graph = None
+        self.timestamp_label = None
+        self.event_id_slider = None
+        self.event_frame = None
+        self.channel_selector = None
+        self.file_label = None
+        self.load_listmode_button = None
+        self.load_feather_button = None
+        self.load_frame = None
+        self.root = root
 
         self.max_event_id = 100  # temp
 
@@ -67,6 +78,10 @@ class FeatherViewer(ctk.CTkFrame):
                                "#ADD8E6",  # Light Blue
                                "#F0E68C"]  # Khaki
 
+        self.create_widgets()
+
+
+    def create_widgets(self):
         # Inner frame to use pack for widget arrangement
         self.load_frame = ctk.CTkFrame(self)
         self.load_frame.pack(anchor='nw', padx=5, pady=2)
@@ -184,10 +199,11 @@ class FeatherViewer(ctk.CTkFrame):
             time = result.iloc[0]['time']
             self.timestamp_label.configure(text=f"Time: {time}")
 
+            # debounce to avoid recursion depth limit from redrawing
             if self.slider_debounce_id is not None:
-                self.parent.after_cancel(self.slider_debounce_id)
+                self.root.after_cancel(self.slider_debounce_id)
             if len(self.selected_channels) == 1:
-                self.slider_debounce_id = self.parent.after(10, self.update_plot)
+                self.slider_debounce_id = self.root.after(10, self.update_plot)
 
     def update_plot(self):
         if self.df is not None:
