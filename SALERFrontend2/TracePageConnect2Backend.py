@@ -629,6 +629,7 @@ class TracePage(ctk.CTkFrame):
             return
 
         self.ff_thresh_lel.set_numeric_var(resp[0].return_value) # todo figure out the mutli card difference issue
+        self.update_fast_filter_preview()
 
 
     def toggle_slow_filter_settings(self):
@@ -662,6 +663,7 @@ class TracePage(ctk.CTkFrame):
             return
 
         self.sf_thresh_lel.set_numeric_var(resp[0].return_value)
+        self.update_slow_filter_preview()
 
     def set_grid(self):
         self.graph.ax.grid(self.graph_grid_switch.get())

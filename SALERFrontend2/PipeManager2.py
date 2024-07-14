@@ -52,9 +52,10 @@ def sanitize_string(input_string: str) -> str:
     return sanitized_string
 
 def wait_for_response(callback_event: Event, response_holder: dict):
-    callback_event.wait()
-    return response_holder["response"]
-
+    if callback_event.wait(2):
+        return response_holder["response"]
+    else:
+        raise TimeoutError("Timed out waiting for a response")
 # -------- Class def
 
 class PipeManager():
