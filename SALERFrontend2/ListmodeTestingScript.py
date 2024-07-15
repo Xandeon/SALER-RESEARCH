@@ -42,7 +42,9 @@ if __name__ == "__main__":
     # set these acquisition values before starting the run
 
     for i in range(args.num_detectors):
+        pipes.set_parameter_value_task(i*32, "TRACELEN", 4096)
         pipes.set_parameter_value_task(i * 32, "PULSERENA", 1)  # enable pulser
+        pipes.set_parameter_value_task(i * 32, "AMRELAY", 0)      # make sure the relay is closed
         pipes.set_parameter_value_task(i * 32, "PULSERINV", 0)  # make sure the pulse is positive (only matters for internal)
         pipes.adjust_offset_task_command(i * 32, 512)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="mapping_mode", value=3.0)
@@ -59,8 +61,8 @@ if __name__ == "__main__":
 
     pipes.listmode_stop_task_command()
 
-    for i in range(4):
-        pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
+    #for i in range(4):
+    #    pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
 
 
     # try:
