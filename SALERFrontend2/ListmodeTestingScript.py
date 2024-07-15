@@ -43,7 +43,7 @@ if __name__ == "__main__":
 
     for i in range(args.num_detectors):
         pipes.set_parameter_value_task(i*32, "TRACELEN", 4096)
-        pipes.set_parameter_value_task(i * 32, "PULSERENA", 1)  # enable pulser
+        pipes.set_parameter_value_task(i * 32, "PULSERENA", 0)  # enable pulser
         pipes.set_parameter_value_task(i * 32, "AMRELAY", 0)      # make sure the relay is closed
         pipes.set_parameter_value_task(i * 32, "PULSERINV", 0)  # make sure the pulse is positive (only matters for internal)
         pipes.adjust_offset_task_command(i * 32, 512)
