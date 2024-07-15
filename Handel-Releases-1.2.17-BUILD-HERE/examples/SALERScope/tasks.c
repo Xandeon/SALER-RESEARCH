@@ -511,6 +511,7 @@ void listmode_start_task(void* arg){
         goto other_err;
     }
 
+
     //setup params
     ListmodeManagerThreadParams* params = (ListmodeManagerThreadParams*)malloc(sizeof(ListmodeManagerThreadParams));
     params->num_modules = args->num_modules;  
@@ -559,7 +560,7 @@ void listmode_start_internal(void* arg){
     ListmodeStartInternalArgs* args = (ListmodeStartInternalArgs*) arg;
 
     int status=0;
-    CHECK_ERROR(status = xiaStartRun(args->detChan, 0));
+    CHECK_ERROR(status = xiaStartRun(args->detChan, 1)); // 
     args->xia_status = status;
 
 }
