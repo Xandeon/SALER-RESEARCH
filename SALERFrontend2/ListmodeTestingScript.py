@@ -50,7 +50,7 @@ if __name__ == "__main__":
         pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
         pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
         pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
-        pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval)
+        pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval) # to put the settings in
 
     input("Press Enter to continue...")
 
@@ -59,7 +59,7 @@ if __name__ == "__main__":
     # # Pause until the user presses Enter
     input("Press Enter to stop the run...")
     #
-    # pipes.listmode_stop_task_command()
+    pipes.listmode_stop_task_command()
 
     #for i in range(4):
     #pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
