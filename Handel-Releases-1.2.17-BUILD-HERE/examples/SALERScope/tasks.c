@@ -287,6 +287,7 @@ void set_parameter_value_task(void* arg){
     int status = 0;
     CHECK_ERROR((status = xiaSetParameter(args->detChan, args->name, args->value)));
     args->xia_status = status;
+    
 
     goto done;
 other_err:
