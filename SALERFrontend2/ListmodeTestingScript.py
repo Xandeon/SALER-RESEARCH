@@ -18,8 +18,10 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description='Provide a file path for the system task.')
     parser.add_argument('--file_path', type=str, help='The file path to the configuration file.')
-    parser.add_argument('--save_folder', type=str, help='The location to save the listmode output files, e.g. C:\\users\\you\\save_location')
+    parser.add_argument('--save_folder', default='.', type=str, help='The location to save the listmode output files, e.g. C:\\users\\you\\save_location')
+    parser.add_argument('--num_detectors', default=1, type=int, help='Number of detectors in the system')
     parser.add_argument('--duration', type=int, help='The duration to run listmode in seconds.')
+    parser.add_argument('--sampling_interval', type=int, default=20, help='The sampling interval provided in nanoseconds, min=20ns')
 
     args = parser.parse_args()
 
@@ -39,26 +41,21 @@ if __name__ == "__main__":
 
     # set these acquisition values before starting the run
 
-    for i in range(4):
+    for i in range(args.num_detectors):
         pipes.set_parameter_value_task(i * 32, "PULSERENA", 1)  # enable pulser
-        pipes.set_parameter_value_task(i * 32, "PULSERINV", 0)  # make sure the pulse is positive
+        pipes.set_parameter_value_task(i * 32, "PULSERINV", 0)  # make sure the pulse is positive (only matters for internal)
         pipes.adjust_offset_task_command(i * 32, 512)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="mapping_mode", value=3.0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="list_mode_variant", value=11)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels", value=0)
         pipes.set_acquisition_value_task_command(detChan=i * 32, name="num_map_pixels_per_buffer", value=-1)
+        pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
+        pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval)
 
-    pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
-
-    if args.save_folder is not None:
-        path = args.save_folder
-    else:
-        path = '.'
-
-    pipes.listmode_start_task_command(mode=1, num_modules=4, folder_path=path)
+    pipes.listmode_start_task_command(mode=1, num_modules=args.num_detectors, folder_path=args.save_folder)
 
     # Pause until the user presses Enter
-    input("Press Enter to continue...")
+    input("Press Enter to stop the run...")
 
     pipes.listmode_stop_task_command()
 
