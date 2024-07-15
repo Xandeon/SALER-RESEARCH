@@ -44,13 +44,12 @@ if __name__ == "__main__":
     for i in range(args.num_detectors):
         pipes.set_parameter_value_task(i*32, "TRACELEN", 4096)
         pipes.set_parameter_value_task(i * 32, "PULSERENA", 1)  # enable pulser
-        #pipes.set_parameter_value_task(i * 32, "AMRELAY", 1)      # make sure the relay is closed
-        #pipes.adjust_offset_task_command(i * 32, 512)
-        # pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
-        # pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
-        # pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
-        # pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
-        # pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
+        pipes.adjust_offset_task_command(i * 32, 512)
+        pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
+        pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
+        pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
+        pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
+        pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
         pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval)
 
     input("Press Enter to continue...")
