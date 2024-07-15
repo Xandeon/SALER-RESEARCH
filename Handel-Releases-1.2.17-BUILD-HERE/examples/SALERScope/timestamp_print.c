@@ -107,6 +107,7 @@ void log_out_hex(const uint8_t *data, size_t len){
     
     if(len > MAX_HEX_PRINT){
         printf(" HEX String longer than %d bytes\n", MAX_HEX_PRINT);
+        LeaveCriticalSection(&print_buffer_hex_cs);
         return;
     }
 
