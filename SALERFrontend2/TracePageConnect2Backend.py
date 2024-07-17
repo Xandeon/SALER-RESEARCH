@@ -581,7 +581,7 @@ class TracePage(ctk.CTkFrame):
         self._trigger_position = temp_value * 16
 
     def toggle_trigger_enable(self, *args):
-        trigena = 1 if self.fast_filter_enable.get() == 'normal' else 0
+        trigena = 1 if self.trigger_enable_switch.get() == 'normal' else 0
 
         # do the backend setting
         resp = []
@@ -853,9 +853,9 @@ class TracePage(ctk.CTkFrame):
 
             # draw onion skins
             if self.onion_skins and (len(indexes) == 1):
-                if len(self.onion_traces) > 1:
+                if len(self.onion_traces) > self.number_onion_skins:
                     onion_color = self.get_channel_color(indexes[0])
-                    self.graph.add_line(domain, self.onion_traces[1][indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
+                    self.graph.add_line(domain, self.onion_traces[0][indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
 
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
