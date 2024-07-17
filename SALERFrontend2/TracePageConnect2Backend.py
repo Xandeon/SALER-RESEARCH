@@ -583,8 +583,6 @@ class TracePage(ctk.CTkFrame):
     def toggle_trigger_enable(self, *args):
         trigena = 1 if self.trigger_enable_switch.get() else 0
 
-        self.toggle_trigger_pos_line()
-
         # do the backend setting
         resp = []
         try:
@@ -681,9 +679,8 @@ class TracePage(ctk.CTkFrame):
     # todo implement backend for fast/slow filters
 
     def toggle_trigger_pos_line(self):
-        if self.trigger_enable_switch.get():
-            self.trigger_position_line.set_visible(self.trigger_position_line_show.get())
-            self.graph.canvas.draw_idle()
+        self.trigger_position_line.set_visible(self.trigger_position_line_show.get())
+        self.graph.canvas.draw_idle()
 
     def update_fast_filter_settings(self, *args):
 
