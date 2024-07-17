@@ -605,7 +605,7 @@ class TracePage(ctk.CTkFrame):
             return
 
     def toggle_fast_filter_settings(self):
-        if self.slow_filter_enable.get() and self.fast_filter_enable.get():
+        if self.slow_filter_enable.get() == 'normal' and self.fast_filter_enable.get() == 'normal':
             self.slow_filter_enable.deselect()
             self.toggle_slow_filter_settings()
 
@@ -639,7 +639,7 @@ class TracePage(ctk.CTkFrame):
         self.update_fast_filter_preview()
 
     def toggle_slow_filter_settings(self):
-        if self.fast_filter_enable.get() and self.slow_filter_enable.get():
+        if self.fast_filter_enable.get() == 'normal' and self.slow_filter_enable.get() == 'normal':
             self.fast_filter_enable.deselect()
             self.toggle_fast_filter_settings()
 
