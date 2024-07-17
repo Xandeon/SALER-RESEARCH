@@ -581,7 +581,7 @@ class TracePage(ctk.CTkFrame):
         self._trigger_position = temp_value * 16
 
     def toggle_trigger_enable(self, *args):
-        trigena = 1 if self.trigger_enable_switch.get() == 'normal' else 0
+        trigena = 1 if self.trigger_enable_switch.get() else 0
 
         # do the backend setting
         resp = []
@@ -605,7 +605,7 @@ class TracePage(ctk.CTkFrame):
             return
 
     def toggle_fast_filter_settings(self):
-        if self.slow_filter_enable.get() == 'normal' and self.fast_filter_enable.get() == 'normal':
+        if self.slow_filter_enable.get() and self.fast_filter_enable.get():
             self.slow_filter_enable.deselect()
             self.toggle_slow_filter_settings()
 
@@ -619,7 +619,7 @@ class TracePage(ctk.CTkFrame):
         # update backend
 
         setting_name = "trigger_threshold"
-        value = self._ff_thresh if self.fast_filter_enable.get() == 'normal' else 0
+        value = self._ff_thresh if self.fast_filter_enable.get() else 0
         # do the backend setting
         resp = []
         try:
@@ -639,7 +639,7 @@ class TracePage(ctk.CTkFrame):
         self.update_fast_filter_preview()
 
     def toggle_slow_filter_settings(self):
-        if self.fast_filter_enable.get() == 'normal' and self.slow_filter_enable.get() == 'normal':
+        if self.fast_filter_enable.get() and self.slow_filter_enable.get():
             self.fast_filter_enable.deselect()
             self.toggle_fast_filter_settings()
 
@@ -651,7 +651,7 @@ class TracePage(ctk.CTkFrame):
         self.sf_flat_lel.set_state(setting)
 
         setting_name = "energy_threshold"
-        value = self._sf_thresh if self.slow_filter_enable.get() == 'normal' else 0 # this is a way to change the variable, the users frontend setting is still stored.
+        value = self._sf_thresh if self.slow_filter_enable.get() else 0 # this is a way to change the variable, the users frontend setting is still stored.
 
         # do the backend setting
         resp = []
