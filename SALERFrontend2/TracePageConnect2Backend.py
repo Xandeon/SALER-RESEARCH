@@ -852,10 +852,10 @@ class TracePage(ctk.CTkFrame):
                 self.graph.add_line(domain, line, linewidth=0.5, color=color)
 
             # draw onion skins
-            if (self.onion_skins is not None) and (len(indexes) == 1):
-                if len(self.onion_traces) > 0:
+            if self.onion_skins and (len(indexes) == 1):
+                if len(self.onion_traces) > 1:
                     onion_color = self.get_channel_color(indexes[0])
-                    self.graph.add_line(domain, self.onion_traces[0][indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
+                    self.graph.add_line(domain, self.onion_traces[1][indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
 
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
@@ -891,10 +891,10 @@ class TracePage(ctk.CTkFrame):
         if self.smoothing:          # todo put this in switch method
             self.smooth_lines()
 
-        if self.onion_skins:
-            self.onion_traces.append(resp.traces)
-            if len(self.onion_traces) > self.number_onion_skins:
-                self.onion_traces.pop(0)
+        # capture the trace in onion skins
+        self.onion_traces.append(resp.traces)
+        if len(self.onion_traces) > self.number_onion_skins + 1:
+            self.onion_traces.pop(0)
 
         self.update_graph_lines()
 
