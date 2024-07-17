@@ -25,7 +25,6 @@ mpl_theme = "themes/basic_dark.mplstyle"
 init_timestamp(1, 0)
 
 
-
 class TracePage(ctk.CTkFrame):
 
     def __init__(self, parent, pipe_manager: PipeManager2.PipeManager, num_detectors=1):
@@ -188,12 +187,19 @@ class TracePage(ctk.CTkFrame):
             "#F0E68C"  # Khaki
         ]
 
-
+        # trace stuff
         self._traces = None
         self._most_recent_timestamp = None
         self.smoothing = False
         self._smooth_traces = None
         self.smoothing_filter = savitzky_golay_smooth
+
+        # onion skins
+        self.onion_skins = False
+        self.number_onion_skins = 1
+        self.onion_traces = None
+
+
         self._num_fft_chans = 8
         self.num_fft_traces_averaged = 100
         self._fft_sig = None
@@ -427,19 +433,20 @@ class TracePage(ctk.CTkFrame):
         self.viewport_settings_label.grid(row=0, column=0, padx=5, sticky='w')
 
         # onion skins setting
-        self.onion_skins_switch = ctk.CTkSwitch(self.viewport_options_frame, text='Onion Skins')
+        self.onion_skins_switch = ctk.CTkSwitch(self.viewport_options_frame, text='Onion Skins', command=self.toggle_onion_skins)
         self.onion_skins_switch.grid(row=1, column=0, padx=5, sticky='w')
 
-        self.number_skins_frame = ctk.CTkFrame(self.viewport_options_frame)
-        self.number_skins_frame.grid(row=2, column=0, padx=self.frame_padding, pady=self.frame_padding, )
-
-        self.number_skins_label = ctk.CTkLabel(self.number_skins_frame, text='# of skins:')
-        self.number_skins_label.grid(row=0, column=0, padx=1, pady=1, sticky='w')
-
-        self.number_skins_options = ctk.CTkOptionMenu(self.number_skins_frame, values=['1', '2', '3', '4', '5'],
-                                                      width=50, height=25)
-        self.number_skins_options.grid(row=0, column=1, padx=1, pady=1, sticky='w')
-        self.number_skins_options.set('1')
+        # todo decide if the logic for multiple onion skins is worth the pain. definitly not today at least
+        # self.number_skins_frame = ctk.CTkFrame(self.viewport_options_frame)
+        # self.number_skins_frame.grid(row=2, column=0, padx=self.frame_padding, pady=self.frame_padding, )
+        #
+        # self.number_skins_label = ctk.CTkLabel(self.number_skins_frame, text='# of skins:')
+        # self.number_skins_label.grid(row=0, column=0, padx=1, pady=1, sticky='w')
+        #
+        # self.number_skins_options = ctk.CTkOptionMenu(self.number_skins_frame, values=['1', '2', '3', '4', '5'],
+        #                                               width=50, height=25)
+        # self.number_skins_options.grid(row=0, column=1, padx=1, pady=1, sticky='w')
+        # self.number_skins_options.set('1')
 
         # generic settings
         self.generic_settings_frame = ctk.CTkFrame(self.viewport_options_frame)
@@ -630,7 +637,6 @@ class TracePage(ctk.CTkFrame):
 
         self.ff_thresh_lel.set_numeric_var(resp[0].return_value) # todo figure out the mutli card difference issue
         self.update_fast_filter_preview()
-
 
     def toggle_slow_filter_settings(self):
         if self.fast_filter_enable.get() == 'normal' and self.slow_filter_enable.get() == 'normal':
@@ -825,7 +831,7 @@ class TracePage(ctk.CTkFrame):
 
     def update_graph_lines(self, *args):
 
-        if self._traces is not None:
+        if self._traces is not None: # todo fix the goofy ass logic of this function
             indexes = self.channel_search.get_index_list()
             timestamped_print(f"<update_graph_lines>: indexes: {indexes}")
 
@@ -838,12 +844,21 @@ class TracePage(ctk.CTkFrame):
             domain = np.arange(1, len(new_lines[0]) + 1)
             self.graph.ax.set_yscale('linear')
             self.graph.ax.set_title("Traces")
-            self.set_plot_axis("ADC Counts", "Samples")
+            self.set_plot_axis("Samples", "ADC Counts")
             self.graph.clear_lines()
+
+            # draw lines
             for line, color in zip(new_lines, colors):
                 self.graph.add_line(domain, line, linewidth=0.5, color=color)
+
+            # draw onion skins
+            if (self.onion_skins is not None) and (len(indexes) == 1):
+                onion_color = self.get_channel_color(indexes[0])
+                self.graph.add_line(domain, self.onion_traces[indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
+
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
+
 
     def toggle_smoothing(self):
         self.smoothing = self.smoothing_switch.get()
@@ -860,7 +875,7 @@ class TracePage(ctk.CTkFrame):
 
     def capture_trace(self):
         timestamped_print("<capture_trace> frontend: running trace task")
-        resp = None
+        resp = []
         try:
             resp = pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
             reset_flag, err = ValidateResponse(resp, "<capture_trace")
@@ -874,6 +889,11 @@ class TracePage(ctk.CTkFrame):
         self._most_recent_timestamp = resp.timestamp
         if self.smoothing:          # todo put this in switch method
             self.smooth_lines()
+
+        if self.onion_skins:
+            self.onion_traces.append(resp.traces)
+            if len(self.onion_traces) > self.number_onion_skins:
+                self.onion_traces.pop()
 
         self.update_graph_lines()
 
@@ -919,6 +939,11 @@ class TracePage(ctk.CTkFrame):
                 timestamped_print("<save_trace_plot>: please capture a trace before saving")
         else:
             timestamped_print("<save_trace_plot>: File not saved due to dialog error.")
+
+    def toggle_onion_skins(self):
+        self.onion_skins = self.onion_skins_switch.get()
+        self.update_graph_lines()
+
 
     # todo, add loading symbol / lock other gui elements
     def do_fft_run(self):
