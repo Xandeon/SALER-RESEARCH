@@ -197,7 +197,7 @@ class TracePage(ctk.CTkFrame):
         # onion skins
         self.onion_skins = False
         self.number_onion_skins = 1
-        self.onion_traces = None
+        self.onion_traces = []
 
 
         self._num_fft_chans = 8
@@ -831,7 +831,7 @@ class TracePage(ctk.CTkFrame):
 
     def update_graph_lines(self, *args):
 
-        if self._traces is not None: # todo fix the goofy ass logic of this function
+        if self._traces is not None:                    # todo fix the goofy ass logic of this function
             indexes = self.channel_search.get_index_list()
             timestamped_print(f"<update_graph_lines>: indexes: {indexes}")
 
@@ -853,8 +853,9 @@ class TracePage(ctk.CTkFrame):
 
             # draw onion skins
             if (self.onion_skins is not None) and (len(indexes) == 1):
-                onion_color = self.get_channel_color(indexes[0])
-                self.graph.add_line(domain, self.onion_traces[indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
+                if len(self.onion_traces) > 0:
+                    onion_color = self.get_channel_color(indexes[0])
+                    self.graph.add_line(domain, self.onion_traces[0][indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
 
             self.graph.plot_update()
             self.graph.canvas.draw_idle()
