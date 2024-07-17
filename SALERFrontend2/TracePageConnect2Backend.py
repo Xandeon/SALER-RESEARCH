@@ -893,8 +893,8 @@ class TracePage(ctk.CTkFrame):
 
         if self.onion_skins:
             self.onion_traces.append(resp.traces)
-            if len(self.onion_traces) > self.number_onion_skins:
-                self.onion_traces.pop()
+            #if len(self.onion_traces) > self.number_onion_skins:
+            self.onion_traces.pop(0)
 
         self.update_graph_lines()
 
