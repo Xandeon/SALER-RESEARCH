@@ -350,7 +350,7 @@ void analog_gain_calibrate_task(void* arg){
     
     int status = 0;
     if(CHECK_ERROR(status = xiaGainOperation(args->detChan, "scale_digital_gain", (void*)&(args->scale_factor)) != XIA_SUCCESS)){
-        timestamped_printf("<analog_gain_calibrate_task>: There was an issue calibrating the analog gain");
+        timestamped_printf("<analog_gain_calibrate_task>: There was an issue calibrating the analog gain\n");
         args->xia_status = status;
     }
 

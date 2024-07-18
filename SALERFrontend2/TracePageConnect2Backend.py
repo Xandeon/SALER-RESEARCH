@@ -692,7 +692,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for channel in range(1):
-                resp.append(pipes.analog_gain_calibrate_task_command(detChan=channel, scale_factor=self.analog_gain_lel.get_numeric_var()))
+                resp.append(pipes.set_acquisition_value_task_command(detChan=channel, name="preamp_gain", value=self.analog_gain_lel.get_numeric_var()))
                 reset_flag, err = ValidateResponse(resp[channel], "<analog_gain_calibrate>")
                 if reset_flag:
                     timestamped_print(f"<analog_gain_calibrate>: backend errors: {err}")
