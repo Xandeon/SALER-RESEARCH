@@ -691,9 +691,9 @@ class TracePage(ctk.CTkFrame):
 
         resp = []
         try:
-            for channel in range(1):
-                resp.append(pipes.analog_gain_calibrate_task_command(detChan=channel, scale_factor=self.analog_gain_lel.get_numeric_var()))
-                reset_flag, err = ValidateResponse(resp[channel], "<analog_gain_calibrate>")
+            for module in range(self._num_detectors):
+                resp.append(pipes.set_parameter_value_task(detChan=module, name="BANK0ADCGAIN", value=self.analog_gain_lel.get_numeric_var()))
+                reset_flag, err = ValidateResponse(resp[module], "<analog_gain_calibrate>")
                 if reset_flag:
                     timestamped_print(f"<analog_gain_calibrate>: backend errors: {err}")
                     return
@@ -701,7 +701,6 @@ class TracePage(ctk.CTkFrame):
             timestamped_print(f"<analog_gain_calibrate>: Error communicating with backend: {e}")
             return
 
-        self.analog_gain_lel.set_numeric_var(1) # set back to one
 
     def set_grid(self):
         self.graph.ax.grid(self.graph_grid_switch.get())
