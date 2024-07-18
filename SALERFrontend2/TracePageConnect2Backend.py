@@ -692,7 +692,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for module in range(self._num_detectors):
-                resp.append(pipes.set_parameter_value_task(detChan=module, name="BANK0ADCGAIN", value=self.analog_gain_lel.get_numeric_var()))
+                resp.append(pipes.set_parameter_value_task(detChan=module*32, name="BANK0ADCGAIN", value=int(self.analog_gain_lel.get_numeric_var())))
                 reset_flag, err = ValidateResponse(resp[module], "<analog_gain_calibrate>")
                 if reset_flag:
                     timestamped_print(f"<analog_gain_calibrate>: backend errors: {err}")
