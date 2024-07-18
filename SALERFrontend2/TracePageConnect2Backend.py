@@ -391,11 +391,11 @@ class TracePage(ctk.CTkFrame):
         self.gain_settings_frame = ctk.CTkFrame(self.trace_side_bar)
         self.gain_settings_frame.grid(row=11, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
 
-        self.analog_gain_lel = LabelEntryLabelWidget(self.gain_settings_frame, "Scale Factor", "", def_value=1, min_value=0, max_value=1000)
-        self.analog_gain_lel.pack(row=0, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+        self.analog_gain_lel = LabelEntryLabelWidget(self.gain_settings_frame, "Analog Gain Scale Factor", "", def_value=1, min_value=0, max_value=1000)
+        self.analog_gain_lel.grid(row=0, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='w')
 
-        self.analog_gain_apply = ctk.CTkButton(self.gain_settings_frame, text="Apply Scale", command=self.analog_gain_calibrate)
-
+        self.analog_gain_apply = ctk.CTkButton(self.gain_settings_frame, text="Apply", width=30, height=20, command=self.analog_gain_calibrate)
+        self.analog_gain_apply.grid(row=0, column=1, padx=2, pady=2, sticky='w')
 
 
 
