@@ -355,6 +355,8 @@ void handle_analog_gain_calibrate_task(AnalogGainCalibrateTask *task, int id) {
     args->task_id = id;
     args->detChan = task->detchan;
     args->scale_factor = task->scale_factor;
+    args->xia_status = 0;
+    args->other_err = 0;
 
     timestamped_printf("<handle_analog_gain_calibrate_task>: detChan: %d, scale_factor: %f\n", args->detChan, args->scale_factor);
 
