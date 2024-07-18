@@ -33,7 +33,6 @@ const char* TaskTypeNames[] = {
     "TASK_TYPE_SET_PARAMETER_VALUE",
     "TASK_TYPE_ADJUST_OFFSET",
     "TASK_TYPE_TRACE",
-    "TASK_TYPE_BIAS_SCAN",
     "TASK_TYPE_LISTMODE_START",
     "TASK_TYPE_LISTMODE_STOP",
     "TASK_TYPE_LISTMODE_GET_BUFFER_STATUS",
@@ -350,7 +349,7 @@ void analog_gain_calibrate_task(void* arg){
     AnalogGainCalibrateArgs* args = (AnalogGainCalibrateArgs*) arg;
     
     int status = 0;
-    if(CHECK_ERROR(status = xiaGainOperation(args->detChan, "calibrate", (void*)&(args->scale_factor)) != XIA_SUCCESS)){
+    if(CHECK_ERROR(status = xiaGainOperation(args->detChan, "scale_digital_gain", (void*)&(args->scale_factor)) != XIA_SUCCESS)){
         timestamped_printf("<analog_gain_calibrate_task>: There was an issue calibrating the analog gain");
         args->xia_status = status;
     }
