@@ -88,6 +88,7 @@ class PipeManager():
             "trace_task_response": self.handle_trace_task_response,
             "listmode_start_task_response": self.handle_listmode_start_task_response,
             "listmode_stop_task_response": self.handle_listmode_stop_task_response,
+            "handle_analog_gain_calibrate_task_response": self.handle_analog_gain_calibrate_task_response,
         }
 
     def _open_pipes(self):
@@ -276,6 +277,14 @@ class PipeManager():
         command.listmode_stop_task.SetInParent()
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
+
+    def analog_gain_calibrate_task_command(self, detChan: int, scale_factor: float):
+        command = commands_pb2.Command()
+        command.id = get_next_task_id()
+        command.analog_gain_calibrate_task.detChan = detChan
+        command.analog_gain_calibrate_task.scale_factor = scale_factor
+        serialized_command = command.SerializeToString()
+        return self.send_command(serialized_command, command.id)
     # ------------------------------------------------- Response Handlers --------------------------------------------
 
     def handle_test_task_response(self, response):
@@ -347,6 +356,13 @@ class PipeManager():
         )
         return ListmodeStopTaskResponse(details.xia_status, details.other_err)
 
+    def handle_analog_gain_calibrate_task_response(self, response):
+        details = response.analog_gain_calibrate_task_response
+        timestamped_print(
+            f"Response id: {response.id}: AnalogGainCalibrateTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}"
+        )
+        return AnalogGainCalibrateTaskResponse(details.xia_status, details.other_err)
+
 # -------------------------------------------------- Response Data Classes --------------------------------------------
 
 @dataclass
@@ -409,6 +425,11 @@ class ListmodeStartTaskResponse:
 
 @dataclass
 class ListmodeStopTaskResponse:
+    xia_status: int
+    other_err: int
+
+@dataclass
+class AnalogGainCalibrateTaskResponse:
     xia_status: int
     other_err: int
 

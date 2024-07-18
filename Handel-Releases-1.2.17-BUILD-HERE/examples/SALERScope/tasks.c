@@ -41,6 +41,7 @@ const char* TaskTypeNames[] = {
     "TASK_TYPE_LISTMODE_GET_RUNSTATE",
     "TASK_TYPE_LISTMODE_STOP_INTERNAL",
     "TASK_TYPE_LISTMODE_READ_BUFFER",
+    "TASK_TYPE_ANALOG_GAIN_CALIBRATE"
     // Add other task types as needed
 };
 
@@ -243,8 +244,6 @@ done:
     return; 
 }
 
-
-// todo LOOP OVER detectors --------------------- Test At SALER
 void get_parameter_value_task(void* arg){
     if(arg==NULL){
         timestamped_printf("<get_parameter_value_task>: arg is null\n");
@@ -345,6 +344,19 @@ other_err:
 // todo implement detchan helper
 // todo implement value min/max validator (range validator)
 // implement parameter name validator 
+
+void analog_gain_calibrate_task(void* arg){
+
+    AnalogGainCalibrateArgs* args = (AnalogGainCalibrateArgs*) arg;
+    
+    int status = 0;
+    if(CHECK_ERROR(status = xiaGainOperation(args->detChan, "calibrate", (void*)&(args->scale_factor)) != XIA_SUCCESS)){
+        timestamped_printf("<analog_gain_calibrate_task>: There was an issue calibrating the analog gain");
+        args->xia_status = status;
+    }
+
+    return;
+}
 
 
 // ---------------------------------------- TRACES -------------------------------------------

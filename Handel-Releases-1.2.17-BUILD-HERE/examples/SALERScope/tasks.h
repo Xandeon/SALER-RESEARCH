@@ -29,6 +29,7 @@ typedef enum {
     TASK_TYPE_LISTMODE_GET_RUNSTATE,
     TASK_TYPE_LISTMODE_STOP_INTERNAL,
     TASK_TYPE_LISTMODE_READ_BUFFER,
+    TASK_TYPE_ANALOG_GAIN_CALIBRATE,
     // Add other task types as needed
     TASK_TYPE_COUNT // This should always be the last element
 } TaskType;
@@ -177,6 +178,20 @@ typedef struct{
 } AdjustOffsetArgs;
 
 void adjust_offset_task(void* arg);
+
+typedef struct{
+    TaskType type;
+    TaskRoute route;
+    int task_id;
+    //command vars
+    int detChan;
+    double scale_factor;
+    //return vars
+    int xia_status;
+    int other_err;
+} AnalogGainCalibrateArgs;
+
+void analog_gain_calibrate_task(void* arg);
 
 
 // todo implement validate_name helper function

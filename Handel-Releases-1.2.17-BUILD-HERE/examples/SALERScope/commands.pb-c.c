@@ -502,6 +502,51 @@ void   listmode_stop_task__free_unpacked
   assert(message->base.descriptor == &listmode_stop_task__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   analog_gain_calibrate_task__init
+                     (AnalogGainCalibrateTask         *message)
+{
+  static const AnalogGainCalibrateTask init_value = ANALOG_GAIN_CALIBRATE_TASK__INIT;
+  *message = init_value;
+}
+size_t analog_gain_calibrate_task__get_packed_size
+                     (const AnalogGainCalibrateTask *message)
+{
+  assert(message->base.descriptor == &analog_gain_calibrate_task__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t analog_gain_calibrate_task__pack
+                     (const AnalogGainCalibrateTask *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &analog_gain_calibrate_task__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t analog_gain_calibrate_task__pack_to_buffer
+                     (const AnalogGainCalibrateTask *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &analog_gain_calibrate_task__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+AnalogGainCalibrateTask *
+       analog_gain_calibrate_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (AnalogGainCalibrateTask *)
+     protobuf_c_message_unpack (&analog_gain_calibrate_task__descriptor,
+                                allocator, len, data);
+}
+void   analog_gain_calibrate_task__free_unpacked
+                     (AnalogGainCalibrateTask *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &analog_gain_calibrate_task__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   command__init
                      (Command         *message)
 {
@@ -1087,6 +1132,51 @@ void   listmode_stop_task_response__free_unpacked
   assert(message->base.descriptor == &listmode_stop_task_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   analog_gain_calibrate_task_response__init
+                     (AnalogGainCalibrateTaskResponse         *message)
+{
+  static const AnalogGainCalibrateTaskResponse init_value = ANALOG_GAIN_CALIBRATE_TASK_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t analog_gain_calibrate_task_response__get_packed_size
+                     (const AnalogGainCalibrateTaskResponse *message)
+{
+  assert(message->base.descriptor == &analog_gain_calibrate_task_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t analog_gain_calibrate_task_response__pack
+                     (const AnalogGainCalibrateTaskResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &analog_gain_calibrate_task_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t analog_gain_calibrate_task_response__pack_to_buffer
+                     (const AnalogGainCalibrateTaskResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &analog_gain_calibrate_task_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+AnalogGainCalibrateTaskResponse *
+       analog_gain_calibrate_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (AnalogGainCalibrateTaskResponse *)
+     protobuf_c_message_unpack (&analog_gain_calibrate_task_response__descriptor,
+                                allocator, len, data);
+}
+void   analog_gain_calibrate_task_response__free_unpacked
+                     (AnalogGainCalibrateTaskResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &analog_gain_calibrate_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   response__init
                      (Response         *message)
 {
@@ -1640,7 +1730,58 @@ const ProtobufCMessageDescriptor listmode_stop_task__descriptor =
   (ProtobufCMessageInit) listmode_stop_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor command__field_descriptors[12] =
+static const ProtobufCFieldDescriptor analog_gain_calibrate_task__field_descriptors[2] =
+{
+  {
+    "detChan",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(AnalogGainCalibrateTask, detchan),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "scale_factor",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_DOUBLE,
+    0,   /* quantifier_offset */
+    offsetof(AnalogGainCalibrateTask, scale_factor),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned analog_gain_calibrate_task__field_indices_by_name[] = {
+  0,   /* field[0] = detChan */
+  1,   /* field[1] = scale_factor */
+};
+static const ProtobufCIntRange analog_gain_calibrate_task__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 2 }
+};
+const ProtobufCMessageDescriptor analog_gain_calibrate_task__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "AnalogGainCalibrateTask",
+  "AnalogGainCalibrateTask",
+  "AnalogGainCalibrateTask",
+  "",
+  sizeof(AnalogGainCalibrateTask),
+  2,
+  analog_gain_calibrate_task__field_descriptors,
+  analog_gain_calibrate_task__field_indices_by_name,
+  1,  analog_gain_calibrate_task__number_ranges,
+  (ProtobufCMessageInit) analog_gain_calibrate_task__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor command__field_descriptors[13] =
 {
   {
     "id",
@@ -1786,9 +1927,22 @@ static const ProtobufCFieldDescriptor command__field_descriptors[12] =
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "analog_gain_calibrate_task",
+    13,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Command, command_case),
+    offsetof(Command, analog_gain_calibrate_task),
+    &analog_gain_calibrate_task__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned command__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task */
+  12,   /* field[12] = analog_gain_calibrate_task */
   4,   /* field[4] = get_acquisition_value_task */
   6,   /* field[6] = get_parameter_value_task */
   0,   /* field[0] = id */
@@ -1804,7 +1958,7 @@ static const unsigned command__field_indices_by_name[] = {
 static const ProtobufCIntRange command__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 12 }
+  { 0, 13 }
 };
 const ProtobufCMessageDescriptor command__descriptor =
 {
@@ -1814,7 +1968,7 @@ const ProtobufCMessageDescriptor command__descriptor =
   "Command",
   "",
   sizeof(Command),
-  12,
+  13,
   command__field_descriptors,
   command__field_indices_by_name,
   1,  command__number_ranges,
@@ -2524,7 +2678,58 @@ const ProtobufCMessageDescriptor listmode_stop_task_response__descriptor =
   (ProtobufCMessageInit) listmode_stop_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[12] =
+static const ProtobufCFieldDescriptor analog_gain_calibrate_task_response__field_descriptors[2] =
+{
+  {
+    "xia_status",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(AnalogGainCalibrateTaskResponse, xia_status),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "other_err",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(AnalogGainCalibrateTaskResponse, other_err),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned analog_gain_calibrate_task_response__field_indices_by_name[] = {
+  1,   /* field[1] = other_err */
+  0,   /* field[0] = xia_status */
+};
+static const ProtobufCIntRange analog_gain_calibrate_task_response__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 2 }
+};
+const ProtobufCMessageDescriptor analog_gain_calibrate_task_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "AnalogGainCalibrateTaskResponse",
+  "AnalogGainCalibrateTaskResponse",
+  "AnalogGainCalibrateTaskResponse",
+  "",
+  sizeof(AnalogGainCalibrateTaskResponse),
+  2,
+  analog_gain_calibrate_task_response__field_descriptors,
+  analog_gain_calibrate_task_response__field_indices_by_name,
+  1,  analog_gain_calibrate_task_response__number_ranges,
+  (ProtobufCMessageInit) analog_gain_calibrate_task_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor response__field_descriptors[13] =
 {
   {
     "id",
@@ -2670,9 +2875,22 @@ static const ProtobufCFieldDescriptor response__field_descriptors[12] =
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "analog_gain_calibrate_task_response",
+    13,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, analog_gain_calibrate_task_response),
+    &analog_gain_calibrate_task_response__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned response__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task_response */
+  12,   /* field[12] = analog_gain_calibrate_task_response */
   4,   /* field[4] = get_acquisition_value_task_response */
   6,   /* field[6] = get_parameter_value_task_response */
   0,   /* field[0] = id */
@@ -2688,7 +2906,7 @@ static const unsigned response__field_indices_by_name[] = {
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 12 }
+  { 0, 13 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -2698,7 +2916,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  12,
+  13,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

@@ -342,6 +342,37 @@ done:
     return;
 }
 
+
+
+void handle_analog_gain_calibrate_task(AnalogGainCalibrateTask *task, int id) {
+    AnalogGainCalibrateArgs* args = NULL;
+    if ((args = (AnalogGainCalibrateArgs*)malloc(sizeof(AnalogGainCalibrateArgs))) == NULL) {
+        goto error;
+    }
+
+    args->type = TASK_TYPE_ANALOG_GAIN_CALIBRATE;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
+    args->task_id = id;
+    args->detChan = task->detchan;
+    args->scale_factor = task->scale_factor;
+
+    timestamped_printf("<handle_analog_gain_calibrate_task>: detChan: %d, scale_factor: %f\n", args->detChan, args->scale_factor);
+
+    HandelAPITask queue_task;
+    queue_task.function = analog_gain_calibrate_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_analog_gain_calibrate_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_analog_gain_calibrate_task>: There was an error preparing the API task\n");
+    free(args);
+done:
+    return;
+}
+
+
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
     if (command == NULL) {
@@ -384,6 +415,9 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_LISTMODE_STOP_TASK:
             handle_listmode_stop_task(command->listmode_stop_task, command->id);
+            break;
+        case COMMAND__COMMAND_ANALOG_GAIN_CALIBRATE_TASK:
+            handle_analog_gain_calibrate_task(command->analog_gain_calibrate_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

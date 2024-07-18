@@ -384,6 +384,22 @@ class TracePage(ctk.CTkFrame):
                                                                        color=self.filter_preview_line_color)
         self.update_slow_filter_preview()
 
+        # ----------------------------------------------- sidebar gain settings ----------------------------------------
+        self.gain_settings_label = ctk.CTkLabel(self.trace_side_bar, text="Gain Settings:")
+        self.gain_settings_label.grid(row=10, column=0, padx=10, sticky='w')
+
+        self.gain_settings_frame = ctk.CTkFrame(self.trace_side_bar)
+        self.gain_settings_frame.grid(row=11, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+
+        self.analog_gain_lel = LabelEntryLabelWidget(self.gain_settings_frame, "Scale Factor", "", def_value=1, min_value=0, max_value=1000)
+        self.analog_gain_lel.pack(row=0, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+
+        self.analog_gain_apply = ctk.CTkButton(self.gain_settings_frame, text="Apply Scale", command=self.analog_gain_calibrate)
+
+
+
+
+
         # ------------------------------------------------- Trace Action Buttons ---------------------------------------
 
         self.trace_actions_frame = ctk.CTkFrame(self)
@@ -670,6 +686,22 @@ class TracePage(ctk.CTkFrame):
 
         self.sf_thresh_lel.set_numeric_var(resp[0].return_value)
         self.update_slow_filter_preview()
+
+    def analog_gain_calibrate(self):  # todo enable single channel gain modifier
+
+        resp = []
+        try:
+            for channel in range(1):
+                resp.append(pipes.analog_gain_calibrate_task_command(detChan=channel, scale_factor=self.analog_gain_lel.get_numeric_var()))
+                reset_flag, err = ValidateResponse(resp[channel], "<analog_gain_calibrate>")
+                if reset_flag:
+                    timestamped_print(f"<analog_gain_calibrate>: backend errors: {err}")
+                    return
+        except Exception as e:
+            timestamped_print(f"<analog_gain_calibrate>: Error communicating with backend: {e}")
+            return
+
+        self.analog_gain_lel.set_numeric_var(1) # set back to one
 
     def set_grid(self):
         self.graph.ax.grid(self.graph_grid_switch.get())

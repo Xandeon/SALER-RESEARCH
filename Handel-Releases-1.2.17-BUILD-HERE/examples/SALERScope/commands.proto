@@ -65,6 +65,11 @@ message ListmodeStopTask{
   // no fields
 }
 
+message AnalogGainCalibrateTask{
+  int32 detChan = 1;
+  double scale_factor = 2;
+}
+
 
 message Command {
   int32 id = 1;
@@ -80,6 +85,7 @@ message Command {
     TraceTask trace_task = 10;
     ListmodeStartTask listmode_start_task = 11;
     ListmodeStopTask listmode_stop_task = 12;
+    AnalogGainCalibrateTask analog_gain_calibrate_task = 13;
   }
 }
 
@@ -154,6 +160,10 @@ message ListmodeStopTaskResponse{
   int32 other_err= 2;
 }
 
+message AnalogGainCalibrateTaskResponse{
+  int32 xia_status = 1;
+  int32 other_err = 2;
+}
 
 message Response{
   int32 id = 1;
@@ -169,5 +179,6 @@ message Response{
     TraceTaskResponse trace_task_response = 10;
     ListmodeStartTaskResponse listmode_start_task_response = 11;
     ListmodeStopTaskResponse listmode_stop_task_response = 12;
+    AnalogGainCalibrateTaskResponse analog_gain_calibrate_task_response = 13;
   } 
 }

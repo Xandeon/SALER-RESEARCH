@@ -25,6 +25,7 @@
             - return should include the status code and what the variable was set to.
 */
 
+// lol, its 7/18, this didnt take a month but it sure as hell didnt take a day
 
 #include <stdio.h>
 #include <windows.h>

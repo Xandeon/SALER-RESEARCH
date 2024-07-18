@@ -26,6 +26,7 @@ typedef struct AdjustOffsetTask AdjustOffsetTask;
 typedef struct TraceTask TraceTask;
 typedef struct ListmodeStartTask ListmodeStartTask;
 typedef struct ListmodeStopTask ListmodeStopTask;
+typedef struct AnalogGainCalibrateTask AnalogGainCalibrateTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
@@ -39,6 +40,7 @@ typedef struct TraceTaskResponse TraceTaskResponse;
 typedef struct Trace Trace;
 typedef struct ListmodeStartTaskResponse ListmodeStartTaskResponse;
 typedef struct ListmodeStopTaskResponse ListmodeStopTaskResponse;
+typedef struct AnalogGainCalibrateTaskResponse AnalogGainCalibrateTaskResponse;
 typedef struct Response Response;
 
 
@@ -171,6 +173,17 @@ struct  ListmodeStopTask
  }
 
 
+struct  AnalogGainCalibrateTask
+{
+  ProtobufCMessage base;
+  int32_t detchan;
+  double scale_factor;
+};
+#define ANALOG_GAIN_CALIBRATE_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&analog_gain_calibrate_task__descriptor) \
+, 0, 0 }
+
+
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
   COMMAND__COMMAND_TEST_TASK = 2,
@@ -183,7 +196,8 @@ typedef enum {
   COMMAND__COMMAND_ADJUST_OFFSET_TASK = 9,
   COMMAND__COMMAND_TRACE_TASK = 10,
   COMMAND__COMMAND_LISTMODE_START_TASK = 11,
-  COMMAND__COMMAND_LISTMODE_STOP_TASK = 12
+  COMMAND__COMMAND_LISTMODE_STOP_TASK = 12,
+  COMMAND__COMMAND_ANALOG_GAIN_CALIBRATE_TASK = 13
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
@@ -204,6 +218,7 @@ struct  Command
     TraceTask *trace_task;
     ListmodeStartTask *listmode_start_task;
     ListmodeStopTask *listmode_stop_task;
+    AnalogGainCalibrateTask *analog_gain_calibrate_task;
   };
 };
 #define COMMAND__INIT \
@@ -361,6 +376,17 @@ struct  ListmodeStopTaskResponse
 , 0, 0 }
 
 
+struct  AnalogGainCalibrateTaskResponse
+{
+  ProtobufCMessage base;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define ANALOG_GAIN_CALIBRATE_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&analog_gain_calibrate_task_response__descriptor) \
+, 0, 0 }
+
+
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
@@ -373,7 +399,8 @@ typedef enum {
   RESPONSE__RESPONSE_ADJUST_OFFSET_TASK_RESPONSE = 9,
   RESPONSE__RESPONSE_TRACE_TASK_RESPONSE = 10,
   RESPONSE__RESPONSE_LISTMODE_START_TASK_RESPONSE = 11,
-  RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE = 12
+  RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE = 12,
+  RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE = 13
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -394,6 +421,7 @@ struct  Response
     TraceTaskResponse *trace_task_response;
     ListmodeStartTaskResponse *listmode_start_task_response;
     ListmodeStopTaskResponse *listmode_stop_task_response;
+    AnalogGainCalibrateTaskResponse *analog_gain_calibrate_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -609,6 +637,25 @@ ListmodeStopTask *
                       const uint8_t       *data);
 void   listmode_stop_task__free_unpacked
                      (ListmodeStopTask *message,
+                      ProtobufCAllocator *allocator);
+/* AnalogGainCalibrateTask methods */
+void   analog_gain_calibrate_task__init
+                     (AnalogGainCalibrateTask         *message);
+size_t analog_gain_calibrate_task__get_packed_size
+                     (const AnalogGainCalibrateTask   *message);
+size_t analog_gain_calibrate_task__pack
+                     (const AnalogGainCalibrateTask   *message,
+                      uint8_t             *out);
+size_t analog_gain_calibrate_task__pack_to_buffer
+                     (const AnalogGainCalibrateTask   *message,
+                      ProtobufCBuffer     *buffer);
+AnalogGainCalibrateTask *
+       analog_gain_calibrate_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   analog_gain_calibrate_task__free_unpacked
+                     (AnalogGainCalibrateTask *message,
                       ProtobufCAllocator *allocator);
 /* Command methods */
 void   command__init
@@ -857,6 +904,25 @@ ListmodeStopTaskResponse *
 void   listmode_stop_task_response__free_unpacked
                      (ListmodeStopTaskResponse *message,
                       ProtobufCAllocator *allocator);
+/* AnalogGainCalibrateTaskResponse methods */
+void   analog_gain_calibrate_task_response__init
+                     (AnalogGainCalibrateTaskResponse         *message);
+size_t analog_gain_calibrate_task_response__get_packed_size
+                     (const AnalogGainCalibrateTaskResponse   *message);
+size_t analog_gain_calibrate_task_response__pack
+                     (const AnalogGainCalibrateTaskResponse   *message,
+                      uint8_t             *out);
+size_t analog_gain_calibrate_task_response__pack_to_buffer
+                     (const AnalogGainCalibrateTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+AnalogGainCalibrateTaskResponse *
+       analog_gain_calibrate_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   analog_gain_calibrate_task_response__free_unpacked
+                     (AnalogGainCalibrateTaskResponse *message,
+                      ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
                      (Response         *message);
@@ -911,6 +977,9 @@ typedef void (*ListmodeStartTask_Closure)
 typedef void (*ListmodeStopTask_Closure)
                  (const ListmodeStopTask *message,
                   void *closure_data);
+typedef void (*AnalogGainCalibrateTask_Closure)
+                 (const AnalogGainCalibrateTask *message,
+                  void *closure_data);
 typedef void (*Command_Closure)
                  (const Command *message,
                   void *closure_data);
@@ -950,6 +1019,9 @@ typedef void (*ListmodeStartTaskResponse_Closure)
 typedef void (*ListmodeStopTaskResponse_Closure)
                  (const ListmodeStopTaskResponse *message,
                   void *closure_data);
+typedef void (*AnalogGainCalibrateTaskResponse_Closure)
+                 (const AnalogGainCalibrateTaskResponse *message,
+                  void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
                   void *closure_data);
@@ -970,6 +1042,7 @@ extern const ProtobufCMessageDescriptor adjust_offset_task__descriptor;
 extern const ProtobufCMessageDescriptor trace_task__descriptor;
 extern const ProtobufCMessageDescriptor listmode_start_task__descriptor;
 extern const ProtobufCMessageDescriptor listmode_stop_task__descriptor;
+extern const ProtobufCMessageDescriptor analog_gain_calibrate_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
@@ -983,6 +1056,7 @@ extern const ProtobufCMessageDescriptor trace_task_response__descriptor;
 extern const ProtobufCMessageDescriptor trace__descriptor;
 extern const ProtobufCMessageDescriptor listmode_start_task_response__descriptor;
 extern const ProtobufCMessageDescriptor listmode_stop_task_response__descriptor;
+extern const ProtobufCMessageDescriptor analog_gain_calibrate_task_response__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

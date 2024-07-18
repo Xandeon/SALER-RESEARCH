@@ -207,7 +207,19 @@ void send_listmode_stop_task_response(ListmodeStopTaskArgs* args){
     free(args);
 }
 
+/* Function to encode and send AnalogGainCalibrateTaskResponse */
+void send_analog_gain_calibrate_task_response(AnalogGainCalibrateArgs* args) {
+    AnalogGainCalibrateTaskResponse analog_gain_calibrate_task_response = ANALOG_GAIN_CALIBRATE_TASK_RESPONSE__INIT;
+    analog_gain_calibrate_task_response.xia_status = args->xia_status;
+    analog_gain_calibrate_task_response.other_err = args->other_err;
 
+    serialize_and_send_response((ProtobufCMessage*)&analog_gain_calibrate_task_response,
+                                RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE,
+                                args->task_id);
+
+    // unique to each task
+    free(args);
+}
 
 /* process responses
 */
@@ -254,7 +266,10 @@ void process_response(TaskWrapper *task_wrapper) {
             break;    
         case TASK_TYPE_LISTMODE_STOP:
             send_listmode_stop_task_response((ListmodeStopTaskArgs *)task_wrapper->args);
-            break;    
+            break; 
+        case TASK_TYPE_ANALOG_GAIN_CALIBRATE:
+            send_analog_gain_calibrate_task_response((AnalogGainCalibrateArgs *)task_wrapper->args);
+            break;   
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
             break;
@@ -314,7 +329,10 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;
         case RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE:
             response.listmode_stop_task_response = (ListmodeStopTaskResponse *)inner_message;
-            break;        
+            break; 
+        case RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE:
+            response.analog_gain_calibrate_task_response = (AnalogGainCalibrateTaskResponse *)inner_message;
+            break;       
         default:
             fprintf(stderr, "Unknown response case\n");
             free(inner_buffer);

@@ -25,6 +25,7 @@ void send_adjust_offset_task_response(AdjustOffsetArgs* args);
 void send_trace_task_response(TraceTaskArgs* args);
 void send_listmode_start_task_response(ListmodeStartTaskArgs* args);
 void send_listmode_stop_task_response(ListmodeStopTaskArgs* args);
+void send_analog_gain_calibrate_task_response(AnalogGainCalibrateArgs* args);
 
 void process_response(TaskWrapper *task_wrapper);
 void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case, int id);
