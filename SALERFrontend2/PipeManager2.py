@@ -88,7 +88,7 @@ class PipeManager():
             "trace_task_response": self.handle_trace_task_response,
             "listmode_start_task_response": self.handle_listmode_start_task_response,
             "listmode_stop_task_response": self.handle_listmode_stop_task_response,
-            "handle_analog_gain_calibrate_task_response": self.handle_analog_gain_calibrate_task_response,
+            "analog_gain_calibrate_task_response": self.handle_analog_gain_calibrate_task_response,
         }
 
     def _open_pipes(self):
