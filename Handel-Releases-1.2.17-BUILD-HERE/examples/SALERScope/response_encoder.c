@@ -221,6 +221,19 @@ void send_analog_gain_calibrate_task_response(AnalogGainCalibrateArgs* args) {
     free(args);
 }
 
+void send_disable_channel_task_response(DisableChannelArgs* args){
+    DisableChannelTaskResponse disable_channel_task_response = DISABLE_CHANNEL_TASK_RESPONSE__INIT;
+    disable_channel_task_response.xia_status = args->xia_status;
+    disable_channel_task_response.other_err = args->other_err;
+
+    serialize_and_send_response((ProtobufCMessage*)&disable_channel_task_response,
+                                RESPONSE__RESPONSE_DISABLE_CHANNEL_TASK_RESPONSE, 
+                                args->task_id);
+    
+    free(args);
+}
+
+
 /* process responses
 */
 void process_response(TaskWrapper *task_wrapper) {
@@ -269,6 +282,9 @@ void process_response(TaskWrapper *task_wrapper) {
             break; 
         case TASK_TYPE_ANALOG_GAIN_CALIBRATE:
             send_analog_gain_calibrate_task_response((AnalogGainCalibrateArgs *)task_wrapper->args);
+            break;
+        case TASK_TYPE_DISABLE_CHANNEL:
+            send_disable_channel_task_response((DisableChannelArgs *)task_wrapper->args);
             break;   
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
@@ -332,7 +348,10 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break; 
         case RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE:
             response.analog_gain_calibrate_task_response = (AnalogGainCalibrateTaskResponse *)inner_message;
-            break;       
+            break;    
+        case RESPONSE__RESPONSE_DISABLE_CHANNEL_TASK_RESPONSE:
+            response.disable_channel_task_response = (DisableChannelTaskResponse *)inner_message;
+            break;   
         default:
             fprintf(stderr, "Unknown response case\n");
             free(inner_buffer);

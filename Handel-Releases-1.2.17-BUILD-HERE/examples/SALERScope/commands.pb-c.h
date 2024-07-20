@@ -27,6 +27,7 @@ typedef struct TraceTask TraceTask;
 typedef struct ListmodeStartTask ListmodeStartTask;
 typedef struct ListmodeStopTask ListmodeStopTask;
 typedef struct AnalogGainCalibrateTask AnalogGainCalibrateTask;
+typedef struct DisableChannelTask DisableChannelTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
@@ -41,6 +42,7 @@ typedef struct Trace Trace;
 typedef struct ListmodeStartTaskResponse ListmodeStartTaskResponse;
 typedef struct ListmodeStopTaskResponse ListmodeStopTaskResponse;
 typedef struct AnalogGainCalibrateTaskResponse AnalogGainCalibrateTaskResponse;
+typedef struct DisableChannelTaskResponse DisableChannelTaskResponse;
 typedef struct Response Response;
 
 
@@ -184,6 +186,17 @@ struct  AnalogGainCalibrateTask
 , 0, 0 }
 
 
+struct  DisableChannelTask
+{
+  ProtobufCMessage base;
+  int32_t module;
+  int32_t detchan;
+};
+#define DISABLE_CHANNEL_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&disable_channel_task__descriptor) \
+, 0, 0 }
+
+
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
   COMMAND__COMMAND_TEST_TASK = 2,
@@ -197,7 +210,8 @@ typedef enum {
   COMMAND__COMMAND_TRACE_TASK = 10,
   COMMAND__COMMAND_LISTMODE_START_TASK = 11,
   COMMAND__COMMAND_LISTMODE_STOP_TASK = 12,
-  COMMAND__COMMAND_ANALOG_GAIN_CALIBRATE_TASK = 13
+  COMMAND__COMMAND_ANALOG_GAIN_CALIBRATE_TASK = 13,
+  COMMAND__COMMAND_DISABLE_CHANNEL_TASK = 14
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
@@ -219,6 +233,7 @@ struct  Command
     ListmodeStartTask *listmode_start_task;
     ListmodeStopTask *listmode_stop_task;
     AnalogGainCalibrateTask *analog_gain_calibrate_task;
+    DisableChannelTask *disable_channel_task;
   };
 };
 #define COMMAND__INIT \
@@ -387,6 +402,17 @@ struct  AnalogGainCalibrateTaskResponse
 , 0, 0 }
 
 
+struct  DisableChannelTaskResponse
+{
+  ProtobufCMessage base;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define DISABLE_CHANNEL_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&disable_channel_task_response__descriptor) \
+, 0, 0 }
+
+
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
@@ -400,7 +426,8 @@ typedef enum {
   RESPONSE__RESPONSE_TRACE_TASK_RESPONSE = 10,
   RESPONSE__RESPONSE_LISTMODE_START_TASK_RESPONSE = 11,
   RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE = 12,
-  RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE = 13
+  RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE = 13,
+  RESPONSE__RESPONSE_DISABLE_CHANNEL_TASK_RESPONSE = 14
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -422,6 +449,7 @@ struct  Response
     ListmodeStartTaskResponse *listmode_start_task_response;
     ListmodeStopTaskResponse *listmode_stop_task_response;
     AnalogGainCalibrateTaskResponse *analog_gain_calibrate_task_response;
+    DisableChannelTaskResponse *disable_channel_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -656,6 +684,25 @@ AnalogGainCalibrateTask *
                       const uint8_t       *data);
 void   analog_gain_calibrate_task__free_unpacked
                      (AnalogGainCalibrateTask *message,
+                      ProtobufCAllocator *allocator);
+/* DisableChannelTask methods */
+void   disable_channel_task__init
+                     (DisableChannelTask         *message);
+size_t disable_channel_task__get_packed_size
+                     (const DisableChannelTask   *message);
+size_t disable_channel_task__pack
+                     (const DisableChannelTask   *message,
+                      uint8_t             *out);
+size_t disable_channel_task__pack_to_buffer
+                     (const DisableChannelTask   *message,
+                      ProtobufCBuffer     *buffer);
+DisableChannelTask *
+       disable_channel_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   disable_channel_task__free_unpacked
+                     (DisableChannelTask *message,
                       ProtobufCAllocator *allocator);
 /* Command methods */
 void   command__init
@@ -923,6 +970,25 @@ AnalogGainCalibrateTaskResponse *
 void   analog_gain_calibrate_task_response__free_unpacked
                      (AnalogGainCalibrateTaskResponse *message,
                       ProtobufCAllocator *allocator);
+/* DisableChannelTaskResponse methods */
+void   disable_channel_task_response__init
+                     (DisableChannelTaskResponse         *message);
+size_t disable_channel_task_response__get_packed_size
+                     (const DisableChannelTaskResponse   *message);
+size_t disable_channel_task_response__pack
+                     (const DisableChannelTaskResponse   *message,
+                      uint8_t             *out);
+size_t disable_channel_task_response__pack_to_buffer
+                     (const DisableChannelTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+DisableChannelTaskResponse *
+       disable_channel_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   disable_channel_task_response__free_unpacked
+                     (DisableChannelTaskResponse *message,
+                      ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
                      (Response         *message);
@@ -980,6 +1046,9 @@ typedef void (*ListmodeStopTask_Closure)
 typedef void (*AnalogGainCalibrateTask_Closure)
                  (const AnalogGainCalibrateTask *message,
                   void *closure_data);
+typedef void (*DisableChannelTask_Closure)
+                 (const DisableChannelTask *message,
+                  void *closure_data);
 typedef void (*Command_Closure)
                  (const Command *message,
                   void *closure_data);
@@ -1022,6 +1091,9 @@ typedef void (*ListmodeStopTaskResponse_Closure)
 typedef void (*AnalogGainCalibrateTaskResponse_Closure)
                  (const AnalogGainCalibrateTaskResponse *message,
                   void *closure_data);
+typedef void (*DisableChannelTaskResponse_Closure)
+                 (const DisableChannelTaskResponse *message,
+                  void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
                   void *closure_data);
@@ -1043,6 +1115,7 @@ extern const ProtobufCMessageDescriptor trace_task__descriptor;
 extern const ProtobufCMessageDescriptor listmode_start_task__descriptor;
 extern const ProtobufCMessageDescriptor listmode_stop_task__descriptor;
 extern const ProtobufCMessageDescriptor analog_gain_calibrate_task__descriptor;
+extern const ProtobufCMessageDescriptor disable_channel_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
@@ -1057,6 +1130,7 @@ extern const ProtobufCMessageDescriptor trace__descriptor;
 extern const ProtobufCMessageDescriptor listmode_start_task_response__descriptor;
 extern const ProtobufCMessageDescriptor listmode_stop_task_response__descriptor;
 extern const ProtobufCMessageDescriptor analog_gain_calibrate_task_response__descriptor;
+extern const ProtobufCMessageDescriptor disable_channel_task_response__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

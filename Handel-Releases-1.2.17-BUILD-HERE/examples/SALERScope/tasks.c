@@ -41,7 +41,8 @@ const char* TaskTypeNames[] = {
     "TASK_TYPE_LISTMODE_STOP_INTERNAL",
     "TASK_TYPE_LISTMODE_READ_BUFFER",
     "TASK_TYPE_ANALOG_GAIN_CALIBRATE",
-    "TASK_TYPE_LISTMODE_GET_STATUS"
+    "TASK_TYPE_LISTMODE_GET_STATUS",
+    "TASK_TYPE_DISABLE_CHANNEL"
     // Add other task types as needed
 };
 
@@ -358,6 +359,11 @@ void analog_gain_calibrate_task(void* arg){
     return;
 }
 
+void disable_channel_task(void* args){
+
+    timestamped_printf("<disable_channel_task>: This task has not been implemented yet\n");
+
+}
 
 // ---------------------------------------- TRACES -------------------------------------------
 

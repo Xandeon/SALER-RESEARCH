@@ -16,6 +16,7 @@ void handle_trace_task(TraceTask *task, int id);
 void handle_listmode_start_task(ListmodeStartTask *task, int id);
 void handle_listmode_stop_task(ListmodeStopTask *task, int id);
 void handle_analog_gain_calibrate_task(AnalogGainCalibrateTask *task, int id);
+void handle_disable_channel_task(DisableChannelTask *task, int id);
 
 void process_command(const uint8_t *data, size_t len);
 

@@ -52,6 +52,8 @@ if __name__ == "__main__":
         pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", 32)
         pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval) # to put the settings in
 
+    pipes.disable_channel_task_command(module=0, detChan=10)
+
     input("Press Enter to continue...")
 
     pipes.listmode_start_task_command(mode=1, num_modules=args.num_detectors, folder_path=args.save_folder)

@@ -31,6 +31,7 @@ typedef enum {
     TASK_TYPE_LISTMODE_READ_BUFFER,
     TASK_TYPE_ANALOG_GAIN_CALIBRATE,
     TASK_TYPE_LISTMODE_GET_STATUS,
+    TASK_TYPE_DISABLE_CHANNEL,
     // Add other task types as needed
     TASK_TYPE_COUNT // This should always be the last element
 } TaskType;
@@ -193,6 +194,23 @@ typedef struct{
 } AnalogGainCalibrateArgs;
 
 void analog_gain_calibrate_task(void* arg);
+
+
+
+typedef struct DisableChannelArgs{
+    TaskType type;
+    TaskRoute route;
+    int task_id;
+    //command vars
+    int module;
+    int detChan;
+    //return vars
+    int xia_status;
+    int other_err;
+} DisableChannelArgs;
+
+void disable_channel_task(void* args);
+
 
 
 // todo implement validate_name helper function
@@ -402,6 +420,9 @@ typedef struct{
 } ListmodeReadBufferArgs;
 
 void listmode_read_buffer(void* arg);
+
+
+
 
 
 #endif // TASKS_H

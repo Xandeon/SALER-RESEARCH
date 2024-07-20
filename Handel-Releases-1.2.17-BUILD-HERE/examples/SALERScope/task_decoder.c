@@ -343,6 +343,34 @@ done:
 }
 
 
+void handle_disable_channel_task(DisableChannelTask *task, int id){
+
+    DisableChannelArgs* args = NULL;
+    if((args = (DisableChannelArgs*)malloc(sizeof(DisableChannelArgs))) == NULL){goto error;}
+    
+    args->type = TASK_TYPE_DISABLE_CHANNEL;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
+    args->task_id = id;
+    args->module = task->module;
+    args->detChan = task->detchan;
+    args->xia_status = 0;
+    args->other_err = 0;
+
+    timestamped_printf("<handle_disable_channel_task>: Module: %d, DetChan: %d\n", args->module, args->detChan);
+
+    HandelAPITask queue_task;
+    queue_task.function = disable_channel_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_disable_channel_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_disable_channel_task>: There was an error preparing the API task\n");
+    free(args);
+done:
+    return;
+}
 
 void handle_analog_gain_calibrate_task(AnalogGainCalibrateTask *task, int id) {
     AnalogGainCalibrateArgs* args = NULL;
@@ -420,6 +448,9 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_ANALOG_GAIN_CALIBRATE_TASK:
             handle_analog_gain_calibrate_task(command->analog_gain_calibrate_task, command->id);
+            break;
+        case COMMAND__COMMAND_DISABLE_CHANNEL_TASK:
+            handle_disable_channel_task(command->disable_channel_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

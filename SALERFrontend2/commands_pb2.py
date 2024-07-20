@@ -14,7 +14,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"\x1f\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\t\"\"\n\x0eInitHandelTask\x12\x10\n\x08\x66ilePath\x18\x01 \x01(\t\"\x11\n\x0fStartSystemTask\"8\n\x17GetAcquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"G\n\x17SetAcquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\x12\r\n\x05value\x18\x03 \x01(\x01\"6\n\x15GetParameterValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"E\n\x15SetParameterValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x02 \x01(\x05\x12\x0c\n\x04name\x18\x03 \x01(\t\x12\r\n\x05value\x18\x04 \x01(\r\"3\n\x10\x41\x64justOffsetTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0e\n\x06offset\x18\x02 \x01(\x01\"7\n\tTraceTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x19\n\x11sampling_interval\x18\x02 \x01(\x05\"K\n\x11ListmodeStartTask\x12\x0c\n\x04mode\x18\x01 \x01(\x05\x12\x13\n\x0bnum_modules\x18\x02 \x01(\x05\x12\x13\n\x0b\x66older_path\x18\x03 \x01(\t\"\x12\n\x10ListmodeStopTask\"@\n\x17\x41nalogGainCalibrateTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x14\n\x0cscale_factor\x18\x02 \x01(\x01\"\x8b\x05\n\x07\x43ommand\x12\n\n\x02id\x18\x01 \x01(\x05\x12\x1e\n\ttest_task\x18\x02 \x01(\x0b\x32\t.TestTaskH\x00\x12+\n\x10init_handel_task\x18\x03 \x01(\x0b\x32\x0f.InitHandelTaskH\x00\x12-\n\x11start_system_task\x18\x04 \x01(\x0b\x32\x10.StartSystemTaskH\x00\x12>\n\x1aget_acquisition_value_task\x18\x05 \x01(\x0b\x32\x18.GetAcquisitionValueTaskH\x00\x12>\n\x1aset_acquisition_value_task\x18\x06 \x01(\x0b\x32\x18.SetAcquisitionValueTaskH\x00\x12:\n\x18get_parameter_value_task\x18\x07 \x01(\x0b\x32\x16.GetParameterValueTaskH\x00\x12:\n\x18set_parameter_value_task\x18\x08 \x01(\x0b\x32\x16.SetParameterValueTaskH\x00\x12/\n\x12\x61\x64just_offset_task\x18\t \x01(\x0b\x32\x11.AdjustOffsetTaskH\x00\x12 \n\ntrace_task\x18\n \x01(\x0b\x32\n.TraceTaskH\x00\x12\x31\n\x13listmode_start_task\x18\x0b \x01(\x0b\x32\x12.ListmodeStartTaskH\x00\x12/\n\x12listmode_stop_task\x18\x0c \x01(\x0b\x32\x11.ListmodeStopTaskH\x00\x12>\n\x1a\x61nalog_gain_calibrate_task\x18\r \x01(\x0b\x32\x18.AnalogGainCalibrateTaskH\x00\x42\t\n\x07\x63ommand\"+\n\x10TestTaskResponse\x12\x17\n\x0fresponse_string\x18\x01 \x01(\t\"?\n\x16InitHandelTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"@\n\x17StartSystemTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"^\n\x1fGetAcquisitionValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\x01\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"^\n\x1fSetAcquisitionValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\x01\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"\\\n\x1dGetParameterValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\r\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"\\\n\x1dSetParameterValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\r\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"A\n\x18\x41\x64justOffsetTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\xa6\x01\n\x11TraceTaskResponse\x12\x14\n\x0cnum_channels\x18\x01 \x01(\x05\x12\x14\n\x0ctrace_length\x18\x02 \x01(\x05\x12\x14\n\x0c\x65lapsed_time\x18\x03 \x01(\x01\x12\x11\n\ttimestamp\x18\x04 \x01(\t\x12\x15\n\x05trace\x18\x05 \x03(\x0b\x32\x06.Trace\x12\x12\n\nxia_status\x18\x06 \x01(\x05\x12\x11\n\tother_err\x18\x07 \x01(\x05\"\x1b\n\x05Trace\x12\x12\n\ntrace_data\x18\x01 \x03(\x04\"B\n\x19ListmodeStartTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"A\n\x18ListmodeStopTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"H\n\x1f\x41nalogGainCalibrateTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\xd9\x06\n\x08Response\x12\n\n\x02id\x18\x01 \x01(\x05\x12/\n\x12test_task_response\x18\x02 \x01(\x0b\x32\x11.TestTaskResponseH\x00\x12<\n\x19init_handel_task_response\x18\x03 \x01(\x0b\x32\x17.InitHandelTaskResponseH\x00\x12>\n\x1astart_system_task_response\x18\x04 \x01(\x0b\x32\x18.StartSystemTaskResponseH\x00\x12O\n#get_acquisition_value_task_response\x18\x05 \x01(\x0b\x32 .GetAcquisitionValueTaskResponseH\x00\x12O\n#set_acquisition_value_task_response\x18\x06 \x01(\x0b\x32 .SetAcquisitionValueTaskResponseH\x00\x12K\n!get_parameter_value_task_response\x18\x07 \x01(\x0b\x32\x1e.GetParameterValueTaskResponseH\x00\x12K\n!set_parameter_value_task_response\x18\x08 \x01(\x0b\x32\x1e.SetParameterValueTaskResponseH\x00\x12@\n\x1b\x61\x64just_offset_task_response\x18\t \x01(\x0b\x32\x19.AdjustOffsetTaskResponseH\x00\x12\x31\n\x13trace_task_response\x18\n \x01(\x0b\x32\x12.TraceTaskResponseH\x00\x12\x42\n\x1clistmode_start_task_response\x18\x0b \x01(\x0b\x32\x1a.ListmodeStartTaskResponseH\x00\x12@\n\x1blistmode_stop_task_response\x18\x0c \x01(\x0b\x32\x19.ListmodeStopTaskResponseH\x00\x12O\n#analog_gain_calibrate_task_response\x18\r \x01(\x0b\x32 .AnalogGainCalibrateTaskResponseH\x00\x42\n\n\x08responseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ommands.proto\"\x1f\n\x08TestTask\x12\x13\n\x0buser_string\x18\x01 \x01(\t\"\"\n\x0eInitHandelTask\x12\x10\n\x08\x66ilePath\x18\x01 \x01(\t\"\x11\n\x0fStartSystemTask\"8\n\x17GetAcquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"G\n\x17SetAcquisitionValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\x12\r\n\x05value\x18\x03 \x01(\x01\"6\n\x15GetParameterValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0c\n\x04name\x18\x02 \x01(\t\"E\n\x15SetParameterValueTask\x12\x0f\n\x07\x64\x65tChan\x18\x02 \x01(\x05\x12\x0c\n\x04name\x18\x03 \x01(\t\x12\r\n\x05value\x18\x04 \x01(\r\"3\n\x10\x41\x64justOffsetTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x0e\n\x06offset\x18\x02 \x01(\x01\"7\n\tTraceTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x19\n\x11sampling_interval\x18\x02 \x01(\x05\"K\n\x11ListmodeStartTask\x12\x0c\n\x04mode\x18\x01 \x01(\x05\x12\x13\n\x0bnum_modules\x18\x02 \x01(\x05\x12\x13\n\x0b\x66older_path\x18\x03 \x01(\t\"\x12\n\x10ListmodeStopTask\"@\n\x17\x41nalogGainCalibrateTask\x12\x0f\n\x07\x64\x65tChan\x18\x01 \x01(\x05\x12\x14\n\x0cscale_factor\x18\x02 \x01(\x01\"5\n\x12\x44isableChannelTask\x12\x0e\n\x06module\x18\x01 \x01(\x05\x12\x0f\n\x07\x64\x65tChan\x18\x02 \x01(\x05\"\xc0\x05\n\x07\x43ommand\x12\n\n\x02id\x18\x01 \x01(\x05\x12\x1e\n\ttest_task\x18\x02 \x01(\x0b\x32\t.TestTaskH\x00\x12+\n\x10init_handel_task\x18\x03 \x01(\x0b\x32\x0f.InitHandelTaskH\x00\x12-\n\x11start_system_task\x18\x04 \x01(\x0b\x32\x10.StartSystemTaskH\x00\x12>\n\x1aget_acquisition_value_task\x18\x05 \x01(\x0b\x32\x18.GetAcquisitionValueTaskH\x00\x12>\n\x1aset_acquisition_value_task\x18\x06 \x01(\x0b\x32\x18.SetAcquisitionValueTaskH\x00\x12:\n\x18get_parameter_value_task\x18\x07 \x01(\x0b\x32\x16.GetParameterValueTaskH\x00\x12:\n\x18set_parameter_value_task\x18\x08 \x01(\x0b\x32\x16.SetParameterValueTaskH\x00\x12/\n\x12\x61\x64just_offset_task\x18\t \x01(\x0b\x32\x11.AdjustOffsetTaskH\x00\x12 \n\ntrace_task\x18\n \x01(\x0b\x32\n.TraceTaskH\x00\x12\x31\n\x13listmode_start_task\x18\x0b \x01(\x0b\x32\x12.ListmodeStartTaskH\x00\x12/\n\x12listmode_stop_task\x18\x0c \x01(\x0b\x32\x11.ListmodeStopTaskH\x00\x12>\n\x1a\x61nalog_gain_calibrate_task\x18\r \x01(\x0b\x32\x18.AnalogGainCalibrateTaskH\x00\x12\x33\n\x14\x64isable_channel_task\x18\x0e \x01(\x0b\x32\x13.DisableChannelTaskH\x00\x42\t\n\x07\x63ommand\"+\n\x10TestTaskResponse\x12\x17\n\x0fresponse_string\x18\x01 \x01(\t\"?\n\x16InitHandelTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"@\n\x17StartSystemTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"^\n\x1fGetAcquisitionValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\x01\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"^\n\x1fSetAcquisitionValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\x01\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"\\\n\x1dGetParameterValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\r\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"\\\n\x1dSetParameterValueTaskResponse\x12\x14\n\x0creturn_value\x18\x01 \x01(\r\x12\x12\n\nxia_status\x18\x02 \x01(\x05\x12\x11\n\tother_err\x18\x03 \x01(\x05\"A\n\x18\x41\x64justOffsetTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\xa6\x01\n\x11TraceTaskResponse\x12\x14\n\x0cnum_channels\x18\x01 \x01(\x05\x12\x14\n\x0ctrace_length\x18\x02 \x01(\x05\x12\x14\n\x0c\x65lapsed_time\x18\x03 \x01(\x01\x12\x11\n\ttimestamp\x18\x04 \x01(\t\x12\x15\n\x05trace\x18\x05 \x03(\x0b\x32\x06.Trace\x12\x12\n\nxia_status\x18\x06 \x01(\x05\x12\x11\n\tother_err\x18\x07 \x01(\x05\"\x1b\n\x05Trace\x12\x12\n\ntrace_data\x18\x01 \x03(\x04\"B\n\x19ListmodeStartTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"A\n\x18ListmodeStopTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"H\n\x1f\x41nalogGainCalibrateTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"C\n\x1a\x44isableChannelTaskResponse\x12\x12\n\nxia_status\x18\x01 \x01(\x05\x12\x11\n\tother_err\x18\x02 \x01(\x05\"\x9f\x07\n\x08Response\x12\n\n\x02id\x18\x01 \x01(\x05\x12/\n\x12test_task_response\x18\x02 \x01(\x0b\x32\x11.TestTaskResponseH\x00\x12<\n\x19init_handel_task_response\x18\x03 \x01(\x0b\x32\x17.InitHandelTaskResponseH\x00\x12>\n\x1astart_system_task_response\x18\x04 \x01(\x0b\x32\x18.StartSystemTaskResponseH\x00\x12O\n#get_acquisition_value_task_response\x18\x05 \x01(\x0b\x32 .GetAcquisitionValueTaskResponseH\x00\x12O\n#set_acquisition_value_task_response\x18\x06 \x01(\x0b\x32 .SetAcquisitionValueTaskResponseH\x00\x12K\n!get_parameter_value_task_response\x18\x07 \x01(\x0b\x32\x1e.GetParameterValueTaskResponseH\x00\x12K\n!set_parameter_value_task_response\x18\x08 \x01(\x0b\x32\x1e.SetParameterValueTaskResponseH\x00\x12@\n\x1b\x61\x64just_offset_task_response\x18\t \x01(\x0b\x32\x19.AdjustOffsetTaskResponseH\x00\x12\x31\n\x13trace_task_response\x18\n \x01(\x0b\x32\x12.TraceTaskResponseH\x00\x12\x42\n\x1clistmode_start_task_response\x18\x0b \x01(\x0b\x32\x1a.ListmodeStartTaskResponseH\x00\x12@\n\x1blistmode_stop_task_response\x18\x0c \x01(\x0b\x32\x19.ListmodeStopTaskResponseH\x00\x12O\n#analog_gain_calibrate_task_response\x18\r \x01(\x0b\x32 .AnalogGainCalibrateTaskResponseH\x00\x12\x44\n\x1d\x64isable_channel_task_response\x18\x0e \x01(\x0b\x32\x1b.DisableChannelTaskResponseH\x00\x42\n\n\x08responseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -45,34 +45,38 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_LISTMODESTOPTASK']._serialized_end=569
   _globals['_ANALOGGAINCALIBRATETASK']._serialized_start=571
   _globals['_ANALOGGAINCALIBRATETASK']._serialized_end=635
-  _globals['_COMMAND']._serialized_start=638
-  _globals['_COMMAND']._serialized_end=1289
-  _globals['_TESTTASKRESPONSE']._serialized_start=1291
-  _globals['_TESTTASKRESPONSE']._serialized_end=1334
-  _globals['_INITHANDELTASKRESPONSE']._serialized_start=1336
-  _globals['_INITHANDELTASKRESPONSE']._serialized_end=1399
-  _globals['_STARTSYSTEMTASKRESPONSE']._serialized_start=1401
-  _globals['_STARTSYSTEMTASKRESPONSE']._serialized_end=1465
-  _globals['_GETACQUISITIONVALUETASKRESPONSE']._serialized_start=1467
-  _globals['_GETACQUISITIONVALUETASKRESPONSE']._serialized_end=1561
-  _globals['_SETACQUISITIONVALUETASKRESPONSE']._serialized_start=1563
-  _globals['_SETACQUISITIONVALUETASKRESPONSE']._serialized_end=1657
-  _globals['_GETPARAMETERVALUETASKRESPONSE']._serialized_start=1659
-  _globals['_GETPARAMETERVALUETASKRESPONSE']._serialized_end=1751
-  _globals['_SETPARAMETERVALUETASKRESPONSE']._serialized_start=1753
-  _globals['_SETPARAMETERVALUETASKRESPONSE']._serialized_end=1845
-  _globals['_ADJUSTOFFSETTASKRESPONSE']._serialized_start=1847
-  _globals['_ADJUSTOFFSETTASKRESPONSE']._serialized_end=1912
-  _globals['_TRACETASKRESPONSE']._serialized_start=1915
-  _globals['_TRACETASKRESPONSE']._serialized_end=2081
-  _globals['_TRACE']._serialized_start=2083
-  _globals['_TRACE']._serialized_end=2110
-  _globals['_LISTMODESTARTTASKRESPONSE']._serialized_start=2112
-  _globals['_LISTMODESTARTTASKRESPONSE']._serialized_end=2178
-  _globals['_LISTMODESTOPTASKRESPONSE']._serialized_start=2180
-  _globals['_LISTMODESTOPTASKRESPONSE']._serialized_end=2245
-  _globals['_ANALOGGAINCALIBRATETASKRESPONSE']._serialized_start=2247
-  _globals['_ANALOGGAINCALIBRATETASKRESPONSE']._serialized_end=2319
-  _globals['_RESPONSE']._serialized_start=2322
-  _globals['_RESPONSE']._serialized_end=3179
+  _globals['_DISABLECHANNELTASK']._serialized_start=637
+  _globals['_DISABLECHANNELTASK']._serialized_end=690
+  _globals['_COMMAND']._serialized_start=693
+  _globals['_COMMAND']._serialized_end=1397
+  _globals['_TESTTASKRESPONSE']._serialized_start=1399
+  _globals['_TESTTASKRESPONSE']._serialized_end=1442
+  _globals['_INITHANDELTASKRESPONSE']._serialized_start=1444
+  _globals['_INITHANDELTASKRESPONSE']._serialized_end=1507
+  _globals['_STARTSYSTEMTASKRESPONSE']._serialized_start=1509
+  _globals['_STARTSYSTEMTASKRESPONSE']._serialized_end=1573
+  _globals['_GETACQUISITIONVALUETASKRESPONSE']._serialized_start=1575
+  _globals['_GETACQUISITIONVALUETASKRESPONSE']._serialized_end=1669
+  _globals['_SETACQUISITIONVALUETASKRESPONSE']._serialized_start=1671
+  _globals['_SETACQUISITIONVALUETASKRESPONSE']._serialized_end=1765
+  _globals['_GETPARAMETERVALUETASKRESPONSE']._serialized_start=1767
+  _globals['_GETPARAMETERVALUETASKRESPONSE']._serialized_end=1859
+  _globals['_SETPARAMETERVALUETASKRESPONSE']._serialized_start=1861
+  _globals['_SETPARAMETERVALUETASKRESPONSE']._serialized_end=1953
+  _globals['_ADJUSTOFFSETTASKRESPONSE']._serialized_start=1955
+  _globals['_ADJUSTOFFSETTASKRESPONSE']._serialized_end=2020
+  _globals['_TRACETASKRESPONSE']._serialized_start=2023
+  _globals['_TRACETASKRESPONSE']._serialized_end=2189
+  _globals['_TRACE']._serialized_start=2191
+  _globals['_TRACE']._serialized_end=2218
+  _globals['_LISTMODESTARTTASKRESPONSE']._serialized_start=2220
+  _globals['_LISTMODESTARTTASKRESPONSE']._serialized_end=2286
+  _globals['_LISTMODESTOPTASKRESPONSE']._serialized_start=2288
+  _globals['_LISTMODESTOPTASKRESPONSE']._serialized_end=2353
+  _globals['_ANALOGGAINCALIBRATETASKRESPONSE']._serialized_start=2355
+  _globals['_ANALOGGAINCALIBRATETASKRESPONSE']._serialized_end=2427
+  _globals['_DISABLECHANNELTASKRESPONSE']._serialized_start=2429
+  _globals['_DISABLECHANNELTASKRESPONSE']._serialized_end=2496
+  _globals['_RESPONSE']._serialized_start=2499
+  _globals['_RESPONSE']._serialized_end=3426
 # @@protoc_insertion_point(module_scope)

@@ -70,6 +70,11 @@ message AnalogGainCalibrateTask{
   double scale_factor = 2;
 }
 
+message DisableChannelTask{
+  int32 module = 1;
+  int32 detChan = 2;
+}
+
 
 message Command {
   int32 id = 1;
@@ -86,6 +91,7 @@ message Command {
     ListmodeStartTask listmode_start_task = 11;
     ListmodeStopTask listmode_stop_task = 12;
     AnalogGainCalibrateTask analog_gain_calibrate_task = 13;
+    DisableChannelTask disable_channel_task = 14;
   }
 }
 
@@ -165,6 +171,11 @@ message AnalogGainCalibrateTaskResponse{
   int32 other_err = 2;
 }
 
+message DisableChannelTaskResponse{
+  int32 xia_status = 1;
+  int32 other_err = 2;
+}
+
 message Response{
   int32 id = 1;
   oneof response{
@@ -180,5 +191,6 @@ message Response{
     ListmodeStartTaskResponse listmode_start_task_response = 11;
     ListmodeStopTaskResponse listmode_stop_task_response = 12;
     AnalogGainCalibrateTaskResponse analog_gain_calibrate_task_response = 13;
+    DisableChannelTaskResponse disable_channel_task_response = 14;
   } 
 }

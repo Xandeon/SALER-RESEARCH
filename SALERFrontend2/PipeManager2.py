@@ -89,6 +89,7 @@ class PipeManager():
             "listmode_start_task_response": self.handle_listmode_start_task_response,
             "listmode_stop_task_response": self.handle_listmode_stop_task_response,
             "analog_gain_calibrate_task_response": self.handle_analog_gain_calibrate_task_response,
+            "disable_channel_task_response": self.handle_disable_channel_task_response,
         }
 
     def _open_pipes(self):
@@ -285,6 +286,16 @@ class PipeManager():
         command.analog_gain_calibrate_task.scale_factor = scale_factor
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
+
+    def disable_channel_task_command(self, module: int, detChan: int):
+        command = commands_pb2.Command()
+        command.id = get_next_task_id()
+        command.disable_channel_task.module = module
+        command.disable_channel_task.detChan = detChan
+        serialized_command = command.SerializeToString()
+        return self.send_command(serialized_command, command.id)
+
+
     # ------------------------------------------------- Response Handlers --------------------------------------------
 
     def handle_test_task_response(self, response):
@@ -363,6 +374,12 @@ class PipeManager():
         )
         return AnalogGainCalibrateTaskResponse(details.xia_status, details.other_err)
 
+    def handle_disable_channel_task_response(self, response):
+        details = response.disable_channel_task_response
+        timestamped_print(
+            f"Response id: {response.id}: DisableChannelTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}")
+        return DisableChannelTaskResponse(details.xia_status, details.other_err)
+
 # -------------------------------------------------- Response Data Classes --------------------------------------------
 
 @dataclass
@@ -433,6 +450,10 @@ class AnalogGainCalibrateTaskResponse:
     xia_status: int
     other_err: int
 
+@dataclass
+class DisableChannelTaskResponse:
+    xia_status: int
+    other_err: int
 
 if __name__ == "__main__":
     READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
