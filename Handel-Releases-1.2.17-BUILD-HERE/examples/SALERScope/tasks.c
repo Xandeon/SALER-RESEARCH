@@ -408,7 +408,7 @@ int display_all_channel_enable_settings(){
         for(unsigned int i = 0; i < 4; i++){
             sprintf(bank_name, "BANK%dCHANENA", i);
             if(CHECK_ERROR(xiaGetParameter(j*num_modules, bank_name, &BANKnCHANENA))!= XIA_SUCCESS){return 1;}
-            printf("chan %-*d - %-*d: ", 2, ((i+1)*8)-1 + (32*j), 2, i*8 + (32*j));
+            printf("chan %-*d - %-*d: ", 3, ((i+1)*8)-1 + (32*j), 3, i*8 + (32*j));
             printf(" 0x%-*x ", 4, BANKnCHANENA);
             printBinary(BANKnCHANENA, 8);
             printf("\n");
