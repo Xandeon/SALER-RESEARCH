@@ -71,8 +71,7 @@ message AnalogGainCalibrateTask{
 }
 
 message DisableChannelTask{
-  int32 module = 1;
-  int32 detChan = 2;
+  int32 detChan = 1;
 }
 
 

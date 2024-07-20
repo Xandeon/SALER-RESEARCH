@@ -350,12 +350,11 @@ void handle_disable_channel_task(DisableChannelTask *task, int id){
     args->type = TASK_TYPE_DISABLE_CHANNEL;
     args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
-    args->module = task->module;
     args->detChan = task->detchan;
     args->xia_status = 0;
     args->other_err = 0;
 
-    timestamped_printf("<handle_disable_channel_task>: Module: %d, DetChan: %d\n", args->module, args->detChan);
+    timestamped_printf("<handle_disable_channel_task>: DetChan: %d\n", args->detChan);
 
     HandelAPITask queue_task;
     queue_task.function = disable_channel_task;

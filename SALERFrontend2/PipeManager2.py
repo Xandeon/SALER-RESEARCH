@@ -287,10 +287,9 @@ class PipeManager():
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 
-    def disable_channel_task_command(self, module: int, detChan: int):
+    def disable_channel_task_command(self, detChan: int):
         command = commands_pb2.Command()
         command.id = get_next_task_id()
-        command.disable_channel_task.module = module
         command.disable_channel_task.detChan = detChan
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)

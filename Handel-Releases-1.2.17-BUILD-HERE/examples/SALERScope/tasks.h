@@ -202,7 +202,6 @@ typedef struct DisableChannelArgs{
     TaskRoute route;
     int task_id;
     //command vars
-    int module;
     int detChan;
     //return vars
     int xia_status;

@@ -189,12 +189,11 @@ struct  AnalogGainCalibrateTask
 struct  DisableChannelTask
 {
   ProtobufCMessage base;
-  int32_t module;
   int32_t detchan;
 };
 #define DISABLE_CHANNEL_TASK__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&disable_channel_task__descriptor) \
-, 0, 0 }
+, 0 }
 
 
 typedef enum {
