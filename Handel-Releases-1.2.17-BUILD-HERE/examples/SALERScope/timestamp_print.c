@@ -22,12 +22,12 @@ int use_microseconds = 0;
 int include_date = 1;
 
 CRITICAL_SECTION print_cs;
-CRITICAL_SECTION print_buffer_hex_cs;
+CRITICAL_SECTION long_print_cs;
 
 // Initialization function to set the toggles
 void init_timestamp(int use_microsec, int include_dt) {
     InitializeCriticalSection(&print_cs);
-    InitializeCriticalSection(&print_buffer_hex_cs);
+    InitializeCriticalSection(&long_print_cs);
     use_microseconds = use_microsec;
     include_date = include_dt;
 }
@@ -73,9 +73,9 @@ void timestamped_printf(const char *format, ...) {
     va_start(args, format);
     vsnprintf(buffer, sizeof(buffer), format, args);
     va_end(args);
-    EnterCriticalSection(&print_buffer_hex_cs);
+    EnterCriticalSection(&long_print_cs);
     printf("%s: %s", timestamp, buffer);
-    LeaveCriticalSection(&print_buffer_hex_cs);
+    LeaveCriticalSection(&long_print_cs);
 }
 
 
@@ -103,11 +103,11 @@ char* get_timestamp() {
 */
 void log_out_hex(const uint8_t *data, size_t len){
 
-    EnterCriticalSection(&print_buffer_hex_cs);
+    EnterCriticalSection(&long_print_cs);
     
     if(len > MAX_HEX_PRINT){
         printf(" HEX String longer than %d bytes\n", MAX_HEX_PRINT);
-        LeaveCriticalSection(&print_buffer_hex_cs);
+        LeaveCriticalSection(&long_print_cs);
         return;
     }
 
@@ -116,14 +116,14 @@ void log_out_hex(const uint8_t *data, size_t len){
     }
     printf("\n");
 
-    LeaveCriticalSection(&print_buffer_hex_cs);
+    LeaveCriticalSection(&long_print_cs);
 }
 
 
 //enters a critical section to ensure the whole thing is printed, for buffers
 void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
     
-    EnterCriticalSection(&print_buffer_hex_cs);
+    EnterCriticalSection(&long_print_cs);
 
     setConsoleColor(CMD_COLOR_YELLOW);
 
@@ -168,7 +168,7 @@ void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
 
     setConsoleColor(CMD_COLOR_RESET);
 
-    LeaveCriticalSection(&print_buffer_hex_cs);
+    LeaveCriticalSection(&long_print_cs);
 }
 
 

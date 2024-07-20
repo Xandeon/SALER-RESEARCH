@@ -100,7 +100,7 @@ cleanup:
     }
     DeleteCriticalSection(&api_queue_lock);
     DeleteCriticalSection(&print_cs);
-    DeleteCriticalSection(&print_buffer_hex_cs);
+    DeleteCriticalSection(&long_print_cs);
     cleanup_listmode_vars();
     
     return 0;

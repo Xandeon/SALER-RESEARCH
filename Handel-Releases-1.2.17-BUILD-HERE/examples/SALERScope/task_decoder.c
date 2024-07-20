@@ -342,7 +342,6 @@ done:
     return;
 }
 
-
 void handle_disable_channel_task(DisableChannelTask *task, int id){
 
     DisableChannelArgs* args = NULL;

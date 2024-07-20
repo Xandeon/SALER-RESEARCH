@@ -10,7 +10,7 @@
 #define MAX_HEX_PRINT 512
 
 extern CRITICAL_SECTION print_cs;
-extern CRITICAL_SECTION print_buffer_hex_cs;
+extern CRITICAL_SECTION long_print_cs;
 
 void init_timestamp(int use_microsec, int include_dt);
 void timestamped_printf(const char *format, ...);

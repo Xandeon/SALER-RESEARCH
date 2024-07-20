@@ -361,7 +361,68 @@ void analog_gain_calibrate_task(void* arg){
 
 void disable_channel_task(void* args){
 
+
     timestamped_printf("<disable_channel_task>: This task has not been implemented yet\n");
+
+    display_channel_enable_settings(1);
+
+
+}
+
+/* displays which channels are currently enabled or disabled
+*/
+int display_channel_enable_settings(int num_modules){
+
+    EnterCriticalSection(&long_print_cs);
+    
+    printf("Current channel enable bits: \n");
+
+    char bank_name[13] = "";
+    unsigned short BANKnCHANENA = 0;
+
+    for(int j = 0; j < num_modules; j++){
+        printf("Module %d\n:", j);
+        for(int i = 0; i < 4; i++){
+            sprintf(bank_name, "BANK%dCHANENA", i);
+            if(CHECK_ERROR(xiaGetParameter(j*num_modules, bank_name, &BANKnCHANENA))==1){return 1;}
+            printf("chan %-*d - %-*d: ", 2, ((i+1)*8)-1, 2, i*8);
+            printf(" 0x%-*x ", 4, BANKnCHANENA);
+            printBinary(BANKnCHANENA, 8);
+            printf("\n");
+        }
+        printf("\n");
+    }
+
+    LeaveCriticalSection(&long_print_cs);
+
+    return 0;
+}
+
+/* prints out a binary number with specified number of bits */
+void printBinary(unsigned long num, int num_bits) {
+    int bits_printed = 0;
+
+    // Print leading zeros if necessary
+    for (int i = num_bits - 1; i > 0; i--) {
+        if ((num >> i) & 1) {
+            break;
+        }
+        printf("0");
+        bits_printed++;
+    }
+
+    // Print the remaining bits
+    for (int i = bits_printed; i < num_bits; i++) {
+        int bit = (num >> (num_bits - 1 - i)) & 1;
+        
+        if(bit){
+            setConsoleColor(CMD_COLOR_BLUE);
+        }else{
+            setConsoleColor(CMD_COLOR_RED);
+        }
+        printf("%d", i);
+    }
+    setConsoleColor(CMD_COLOR_RESET);
 
 }
 
