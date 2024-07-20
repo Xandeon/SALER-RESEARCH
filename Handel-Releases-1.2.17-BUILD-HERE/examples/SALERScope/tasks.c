@@ -381,7 +381,7 @@ int display_channel_enable_settings(int num_modules){
     unsigned short BANKnCHANENA = 0;
 
     for(int j = 0; j < num_modules; j++){
-        printf("Module %d\n:", j);
+        printf("Module %d:\n", j);
         for(int i = 0; i < 4; i++){
             sprintf(bank_name, "BANK%dCHANENA", i);
             if(CHECK_ERROR(xiaGetParameter(j*num_modules, bank_name, &BANKnCHANENA))==1){return 1;}
@@ -420,7 +420,7 @@ void printBinary(unsigned long num, int num_bits) {
         }else{
             setConsoleColor(CMD_COLOR_RED);
         }
-        printf("%d", i);
+        printf("%d", bit);
     }
     setConsoleColor(CMD_COLOR_RESET);
 
