@@ -50,6 +50,23 @@ typedef struct{
 
 } ListmodeFileWriteThreadParams;
 
+
+// status update struct
+typedef struct{
+    int num_modules;
+    int* buffers_collected;
+    double* buffers_per_second;
+    double runtime;                 //xiaGetRunData(args->detChan, "runtime", (void*)&(temp_runtime));
+    int num_errors;
+    int most_recent_err;
+
+} ListmodeStatus;
+
+ListmodeStatus* INIT__ListmodeStatusStruct(int num_modules);
+void CLEANUP__ListmodeStatusStruct(ListmodeStatus* status);
+
+
+
 void listmode_set_stop_task_args(ListmodeStopTaskArgs* args);
 void init_listmode_vars();
 void cleanup_listmode_vars();

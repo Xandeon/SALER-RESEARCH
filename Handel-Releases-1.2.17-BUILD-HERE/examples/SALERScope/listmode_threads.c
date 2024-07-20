@@ -33,6 +33,64 @@ CRITICAL_SECTION shutdown_flag_lock;
 CRITICAL_SECTION status_update_lock;
 ListmodeStopTaskArgs* stop_task_args;
 
+// ---------------------------------------- status update functions ------------------------------
+
+ListmodeStatus* global_status; // status update struct
+
+ListmodeStatus* INIT__ListmodeStatusStruct(int num_modules){
+    ListmodeStatus* status_init = (ListmodeStatus*)malloc(sizeof(ListmodeStatus));
+    if(status_init == NULL){
+        timestamped_printf("<INIT__ListmodeStatusStruct>: There was an error allocatinf space for the status update struct\n");
+        return NULL;
+    }
+
+    int i;
+    // init buffers collected field
+    status_init->buffers_collected = (int*)malloc(num_modules * sizeof(int));
+    if(status_init->buffers_collected == NULL){
+        timestamped_printf("<INIT__ListmodeStatusStruct>: There was an error allocating space for the buffers_collected field\n");
+        return NULL;
+    }
+    for(i = 0; i < num_modules; i++){
+        status_init->buffers_collected[i] = 0;
+    }
+
+    // init bps field
+    status_init->buffers_per_second = (double*)malloc(num_modules * sizeof(double));
+    if(status_init->buffers_per_second == NULL){
+        timestamped_printf("<INIT__ListmodeStatusStruct>: There was an error allocating space for the buffers_per_second field\n");
+        return NULL;
+    }
+    for(i = 0; i < num_modules; i++){
+        status_init->buffers_per_second[i] = 0;
+    }
+
+    status_init->num_modules = num_modules;
+    status_init->runtime = 0;
+    status_init->num_errors = 0;
+    status_init->most_recent_err = 0;
+
+    return status_init;
+}
+
+void CLEANUP__ListmodeStatusStruct(ListmodeStatus* status_cleanup){
+    if(status_cleanup == NULL){
+        return;
+    }
+
+    if(status_cleanup->buffers_collected != NULL){
+        free(status_cleanup->buffers_collected);
+    }
+    if(status_cleanup->buffers_per_second != NULL){
+        free(status_cleanup->buffers_per_second);
+    }
+    free(status_cleanup);
+
+}
+
+
+
+
 //allows the api_queue_handler to send args directly to this global variable
 void listmode_set_stop_task_args(ListmodeStopTaskArgs* args){
     stop_task_args = args;
@@ -89,6 +147,11 @@ DWORD WINAPI ListmodeManagerThread(LPVOID lpParam){
         status_code = 1; // 1 = memory allocation issue
         goto error;
     }
+
+    //init status update struct:
+    EnterCriticalSection(&status_update_lock);
+    global_status = INIT__ListmodeStatusStruct(info->num_modules);
+    LeaveCriticalSection(&status_update_lock);
 
     int i = 0;
     for(i = 0; i < info->num_modules; i++){
@@ -149,6 +212,12 @@ error:
 cleanup:
     timestamped_printf("[ListmodeManagerThread]: Starting cleanup\n");
 
+    //init status update struct:
+    EnterCriticalSection(&status_update_lock);
+    CLEANUP__ListmodeStatusStruct(global_status);
+    LeaveCriticalSection(&status_update_lock);
+
+    //cleanup thread handles
     for(int j = 0; j < i; j++){
         if(queues[j] != NULL){
             CLEANUP_ListmodeWriteBufferQueue(queues[j]);
