@@ -363,28 +363,45 @@ void disable_channel_task(void* arg){
 
     DisableChannelArgs* args = (DisableChannelArgs*) arg;
     
-    timestamped_printf("<disable_channel_task>: This task has not been implemented yet\n");
+    timestamped_printf("<disable_channel_task>: Attempting to disable channel: %d\n", args->detChan);
 
     display_all_channel_enable_settings();
 
+    // select the correct bank
     int bank = 0;
-    int detChan = args->detChan;
+    int detChan = args->detChan - args->module*32; // normalize to one card range
+    if (detChan >= 0 && detChan < 32) {
+        bank = detChan / 8; // want int
+    } else {
+        timestamped_printf("<disable_channel_task>: Specified detChan: %d, is out of range 0-31 (for bank selection on individual module)\n", detChan);
+        args->other_err = 1;
+        return;
+    }   
 
-    if(detChan >= 0 && detChan < 8){
-        bank = 0;
-    }else if(detChan >=8 && detChan < 16){
-        bank = 1;
-    }else if(detChan >=16 && detChan < 24){
-        bank = 2;
-    }else if(detChan >=24 && detChan < 32){
-        bank = 3;
-    }else{
-        printf("Specified detChan: %d, is out of range 0-31\n", detChan);
-        return 1;
+    char bank_name[13] = "";
+    sprintf(bank_name, "BANK%dCHANENA", bank);
+
+    timestamped_printf("<disable_channel_task>: Toggling channel %d, in bank: %s, on module: %d\n", args->detChan, bank_name, args->module);
+
+    unsigned long mask = 1 << detChan >> (bank * 8);
+    unsigned long current_setting = 0;
+    int status = 0;
+
+    if(CHECK_ERROR(status = xiaGetParameter(detChan, bank_name, (void*)&current_setting)) != XIA_SUCCESS){
+        args->xia_status = status;
+        return;
     }
 
+    unsigned long new_setting = current_setting & mask; // apply the mask
 
+    if(CHECK_ERROR(status = xiaSetParameter(detChan, bank_name, new_setting)) != XIA_SUCCESS){
+        args->xia_status = status;
+        return;
+    }
 
+    timestamped_printf("<disable_channel_task>: Success disabling channel: %d\n", args->detChan);
+    display_all_channel_enable_settings();
+    
 
 }
 
@@ -408,7 +425,7 @@ int display_all_channel_enable_settings(){
         for(unsigned int i = 0; i < 4; i++){
             sprintf(bank_name, "BANK%dCHANENA", i);
             if(CHECK_ERROR(xiaGetParameter(j*num_modules, bank_name, &BANKnCHANENA))!= XIA_SUCCESS){return 1;}
-            printf("chan %-*d - %-*d: ", 3, ((i+1)*8)-1 + (32*j), 3, i*8 + (32*j));
+            printf("chan %-*d - %-*d  : ", 3, ((i+1)*8)-1 + (32*j), 3, i*8 + (32*j));
             printf(" 0x%-*x ", 4, BANKnCHANENA);
             printBinary(BANKnCHANENA, 8);
             printf("\n");
