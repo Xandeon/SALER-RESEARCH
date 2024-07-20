@@ -53,6 +53,10 @@ if __name__ == "__main__":
         pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval) # to put the settings in
 
     pipes.disable_channel_task_command(module=0, detChan=10)
+    pipes.disable_channel_task_command(module=2, detChan=12)
+    pipes.disable_channel_task_command(module=3, detChan=46)
+    pipes.disable_channel_task_command(module=1, detChan=74)
+    pipes.disable_channel_task_command(module=67, detChan=110)
 
     input("Press Enter to continue...")
 

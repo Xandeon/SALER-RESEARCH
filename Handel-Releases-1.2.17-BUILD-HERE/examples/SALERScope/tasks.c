@@ -368,8 +368,9 @@ void disable_channel_task(void* arg){
     display_all_channel_enable_settings();
 
     // select the correct bank
+    int module = args->detChan / 32;
     int bank = 0;
-    int detChan = args->detChan - args->module*32; // normalize to one card range
+    int detChan = args->detChan - module*32; // normalize to one card range
     if (detChan >= 0 && detChan < 32) {
         bank = detChan / 8; // want int
     } else {
@@ -381,7 +382,7 @@ void disable_channel_task(void* arg){
     char bank_name[13] = "";
     sprintf(bank_name, "BANK%dCHANENA", bank);
 
-    timestamped_printf("<disable_channel_task>: Toggling channel %d, in bank: %s, on module: %d\n", args->detChan, bank_name, args->module);
+    timestamped_printf("<disable_channel_task>: Toggling channel %d, in bank: %s, on module: %d\n", args->detChan, bank_name, module);
 
     unsigned long mask = ~(1 << detChan >> (bank * 8)); // creates a mask of all 1's and one zero
     unsigned long current_setting = 0;
