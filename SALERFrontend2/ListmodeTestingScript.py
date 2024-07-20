@@ -53,7 +53,7 @@ if __name__ == "__main__":
         pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval) # to put the settings in
 
     # disable channels
-    for i in range(32):
+    for i in range(32 * args.num_detectors):
         if i % 2 == 0:
             pipes.disable_channel_task_command(detChan=i)
 
