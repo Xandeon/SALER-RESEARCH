@@ -364,27 +364,31 @@ void disable_channel_task(void* args){
 
     timestamped_printf("<disable_channel_task>: This task has not been implemented yet\n");
 
-    display_channel_enable_settings(1);
+    display_all_channel_enable_settings(1);
 
 
 }
 
+
 /* displays which channels are currently enabled or disabled
 */
-int display_channel_enable_settings(int num_modules){
+int display_all_channel_enable_settings(){
 
     EnterCriticalSection(&long_print_cs);
     
     printf("Current channel enable bits: \n");
 
+    unsigned int num_modules;
+    if(CHECK_ERROR(xiaGetNumDetectors(&num_modules)) != XIA_SUCCESS){return 1;}
+
     char bank_name[13] = "";
     unsigned short BANKnCHANENA = 0;
 
-    for(int j = 0; j < num_modules; j++){
+    for(unsigned int j = 0; j < num_modules; j++){
         printf("Module %d:\n", j);
-        for(int i = 0; i < 4; i++){
+        for(unsigned int i = 0; i < 4; i++){
             sprintf(bank_name, "BANK%dCHANENA", i);
-            if(CHECK_ERROR(xiaGetParameter(j*num_modules, bank_name, &BANKnCHANENA))==1){return 1;}
+            if(CHECK_ERROR(xiaGetParameter(j*num_modules, bank_name, &BANKnCHANENA))!= XIA_SUCCESS){return 1;}
             printf("chan %-*d - %-*d: ", 2, ((i+1)*8)-1, 2, i*8);
             printf(" 0x%-*x ", 4, BANKnCHANENA);
             printBinary(BANKnCHANENA, 8);
