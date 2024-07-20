@@ -359,12 +359,31 @@ void analog_gain_calibrate_task(void* arg){
     return;
 }
 
-void disable_channel_task(void* args){
+void disable_channel_task(void* arg){
 
-
+    DisableChannelArgs* args = (DisableChannelArgs*) arg;
+    
     timestamped_printf("<disable_channel_task>: This task has not been implemented yet\n");
 
-    display_all_channel_enable_settings(1);
+    display_all_channel_enable_settings();
+
+    int bank = 0;
+    int detChan = args->detChan;
+
+    if(detChan >= 0 && detChan < 8){
+        bank = 0;
+    }else if(detChan >=8 && detChan < 16){
+        bank = 1;
+    }else if(detChan >=16 && detChan < 24){
+        bank = 2;
+    }else if(detChan >=24 && detChan < 32){
+        bank = 3;
+    }else{
+        printf("Specified detChan: %d, is out of range 0-31\n", detChan);
+        return 1;
+    }
+
+
 
 
 }
@@ -379,7 +398,7 @@ int display_all_channel_enable_settings(){
     printf("Current channel enable bits: \n");
 
     unsigned int num_modules;
-    if(CHECK_ERROR(xiaGetNumDetectors(&num_modules)) != XIA_SUCCESS){return 1;}
+    if(CHECK_ERROR(xiaGetNumModules(&num_modules)) != XIA_SUCCESS){return 1;}
 
     char bank_name[13] = "";
     unsigned short BANKnCHANENA = 0;

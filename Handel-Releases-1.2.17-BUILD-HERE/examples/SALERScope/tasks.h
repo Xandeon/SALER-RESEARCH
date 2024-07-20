@@ -209,8 +209,8 @@ typedef struct DisableChannelArgs{
     int other_err;
 } DisableChannelArgs;
 
-void disable_channel_task(void* args);
-int display_all_channel_enable_settings(int num_modules);
+void disable_channel_task(void* arg);
+int display_all_channel_enable_settings();
 void printBinary(unsigned long num, int num_bits);
 
 // todo implement validate_name helper function
