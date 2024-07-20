@@ -383,18 +383,18 @@ void disable_channel_task(void* arg){
 
     timestamped_printf("<disable_channel_task>: Toggling channel %d, in bank: %s, on module: %d\n", args->detChan, bank_name, args->module);
 
-    unsigned long mask = 1 << detChan >> (bank * 8);
+    unsigned long mask = ~(1 << detChan >> (bank * 8)); // creates a mask of all 1's and one zero
     unsigned long current_setting = 0;
     int status = 0;
 
-    if(CHECK_ERROR(status = xiaGetParameter(detChan, bank_name, (void*)&current_setting)) != XIA_SUCCESS){
+    if(CHECK_ERROR(status = xiaGetParameter(args->detChan, bank_name, (void*)&current_setting)) != XIA_SUCCESS){
         args->xia_status = status;
         return;
     }
 
     unsigned long new_setting = current_setting & mask; // apply the mask
 
-    if(CHECK_ERROR(status = xiaSetParameter(detChan, bank_name, new_setting)) != XIA_SUCCESS){
+    if(CHECK_ERROR(status = xiaSetParameter(args->detChan, bank_name, new_setting)) != XIA_SUCCESS){
         args->xia_status = status;
         return;
     }
@@ -424,7 +424,7 @@ int display_all_channel_enable_settings(){
         printf("Module %d:\n", j);
         for(unsigned int i = 0; i < 4; i++){
             sprintf(bank_name, "BANK%dCHANENA", i);
-            if(CHECK_ERROR(xiaGetParameter(j*num_modules, bank_name, &BANKnCHANENA))!= XIA_SUCCESS){return 1;}
+            if(CHECK_ERROR(xiaGetParameter(j*32, bank_name, &BANKnCHANENA))!= XIA_SUCCESS){return 1;}
             printf("chan %-*d - %-*d  : ", 3, ((i+1)*8)-1 + (32*j), 3, i*8 + (32*j));
             printf(" 0x%-*x ", 4, BANKnCHANENA);
             printBinary(BANKnCHANENA, 8);
