@@ -40,7 +40,8 @@ const char* TaskTypeNames[] = {
     "TASK_TYPE_LISTMODE_GET_RUNSTATE",
     "TASK_TYPE_LISTMODE_STOP_INTERNAL",
     "TASK_TYPE_LISTMODE_READ_BUFFER",
-    "TASK_TYPE_ANALOG_GAIN_CALIBRATE"
+    "TASK_TYPE_ANALOG_GAIN_CALIBRATE",
+    "TASK_TYPE_LISTMODE_GET_STATUS"
     // Add other task types as needed
 };
 
@@ -553,7 +554,46 @@ void listmode_stop_task(void* arg){
 
 void listmode_get_status_task(void* arg){
 
-    return;
+    ListmodeGetStatusArgs* args = (ListmodeGetStatusArgs*) arg;
+    
+    if(get_shutdown_flag_setting()){
+        args->run_active = 0;
+        return; // this will return the last valid status in case the status struct was freed
+    }
+    
+    // Ensure the global status and its members are not NULL
+    if (global_status == NULL || global_status->buffers_collected == NULL || global_status->buffers_per_second == NULL) {
+        timestamped_printf("<listmode_get_status_task>: Global status or its fields are NULL\n");
+        return;
+    }
+
+    // Allocate memory for buffers_collected and buffers_per_second, unlike othe handlers this needs to know the num_modules quantity
+    if (args->buffers_collected == NULL) {
+        args->buffers_collected = (int*) malloc(global_status->num_modules * sizeof(int));
+        if (args->buffers_collected == NULL) {
+            timestamped_printf("<listmode_get_status_task>: Failed to allocate memory for buffers_collected\n");
+            return;
+        }
+    }
+
+    if (args->buffers_per_second == NULL) {
+        args->buffers_per_second = (double*) malloc(global_status->num_modules * sizeof(double));
+        if (args->buffers_per_second == NULL) {
+            timestamped_printf("<listmode_get_status_task>: Failed to allocate memory for buffers_per_second\n");
+            free(args->buffers_collected);
+            return;
+        }
+    }
+
+    memcpy(args->buffers_collected, global_status->buffers_collected, global_status->num_modules * sizeof(int));
+    memcpy(args->buffers_per_second, global_status->buffers_per_second, global_status->num_modules * sizeof(double));
+
+    args->num_modules = global_status->num_modules;
+    args->total_buffers = global_status->total_buffers;
+    args->runtime = global_status->runtime;
+    args->num_errors = global_status->num_errors;
+    args->most_recent_err = global_status->most_recent_err;
+
 }
 
 

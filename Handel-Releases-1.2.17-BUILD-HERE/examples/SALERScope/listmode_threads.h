@@ -56,11 +56,14 @@ typedef struct{
     int num_modules;
     int* buffers_collected;
     double* buffers_per_second;
+    int total_buffers;
     double runtime;                 //xiaGetRunData(args->detChan, "runtime", (void*)&(temp_runtime));
     int num_errors;
     int most_recent_err;
 
 } ListmodeStatus;
+
+extern ListmodeStatus* global_status;
 
 ListmodeStatus* INIT__ListmodeStatusStruct(int num_modules);
 void CLEANUP__ListmodeStatusStruct(ListmodeStatus* status);

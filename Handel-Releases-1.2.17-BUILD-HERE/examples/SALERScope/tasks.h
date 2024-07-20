@@ -30,6 +30,7 @@ typedef enum {
     TASK_TYPE_LISTMODE_STOP_INTERNAL,
     TASK_TYPE_LISTMODE_READ_BUFFER,
     TASK_TYPE_ANALOG_GAIN_CALIBRATE,
+    TASK_TYPE_LISTMODE_GET_STATUS,
     // Add other task types as needed
     TASK_TYPE_COUNT // This should always be the last element
 } TaskType;
@@ -268,7 +269,16 @@ typedef struct{
     TaskRoute route;
     int task_id;
 
-    int xia_status; // this might not return xia_status
+    int run_active;
+    int num_modules;
+    int* buffers_collected;
+    double* buffers_per_second;
+    int total_buffers;
+    double runtime;                 //xiaGetRunData(args->detChan, "runtime", (void*)&(temp_runtime));
+    int num_errors;
+    int most_recent_err;
+
+
     int other_err;
 } ListmodeGetStatusArgs;
     

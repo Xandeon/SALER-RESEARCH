@@ -66,6 +66,7 @@ ListmodeStatus* INIT__ListmodeStatusStruct(int num_modules){
     }
 
     status_init->num_modules = num_modules;
+    status_init->total_buffers = 0;
     status_init->runtime = 0;
     status_init->num_errors = 0;
     status_init->most_recent_err = 0;
