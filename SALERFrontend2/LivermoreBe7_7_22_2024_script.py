@@ -44,12 +44,14 @@ if __name__ == "__main__":
     else:
         timestamped_print("<main>: system was not initialized from command line")
 
+    for i in range(32):
+        pipes.adjust_offset_task_command(i, args.offset)
+
     # set these acquisition values before starting the run
     for i in range(args.num_detectors): # at livermore there is only 1 detector
         pipes.set_parameter_value_task(i * 32, "TRACELEN", args.TRACELEN)
         pipes.set_parameter_value_task(i * 32, "PULSERENA", 0)  # Disable pulser
         pipes.set_parameter_value_task(i * 32, "AMRELAY", 1)    # open the relay
-        pipes.adjust_offset_task_command(i * 32, args.offset)
         pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
         pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
         pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
@@ -60,10 +62,10 @@ if __name__ == "__main__":
     input("Setup Complete, Press enter to continue")
 
     # disable bad channels channels
-    bad_channels = [15, 16, 23, 25, 30, 31, 24, 1, 10, 22, 26] # bad for this chip
+    #bad_channels = [15, 16, 23, 25, 30, 31, 24, 1, 10, 22, 26] # bad for this chip
 
-    for channel in bad_channels:
-        pipes.disable_channel_task_command(detChan=channel)
+    #for channel in bad_channels:
+    #    pipes.disable_channel_task_command(detChan=channel)
 
     input("Channel settings Press Enter to continue...")
 
