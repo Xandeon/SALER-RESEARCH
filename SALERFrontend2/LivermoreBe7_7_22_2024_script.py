@@ -25,7 +25,7 @@ if __name__ == "__main__":
     #parser.add_argument('--duration', type=int, help='The duration to run listmode in seconds.')
     parser.add_argument('--sampling_interval', type=int, default=20, help='The sampling interval provided in nanoseconds, min=20ns')
     parser.add_argument('--TRACELEN', type=int, default=4096, help='The trace length')
-    parser.add_argument('--trace_trigger_position', type=int, default=32, help='The position of the trigger in the trace frame')
+    parser.add_argument('--trace_trigger_position', type=int, default=64, help='The position of the trigger in the trace frame')
     parser.add_argument('--offset', type=int, default=512, help='vertical offset of traces')
 
     args = parser.parse_args()
@@ -54,7 +54,7 @@ if __name__ == "__main__":
         pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
         pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
         pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
-        #pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", args.trace_trigger_position)
+        pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", args.trace_trigger_position)
         pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval) # to put the settings in
 
     input("Setup Complete, Press enter to continue")
