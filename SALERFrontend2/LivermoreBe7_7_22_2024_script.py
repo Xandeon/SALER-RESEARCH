@@ -48,8 +48,7 @@ if __name__ == "__main__":
 
     input("did one trace, press enter to continue")
 
-    for i in range(32):
-        pipes.adjust_offset_task_command(i, args.offset)
+    pipes.adjust_offset_task_command(0, args.offset)
 
     input("Set diagnostic offset, press enter to continue")
 
@@ -70,8 +69,7 @@ if __name__ == "__main__":
 
     input("did a another trace, press enter to continue")
 
-    for i in range(32):
-        pipes.adjust_offset_task_command(i, args.offset)
+    pipes.adjust_offset_task_command(0, args.offset)
 
     pipes.trace_task_command(detChan=0, sampling_interval=args.sampling_interval)
 
