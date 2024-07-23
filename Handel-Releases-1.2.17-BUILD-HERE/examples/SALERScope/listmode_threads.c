@@ -636,10 +636,6 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
             fclose(file);
         }
 
-        if(write_item != NULL){
-            free(write_item);
-        }
-
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Cleaning up\n", info->id);
