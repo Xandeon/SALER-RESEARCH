@@ -676,7 +676,7 @@ void bias_scan_task(void*  arg){
     for(f = 0; f < args->num_channels; f++){
 
         //alloc
-        args->scans[f] = (unsigned*)malloc((args->scan_length) * sizeof(unsigned long));
+        args->scans[f] = (unsigned long*)malloc((args->scan_length) * sizeof(unsigned long));
         if(args->scans[f] == NULL){
             timestamped_printf("<bias_scan_task>: There was an issue allocating memory for the bias scan traces\n");
             goto other_err;
@@ -705,7 +705,7 @@ void bias_scan_task(void*  arg){
     for(q = 0; q < args->num_channels; q++){
 
         //alloc
-        args->noise[q] = (unsigned*)malloc(args->noise_length * sizeof(unsigned long));
+        args->noise[q] = (unsigned long*)malloc(args->noise_length * sizeof(unsigned long));
         if(args->noise[q] == NULL){
             timestamped_printf("<bias_scan_task>: There was an issue allocating memory for the bias scan noise traces\n");
             goto other_err;
