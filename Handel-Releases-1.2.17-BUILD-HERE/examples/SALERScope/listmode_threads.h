@@ -104,7 +104,7 @@ void CLEANUP__ListmodeReadBufferArgs(ListmodeReadBufferArgs* args);
 ListmodeWriteBufferQueue* INIT__ListmodeWriteBufferQueue(int module_number);
 ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long bufferLen);
 void CLEANUP_ListmodeWriteBufferQueue(ListmodeWriteBufferQueue* queue);
-char* generate_filepath(char* folder_path, int module);
+char* generate_filepath(char* folder_path, int module, int chunk);
 
 void queue_write_buffer(ListmodeWriteBufferQueue* queue, unsigned long* buffer, unsigned long bufferLen);
 ListmodeQueueItem* read_buffer_for_write(ListmodeWriteBufferQueue* queue);

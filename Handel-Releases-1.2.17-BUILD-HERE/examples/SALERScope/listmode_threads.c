@@ -556,25 +556,37 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
     ListmodeFileWriteThreadParams* info = (ListmodeFileWriteThreadParams*) lpParam;
     timestamped_printf("[ListmodeFileWriteThread_%d]: Initialized\n", info->id);
     
-    //setup file saving
-    char* filepath = generate_filepath(info->folder_path, info->id);
-    if(filepath != NULL){
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath generated: %s\n,", info->id, filepath);
-    }else{
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath came back null\n,", info->id);
-        goto error;
-    }
-    
-    FILE *file = fopen(filepath, "wb");
-    if(file == NULL){
-        timestamped_printf("[ListmodeFileWriteThread_%d]: Failed to open the file for writing\n");
-        goto error;
-    }
-
     ListmodeQueueItem* write_item = NULL;
+    char* filepath = NULL;
+
+    unsigned long file_size = 0;
+    int num_chunks = 0;
+    FILE* file = NULL;
+    BOOL new_file = TRUE;
 
     while(TRUE){
         CHECK_SHUTDOWN_FLAG
+
+        // generate the filepath for chunking:
+        //setup file saving
+        if(new_file){
+            filepath = generate_filepath(info->folder_path, info->id, num_chunks);
+            if(filepath != NULL){
+                timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath generated: %s\n,", info->id, filepath);
+            }else{
+                timestamped_printf("[ListmodeFileWriteThread_%d]: Filepath came back null\n,", info->id);
+                goto error;
+            }
+
+            file = fopen(filepath, "wb");
+            if(file == NULL){
+                timestamped_printf("[ListmodeFileWriteThread_%d]: Failed to open the file for writing\n");
+                goto error;
+            }   
+            new_file = FALSE;
+            num_chunks++;
+        }
+
 
         write_item = read_buffer_for_write(info->queue);
         CHECK_SHUTDOWN_FLAG
@@ -590,6 +602,7 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
             write_item = NULL;
             continue;
         }
+
 
         // // ----------------------------------- DEBUG ---------------------------------
         // char t_caller[100];
@@ -614,6 +627,14 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
             free(write_item->buffer);
             write_item->buffer = NULL; // Avoid dangling pointer
         }
+
+        //check the filesize and close the file if greater than 2 gigs
+        file_size += write_item->bufferLen;
+        if(file_size > 1 * 1024 * 1024 * 1024){
+            new_file = TRUE;
+            fclose(file);
+        }
+
     }
 
     timestamped_printf("[ListmodeFileWriteThread_%d]: Cleaning up\n", info->id);
@@ -625,14 +646,14 @@ error:
 cleanup:
 
     //close file handle
-    timestamped_printf("[ListmodeFileWriteThread_%d]: closing file handle\n");
+    timestamped_printf("[ListmodeFileWriteThread_%d]: closing file handle\n", info->id);
     fclose(file);
-    timestamped_printf("[ListmodeFileWriteThread_%d]: freeing file path\n");
+    timestamped_printf("[ListmodeFileWriteThread_%d]: freeing file path\n", info->id);
     free(filepath);
-    timestamped_printf("[ListmodeFileWriteThread_%d]: freeing folder path\n");
+    timestamped_printf("[ListmodeFileWriteThread_%d]: freeing folder path\n", info->id);
     free(info->folder_path);
 
-    timestamped_printf("[ListmodeFileWriteThread_%d]: cleaning up queue\n");
+    timestamped_printf("[ListmodeFileWriteThread_%d]: cleaning up queue\n", info->id);
     //cleanup remaining queue items
     if(write_item != NULL){
         if (write_item->buffer != NULL) {
@@ -690,7 +711,7 @@ ListmodeQueueItem* allocate_queue_item(unsigned long* buffer, unsigned long buff
 }
 
 // generetes listmode file path for the given module at the the UTC timestamp of the beginning of the run
-char* generate_filepath(char* folder_path, int module){
+char* generate_filepath(char* folder_path, int module, int chunk){
 
     timestamped_printf("<generate_filepath>: supplied folder_path: %s\n", folder_path);
 
@@ -703,7 +724,7 @@ char* generate_filepath(char* folder_path, int module){
     char* timestamp = get_timestamp();
     char filename[256];
 
-    snprintf(filename, sizeof(filename), "listmode_11_card_%d_UTC_%s", module, timestamp);
+    snprintf(filename, sizeof(filename), "listmode_11_card_%d_UTC_%s_chunk%d", module, timestamp, chunk);
 
     timestamped_printf("<generate_filepath>: generated filename: %s\n", filename);
 
