@@ -657,10 +657,12 @@ void bias_scan_task(void*  arg){
     timestamped_printf("<bias_scan_task>: Reading out the data\n");
 
     // bias scans: 
-    if(CHECK_ERROR(status = xiaGetSpecialRunData(args->detChan, "bias_scan_trace_length", &(args->scan_length))) != XIA_SUCCESS){
+    unsigned long scan_length = 0;
+    if(CHECK_ERROR(status = xiaGetSpecialRunData(args->detChan, "bias_scan_trace_length", (void*)&scan_length)) != XIA_SUCCESS){
         timestamped_printf("<bias_scan_task>: There was an issue getting the bias_scan_trace_length setting\n");
         goto xia_err;
     }
+    args->scan_length = scan_length;
 
     args->scans = (unsigned long**)malloc(args->num_channels * sizeof(unsigned long*));
     if(args->scans == NULL){
