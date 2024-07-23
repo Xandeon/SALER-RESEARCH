@@ -635,6 +635,11 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
             file_size = 0;
             fclose(file);
         }
+        
+        if(write_item != NULL){
+            free(write_item);
+        }
+
 
     }
 
