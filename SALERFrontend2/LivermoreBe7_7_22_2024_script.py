@@ -27,7 +27,7 @@ if __name__ == "__main__":
     parser.add_argument('--TRACELEN', type=int, default=4096, help='The trace length')
     parser.add_argument('--trace_trigger_position', type=int, default=64, help='The position of the trigger in the trace frame')
     parser.add_argument('--offset', type=int, default=128, help='vertical offset of traces')
-    parser.add_argument('--pulser', type=int, defualt=0, help='pulser setting')
+    parser.add_argument('--pulser', type=int, default=0, help='pulser setting')
 
     args = parser.parse_args()
 
