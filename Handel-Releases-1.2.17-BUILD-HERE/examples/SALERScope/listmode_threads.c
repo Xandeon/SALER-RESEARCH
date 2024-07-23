@@ -630,8 +630,9 @@ DWORD WINAPI ListmodeFileWriteThread(LPVOID lpParam){
 
         //check the filesize and close the file if greater than 2 gigs
         file_size += write_item->bufferLen;
-        if(file_size > 50 * 1024 * 1024){
+        if(file_size > 1024 * 1024){
             new_file = TRUE;
+            file_size = 0;
             fclose(file);
         }
 
