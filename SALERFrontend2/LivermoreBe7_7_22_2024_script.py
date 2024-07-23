@@ -26,7 +26,7 @@ if __name__ == "__main__":
     parser.add_argument('--sampling_interval', type=int, default=20, help='The sampling interval provided in nanoseconds, min=20ns')
     parser.add_argument('--TRACELEN', type=int, default=4096, help='The trace length')
     parser.add_argument('--trace_trigger_position', type=int, default=64, help='The position of the trigger in the trace frame')
-    parser.add_argument('--offset', type=int, default=512, help='vertical offset of traces')
+    parser.add_argument('--offset', type=int, default=128, help='vertical offset of traces')
 
     args = parser.parse_args()
 
@@ -44,20 +44,36 @@ if __name__ == "__main__":
     else:
         timestamped_print("<main>: system was not initialized from command line")
 
+    pipes.trace_task_command(0, args.sampling_interval)
+
+    input("did one trace, press enter to continue")
+
     for i in range(32):
         pipes.adjust_offset_task_command(i, args.offset)
 
+    input("Set diagnostic offset, press enter to continue")
+
     # set these acquisition values before starting the run
-    for i in range(args.num_detectors): # at livermore there is only 1 detector
-        pipes.set_parameter_value_task(i * 32, "TRACELEN", args.TRACELEN)
-        pipes.set_parameter_value_task(i * 32, "PULSERENA", 0)  # Disable pulser
-        pipes.set_parameter_value_task(i * 32, "AMRELAY", 1)    # open the relay
-        pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
-        pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
-        pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
-        pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
-        pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", args.trace_trigger_position)
-        pipes.trace_task_command(detChan=i*32, sampling_interval=args.sampling_interval) # to put the settings in
+    # at livermore there is only 1 detector
+    pipes.set_parameter_value_task(0, "TRACELEN", args.TRACELEN)
+    pipes.set_parameter_value_task(0, "PULSERENA", 0)  # Disable pulser
+    pipes.set_parameter_value_task(0, "AMRELAY", 1)    # open the relay
+    pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
+    pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", args.trace_trigger_position)
+
+    input("Set up listmode settings, press enter to continue")
+
+    pipes.trace_task_command(detChan=0, sampling_interval=args.sampling_interval)  # to put the settings i
+
+    input("did a another trace, press enter to continue")
+
+    for i in range(32):
+        pipes.adjust_offset_task_command(i, args.offset)
+
+    pipes.trace_task_command(detChan=0, sampling_interval=args.sampling_interval)
 
     input("Setup Complete, Press enter to continue")
 
@@ -67,7 +83,7 @@ if __name__ == "__main__":
     #for channel in bad_channels:
     #    pipes.disable_channel_task_command(detChan=channel)
 
-    input("Channel settings Press Enter to continue...")
+    input("Channel disable settings Press Enter to continue...")
 
     pipes.listmode_start_task_command(mode=1, num_modules=args.num_detectors, folder_path=args.save_folder)
     #
