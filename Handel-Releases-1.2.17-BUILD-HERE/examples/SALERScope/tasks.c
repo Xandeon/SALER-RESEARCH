@@ -664,7 +664,7 @@ void bias_scan_task(void*  arg){
     }
     args->scan_length = scan_length;
 
-    timestamped_printf("<bias_scan_task>: allocating memory\n");
+    timestamped_printf("<bias_scan_task>: allocating memory for scans of length: %lu\n", scan_length);
 
     args->scans = (unsigned long**)malloc(32 * sizeof(unsigned long*));
     if(args->scans == NULL){

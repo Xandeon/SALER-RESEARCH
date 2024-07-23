@@ -409,6 +409,7 @@ void handle_bias_scan_task(BiasScanTask *task, int id){
     args->route = TASK_ROUTE_SEND_RESPONSE;
     args->task_id = id;
     args->detChan = task->detchan;
+    args->timestamp = NULL;
     args->num_channels = 32;
     args->scan_length = 0;
     args->noise_length = 0;
