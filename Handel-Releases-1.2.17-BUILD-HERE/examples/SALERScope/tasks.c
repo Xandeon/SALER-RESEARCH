@@ -658,7 +658,7 @@ void bias_scan_task(void*  arg){
 
     // bias scans: 
     unsigned long scan_length = 0;
-    if(CHECK_ERROR(status = xiaGetSpecialRunData(args->detChan, "bias_scan_trace_length", scan_length)) != XIA_SUCCESS){
+    if(CHECK_ERROR(status = xiaGetSpecialRunData(args->detChan, "bias_scan_trace_length", &scan_length)) != XIA_SUCCESS){
         timestamped_printf("<bias_scan_task>: There was an issue getting the bias_scan_trace_length setting\n");
         goto xia_err;
     }
