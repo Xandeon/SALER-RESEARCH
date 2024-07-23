@@ -90,7 +90,10 @@ class PipeManager():
             "listmode_stop_task_response": self.handle_listmode_stop_task_response,
             "analog_gain_calibrate_task_response": self.handle_analog_gain_calibrate_task_response,
             "disable_channel_task_response": self.handle_disable_channel_task_response,
+            "bias_scan_task_response": self.handle_bias_scan_task_response,
         }
+
+
 
     def _open_pipes(self):
         try:

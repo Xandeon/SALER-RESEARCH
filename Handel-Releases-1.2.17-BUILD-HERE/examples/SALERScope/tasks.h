@@ -253,8 +253,8 @@ typedef struct{
     
     //return vals
     int num_channels;
-    int scan_length;
-    int noise_length;
+    unsigned long scan_length;
+    unsigned long noise_length;
     char* timestamp; // at the start of the run, UTC
     unsigned long** scans;
     unsigned long** noise;
