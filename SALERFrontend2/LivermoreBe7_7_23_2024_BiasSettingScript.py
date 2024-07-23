@@ -50,14 +50,12 @@ if __name__ == "__main__":
 
     # set these acquisition values before starting the run
     # at livermore there is only 1 detector
-    pipes.set_parameter_value_task(0, "TRACELEN", args.TRACELEN)
     pipes.set_parameter_value_task(0, "PULSERENA", 0)  # Disable pulser
     pipes.set_parameter_value_task(0, "AMRELAY", 1)    # open the relay
     pipes.set_acquisition_value_task_command(detChan=-1, name="bias_scan_start_offset", value=args.bias_scan_start_offset)
     pipes.set_acquisition_value_task_command(detChan=-1, name="bias_scan_step_size", value=args.bias_scan_step_size)
     pipes.set_acquisition_value_task_command(detChan=-1, name="bias_scan_steps", value=args.bias_scan_steps)
     pipes.set_acquisition_value_task_command(detChan=-1, name="bias_scan_wait_time", value=args.bias_scan_wait_time)
-    pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", args.trace_trigger_position)
 
     input("Set up bias scan initial settings, press enter to continue")
 
