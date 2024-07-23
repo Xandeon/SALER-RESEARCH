@@ -42,7 +42,8 @@ const char* TaskTypeNames[] = {
     "TASK_TYPE_LISTMODE_READ_BUFFER",
     "TASK_TYPE_ANALOG_GAIN_CALIBRATE",
     "TASK_TYPE_LISTMODE_GET_STATUS",
-    "TASK_TYPE_DISABLE_CHANNEL"
+    "TASK_TYPE_DISABLE_CHANNEL",
+    "TASK_TYPE_BIAS_SCAN"
     // Add other task types as needed
 };
 
@@ -612,6 +613,14 @@ cleanup:
 }
 
 // ---------------------------------------- BIAS SCANS -----------------------------------------
+
+void bias_scan_task(void*  arg){
+    BiasScanTaskArgs* args = (BiasScanTaskArgs*) arg;
+
+
+
+}
+
 
 // --------------------------------------- LISTMODE ---------------------------------------------
 

@@ -32,6 +32,7 @@ typedef enum {
     TASK_TYPE_ANALOG_GAIN_CALIBRATE,
     TASK_TYPE_LISTMODE_GET_STATUS,
     TASK_TYPE_DISABLE_CHANNEL,
+    TASK_TYPE_BIAS_SCAN,
     // Add other task types as needed
     TASK_TYPE_COUNT // This should always be the last element
 } TaskType;
@@ -246,11 +247,9 @@ int trace(int detChan, const double* info);
 typedef struct{
     TaskType type;
     TaskRoute route;
-    int task_id;
-    // command_values
-    int bias_scan_steps;
-    int bias_scan_step_size;
-    int bias_scan_start_offset;
+    int task_ids;
+    // command values
+    int detChan;
     
     //return vals
     int num_channels;
@@ -258,6 +257,7 @@ typedef struct{
     double elapsed_time;
     char* timestamp;
     unsigned long** scans;
+    unsigned long** noise;
     int xia_status;
     int other_err;
 } BiasScanTaskArgs;
