@@ -78,10 +78,10 @@ if __name__ == "__main__":
     input("Setup Complete, Press enter to continue")
 
     # disable bad channels channels
-    #bad_channels = [15, 16, 23, 25, 30, 31, 24, 1, 10, 22, 26] # bad for this chip
+    bad_channels = [15, 16, 23, 25, 30, 31, 24, 1] # bad for this chip
 
-    #for channel in bad_channels:
-    #    pipes.disable_channel_task_command(detChan=channel)
+    for channel in bad_channels:
+        pipes.disable_channel_task_command(detChan=channel)
 
     input("Channel disable settings Press Enter to continue...")
 
