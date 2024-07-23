@@ -656,7 +656,7 @@ void bias_scan_task(void*  arg){
     // read out the data --------
 
     // bias scans: 
-    if(CHECK_ERROR(status = xiaGetRunData(args->detChan, "bias_scan_trace_length", &(args->scan_length))) != XIA_SUCCESS){
+    if(CHECK_ERROR(status = xiaGetSpecialRunData(args->detChan, "bias_scan_trace_length", &(args->scan_length))) != XIA_SUCCESS){
         timestamped_printf("<bias_scan_task>: There was an issue getting the bias_scan_trace_length setting\n");
         goto xia_err;
     }
@@ -678,14 +678,14 @@ void bias_scan_task(void*  arg){
         }
 
         //get data
-        if(CHECK_ERROR(status = xiaGetRunData(f, "bias_scan_trace", &(args->scans[f]))) != XIA_SUCCESS){
+        if(CHECK_ERROR(status = xiaGetSpecialRunData(f, "bias_scan_trace", &(args->scans[f]))) != XIA_SUCCESS){
             timestamped_printf("<bias_scan_task>: There was an issue getting bias scan trace %lu\n", f);
             goto xia_err;
         }
     }
 
     // noise traces
-    if(CHECK_ERROR(status = xiaGetRunData(args->detChan, "bias_scan_noise_length", &(args->noise_length))) != XIA_SUCCESS){
+    if(CHECK_ERROR(status = xiaGetSpecialRunData(args->detChan, "bias_scan_noise_length", &(args->noise_length))) != XIA_SUCCESS){
         timestamped_printf("<bias_scan_task>: There was an issue getting the bias_scan_noise_length setting\n");
         goto xia_err;
     }
@@ -707,7 +707,7 @@ void bias_scan_task(void*  arg){
         }
 
         //get data
-        if(CHECK_ERROR(status = xiaGetRunData(q, "bias_scan_trace", &(args->noise[q]))) != XIA_SUCCESS){
+        if(CHECK_ERROR(status = xiaGetSpecialRunData(q, "bias_scan_trace", &(args->noise[q]))) != XIA_SUCCESS){
             timestamped_printf("<bias_scan_task>: There was an issue getting bias scan noise trace %lu\n", f);
             goto xia_err;
         }
