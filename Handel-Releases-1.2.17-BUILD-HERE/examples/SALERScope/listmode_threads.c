@@ -625,10 +625,14 @@ error:
 cleanup:
 
     //close file handle
+    timestamped_printf("[ListmodeFileWriteThread_%d]: closing file handle\n");
     fclose(file);
+    timestamped_printf("[ListmodeFileWriteThread_%d]: freeing file path\n");
     free(filepath);
+    timestamped_printf("[ListmodeFileWriteThread_%d]: freeing folder path\n");
     free(info->folder_path);
 
+    timestamped_printf("[ListmodeFileWriteThread_%d]: cleaning up queue\n");
     //cleanup remaining queue items
     if(write_item != NULL){
         if (write_item->buffer != NULL) {
