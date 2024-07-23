@@ -294,6 +294,13 @@ class PipeManager():
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 
+    def bias_scan_task_command(self, detChan: int):
+        command = commands_pb2.Command()
+        command.id = get_next_task_id()
+        command.bias_scan_task.detChan = detChan
+        serialized_command = command.SerializeToString()
+        return self.send_command(serialized_command, command.id)
+
 
     # ------------------------------------------------- Response Handlers --------------------------------------------
 
@@ -379,6 +386,16 @@ class PipeManager():
             f"Response id: {response.id}: DisableChannelTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}")
         return DisableChannelTaskResponse(details.xia_status, details.other_err)
 
+    def handle_bias_scan_task_response(self, response):
+        details = response.bias_scan_task_response
+        timestamped_print(
+            f"Response id: {response.id}: BiasScanTaskResponse: num_channels: {details.num_channels}, scan_length: {details.scan_length}, noise_length: {details.noise_length}, timestamp: {details.timestamp}, xia_status: {details.xia_status}, other_err={details.other_err}")
+        scans = [scan.scan_data for scan in details.scans]
+        noise = [noise.noise_data for noise in details.noise]
+        return BiasScanTaskResponse(details.num_channels, details.scan_length, details.noise_length, details.timestamp,
+                                    scans, noise, details.xia_status, details.other_err)
+
+
 # -------------------------------------------------- Response Data Classes --------------------------------------------
 
 @dataclass
@@ -451,6 +468,17 @@ class AnalogGainCalibrateTaskResponse:
 
 @dataclass
 class DisableChannelTaskResponse:
+    xia_status: int
+    other_err: int
+
+@dataclass
+class BiasScanTaskResponse:
+    num_channels: int
+    scan_length: int
+    noise_length: int
+    timestamp: str
+    scans: List[List[int]]
+    noise: List[List[int]]
     xia_status: int
     other_err: int
 

@@ -592,6 +592,51 @@ void   disable_channel_task__free_unpacked
   assert(message->base.descriptor == &disable_channel_task__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   bias_scan_task__init
+                     (BiasScanTask         *message)
+{
+  static const BiasScanTask init_value = BIAS_SCAN_TASK__INIT;
+  *message = init_value;
+}
+size_t bias_scan_task__get_packed_size
+                     (const BiasScanTask *message)
+{
+  assert(message->base.descriptor == &bias_scan_task__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t bias_scan_task__pack
+                     (const BiasScanTask *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &bias_scan_task__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t bias_scan_task__pack_to_buffer
+                     (const BiasScanTask *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &bias_scan_task__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+BiasScanTask *
+       bias_scan_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (BiasScanTask *)
+     protobuf_c_message_unpack (&bias_scan_task__descriptor,
+                                allocator, len, data);
+}
+void   bias_scan_task__free_unpacked
+                     (BiasScanTask *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &bias_scan_task__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   command__init
                      (Command         *message)
 {
@@ -1267,6 +1312,141 @@ void   disable_channel_task_response__free_unpacked
   assert(message->base.descriptor == &disable_channel_task_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   bias_scan_task_response__init
+                     (BiasScanTaskResponse         *message)
+{
+  static const BiasScanTaskResponse init_value = BIAS_SCAN_TASK_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t bias_scan_task_response__get_packed_size
+                     (const BiasScanTaskResponse *message)
+{
+  assert(message->base.descriptor == &bias_scan_task_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t bias_scan_task_response__pack
+                     (const BiasScanTaskResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &bias_scan_task_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t bias_scan_task_response__pack_to_buffer
+                     (const BiasScanTaskResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &bias_scan_task_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+BiasScanTaskResponse *
+       bias_scan_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (BiasScanTaskResponse *)
+     protobuf_c_message_unpack (&bias_scan_task_response__descriptor,
+                                allocator, len, data);
+}
+void   bias_scan_task_response__free_unpacked
+                     (BiasScanTaskResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &bias_scan_task_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   scan__init
+                     (Scan         *message)
+{
+  static const Scan init_value = SCAN__INIT;
+  *message = init_value;
+}
+size_t scan__get_packed_size
+                     (const Scan *message)
+{
+  assert(message->base.descriptor == &scan__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t scan__pack
+                     (const Scan *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &scan__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t scan__pack_to_buffer
+                     (const Scan *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &scan__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+Scan *
+       scan__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (Scan *)
+     protobuf_c_message_unpack (&scan__descriptor,
+                                allocator, len, data);
+}
+void   scan__free_unpacked
+                     (Scan *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &scan__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
+void   noise__init
+                     (Noise         *message)
+{
+  static const Noise init_value = NOISE__INIT;
+  *message = init_value;
+}
+size_t noise__get_packed_size
+                     (const Noise *message)
+{
+  assert(message->base.descriptor == &noise__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t noise__pack
+                     (const Noise *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &noise__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t noise__pack_to_buffer
+                     (const Noise *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &noise__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+Noise *
+       noise__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (Noise *)
+     protobuf_c_message_unpack (&noise__descriptor,
+                                allocator, len, data);
+}
+void   noise__free_unpacked
+                     (Noise *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &noise__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   response__init
                      (Response         *message)
 {
@@ -1909,7 +2089,45 @@ const ProtobufCMessageDescriptor disable_channel_task__descriptor =
   (ProtobufCMessageInit) disable_channel_task__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor command__field_descriptors[14] =
+static const ProtobufCFieldDescriptor bias_scan_task__field_descriptors[1] =
+{
+  {
+    "detChan",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(BiasScanTask, detchan),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned bias_scan_task__field_indices_by_name[] = {
+  0,   /* field[0] = detChan */
+};
+static const ProtobufCIntRange bias_scan_task__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor bias_scan_task__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "BiasScanTask",
+  "BiasScanTask",
+  "BiasScanTask",
+  "",
+  sizeof(BiasScanTask),
+  1,
+  bias_scan_task__field_descriptors,
+  bias_scan_task__field_indices_by_name,
+  1,  bias_scan_task__number_ranges,
+  (ProtobufCMessageInit) bias_scan_task__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor command__field_descriptors[15] =
 {
   {
     "id",
@@ -2079,10 +2297,23 @@ static const ProtobufCFieldDescriptor command__field_descriptors[14] =
     0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "bias_scan_task",
+    15,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Command, command_case),
+    offsetof(Command, bias_scan_task),
+    &bias_scan_task__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned command__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task */
   12,   /* field[12] = analog_gain_calibrate_task */
+  14,   /* field[14] = bias_scan_task */
   13,   /* field[13] = disable_channel_task */
   4,   /* field[4] = get_acquisition_value_task */
   6,   /* field[6] = get_parameter_value_task */
@@ -2099,7 +2330,7 @@ static const unsigned command__field_indices_by_name[] = {
 static const ProtobufCIntRange command__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 14 }
+  { 0, 15 }
 };
 const ProtobufCMessageDescriptor command__descriptor =
 {
@@ -2109,7 +2340,7 @@ const ProtobufCMessageDescriptor command__descriptor =
   "Command",
   "",
   sizeof(Command),
-  14,
+  15,
   command__field_descriptors,
   command__field_indices_by_name,
   1,  command__number_ranges,
@@ -2921,7 +3152,212 @@ const ProtobufCMessageDescriptor disable_channel_task_response__descriptor =
   (ProtobufCMessageInit) disable_channel_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[14] =
+static const ProtobufCFieldDescriptor bias_scan_task_response__field_descriptors[8] =
+{
+  {
+    "num_channels",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(BiasScanTaskResponse, num_channels),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "scan_length",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(BiasScanTaskResponse, scan_length),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "noise_length",
+    3,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(BiasScanTaskResponse, noise_length),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "timestamp",
+    4,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(BiasScanTaskResponse, timestamp),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "scans",
+    5,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(BiasScanTaskResponse, n_scans),
+    offsetof(BiasScanTaskResponse, scans),
+    &scan__descriptor,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "noise",
+    6,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(BiasScanTaskResponse, n_noise),
+    offsetof(BiasScanTaskResponse, noise),
+    &noise__descriptor,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "xia_status",
+    7,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(BiasScanTaskResponse, xia_status),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "other_err",
+    8,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(BiasScanTaskResponse, other_err),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned bias_scan_task_response__field_indices_by_name[] = {
+  5,   /* field[5] = noise */
+  2,   /* field[2] = noise_length */
+  0,   /* field[0] = num_channels */
+  7,   /* field[7] = other_err */
+  1,   /* field[1] = scan_length */
+  4,   /* field[4] = scans */
+  3,   /* field[3] = timestamp */
+  6,   /* field[6] = xia_status */
+};
+static const ProtobufCIntRange bias_scan_task_response__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 8 }
+};
+const ProtobufCMessageDescriptor bias_scan_task_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "BiasScanTaskResponse",
+  "BiasScanTaskResponse",
+  "BiasScanTaskResponse",
+  "",
+  sizeof(BiasScanTaskResponse),
+  8,
+  bias_scan_task_response__field_descriptors,
+  bias_scan_task_response__field_indices_by_name,
+  1,  bias_scan_task_response__number_ranges,
+  (ProtobufCMessageInit) bias_scan_task_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor scan__field_descriptors[1] =
+{
+  {
+    "scan_data",
+    1,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_UINT64,
+    offsetof(Scan, n_scan_data),
+    offsetof(Scan, scan_data),
+    NULL,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_PACKED,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned scan__field_indices_by_name[] = {
+  0,   /* field[0] = scan_data */
+};
+static const ProtobufCIntRange scan__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor scan__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "Scan",
+  "Scan",
+  "Scan",
+  "",
+  sizeof(Scan),
+  1,
+  scan__field_descriptors,
+  scan__field_indices_by_name,
+  1,  scan__number_ranges,
+  (ProtobufCMessageInit) scan__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor noise__field_descriptors[1] =
+{
+  {
+    "noise_data",
+    1,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_UINT64,
+    offsetof(Noise, n_noise_data),
+    offsetof(Noise, noise_data),
+    NULL,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_PACKED,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned noise__field_indices_by_name[] = {
+  0,   /* field[0] = noise_data */
+};
+static const ProtobufCIntRange noise__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor noise__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "Noise",
+  "Noise",
+  "Noise",
+  "",
+  sizeof(Noise),
+  1,
+  noise__field_descriptors,
+  noise__field_indices_by_name,
+  1,  noise__number_ranges,
+  (ProtobufCMessageInit) noise__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor response__field_descriptors[15] =
 {
   {
     "id",
@@ -3091,10 +3527,23 @@ static const ProtobufCFieldDescriptor response__field_descriptors[14] =
     0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "bias_scan_task_response",
+    15,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, bias_scan_task_response),
+    &bias_scan_task_response__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned response__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task_response */
   12,   /* field[12] = analog_gain_calibrate_task_response */
+  14,   /* field[14] = bias_scan_task_response */
   13,   /* field[13] = disable_channel_task_response */
   4,   /* field[4] = get_acquisition_value_task_response */
   6,   /* field[6] = get_parameter_value_task_response */
@@ -3111,7 +3560,7 @@ static const unsigned response__field_indices_by_name[] = {
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 14 }
+  { 0, 15 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -3121,7 +3570,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  14,
+  15,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

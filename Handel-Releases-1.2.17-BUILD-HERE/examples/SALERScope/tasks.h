@@ -247,21 +247,20 @@ int trace(int detChan, const double* info);
 typedef struct{
     TaskType type;
     TaskRoute route;
-    int task_ids;
+    int task_id;
     // command values
     int detChan;
     
     //return vals
     int num_channels;
     int scan_length;
-    double elapsed_time;
-    char* timestamp;
+    int noise_length;
+    char* timestamp; // at the start of the run, UTC
     unsigned long** scans;
     unsigned long** noise;
     int xia_status;
     int other_err;
 } BiasScanTaskArgs;
-
 
 void bias_scan_task(void* arg);
 

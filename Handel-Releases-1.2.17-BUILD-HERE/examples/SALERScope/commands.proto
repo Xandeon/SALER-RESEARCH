@@ -74,6 +74,10 @@ message DisableChannelTask{
   int32 detChan = 1;
 }
 
+message BiasScanTask{
+  int32 detChan = 1;
+}
+
 
 message Command {
   int32 id = 1;
@@ -91,6 +95,7 @@ message Command {
     ListmodeStopTask listmode_stop_task = 12;
     AnalogGainCalibrateTask analog_gain_calibrate_task = 13;
     DisableChannelTask disable_channel_task = 14;
+    BiasScanTask bias_scan_task = 15;
   }
 }
 
@@ -175,6 +180,26 @@ message DisableChannelTaskResponse{
   int32 other_err = 2;
 }
 
+message BiasScanTaskResponse {
+  int32 num_channels = 1;
+  int32 scan_length = 2;
+  int32 noise_length = 3;
+  string timestamp = 4;
+  repeated Scan scans = 5;
+  repeated Noise noise = 6;
+  int32 xia_status = 7;
+  int32 other_err = 8;
+}
+
+message Scan {
+  repeated uint64 scan_data = 1;
+}
+
+message Noise {
+  repeated uint64 noise_data = 1;
+}
+
+
 message Response{
   int32 id = 1;
   oneof response{
@@ -191,5 +216,6 @@ message Response{
     ListmodeStopTaskResponse listmode_stop_task_response = 12;
     AnalogGainCalibrateTaskResponse analog_gain_calibrate_task_response = 13;
     DisableChannelTaskResponse disable_channel_task_response = 14;
+    BiasScanTaskResponse bias_scan_task_response = 15;
   } 
 }

@@ -233,6 +233,83 @@ void send_disable_channel_task_response(DisableChannelArgs* args){
     free(args);
 }
 
+void send_bias_scan_task_response(BiasScanTaskArgs* args) {
+
+    BiasScanTaskResponse response = BIAS_SCAN_TASK_RESPONSE__INIT;
+    response.num_channels = args->num_channels;
+    response.scan_length = args->scan_length;
+    response.noise_length = args->noise_length;
+    response.timestamp = args->timestamp;
+    response.xia_status = args->xia_status;
+    response.other_err = args->other_err;
+    
+    if(args->scans != NULL){
+        response.n_scans = args->num_channels;
+        response.scans = (Scan **)malloc(response.n_scans * sizeof(Scan *));
+        for (int i = 0; i < response.n_scans; i++) {
+            response.scans[i] = (Scan *)malloc(sizeof(Scan));
+            scan__init(response.scans[i]);
+            response.scans[i]->n_scan_data = args->scan_length;
+            response.scans[i]->scan_data = (uint64_t *)malloc(args->scan_length * sizeof(uint64_t));
+            for (int j = 0; j < args->scan_length; j++) {
+                response.scans[i]->scan_data[j] = args->scans[i][j];
+            }
+        }
+    }
+
+    if(args->noise != NULL){
+        response.n_noise = args->num_channels;
+        response.noise = (Noise **)malloc(response.n_noise * sizeof(Noise *));
+        for (int i = 0; i < response.n_noise; i++) {
+            response.noise[i] = (Noise *)malloc(sizeof(Noise));
+            noise__init(response.noise[i]);
+            response.noise[i]->n_noise_data = args->noise_length;
+            response.noise[i]->noise_data = (uint64_t *)malloc(args->noise_length * sizeof(uint64_t));
+            for (int j = 0; j < args->noise_length; j++) {
+                response.noise[i]->noise_data[j] = args->noise[i][j];
+            }
+        }
+    }
+
+    serialize_and_send_response((ProtobufCMessage*)&response,
+                                RESPONSE__RESPONSE_BIAS_SCAN_TASK_RESPONSE, 
+                                args->task_id);
+
+
+    if(response.scans != NULL){
+        for (int i = 0; i < response.n_scans; i++) {
+            free(response.scans[i]->scan_data);
+            free(response.scans[i]);
+        }
+        free(response.scans);
+    }
+
+    if(response.noise != NULL){
+        for (int i = 0; i < response.n_noise; i++) {
+            free(response.noise[i]->noise_data);
+            free(response.noise[i]);
+        }
+        free(response.noise);
+    }
+
+    free(args->timestamp);
+    if(args->scans != NULL){
+        for (int i = 0; i < args->num_channels; i++) {
+            free(args->scans[i]);
+        }
+        free(args->scans);
+    }
+
+    if(args->noise != NULL){
+        for (int i = 0; i < args->num_channels; i++) {
+            free(args->noise[i]);
+        }
+        free(args->noise);
+    }
+    free(args);
+}
+
+
 
 /* process responses
 */
@@ -285,6 +362,9 @@ void process_response(TaskWrapper *task_wrapper) {
             break;
         case TASK_TYPE_DISABLE_CHANNEL:
             send_disable_channel_task_response((DisableChannelArgs *)task_wrapper->args);
+            break;
+        case TASK_TYPE_BIAS_SCAN:
+            send_bias_scan_task_response((BiasScanTaskArgs *)task_wrapper->args);
             break;   
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
@@ -352,6 +432,9 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
         case RESPONSE__RESPONSE_DISABLE_CHANNEL_TASK_RESPONSE:
             response.disable_channel_task_response = (DisableChannelTaskResponse *)inner_message;
             break;   
+        case RESPONSE__RESPONSE_BIAS_SCAN_TASK_RESPONSE:
+            response.bias_scan_task_response = (BiasScanTaskResponse *)inner_message;
+            break;
         default:
             fprintf(stderr, "Unknown response case\n");
             free(inner_buffer);

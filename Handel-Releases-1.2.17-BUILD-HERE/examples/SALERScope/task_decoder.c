@@ -400,6 +400,42 @@ done:
     return;
 }
 
+void handle_bias_scan_task(BiasScanTask *task, int id){
+
+    BiasScanTaskArgs* args = NULL;
+    if((args = (BiasScanTaskArgs*)malloc(sizeof(BiasScanTaskArgs))) == NULL){goto error;}
+    
+    args->type = TASK_TYPE_BIAS_SCAN;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
+    args->task_id = id;
+    args->detChan = task->detchan;
+    args->num_channels = 32;
+    args->scan_length = 0;
+    args->noise_length = 0;
+    args->scans = NULL;
+    args->noise = NULL;
+    args->xia_status = 0;
+    args->other_err = 0;
+
+
+    timestamped_printf("<handle_bias_scan_task>: detChan: %d\n", args->detChan);
+
+    HandelAPITask queue_task;
+    queue_task.function = bias_scan_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_bias_scan_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_bias_scan_task>: There was an error preparing the API task\n");
+    free(args);
+done:
+    return;
+}
+
+
+
 
 void process_command(const uint8_t *data, size_t len) {
     Command *command = command__unpack(NULL, len, data);
@@ -449,6 +485,9 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_DISABLE_CHANNEL_TASK:
             handle_disable_channel_task(command->disable_channel_task, command->id);
+            break;
+        case COMMAND__COMMAND_BIAS_SCAN_TASK:
+            handle_bias_scan_task(command->bias_scan_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

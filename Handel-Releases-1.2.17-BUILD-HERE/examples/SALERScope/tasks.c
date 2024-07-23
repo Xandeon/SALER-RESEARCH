@@ -616,9 +616,130 @@ cleanup:
 
 void bias_scan_task(void*  arg){
     BiasScanTaskArgs* args = (BiasScanTaskArgs*) arg;
+    
+    // validate initialization
+    if (!sys_init && !sys_start){
+        timestamped_printf("<trace_task>: system has not been initialized and started\n");
+        goto other_err;
+    }
+    
+    int status = 0;
+    args->num_channels = 32;
+    args->timestamp = get_timestamp();
+
+    // do the run 
+    timestamped_printf("<bias_scan_task>: starting the bias scan\n");
+    if(CHECK_ERROR(status = xiaDoSpecialRun(args->detChan, "begin_bias_scan", (void*)NULL)) != XIA_SUCCESS){
+        timestamped_printf("<bias_scan_task>: There was an issue starting the bias scan\n");
+        goto xia_err;
+    }
+    
+    unsigned long run_active;
+    while(run_active != 4){
+        if(CHECK_ERROR(status = xiaGetRunData(args->detChan, "run_active", &run_active)) != XIA_SUCCESS){
+            timestamped_printf("<bias_scan_task>: There was an issue getting the run_active setting\n");
+            goto xia_err;
+        }
+
+        timestamped_printf("Running bias scan on module: %d\n", args->detChan / 32);
+
+        Sleep(10);
+    }
+    
+    timestamped_printf("<bias_scan_task>: stopping the bias scan\n");
+    if(CHECK_ERROR(status = xiaDoSpecialRun(args->detChan, "end_bias_scan", (void*)NULL)) != XIA_SUCCESS){
+        timestamped_printf("<bias_scan_task>: There was an issue stopping the bias scan\n");
+        goto xia_err;
+    }
 
 
+    // read out the data --------
 
+    // bias scans: 
+    if(CHECK_ERROR(status = xiaGetRunData(args->detChan, "bias_scan_trace_length", &(args->scan_length))) != XIA_SUCCESS){
+        timestamped_printf("<bias_scan_task>: There was an issue getting the bias_scan_trace_length setting\n");
+        goto xia_err;
+    }
+
+    args->scans = (unsigned long**)malloc(args->num_channels * sizeof(unsigned long*));
+    if(args->scans == NULL){
+        timestamped_printf("<bias_scan_task>: There was an issue allocating memory for the bias scan traces\n");
+        goto other_err;
+    }
+
+    unsigned long f = 0;
+    for(f = 0; f < args->num_channels; f++){
+
+        //alloc
+        args->scans[f] = (unsigned*)malloc(args->scan_length * sizeof(unsigned long));
+        if(args->scans[f] == NULL){
+            timestamped_printf("<bias_scan_task>: There was an issue allocating memory for the bias scan traces\n");
+            goto other_err;
+        }
+
+        //get data
+        if(CHECK_ERROR(status = xiaGetRunData(f, "bias_scan_trace", &(args->scans[f]))) != XIA_SUCCESS){
+            timestamped_printf("<bias_scan_task>: There was an issue getting bias scan trace %lu\n", f);
+            goto xia_err;
+        }
+    }
+
+    // noise traces
+    if(CHECK_ERROR(status = xiaGetRunData(args->detChan, "bias_scan_noise_length", &(args->noise_length))) != XIA_SUCCESS){
+        timestamped_printf("<bias_scan_task>: There was an issue getting the bias_scan_noise_length setting\n");
+        goto xia_err;
+    }
+
+    args->noise = (unsigned long**)malloc(args->num_channels * sizeof(unsigned long*));
+    if(args->noise == NULL){
+        timestamped_printf("<bias_scan_task>: There was an issue allocating memory for the bias scan noise traces\n");
+        goto other_err;
+    }
+
+    unsigned long q = 0;
+    for(q = 0; q < args->num_channels; q++){
+
+        //alloc
+        args->noise[q] = (unsigned*)malloc(args->noise_length * sizeof(unsigned long));
+        if(args->noise[q] == NULL){
+            timestamped_printf("<bias_scan_task>: There was an issue allocating memory for the bias scan noise traces\n");
+            goto other_err;
+        }
+
+        //get data
+        if(CHECK_ERROR(status = xiaGetRunData(q, "bias_scan_trace", &(args->noise[q]))) != XIA_SUCCESS){
+            timestamped_printf("<bias_scan_task>: There was an issue getting bias scan noise trace %lu\n", f);
+            goto xia_err;
+        }
+    }
+
+    return;
+xia_err:
+    args->xia_status = status;
+    goto cleanup;
+other_err:
+    args->other_err = 1;
+cleanup:   
+
+    if(args->scans != NULL){
+        for(unsigned long i = 0; i < f; i++){
+            if(args->scans[i] != NULL){
+                free(args->scans[i]);
+            }
+        }
+        free(args->scans);
+    }
+
+    if(args->noise != NULL){
+        for(unsigned long i = 0; i < q; i++){
+            if(args->noise[i] != NULL){
+                free(args->noise[i]);
+            }
+        }
+        free(args->noise);
+    }
+
+    return;
 }
 
 
