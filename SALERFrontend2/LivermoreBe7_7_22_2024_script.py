@@ -18,7 +18,7 @@ if __name__ == "__main__":
 
     pipes = PipeManager2.PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
-    parser = argparse.ArgumentParser(description='Provide a file path for the system task.')
+    parser = argparse.ArgumentParser(description='Runs listmode for.')
     parser.add_argument('--file_path', type=str, help='The file path to the configuration file.')
     parser.add_argument('--save_folder', default='.', type=str, help='The location to save the listmode output files, e.g. C:\\users\\you\\save_location')
     parser.add_argument('--num_detectors', default=1, type=int, help='Number of detectors in the system')
