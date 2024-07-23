@@ -56,7 +56,7 @@ if __name__ == "__main__":
     # set these acquisition values before starting the run
     # at livermore there is only 1 detector
     pipes.set_parameter_value_task(0, "TRACELEN", args.TRACELEN)
-    pipes.set_parameter_value_task(0, "PULSERENA", 0)  # Disable pulser
+    pipes.set_parameter_value_task(0, "PULSERENA", args.pulser)  # Disable pulser
     pipes.set_parameter_value_task(0, "AMRELAY", 1)    # open the relay
     pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
     pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
