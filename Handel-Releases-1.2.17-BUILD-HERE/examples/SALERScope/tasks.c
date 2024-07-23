@@ -626,6 +626,8 @@ void bias_scan_task(void*  arg){
     int status = 0;
     args->num_channels = 32;
     args->timestamp = get_timestamp();
+    unsigned long f = 0;
+    unsigned long q = 0;
 
     // do the run 
     timestamped_printf("<bias_scan_task>: starting the bias scan\n");
@@ -672,7 +674,6 @@ void bias_scan_task(void*  arg){
         goto other_err;
     }
 
-    unsigned long f = 0;
     for(f = 0; f < args->num_channels; f++){
 
         //alloc
@@ -701,7 +702,6 @@ void bias_scan_task(void*  arg){
         goto other_err;
     }
 
-    unsigned long q = 0;
     for(q = 0; q < args->num_channels; q++){
 
         //alloc
