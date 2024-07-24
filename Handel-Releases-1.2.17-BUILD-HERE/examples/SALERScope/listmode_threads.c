@@ -90,8 +90,6 @@ void CLEANUP__ListmodeStatusStruct(ListmodeStatus* status_cleanup){
 }
 
 
-
-
 //allows the api_queue_handler to send args directly to this global variable
 void listmode_set_stop_task_args(ListmodeStopTaskArgs* args){
     stop_task_args = args;
