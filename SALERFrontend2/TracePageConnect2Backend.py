@@ -1175,6 +1175,7 @@ if __name__ == "__main__":
         timestamped_print("<main>: system initialized successfully")
 
         for i in range(args.num_detectors):
+            pipes.set_parameter_value_task(i*32, "PULSERENA", 0)
             pipes.set_parameter_value_task(i*32, "AMRELAY", 1)
             #pipes.adjust_offset_task_command(i*32, 512)
             pipes.set_acquisition_value_task_command(i*32, "trace_trigger_position", 32)
