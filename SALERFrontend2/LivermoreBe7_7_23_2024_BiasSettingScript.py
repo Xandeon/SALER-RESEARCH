@@ -56,6 +56,7 @@ if __name__ == "__main__":
     pipes.set_acquisition_value_task_command(detChan=-1, name="bias_scan_step_size", value=args.bias_scan_step_size)
     pipes.set_acquisition_value_task_command(detChan=-1, name="bias_scan_steps", value=args.bias_scan_steps)
     pipes.set_acquisition_value_task_command(detChan=-1, name="bias_scan_wait_time", value=args.bias_scan_wait_time)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="dynamic_range", value=5)
 
     input("Set up bias scan initial settings, press enter to continue")
 
