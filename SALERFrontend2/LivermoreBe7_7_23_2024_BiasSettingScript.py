@@ -8,6 +8,7 @@ import argparse
 import time
 import PipeManager2
 
+
 if __name__ == "__main__":
 
     READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side

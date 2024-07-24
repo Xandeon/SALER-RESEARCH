@@ -2,6 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$USER_HOME$/PycharmProjects/ReadBiasScans/.idea/ReadBiasScans.iml" filepath="$USER_HOME$/PycharmProjects/ReadBiasScans/.idea/ReadBiasScans.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/SALERFrontend2.iml" filepath="$PROJECT_DIR$/.idea/SALERFrontend2.iml" />
     </modules>
   </component>
