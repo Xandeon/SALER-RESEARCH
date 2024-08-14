@@ -2,6 +2,7 @@
 
 import tkinter as tk
 import customtkinter as ctk
+import time
 
 common_kwargs = {
     'corner_radius': 0,
@@ -29,6 +30,7 @@ class MenuBar(ctk.CTkFrame):
             top_menu = node.info['w_type'](self, **node.info['info'])
             top_menu.set_node(node)
             top_menu.pack(side='left', anchor='nw', pady=(0, 1))
+            node.active_widget = top_menu
             self.menus.append(top_menu)
         else:
             info['nested'] = True
@@ -57,6 +59,7 @@ class MenuNode:
         self.tk_top = tk_top
         self.info = {'w_type': item, 'info': kwargs}
         self.children = []
+        self.active_widget = None
 
     def print_branches(self, node):
         print(f"{node.depth}" + "-" * node.depth + f"{node.info}")
@@ -91,8 +94,15 @@ class ContextMenu(ctk.CTkFrame):
 
         self.menu_drop_frame = None
         self.menu_items = []
+        self.active_sub_menu = None
         self.bind_id = None  # stores the id for the bind function that will close the drop menu
         self.create_menu_button()
+
+    def set_active_nested_menu(self, sub_menu):
+        if self.nested:
+            if self.active_sub_menu and self.active_sub_menu != sub_menu:
+                self.active_sub_menu.close_all_menus()
+            self.active_sub_menu = sub_menu
 
     def set_node(self, node):
         self.node = node
@@ -115,6 +125,7 @@ class ContextMenu(ctk.CTkFrame):
             self.node.tk_top.set_active_menu(self)
 
         if not self.menu_drop_frame:    # only open if it is not already open
+
 
             top_level = self.node.tk_top.winfo_toplevel()
 
@@ -143,9 +154,11 @@ class ContextMenu(ctk.CTkFrame):
                     widget.menu_button.configure(text=widget.text + " >")
                     widget.set_node(child)
                     widget.menu_button.configure(width=100, anchor='w')
+                    child.active_widget = widget
                 if child.info['w_type'] == ctk.CTkButton:
                     widget.configure(**common_kwargs)
                     widget.configure(width=100, anchor='w')  # makes it look nice
+                    child.active_widget = widget
 
                 if iteration == 0:
                     v_pad = (1, 0)
@@ -200,6 +213,7 @@ class ContextMenu(ctk.CTkFrame):
             self.node.tk_top.set_active_menu(self)
             self.open_menu_drop_frame()
         if self.nested:
+            #self.node.parent.active_widget.set_active_nested_menu(self)
             self.open_menu_drop_frame()
 
     def on_leave_nested(self, event):
@@ -220,22 +234,23 @@ if __name__ == '__main__':
     root.geometry('800x600')
     root.title("Menu Bar Demo")
 
+    menu = MenuBar(root)
+    menu.pack(side='left', anchor='nw', fill='x', expand=True)
+
     counter = [0]
     def pr(*args):
         print(f"something: {counter[0]}")
         counter[0] += 1
-
-    menu = MenuBar(root)
-    menu.pack(side='left', anchor='nw', fill='x', expand=True)
+        menu.close_all_menus()
 
     File = menu.add_menu("File")
     menu.add_menu_button(File, text="New...", command=pr)
     menu.add_menu_button(File, text="Open Config...", command=pr)
     Recents = menu.add_menu("Open Recent", File)
-    menu.add_menu_button(Recents, text="Recent 1")
-    menu.add_menu_button(Recents, text="Recent 2")
-    menu.add_menu_button(Recents, text="Recent 3")
-    menu.add_menu_button(Recents, text="More...")
+    menu.add_menu_button(Recents, text="Recent 1", command=pr)
+    menu.add_menu_button(Recents, text="Recent 2", command=pr)
+    menu.add_menu_button(Recents, text="Recent 3", command=pr)
+    menu.add_menu_button(Recents, text="More...", command=pr)
     menu.add_menu_button(File, text="Save", command=pr)
     menu.add_menu_button(File, text="Save as...", command=pr)
     Properties = menu.add_menu("Properties", File)
