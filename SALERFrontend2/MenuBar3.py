@@ -3,10 +3,15 @@
 # Benjamin Waters | CSM SALER Research | 8/13/2024
 
 import tkinter as tk
+
+import customtkinter
 import customtkinter as ctk
 import time
+import ctypes
 
 ctk.set_appearance_mode('dark')
+ctk.deactivate_automatic_dpi_awareness()
+
 button_appearance = {
     'corner_radius': 0,
     'width': 0,
@@ -21,6 +26,8 @@ frame_appearance = {
     'fg_color': "grey20",
     'border_color': "grey30",
 }
+
+
 
 def add_button(parent_node, **kwargs):
     if parent_node:
@@ -52,7 +59,6 @@ class MenuManager(ctk.CTkFrame):
 
         self.canvas = None
 
-
         self.winfo_toplevel().bind("<Button-1>", self.close_on_click_out)
 
     # must be called after all additions are made to the menu system
@@ -60,8 +66,13 @@ class MenuManager(ctk.CTkFrame):
         for child in self.root.children:
             child.draw(self)
 
-        self.canvas = ctk.CTkCanvas(self.winfo_toplevel(), width=self.winfo_toplevel().winfo_screenwidth(), height=0, bg='grey30', highlightthickness=0)
-        self.canvas.place(x=0, y=24) # todo get this height dynamically
+        scw = self.root.children[0].active_widget
+        scw.update_idletasks()
+        x_loc = scw.winfo_rootx() + scw.winfo_width()
+        y_loc = scw.winfo_rooty() + scw.winfo_height()
+
+        self.canvas = ctk.CTkCanvas(self.winfo_toplevel(), width=(self.winfo_toplevel().winfo_screenwidth()) * 100, height=0, bg='grey30', highlightthickness=0)
+        self.canvas.place(x=0, y=y_loc) # todo get this height dynamically
         #self.canvas.create_line(0, 100, 100, 100, fill='red', width=1)
 
     def close_menus(self):
@@ -129,11 +140,27 @@ class DropMenu(ctk.CTkFrame):
 
             # get exact coords for drawing
             if self.node.depth == 1:
-                x_loc = self.winfo_rootx() - top_level.winfo_rootx()
-                y_loc = self.winfo_rooty() - top_level.winfo_rooty() + self.winfo_height() - 1
+                x_loc = (self.winfo_rootx() - top_level.winfo_rootx())
+                y_loc = (self.winfo_rooty() - top_level.winfo_rooty() + self.winfo_height())
             else:  # nested case
-                x_loc = self.winfo_rootx() - top_level.winfo_rootx() + self.winfo_width() - 3
-                y_loc = self.winfo_rooty() - top_level.winfo_rooty() - 3
+                x_loc = (self.winfo_rootx() - top_level.winfo_rootx() + self.winfo_width())
+                y_loc = (self.winfo_rooty() - top_level.winfo_rooty())
+
+            # # Adjust for multiple monitors
+            # user32 = ctypes.windll.user32
+            # screen_width = user32.GetSystemMetrics(78)  # SM_CXVIRTUALSCREEN
+            # screen_height = user32.GetSystemMetrics(79)  # SM_CYVIRTUALSCREEN
+            #
+            # # Ensure the menu is placed within the screen bounds
+            # x_loc = min(max(0, x_loc), screen_width - self.winfo_width())
+            # y_loc = min(max(0, y_loc), screen_height - self.winfo_height())
+
+            # if self.node.depth == 1:
+            #     x_loc = self.winfo_rootx() - top_level.winfo_rootx()
+            #     y_loc = self.winfo_rooty() - top_level.winfo_rooty() + self.winfo_height() - 1
+            # else:  # nested case
+            #     x_loc = self.winfo_rootx() - top_level.winfo_rootx() + self.winfo_width() - 3
+            #     y_loc = self.winfo_rooty() - top_level.winfo_rooty() - 3
 
             self.drop_menu_frame = ctk.CTkFrame(top_level, fg_color='green')    # mastered by top level
             self.drop_menu_frame.place_forget()     # hide the frame until the internal widgets are done
@@ -332,6 +359,8 @@ if __name__ == '__main__':
     navigate = add_menu(menu.root, text="Navigate")
     windows = add_menu(menu.root, text="Windows")
     about = add_menu(menu.root, text="about")
+
+    add_button(about, text="test1")
 
     print_branches(menu.root)
 
