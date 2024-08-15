@@ -19,7 +19,7 @@ if __name__ == '__main__':
     init_timestamp(1, 0)
 
     # launch SALERScope
-    salerscope_path = '..\\Handel-Releases-1.2.17-BUILD-HERE\\scons-out\\rel-x86\\staging\\SALERScope.exe'
+    salerscope_path = '../../Handel-Releases-1.2.17-BUILD-HERE/scons-out/rel-x86/staging/SALERScope.exe'
 
     try:
         os.system(f'start {salerscope_path}')

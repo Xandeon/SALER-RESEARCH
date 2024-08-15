@@ -17,7 +17,7 @@ button_appearance = {
     'width': 0,
     'height': 25,
     'fg_color': "grey20",
-    'hover_color': "grey24",
+    #'hover_color': "grey15",
     'anchor': 'w',
 }
 frame_appearance = {
@@ -26,8 +26,6 @@ frame_appearance = {
     'fg_color': "grey20",
     'border_color': "grey30",
 }
-
-
 
 def add_button(parent_node, **kwargs):
     if parent_node:
@@ -68,12 +66,14 @@ class MenuManager(ctk.CTkFrame):
 
         scw = self.root.children[0].active_widget
         scw.update_idletasks()
-        x_loc = scw.winfo_rootx() + scw.winfo_width()
         y_loc = scw.winfo_rooty() + scw.winfo_height()
 
-        self.canvas = ctk.CTkCanvas(self.winfo_toplevel(), width=(self.winfo_toplevel().winfo_screenwidth()) * 100, height=0, bg='grey30', highlightthickness=0)
-        self.canvas.place(x=0, y=y_loc) # todo get this height dynamically
-        #self.canvas.create_line(0, 100, 100, 100, fill='red', width=1)
+        # make horizontal bars across the page (for prettiness)
+        self.canvas = ctk.CTkCanvas(self.winfo_toplevel(), width=(self.winfo_toplevel().winfo_screenwidth()) * 3, height=0, bg='grey30', highlightthickness=0)
+        self.canvas.place(x=0, y=0)
+        self.canvas2 = ctk.CTkCanvas(self.winfo_toplevel(), width=(self.winfo_toplevel().winfo_screenwidth()) * 3, height=0, bg='grey30', highlightthickness=0)
+        self.canvas2.place(x=0, y=y_loc - 1)
+
 
     def close_menus(self):
         self.root.destroy_children()
@@ -129,41 +129,24 @@ class DropMenu(ctk.CTkFrame):
     def open_drop_menu_frame(self):
         if not self.drop_menu_frame and len(self.node.children) > 0:
 
-            #self.winfo_toplevel().bind("<Button-1>", self.node.get_root().active_widget.close_on_click_out)
-
             # indicate the menu is open by changing color:
             self.menu_button.configure(fg_color=self.select_color)
 
-            self.node.parent.set_active_menu(self.node)
+            if self.node.parent:
+                self.node.parent.set_active_menu(self.node)
 
             top_level = self.winfo_toplevel()
 
             # get exact coords for drawing
             if self.node.depth == 1:
                 x_loc = (self.winfo_rootx() - top_level.winfo_rootx())
-                y_loc = (self.winfo_rooty() - top_level.winfo_rooty() + self.winfo_height())
+                y_loc = (self.winfo_rooty() - top_level.winfo_rooty() + self.winfo_height()) - 1
             else:  # nested case
                 x_loc = (self.winfo_rootx() - top_level.winfo_rootx() + self.winfo_width())
-                y_loc = (self.winfo_rooty() - top_level.winfo_rooty())
+                y_loc = (self.winfo_rooty() - top_level.winfo_rooty()) - 1
 
-            # # Adjust for multiple monitors
-            # user32 = ctypes.windll.user32
-            # screen_width = user32.GetSystemMetrics(78)  # SM_CXVIRTUALSCREEN
-            # screen_height = user32.GetSystemMetrics(79)  # SM_CYVIRTUALSCREEN
-            #
-            # # Ensure the menu is placed within the screen bounds
-            # x_loc = min(max(0, x_loc), screen_width - self.winfo_width())
-            # y_loc = min(max(0, y_loc), screen_height - self.winfo_height())
-
-            # if self.node.depth == 1:
-            #     x_loc = self.winfo_rootx() - top_level.winfo_rootx()
-            #     y_loc = self.winfo_rooty() - top_level.winfo_rooty() + self.winfo_height() - 1
-            # else:  # nested case
-            #     x_loc = self.winfo_rootx() - top_level.winfo_rootx() + self.winfo_width() - 3
-            #     y_loc = self.winfo_rooty() - top_level.winfo_rooty() - 3
-
-            self.drop_menu_frame = ctk.CTkFrame(top_level, fg_color='green')    # mastered by top level
-            self.drop_menu_frame.place_forget()     # hide the frame until the internal widgets are done
+            self.drop_menu_frame = ctk.CTkFrame(top_level)      # mastered by top level so it can be placed over anythin
+            self.drop_menu_frame.place_forget()                 # hide the frame until the internal widgets are done
             self.drop_menu_frame.configure(**frame_appearance)
 
             self.draw_children()
@@ -202,17 +185,19 @@ class DropMenu(ctk.CTkFrame):
         # indicate the menu is closed by changing color:
         self.menu_button.configure(fg_color=self.deselect_color)
 
-        if self.node.parent.active_child_menu and self.node.parent.set_active_menu == self:
-            self.node.parent.set_active_menu = None
+        # reset the active menu
+        if self.node.parent.active_child_menu and self.node.parent.active_child_menu == self.node:
+            self.node.parent.active_child_menu = None
 
     def on_hover(self, *args):
 
         if self.node.parent.active_child_menu:  # top levels only open if already engaged in the menu
-
+            print("hover opened me")
             self.open_drop_menu_frame()
         if self.node.depth > 1:
 
             self.open_drop_menu_frame()
+            print("hover opened me")
 
     def draw_children(self):
         if self.drop_menu_frame:
@@ -365,7 +350,6 @@ if __name__ == '__main__':
     print_branches(menu.root)
 
     menu.draw_menus()
-
 
     from TracePage import TracePage
 
