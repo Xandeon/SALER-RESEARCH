@@ -122,7 +122,7 @@ class DropMenu(ctk.CTkFrame):
         self.deselect_color = self.menu_button.cget('fg_color')
 
         if self.node.depth != 1:
-            self.menu_button.configure(width=100)
+            self.menu_button.configure(width=150)
 
         self.menu_button.bind("<Enter>", command=self.on_hover)
 
@@ -190,14 +190,10 @@ class DropMenu(ctk.CTkFrame):
             self.node.parent.active_child_menu = None
 
     def on_hover(self, *args):
-
         if self.node.parent.active_child_menu:  # top levels only open if already engaged in the menu
-            print("hover opened me")
             self.open_drop_menu_frame()
         if self.node.depth > 1:
-
             self.open_drop_menu_frame()
-            print("hover opened me")
 
     def draw_children(self):
         if self.drop_menu_frame:
@@ -249,7 +245,7 @@ class MenuNode:
             # create the button
             self.active_widget = self.info['w_type'](master=tk_parent, **self.info['kwargs'])
             self.active_widget.configure(**button_appearance)
-            self.active_widget.configure(width=100)
+            self.active_widget.configure(width=150)
 
         # silly code to make it look nice
         if self.depth == 1:
