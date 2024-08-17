@@ -315,7 +315,6 @@ if __name__ == '__main__':
     print(lines)
     print(straights)
 
-
     # graph.remove_line(lines[3])
     # graph.remove_line(straights[0])
     #

@@ -347,10 +347,10 @@ if __name__ == '__main__':
 
     menu.draw_menus()
 
-    from TracePage import TracePage
-
-    page = TracePage(root)
-    page.pack(side='bottom', anchor='nw', expand=True, fill='both')
+    # from TracePage import TracePage
+    #
+    # page = TracePage(root)
+    # page.pack(side='bottom', anchor='nw', expand=True, fill='both')
 
     root.mainloop()
 
