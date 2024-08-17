@@ -8,15 +8,13 @@ import numpy as np
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
 import pyqtgraph as pg
 from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtGui import QWindow
-from ctypes import windll, byref
-from ctypes.wintypes import HWND, BOOL, RECT
-from PyQt5 import sip
 
+import ctypes
+from ctypes import wintypes
 
 import threading
 import tkinter as tk
-import customtkinter as ctk
+
 
 class DynamicGraphWidget(QWidget):
     def __init__(self, parent=None, title='Graph', x_label="x-axis", y_label="y-axis",
@@ -107,7 +105,7 @@ class DynamicGraphWidget(QWidget):
 
 
 q = queue.Queue()
-cq = queue.Queue(maxsize=2)
+cq = queue.Queue(maxsize=5)
 
 stop_graph = threading.Event()  # threading event to signal the graph to close
 
@@ -130,12 +128,14 @@ def open_graph(width=400, height=300):
     q.put(qt_graph)
 
     qt_window = QMainWindow()
-    qt_window.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+    qt_window.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint) #Qt.WindowStaysOnTopHint
     qt_window.setCentralWidget(qt_graph)
     qt_window.resize(width, height)
     qt_window.show()
 
     q.put(qt_window)
+    hwnd = int(qt_window.winId())
+    q.put(ctypes.windll.user32.GetAncestor(hwnd, 2))   # send window handle
 
     def check_stop():
         if stop_graph.is_set():
@@ -153,8 +153,8 @@ def open_graph(width=400, height=300):
     timer.timeout.connect(check_command_queue)
     timer.start(1)
 
-    qt_app.exec_()
 
+    qt_app.exec_()
 
 def main():
 
@@ -174,6 +174,8 @@ def main():
 
     graph = q.get()
     window = q.get()
+    qt_hwnd = q.get()
+    tk_hwnd = root.winfo_id()
 
     test_x = np.linspace(0, 6.28, 8192)
     test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
@@ -212,16 +214,50 @@ def main():
         last_x[0] = x
         last_y[0] = y
 
+    def on_minimize(*args):
+        try:
+            cq.put_nowait({'method': window.hide, 'args': []})
+        except (queue.Full, Exception) as e:
+            print(f"issue sending resize command to embedded window{e}")
+
+    def on_restore(*args):
+        try:
+            cq.put_nowait({'method': window.show, 'args': []})
+        except (queue.Full, Exception) as e:
+            print(f"issue sending resize command to embedded window{e}")
+
+    def bring_qt_window_to_top():
+        hwnd = wintypes.HWND(qt_hwnd)
+        ctypes.windll.user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001)  # Bring Qt window to top
+
+    def lower_qt_window():
+        hwnd = wintypes.HWND(qt_hwnd)
+        ctypes.windll.user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001)  # Lower Qt window in z-order
+
+    def keep_above_tk():
+        qt_hwnd_win = wintypes.HWND(qt_hwnd)
+        tk_hwnd_win = wintypes.HWND(tk_hwnd)
+
+        # Move the Qt window to be just above the Tkinter window in the z-order
+        ctypes.windll.user32.SetWindowPos(qt_hwnd_win, tk_hwnd_win, 0, 0, 0, 0,
+                                          0x0001 | 0x0002 | 0x0004 | 0x0010)  # SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
+
+
 
     # Bind the <Configure> event to the on_move function
     root.bind("<Configure>", on_move)
+    root.bind("<Unmap>", on_minimize)
+    root.bind("<Map>", on_restore)
+    #root.bind("<FocusIn>", on_focus_in)
+    #root.bind("<FocusOut>", on_focus_out)
 
+    #root.after(1, keep_above_tk)
 
     # test_x = np.linspace(0, 6.28, 8192)
     # test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
     #
     # graph.add_line(test_x, test_y, pen=pg.mkPen('g', width=2), name='sine')
-    #graph.add_line(test_x, -1 * test_y, pen=pg.mkPen('r', width=2, style=pg.QtCore.Qt.DashLine), name='inverted')
+    # graph.add_line(test_x, -1 * test_y, pen=pg.mkPen('r', width=2, style=pg.QtCore.Qt.DashLine), name='inverted')
     # graph.add_line([1, 1], [-1, 1], pen=pg.mkPen('r', width=2, alpha=0.8), name='vert1')
     # graph.add_line([3, 3], [-1, 1], pen=pg.mkPen('r', width=10, alpha=0.3), name='vert2')
     # #graph.add_line([0, 6.28], [-1, 1], pen=pg.mkPen('y', width=30, alpha=0.2), name='diag')
