@@ -157,6 +157,7 @@ class DropMenu(ctk.CTkFrame):
             self.drop_menu_frame.place(x=x_loc, y=y_loc)
             self.modify_click_region(self.drop_menu_frame, 'add')
 
+
     def modify_click_region(self, component, mod):
         # Get the geometry of component
         if component:

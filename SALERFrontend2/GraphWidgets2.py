@@ -4,17 +4,32 @@ import queue
 import sys
 import time
 
+from MenuBar3 import *
+
 import numpy as np
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
 import pyqtgraph as pg
 from PyQt5.QtCore import Qt, QTimer
 
+from pynput import mouse
+
 import ctypes
 from ctypes import wintypes
+import win32gui
 
 import threading
 import tkinter as tk
 
+def enum_windows_proc(hwnd, windows):
+    if win32gui.IsWindowVisible(hwnd):
+        windows.append(hwnd)
+    return True
+
+def get_windows_z_order():
+    windows = []
+    win32gui.EnumWindows(enum_windows_proc, windows)
+    windows_z_order = [(hwnd, win32gui.GetWindowText(hwnd)) for hwnd in windows]
+    return windows_z_order
 
 class DynamicGraphWidget(QWidget):
     def __init__(self, parent=None, title='Graph', x_label="x-axis", y_label="y-axis",
@@ -103,169 +118,241 @@ class DynamicGraphWidget(QWidget):
     def get_lines(self):
         return self.lines, self.straight_lines
 
+class GraphFrame(tk.Frame):
 
-q = queue.Queue()
-cq = queue.Queue(maxsize=5)
+    def __init__(self, master, width=400, height=300):
+        super().__init__(master, width=width, height=height, bg='#111111')
+        self.pack_propagate(False)
 
-stop_graph = threading.Event()  # threading event to signal the graph to close
+        self.master = master
 
-def start_graph_thread():
-    thread = threading.Thread(target=open_graph,)
-    thread.daemon = True
-    thread.start()
-    return thread
+        self.q = queue.Queue()
+        self.cq = queue.Queue()
 
-def stop_graph_thread():
-    stop_graph.set()
+        self.winfo_toplevel().update_idletasks()
+        self.last_click_x = 0
+        self.last_click_y = 0
+        self.last_frame_root_x = self.winfo_rootx()
+        self.last_frame_root_y = self.winfo_rooty()
+        self.last_frame_width = width
+        self.last_frame_height = height
 
-def open_graph(width=400, height=300):
-    qt_app = QApplication(sys.argv)
+        self.stop_graph = threading.Event()
+        self.graph_thread = self.start_graph_thread()
 
-    qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True)
-    qt_graph.setWindowFlags(Qt.Widget)
-    # set up the QT window
+        self.graph_handle = self.q.get()
+        self.window_handle = self.q.get()
 
-    q.put(qt_graph)
+        self.mouse_listener = mouse.Listener(on_click=self.store_click_coords)
+        self.mouse_listener.start()
 
-    qt_window = QMainWindow()
-    qt_window.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint) #Qt.WindowStaysOnTopHint
-    qt_window.setCentralWidget(qt_graph)
-    qt_window.resize(width, height)
-    qt_window.show()
+        self.configure_bind_id = self.winfo_toplevel().bind("<Configure>", self.on_move)
+        self.focusin_bind_id = self.winfo_toplevel().bind("<FocusIn>", self.on_focus_in)
+        self.unmap_bind_id = self.winfo_toplevel().bind("<Unmap>", self.on_minimize)
+        self.map_bind_id = self.winfo_toplevel().bind("<Map>", self.on_restore)
 
-    q.put(qt_window)
-    hwnd = int(qt_window.winId())
-    q.put(ctypes.windll.user32.GetAncestor(hwnd, 2))   # send window handle
+        #self.sync_z_order()
 
-    def check_stop():
-        if stop_graph.is_set():
-            qt_app.quit()
+    def quick_activate(self):
+        try:
+            self.cq.put_nowait({'method': self.window_handle.windowActivate, 'args': []})
+        except (queue.Full, Exception) as e:
+            print(f"issue sending raise_ command to embedded window {e}")
+        self.focus_force()
 
-    def check_command_queue():
-        if cq.qsize() > 0:
-            q_item = cq.get_nowait()
-            if q_item:
-                print(q_item['method'], q_item['args'])
-                q_item['method'](*q_item['args'])
+    def destroy(self) -> None:
+        self.stop_graph_thread()
+        self.graph_thread.join()
+        self.mouse_listener.stop()
 
-    timer = QTimer()
-    timer.timeout.connect(check_stop)
-    timer.timeout.connect(check_command_queue)
-    timer.start(1)
+        top_level = self.winfo_toplevel()
+        top_level.unbind("<Configure>", self.configure_bind_id)
+        top_level.unbind("<FocusIn>", self.focusin_bind_id)
+        top_level.unbind("<Unmap>", self.unmap_bind_id)
+        top_level.unbind("<Map>", self.map_bind_id)
+
+        super().destroy()
+
+    def sync_z_order(self):
+        try:
+            self.cq.put_nowait({'method': self.window_handle.raise_, 'args': []})
+        except (queue.Full, Exception) as e:
+            print(f"issue sending raise_ command to embedded window {e}")
+
+    def on_mouse_enter(self, event):
+        print("mouse is in tk region")
+
+    def on_mouse_leave(self, event):
+        print("mouse is out of tk region")
+
+    def store_click_coords(self, x, y, button, pressed):
+        if pressed:
+            self.last_click_x = x
+            self.last_click_y = y
+            print(f"{button} Click @ {x}, {y}")
+
+    def on_move(self, event):
+        self.update_idletasks()
+
+        x = self.winfo_rootx()
+        y = self.winfo_rooty()
+        new_w = self.winfo_width()
+        new_h = self.winfo_height()
+        dist_x = x - self.last_frame_root_x
+        dist_y = y - self.last_frame_root_x
+
+        if abs(dist_x) > 0 or abs(dist_y) > 0:
+            try:
+                self.cq.put_nowait({'method': self.window_handle.move, 'args': [x, y]})
+            except (queue.Full, Exception) as e:
+                print(f"issue sending move command to embedded window {e}")
+
+        if self.last_frame_width != new_w or self.last_frame_height != new_h:
+            try:
+                self.cq.put_nowait({'method': self.window_handle.resize, 'args': [new_w, new_h]})
+            except (queue.Full, Exception) as e:
+                print(f"issue sending resize command to embedded window {e}")
+
+        print(f"tk frame moved to: ({x}, {y}), distance: ({dist_x}, {dist_y}), w x h: ({new_w}x{new_h})")
+        self.last_frame_root_x = x
+        self.last_frame_root_y = y
+        self.last_frame_width = new_w
+        self.last_frame_height = new_h
+        #self.sync_z_order()
+
+    def on_minimize(self, event):
+        try:
+            self.cq.put_nowait({'method': self.window_handle.hide, 'args': []})
+        except (queue.Full, Exception) as e:
+            print(f"issue sending hide command to embedded window{e}")
+
+    def on_restore(self, event):
+        try:
+            self.cq.put_nowait({'method': self.window_handle.show, 'args': []})
+            self.sync_z_order()
+        except (queue.Full, Exception) as e:
+            print(f"issue sending show command to embedded window{e}")
+
+    def on_focus_in(self, event):
+        self.winfo_toplevel().lift()
+        windows_z_order = get_windows_z_order()
+        for hwnd, title in windows_z_order:
+            print(f"Window Handle: {hwnd}, Title: {title}")
+
+    def stop_graph_thread(self):
+        self.stop_graph.set()
+
+    def start_graph_thread(self):
+        thread = threading.Thread(target=self.open_graph, args=[])
+        thread.daemon = True
+        thread.start()
+        print("Graph thread started")
+        return thread
+
+    class QtGraphWindow(QMainWindow):
+        def __init__(self, inbound, outbound, stop_event, width=400, height=300):
+            super().__init__()
+            self.inbound = inbound      # queue
+            self.outbound = outbound    # queue
+            self.stop_event = stop_event    # threading stop event
+
+            self.qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True)
+            self.qt_graph.setWindowFlags(Qt.Widget)
+
+            self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool )  # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
+            self.setCentralWidget(self.qt_graph)
+            self.resize(width, height)
+            self.show()
+
+            self.outbound.put(self.qt_graph)
+            self.outbound.put(self)
+
+            self.timer = QTimer()
+            self.timer.timeout.connect(self.check_stop)
+            self.timer.timeout.connect(self.check_command_queue)
+            self.timer.start(1)
+
+        def check_stop(self):
+            if self.stop_event.is_set():
+                QApplication.quit()
+
+        def check_command_queue(self):
+            if self.inbound.qsize() > 0:
+                q_item = self.inbound.get_nowait()
+                if q_item:
+                    print(f"Graph Thread: ", q_item['method'], q_item['args'])
+                    q_item['method'](*q_item['args'])
+
+        # def mousePressEvent(self, event):
+        #     # Handle the click event in this window
+        #     print("Mouse click on transparent window")
+
+    def open_graph(self):
+        qt_app = QApplication(sys.argv)
+        qt_app.setApplicationName("qt_graph")
+        window = self.QtGraphWindow(self.cq, self.q, self.stop_graph)
+
+        qt_app.exec_()
 
 
-    qt_app.exec_()
-
-def main():
-
-    width = 400
-    height = 300
-
+def main2():
     root = tk.Tk()
-    root.geometry(f'{width}x{height}')
+    root.geometry(f'400x400')
 
-    frame = tk.Frame(root, width=400, height=300)
-    frame.pack_propagate(False)
-    frame.pack(expand=True, fill='both')
-    root.update_idletasks()
+    # Make the Toplevel window transparent
+    root.wm_attributes("-transparentcolor", "#111111")  # Make 'white' color transparent
 
-    # start graph
-    gt = start_graph_thread()
 
-    graph = q.get()
-    window = q.get()
-    qt_hwnd = q.get()
-    tk_hwnd = root.winfo_id()
+    menu = MenuManager(root)
+    menu.pack(side='top', anchor='nw')
+
+    File = add_menu(menu.root, text="File")
+    new = add_button(File, text="New ...")
+    open_conf = add_button(File, text="Open Config ...")
+    open_recent = add_menu(File, text="Open Recent")
+    add_button(open_recent, text="Recent 1")
+    add_button(open_recent, text="Recent 2")
+    add_button(open_recent, text="Recent 3")
+    add_button(open_recent, text="More ... ")
+    save = add_button(File, text="Save")
+    save_as = add_button(File, text="Save as ...")
+    manage = add_menu(File, text="Manage")
+    add_button(manage, text="Manage 1")
+    add_button(manage, text="Manage 2")
+    add_button(manage, text="Manage 3")
+    add_button(manage, text="Manage 4")
+    exit_b = add_button(File, text="Exit")
+
+    Edit = add_menu(menu.root, text="Edit")
+    undo = add_button(Edit, text="Undo")
+    redo = add_button(Edit, text="redo")
+
+    NestTest = add_menu(menu.root, text="Nest Test")
+    nested_1 = add_menu(NestTest, text="Nested 1")
+    nested_2 = add_menu(nested_1, text="Nested 2")
+    nested_3 = add_menu(nested_2, text="Nested 3")
+    nested_4 = add_menu(nested_2, text="Nested 4")
+    nested_5 = add_menu(nested_2, text="Nested 5")
+
+    navigate = add_menu(menu.root, text="Navigate")
+    windows = add_menu(menu.root, text="Windows")
+    about = add_menu(menu.root, text="about")
+
+    menu.draw_menus()
+
+
+    gf = GraphFrame(root)
+    gf.pack(expand=True, fill='both', padx=20, pady=20)
 
     test_x = np.linspace(0, 6.28, 8192)
     test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
 
-    graph.add_line(test_x, test_y, pen=pg.mkPen('g', width=2), name='sine')
+    gf.graph_handle.add_line(test_x, test_y, )
 
-    print(graph)
+    #root.after(3000, gf.destroy)
 
-    last_x, last_y = [frame.winfo_rootx()], [frame.winfo_rooty()]
-    dist_x, dist_y = [0], [0]
-    w, h = [root.winfo_width()], [root.winfo_height()]
-
-    def on_move(event):
-        frame.update_idletasks()
-
-        x = frame.winfo_rootx()
-        y = frame.winfo_rooty()
-        new_w = frame.winfo_width()
-        new_h = frame.winfo_height()
-        dist_x[0] = x - last_x[0]
-        dist_y[0] = y - last_y[0]
-
-        if abs(dist_x[0]) > 0 or abs(dist_y[0]) > 0:
-            try:
-                cq.put_nowait({'method': window.move, 'args': [x, y]})
-            except (queue.Full, Exception) as e:
-                print(f"issue sending move command to embedded window{e}")
-
-        if w[0] != new_w or h[0] != new_h:
-            try:
-                cq.put_nowait({'method': window.resize, 'args': [new_w, new_h]})
-            except (queue.Full, Exception) as e:
-                print(f"issue sending resize command to embedded window{e}")
-
-        print(f"Window moved to: ({x}, {y}), distance: ({x - last_x[0]}, {y - last_y[0]}), w x h: ({w}x{h})")
-        last_x[0] = x
-        last_y[0] = y
-
-    def on_minimize(*args):
-        try:
-            cq.put_nowait({'method': window.hide, 'args': []})
-        except (queue.Full, Exception) as e:
-            print(f"issue sending resize command to embedded window{e}")
-
-    def on_restore(*args):
-        try:
-            cq.put_nowait({'method': window.show, 'args': []})
-        except (queue.Full, Exception) as e:
-            print(f"issue sending resize command to embedded window{e}")
-
-    def bring_qt_window_to_top():
-        hwnd = wintypes.HWND(qt_hwnd)
-        ctypes.windll.user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001)  # Bring Qt window to top
-
-    def lower_qt_window():
-        hwnd = wintypes.HWND(qt_hwnd)
-        ctypes.windll.user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001)  # Lower Qt window in z-order
-
-    def keep_above_tk():
-        qt_hwnd_win = wintypes.HWND(qt_hwnd)
-        tk_hwnd_win = wintypes.HWND(tk_hwnd)
-
-        # Move the Qt window to be just above the Tkinter window in the z-order
-        ctypes.windll.user32.SetWindowPos(qt_hwnd_win, tk_hwnd_win, 0, 0, 0, 0,
-                                          0x0001 | 0x0002 | 0x0004 | 0x0010)  # SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
-
-
-
-    # Bind the <Configure> event to the on_move function
-    root.bind("<Configure>", on_move)
-    root.bind("<Unmap>", on_minimize)
-    root.bind("<Map>", on_restore)
-    #root.bind("<FocusIn>", on_focus_in)
-    #root.bind("<FocusOut>", on_focus_out)
-
-    #root.after(1, keep_above_tk)
-
-    # test_x = np.linspace(0, 6.28, 8192)
-    # test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
-    #
-    # graph.add_line(test_x, test_y, pen=pg.mkPen('g', width=2), name='sine')
-    # graph.add_line(test_x, -1 * test_y, pen=pg.mkPen('r', width=2, style=pg.QtCore.Qt.DashLine), name='inverted')
-    # graph.add_line([1, 1], [-1, 1], pen=pg.mkPen('r', width=2, alpha=0.8), name='vert1')
-    # graph.add_line([3, 3], [-1, 1], pen=pg.mkPen('r', width=10, alpha=0.3), name='vert2')
-    # #graph.add_line([0, 6.28], [-1, 1], pen=pg.mkPen('y', width=30, alpha=0.2), name='diag')
-    #
-    # graph.add_straight_line(3.9, 'V', pen=pg.mkPen('purple', width=2, alpha=0.5))
-    # graph.add_straight_line(0.5, 'H', pen=pg.mkPen('green', width=2, alpha=0.5))
     root.mainloop()
 
 
 if __name__ == "__main__":
-    main()
+    main2()
