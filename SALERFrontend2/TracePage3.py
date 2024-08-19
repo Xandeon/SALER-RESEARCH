@@ -787,7 +787,7 @@ class TracePage(ctk.CTkFrame):
 
             # draw lines
             for line, color in zip(new_lines, colors):
-                self.graph.graph_handle.add_line(domain.tolist(), list(line), pen=pg.mkPen(color=color, width=0.5))
+                self.graph.graph_handle.add_line(domain.tolist(), np.array(line), pen=pg.mkPen(color=color, width=0.5))
 
             # draw onion skins
             if self.onion_skins and (len(indexes) == 1):
@@ -834,32 +834,36 @@ class TracePage(ctk.CTkFrame):
         self.update_graph_lines()
 
     def save_trace_data(self):
-        save_file = save_file_dialog(title="Save Raw Trace Data", filetypes=(("CSV files", "*.csv"), ("All files", "*.*")))
-        if save_file:
-            if not save_file.endswith(".csv"):
-                save_file += ".csv"
-            timestamped_print(f"<save_trace_data>: Saving Traces to: {save_file}")
 
-            if self._traces is not None:
-                # todo improve this header when other fields are implemented
-                header = f"trace_type               adc_trace\n" \
-                         f"adc offset               {self._offset}\n"\
-                         f"sampling_interval_ns     {self._sampling_interval}\n" \
-                         f"trace_length             {self._trace_length}\n" \
-                         f"num_channels:            {self._num_channels}\n" \
-                         f"trigger_position_sample  {self._trigger_position}\n"\
-                         f"timestamp: UTC           {self._most_recent_timestamp}\n"
-
-                number_string = ''.join([f'{i:3d},' for i in range(self._num_channels)])[:-1]  # Remove the last comma
-                full_header = header + number_string
-
-                transposed = np.transpose(self._traces)
-                np.savetxt(save_file, transposed, delimiter=',', header=full_header, comments='', fmt="%d")
-            else:
-                timestamped_print("<save_trace_date>: please capture a trace before saving")
-
-        else:
-            timestamped_print("<save_trace_date>: File not saved due to dialog error.")
+        test_x = np.linspace(0, 6.28, 8192)
+        test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
+        self.graph.graph_handle.add_line(test_x, test_y)
+        # save_file = save_file_dialog(title="Save Raw Trace Data", filetypes=(("CSV files", "*.csv"), ("All files", "*.*")))
+        # if save_file:
+        #     if not save_file.endswith(".csv"):
+        #         save_file += ".csv"
+        #     timestamped_print(f"<save_trace_data>: Saving Traces to: {save_file}")
+        #
+        #     if self._traces is not None:
+        #         # todo improve this header when other fields are implemented
+        #         header = f"trace_type               adc_trace\n" \
+        #                  f"adc offset               {self._offset}\n"\
+        #                  f"sampling_interval_ns     {self._sampling_interval}\n" \
+        #                  f"trace_length             {self._trace_length}\n" \
+        #                  f"num_channels:            {self._num_channels}\n" \
+        #                  f"trigger_position_sample  {self._trigger_position}\n"\
+        #                  f"timestamp: UTC           {self._most_recent_timestamp}\n"
+        #
+        #         number_string = ''.join([f'{i:3d},' for i in range(self._num_channels)])[:-1]  # Remove the last comma
+        #         full_header = header + number_string
+        #
+        #         transposed = np.transpose(self._traces)
+        #         np.savetxt(save_file, transposed, delimiter=',', header=full_header, comments='', fmt="%d")
+        #     else:
+        #         timestamped_print("<save_trace_date>: please capture a trace before saving")
+        #
+        # else:
+        #     timestamped_print("<save_trace_date>: File not saved due to dialog error.")
 
     def save_trace_plot(self):
         save_file = save_file_dialog(title="Save Plot Image",

@@ -379,6 +379,7 @@ def main2():
     menu = MenuManager(root)
     menu.pack(side='top', anchor='nw')
 
+
     File = add_menu(menu.root, text="File")
     new = add_button(File, text="New ...")
     open_conf = add_button(File, text="Open Config ...")
