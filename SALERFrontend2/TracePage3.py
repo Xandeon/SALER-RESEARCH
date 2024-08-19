@@ -20,6 +20,10 @@ from PipeManager2 import ValidateResponse
 from SignalProcessing import savitzky_golay_smooth, normalized_box_blur_smooth
 from scipy import fft
 
+from MenuBar3 import *
+
+from GraphWidgets2 import GraphFrame
+
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("themes/shego.json")
@@ -33,6 +37,8 @@ class TracePage(ctk.CTkFrame):
         self.parent = parent
         self.pipe = pipe_manager  # <-------- must be passed a valid and setup pipe manager from outside
         # vars -------------------------------------
+
+        self.configure(border_width=1, corner_radius=0)
 
         self._sampling_interval = 20  # nanoseconds
         self._trace_length = 4096
@@ -203,39 +209,29 @@ class TracePage(ctk.CTkFrame):
         self.filter_preview_resolution = 1000
         self.filter_preview_line_color = '#00FB00'
 
-        self.frame_padding = 1
-
-        # Main Frame configuration  -----------------
-
-        self.grid_rowconfigure(0, weight=0, minsize=35)
-        self.grid_rowconfigure(1, weight=0, minsize=35)
-        self.grid_rowconfigure(2, weight=1, minsize=400)
-        self.grid_rowconfigure(3, weight=1, minsize=150)
-
-        self.grid_columnconfigure(0, weight=2, minsize=220)
-        self.grid_columnconfigure(1, weight=1, minsize=100)
+        self.frame_padding = 2
+        self.side_bar_x_pad = 8
 
         # ------------------------------------------------ Tool Bar (1,0) ----------------------------------------------
 
         # tcb
-        self.trace_side_bar = ctk.CTkScrollableFrame(self, corner_radius=0, width=240)
-        self.trace_side_bar.grid(row=0, column=0, padx=self.frame_padding, pady=self.frame_padding,
-                                 rowspan=4, sticky='nsew')
+        self.trace_side_bar = ctk.CTkScrollableFrame(self, corner_radius=0, width=260)
+        self.trace_side_bar.pack(side='left', anchor='nw', padx=self.frame_padding, pady=self.frame_padding, fill='y')
 
         # ---------------------------------------- Trace Settings
 
         self.trace_settings_label = ctk.CTkLabel(self.trace_side_bar, text='Trace Settings:')
-        self.trace_settings_label.grid(row=0, column=0, padx=10, sticky='w')
+        self.trace_settings_label.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         self.sampling_interval_lel = LabelEntryLabelWidget(self.trace_side_bar, "Sampling Interval", "ns",
                                                            def_value=20.0, min_value=20, max_value=100000000, step_size=20,
                                                            global_padding=1, entry_width=60,
                                                            command=self.update_sampling_interval)
-        self.sampling_interval_lel.grid(row=1, column=0, sticky='nsew')
+        self.sampling_interval_lel.pack(side='top', anchor='w', padx=8, pady=self.frame_padding)
 
         # trace length setting
         self.tcb_frame2 = ctk.CTkFrame(self.trace_side_bar)
-        self.tcb_frame2.grid(row=2, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+        self.tcb_frame2.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         self.trace_length_label = ctk.CTkLabel(self.tcb_frame2, text='Trace Length:')
         self.trace_length_label.grid(row=0, column=0, padx=1)
@@ -256,21 +252,21 @@ class TracePage(ctk.CTkFrame):
                                                 max_value=3968,
                                                 step_size=64, entry_width=60,
                                                 command=self.update_offset)
-        self.offset_lel.grid(row=3, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+        self.offset_lel.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         # --------------------------------------------------- Trigger Settings
 
         self.trigger_settings_label = ctk.CTkLabel(self.trace_side_bar, text='Trigger Settings:')
-        self.trigger_settings_label.grid(row=4, column=0, padx=10, sticky='w')
+        self.trigger_settings_label.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         # enable button
         self.trigger_enable_switch = ctk.CTkSwitch(self.trace_side_bar, text='Enable Trigger', command=self.toggle_trigger_enable)
-        self.trigger_enable_switch.grid(row=5, column=0, padx=10, sticky='w')
+        self.trigger_enable_switch.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
         self.trigger_enable_switch.select()  # default on
 
         # # trigger position slider
         self.trigger_position_label = ctk.CTkLabel(self.trace_side_bar, text='Trigger Position:')
-        self.trigger_position_label.grid(row=6, column=0, padx=10, sticky='w')
+        self.trigger_position_label.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         self.trigger_position_sl = SliderEntryWidget(self.trace_side_bar,
                                                      slider_width=150,
@@ -281,14 +277,14 @@ class TracePage(ctk.CTkFrame):
                                                      entry_width=60,
                                                      command=self.update_trigger_position,
                                                      release_command=self.update_trigger_position_backend)
-        self.trigger_position_sl.grid(row=7, column=0, padx=2, pady=2, sticky='nsew')
+        self.trigger_position_sl.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         # ------------------------------------------------- Filter Settings --------------------------------------------
         self.filter_settings_label = ctk.CTkLabel(self.trace_side_bar, text="Filter Settings:")
-        self.filter_settings_label.grid(row=8, column=0, padx=10, sticky='w')
+        self.filter_settings_label.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         self.tcb_frame5 = ctk.CTkFrame(self.trace_side_bar)
-        self.tcb_frame5.grid(row=9, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+        self.tcb_frame5.pack(side='top', anchor='w', padx=self.side_bar_x_pad, pady=self.frame_padding)
 
         # todo load filter settings from ini
         # fast filter settings
@@ -354,8 +350,12 @@ class TracePage(ctk.CTkFrame):
 
         # ------------------------------------------------- Trace Action Buttons ---------------------------------------
 
-        self.trace_actions_frame = ctk.CTkFrame(self)
-        self.trace_actions_frame.grid(row=0, column=1, padx=self.frame_padding, pady=self.frame_padding, sticky='sw')
+        self.frame2 = ctk.CTkFrame(self)
+        self.frame2.pack(side='left', anchor='nw', padx=self.frame_padding, pady=self.frame_padding, expand=True, fill='both')
+        self.frame2.pack_propagate(True)
+
+        self.trace_actions_frame = ctk.CTkFrame(self.frame2)
+        self.trace_actions_frame.pack(side='top', anchor='nw', padx=self.frame_padding, pady=self.frame_padding)
 
         self.capture_trace_button = ctk.CTkButton(self.trace_actions_frame, text='Capture Trace',
                                                   command=self.capture_trace)
@@ -370,22 +370,28 @@ class TracePage(ctk.CTkFrame):
         # ------------------------------------------------- Dynamic Graph ----------------------------------------------
 
         # channel_filter
-        self.channel_search = ChannelFilterWidget(self, num_detectors=self._num_detectors,
+        self.channel_search = ChannelFilterWidget(self.frame2, num_detectors=self._num_detectors,
                                                   command=self.update_graph_lines)  # todo get this value from backend
-        self.channel_search.grid(row=1, column=1, padx=2, pady=2, sticky='ew')
+        self.channel_search.pack(side='top', anchor='nw', padx=self.frame_padding, pady=self.frame_padding)
 
-        self.graph = DynamicGraphWidget(self, figsize=(15, 8), x_label='Samples', y_label='ADC Counts', title='Scope',
-                                        theme_path=mpl_theme)
-        self.graph.grid(row=2, column=1, padx=2, pady=2)
-        self.graph.set_x_range((0, self._trace_length))
 
-        self.trigger_position_line = self.graph.ax.axvline(self._trigger_position,
-                                                           color=self.trigger_position_line_color,
-                                                           linewidth=2, alpha=0.7)
+        self.graph = GraphFrame(self.frame2, width=1200, height=500)
+        self.graph.pack(side='top', expand=True, fill='both', padx=15, pady=15)
+        self.winfo_toplevel().wm_attributes("-transparentcolor", "#111111")
+
+
+        # self.graph = DynamicGraphWidget(self, figsize=(15, 8), x_label='Samples', y_label='ADC Counts', title='Scope',
+        #                                 theme_path=mpl_theme)
+        # self.graph.grid(row=2, column=1, padx=2, pady=2)
+        # self.graph.set_x_range((0, self._trace_length))
+
+        # self.trigger_position_line = self.graph.ax.axvline(self._trigger_position,
+        #                                                    color=self.trigger_position_line_color,
+        #                                                    linewidth=2, alpha=0.7)
 
         # ------------------------------------------------- Viewport Options -------------------------------------------
-        self.sub_graph_grid_frame = ctk.CTkFrame(self)
-        self.sub_graph_grid_frame.grid(row=3, column=1, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
+        self.sub_graph_grid_frame = ctk.CTkFrame(self.frame2)
+        self.sub_graph_grid_frame.pack(side='top', anchor='nw', padx=self.frame_padding, pady=self.frame_padding, fill='x')
 
         self.viewport_options_frame = ctk.CTkFrame(self.sub_graph_grid_frame)
         self.viewport_options_frame.grid(row=0, column=0, padx=self.frame_padding, pady=self.frame_padding,
@@ -898,7 +904,6 @@ class TracePage(ctk.CTkFrame):
 
 
 
-
 def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):
     try:
         file_path = filedialog.asksaveasfilename(title=title, filetypes=filetypes)
@@ -920,14 +925,51 @@ if __name__ == "__main__":
 
     pipes = PipeManager2.PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
-    app_width_default = 1920
-    app_height_default = 1080
+    app_width_default = 1200
+    app_height_default = 800
     root = ctk.CTk()
+
+    menu = MenuManager(root)
+    menu.pack(side='top', anchor='nw')
+
+    File = add_menu(menu.root, text="File")
+    new = add_button(File, text="New ...")
+    open_conf = add_button(File, text="Open Config ...")
+    open_recent = add_menu(File, text="Open Recent")
+    add_button(open_recent, text="Recent 1")
+    add_button(open_recent, text="Recent 2")
+    add_button(open_recent, text="Recent 3")
+    add_button(open_recent, text="More ... ")
+    save = add_button(File, text="Save")
+    save_as = add_button(File, text="Save as ...")
+    manage = add_menu(File, text="Manage")
+    add_button(manage, text="Manage 1")
+    add_button(manage, text="Manage 2")
+    add_button(manage, text="Manage 3")
+    add_button(manage, text="Manage 4")
+    exit_b = add_button(File, text="Exit")
+
+    Edit = add_menu(menu.root, text="Edit")
+    undo = add_button(Edit, text="Undo")
+    redo = add_button(Edit, text="redo")
+
+    NestTest = add_menu(menu.root, text="Nest Test")
+    nested_1 = add_menu(NestTest, text="Nested 1")
+    nested_2 = add_menu(nested_1, text="Nested 2")
+    nested_3 = add_menu(nested_2, text="Nested 3")
+    nested_4 = add_menu(nested_2, text="Nested 4")
+    nested_5 = add_menu(nested_2, text="Nested 5")
+
+    navigate = add_menu(menu.root, text="Navigate")
+    windows = add_menu(menu.root, text="Windows")
+    about = add_menu(menu.root, text="about")
+
+    menu.draw_menus()
 
     root.title("Trace Page Test")
     root.geometry(f'{app_width_default}x{app_height_default}')
 
     page = TracePage(root, pipes, num_detectors=1)  # <-Frame holds everything
-    page.pack(side='top', fill='y', expand=True)  # place in main app differently
+    page.pack(side='top', fill='both', expand=True)  # place in main app differently
 
     root.mainloop()

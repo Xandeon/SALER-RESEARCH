@@ -1,5 +1,5 @@
 
-# PyQT5 Reimplementation | Ben Waters | 8/16/2024
+# PyQT5 Reimplementation (should have put massive ridiculous insanity) | Ben Waters | 8/16/2024
 import queue
 import sys
 import time
@@ -120,8 +120,8 @@ class DynamicGraphWidget(QWidget):
 
 class GraphFrame(tk.Frame):
 
-    def __init__(self, master, width=400, height=300):
-        super().__init__(master, width=width, height=height, bg='#111111')
+    def __init__(self, master, width=400, height=300, **kwargs):
+        super().__init__(master, width=width, height=height, bg='#111111', **kwargs)
         self.pack_propagate(False)
 
         self.master = master
@@ -199,7 +199,7 @@ class GraphFrame(tk.Frame):
         new_w = self.winfo_width()
         new_h = self.winfo_height()
         dist_x = x - self.last_frame_root_x
-        dist_y = y - self.last_frame_root_x
+        dist_y = y - self.last_frame_root_y
 
         if abs(dist_x) > 0 or abs(dist_y) > 0:
             try:
@@ -229,15 +229,13 @@ class GraphFrame(tk.Frame):
     def on_restore(self, event):
         try:
             self.cq.put_nowait({'method': self.window_handle.show, 'args': []})
-            self.sync_z_order()
         except (queue.Full, Exception) as e:
             print(f"issue sending show command to embedded window{e}")
+        self.sync_z_order()
 
     def on_focus_in(self, event):
-        self.winfo_toplevel().lift()
-        windows_z_order = get_windows_z_order()
-        for hwnd, title in windows_z_order:
-            print(f"Window Handle: {hwnd}, Title: {title}")
+        #self.winfo_toplevel().lift()
+        pass
 
     def stop_graph_thread(self):
         self.stop_graph.set()
@@ -256,7 +254,7 @@ class GraphFrame(tk.Frame):
             self.outbound = outbound    # queue
             self.stop_event = stop_event    # threading stop event
 
-            self.qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True)
+            self.qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True, anti_aliasing=True)
             self.qt_graph.setWindowFlags(Qt.Widget)
 
             self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool )  # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
@@ -347,7 +345,7 @@ def main2():
     test_x = np.linspace(0, 6.28, 8192)
     test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
 
-    gf.graph_handle.add_line(test_x, test_y, )
+    gf.graph_handle.add_line(test_x, test_y)
 
     #root.after(3000, gf.destroy)
 
