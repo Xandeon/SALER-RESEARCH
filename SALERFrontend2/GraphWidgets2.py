@@ -3,11 +3,12 @@
 import queue
 import sys
 import time
+from abc import ABC
 
 from MenuBar3 import *
 
 import numpy as np
-from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
+from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QLabel
 import pyqtgraph as pg
 from PyQt5.QtCore import Qt, QTimer
 
@@ -38,7 +39,9 @@ class DynamicGraphWidget(QWidget):
                  legend=False,
                  origin_lines=False,
                  axis_ticks=True,
-                 anti_aliasing=False):
+                 anti_aliasing=False,
+                 mouse_tracker=True,
+                 follow_mouse=True):
         super().__init__(parent)
 
         self.title = title
@@ -50,6 +53,8 @@ class DynamicGraphWidget(QWidget):
         self.origin_lines = origin_lines
         self.axis_ticks = axis_ticks
         self.anti_aliasing = anti_aliasing
+        self.mouse_tracker = mouse_tracker
+        self.follow_mouse = follow_mouse
 
         # PyQtGraph setup
         self.layout = QVBoxLayout()
@@ -84,6 +89,52 @@ class DynamicGraphWidget(QWidget):
         # Mouse interaction settings (for panning and zooming)
         self.plot_widget.setMouseEnabled(x=True, y=True)
         self.plot_widget.plotItem.vb.setLimits(xMin=None, xMax=None, yMin=None, yMax=None)
+
+        # label to display mouse position
+        self.mouse_position_label = QLabel(self)
+        self.mouse_position_label.setStyleSheet("QLabel { background-color : rgba(0, 0, 0, 50%); color : white; }")
+        # self.mouse_position_label.setFixedSize(100, 20)
+        self.mouse_position_label.move(10, 10)  # Initial position of the label
+        self.mouse_position_label.hide()
+
+        # Enable mouse tracking
+        self.plot_widget.setMouseTracking(True)
+
+        # Connect the mouse move event to update the label
+        self.plot_widget.scene().sigMouseMoved.connect(self.onMouseMoved)
+
+        # Timer to hide label when mouse leaves plot area
+        self.hide_label_timer = QTimer()
+        self.hide_label_timer.setInterval(100)  # Check every 100ms
+        self.hide_label_timer.timeout.connect(self.check_mouse_leave)
+        self.hide_label_timer.start()
+
+    def set_mouse_tracker(self, setting: bool):
+        self.mouse_tracker = setting
+        self.mouse_position_label.hide()
+
+    # event that sets the mouse tracker text
+    def onMouseMoved(self, evt):
+        if self.mouse_tracker:
+            # Get the mouse position in scene coordinates and map to the label
+            mouse_point = self.plot_widget.plotItem.vb.mapSceneToView(evt)
+            self.mouse_position_label.setText(f"x={mouse_point.x():.2f}, y={mouse_point.y():.2f}")
+            self.mouse_position_label.adjustSize()
+
+            if self.follow_mouse:
+                pos = self.plot_widget.plotItem.vb.mapViewToScene(mouse_point)
+                self.mouse_position_label.move(int(pos.x()), int(pos.y()) - 20)
+
+    def check_mouse_leave(self):
+        # Get current mouse position relative to the plot widget
+        cursor_pos = self.plot_widget.mapFromGlobal(self.cursor().pos())
+        rect = self.plot_widget.viewport().rect()
+
+        # If the mouse is outside the plot area, hide the label
+        if not rect.contains(cursor_pos):
+            self.mouse_position_label.hide()
+        else:
+            self.mouse_position_label.show()
 
     def add_line(self, x_data, y_data, **kwargs):
         line = self.plot_widget.plot(x_data, y_data, **kwargs)
@@ -138,8 +189,8 @@ class GraphFrame(tk.Frame):
         self.last_frame_height = height
 
         self.stop_graph = threading.Event()
-        self.graph_thread = self.start_graph_thread()
-
+        self.q_window = None
+        self.graph_thread = self.start_graph_thread()   # populates q_window with a class
         self.graph_handle = self.q.get()
         self.window_handle = self.q.get()
 
@@ -288,10 +339,35 @@ class GraphFrame(tk.Frame):
     def open_graph(self):
         qt_app = QApplication(sys.argv)
         qt_app.setApplicationName("qt_graph")
-        window = self.QtGraphWindow(self.cq, self.q, self.stop_graph)
+        self.q_window = self.QtGraphWindow(self.cq, self.q, self.stop_graph)
 
         qt_app.exec_()
 
+
+class CustomInfiniteLine(pg.InfiniteLine):
+    def __init__(self, graph_frame, **kwargs):
+        super().__init__(**kwargs)
+        self.graph_frame = graph_frame
+        self.text_lock = threading.Lock()
+
+    def send_thread_safe_task(self, task):
+        try:
+            self.graph_frame.cq.put(task)
+        except Exception as e:
+            print("e")
+
+    def hoverEnterEvent(self, ev):
+        super().hoverEnterEvent(ev)
+
+        print("hover enter")
+
+    def hoverLeaveEvent(self, event):
+        super().hoverLeaveEvent(event)
+        print("hover leave")
+
+    def mouseDragEvent(self, event):
+        super().mouseDragEvent(event)
+        print(f"dragged : pos= {self.value()}")
 
 def main2():
     root = tk.Tk()
@@ -299,7 +375,6 @@ def main2():
 
     # Make the Toplevel window transparent
     root.wm_attributes("-transparentcolor", "#111111")  # Make 'white' color transparent
-
 
     menu = MenuManager(root)
     menu.pack(side='top', anchor='nw')
@@ -344,12 +419,42 @@ def main2():
 
     test_x = np.linspace(0, 6.28, 8192)
     test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
-
     gf.graph_handle.add_line(test_x, test_y)
+
+    # add movable infinite line
+    line = pg.InfiniteLine(angle=90,
+                           movable=True,
+                           pen=pg.mkPen(color='r', width=2),
+                           hoverPen=pg.mkPen(color='g', width=2),
+                           bounds=[0, 6.28],
+                           span=(-2000, 2000))
+    gf.graph_handle.plot_widget.addItem(line)
+
+    def move_line():
+        for i in range(0, 628):
+            time.sleep(0.01)
+            value = i / 100
+            line.setPos(value)
+
+
+
+    line2 = CustomInfiniteLine(gf, angle=90,
+                           movable=True,
+                           pen=pg.mkPen(color='b', width=2),
+                           hoverPen=pg.mkPen(color='y', width=2),
+                           bounds=[0, 6.28],
+                           span=(-2000, 2000))
+    gf.graph_handle.plot_widget.addItem(line2)
+
+
+    gf.graph_handle.set_mouse_tracker(True)
+
+    #root.after(2000, move_line)
 
     #root.after(3000, gf.destroy)
 
     root.mainloop()
+
 
 
 if __name__ == "__main__":

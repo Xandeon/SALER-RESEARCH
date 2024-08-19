@@ -19,10 +19,11 @@ import PipeManager2
 from PipeManager2 import ValidateResponse
 from SignalProcessing import savitzky_golay_smooth, normalized_box_blur_smooth
 from scipy import fft
+import pyqtgraph as pg
 
 from MenuBar3 import *
 
-from GraphWidgets2 import GraphFrame
+from GraphWidgets2 import GraphFrame, CustomInfiniteLine
 
 
 ctk.set_appearance_mode("dark")
@@ -374,10 +375,18 @@ class TracePage(ctk.CTkFrame):
                                                   command=self.update_graph_lines)  # todo get this value from backend
         self.channel_search.pack(side='top', anchor='nw', padx=self.frame_padding, pady=self.frame_padding)
 
-
         self.graph = GraphFrame(self.frame2, width=1200, height=500)
         self.graph.pack(side='top', expand=True, fill='both', padx=15, pady=15)
-        self.winfo_toplevel().wm_attributes("-transparentcolor", "#111111")
+        self.winfo_toplevel().wm_attributes("-transparentcolor", "#111111") # makes drawing over the plot possible
+
+        self.tp_line = CustomInfiniteLine(self.graph, angle=90, movable=False,
+                                       pen=pg.mkPen(color='r', width=2),
+                                       hoverPen=pg.mkPen(color='b', width=2),
+                                       bounds=[0, 8192],
+                                       span=(-3000, 8000))
+        self.graph.graph_handle.plot_widget.addItem(self.tp_line)
+        self.tp_line.setPos(128)
+        self.graph.graph_handle.plot_widget.setXRange(0, 4096)
 
 
         # self.graph = DynamicGraphWidget(self, figsize=(15, 8), x_label='Samples', y_label='ADC Counts', title='Scope',
@@ -470,8 +479,7 @@ class TracePage(ctk.CTkFrame):
         self.trigger_position_sl.do_release_command()  # update trigger position slider
 
         # update trigger position line
-        self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
-        self.graph.canvas.draw_idle()
+        self.tp_line.setPos(self._trigger_position)
 
     def update_offset(self, *args):
         temp_value = self.offset_lel.get_numeric_var()
@@ -508,8 +516,7 @@ class TracePage(ctk.CTkFrame):
         timestamped_print(f'<update_trigger_position> frontend: Trigger Position Changed to: {temp_value}')
 
         # update trigger position line
-        self.trigger_position_line.set_xdata([temp_value, temp_value])
-        self.graph.canvas.draw_idle()
+        self.tp_line.setPos(temp_value)
 
     def update_trigger_position_backend(self, *args):
         # updates when slider is released
@@ -525,8 +532,7 @@ class TracePage(ctk.CTkFrame):
             reset_flag, err = ValidateResponse(resp, "<update_trigger_position_backend>")
             if reset_flag:
                 self.trigger_position_sl.set(self._trigger_position)
-                self.trigger_position_line.set_xdata([self._trigger_position, self._trigger_position])
-                self.graph.canvas.draw_idle()
+                self.tp_line.setPos(self._trigger_position)
                 return
 
         except Exception as e:
@@ -626,31 +632,15 @@ class TracePage(ctk.CTkFrame):
 
         self.sf_thresh_lel.set_numeric_var(resp[0].return_value)
 
-    def analog_gain_calibrate(self):  # todo enable single channel gain modifier
-
-        resp = []
-        try:
-            for module in range(self._num_detectors):
-                resp.append(pipes.set_parameter_value_task(detChan=module*32, name="BANK0ADCGAIN", value=int(self.analog_gain_lel.get_numeric_var())))
-                reset_flag, err = ValidateResponse(resp[module], "<analog_gain_calibrate>")
-                if reset_flag:
-                    timestamped_print(f"<analog_gain_calibrate>: backend errors: {err}")
-                    return
-        except Exception as e:
-            timestamped_print(f"<analog_gain_calibrate>: Error communicating with backend: {e}")
-            return
-
-
     def set_grid(self):
-        self.graph.ax.grid(self.graph_grid_switch.get())
-        self.graph.canvas.draw_idle()
-
-    # todo implement trigger enable switch function
-    # todo implement backend for fast/slow filters
+        setting = self.graph_grid_switch.get()
+        self.graph.graph_handle.plot_widget.showGrid(x=setting, y=setting)
 
     def toggle_trigger_pos_line(self):
-        self.trigger_position_line.set_visible(self.trigger_position_line_show.get())
-        self.graph.canvas.draw_idle()
+        if self.trigger_position_line_show.get():
+            self.tp_line.show()
+        else:
+            self.tp_line.hide()
 
     def update_fast_filter_settings(self, *args):
 
@@ -792,23 +782,18 @@ class TracePage(ctk.CTkFrame):
             colors = [self.get_channel_color(i) for i in indexes]
 
             domain = np.arange(1, len(new_lines[0]) + 1)
-            self.graph.ax.set_yscale('linear')
-            self.graph.ax.set_title("Traces")
-            self.set_plot_axis("Samples", "ADC Counts")
-            self.graph.clear_lines()
+
+            self.graph.graph_handle.clear_lines()
 
             # draw lines
             for line, color in zip(new_lines, colors):
-                self.graph.add_line(domain, line, linewidth=0.5, color=color)
+                self.graph.graph_handle.add_line(domain, line, pen=pg.mkPen(color=color, width=0.5))
 
             # draw onion skins
             if self.onion_skins and (len(indexes) == 1):
                 if len(self.onion_traces) > self.number_onion_skins:
                     onion_color = self.get_channel_color(indexes[0])
-                    self.graph.add_line(domain, self.onion_traces[0][indexes[0]], linewidth=2, color=onion_color, alpha=0.3)
-
-            self.graph.plot_update()
-            self.graph.canvas.draw_idle()
+                    self.graph.graph_handle.add_line(domain, self.onion_traces[0][indexes[0]], pen=pg.mkPen(color=onion_color, width=2))
 
 
     def toggle_smoothing(self):
@@ -882,10 +867,12 @@ class TracePage(ctk.CTkFrame):
         if save_file:
             if not save_file.endswith(".png"):
                 save_file += ".png"
-            timestamped_print(f"<save_trace_plot>: Saving Trace Plot to: {save_file}")
 
             if self._traces is not None:
-                self.graph.figure.savefig(save_file, dpi=300)
+                timestamped_print(f"<save_trace_plot>: Saving Trace Plot to: {save_file}")
+                exporter = pg.exporters.ImageExporter(self.graph.graph_handle.plot_widget.plotItem)
+                exporter.export(save_file)
+
             else:
                 timestamped_print("<save_trace_plot>: please capture a trace before saving")
         else:
@@ -894,13 +881,6 @@ class TracePage(ctk.CTkFrame):
     def toggle_onion_skins(self):
         self.onion_skins = self.onion_skins_switch.get()
         self.update_graph_lines()
-
-    # todo include this in graph widgets
-    # change the axis names
-    def set_plot_axis(self, new_x: str, new_y: str):
-        self.graph.ax.set_xlabel(new_x)
-        self.graph.ax.set_ylabel(new_y)
-        self.graph.canvas.draw_idle()
 
 
 
