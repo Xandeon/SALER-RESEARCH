@@ -787,13 +787,13 @@ class TracePage(ctk.CTkFrame):
 
             # draw lines
             for line, color in zip(new_lines, colors):
-                self.graph.graph_handle.add_line(domain, line, pen=pg.mkPen(color=color, width=0.5))
+                self.graph.graph_handle.add_line(domain.tolist(), line, pen=pg.mkPen(color=color, width=0.5))
 
             # draw onion skins
             if self.onion_skins and (len(indexes) == 1):
                 if len(self.onion_traces) > self.number_onion_skins:
                     onion_color = self.get_channel_color(indexes[0])
-                    self.graph.graph_handle.add_line(domain, self.onion_traces[0][indexes[0]], pen=pg.mkPen(color=onion_color, width=2))
+                    self.graph.graph_handle.add_line(domain.tolist(), self.onion_traces[0][indexes[0]], pen=pg.mkPen(color=onion_color, width=2))
 
 
     def toggle_smoothing(self):
