@@ -895,7 +895,6 @@ def save_file_dialog(title="Save file", filetypes=(("All files", "*.*"),)):
         timestamped_print(f"<save_file_dialog>: Error getting filepath: {e}")
         return None
 
-
 if __name__ == "__main__":
 
     READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
@@ -904,6 +903,19 @@ if __name__ == "__main__":
     init_timestamp(1, 0)
 
     pipes = PipeManager2.PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
+
+    def init_system(*args):
+        config = filedialog.askopenfilename(title="select configuration file",
+                                            filetypes=(("ini files", "*.ini"), ("All files", "*.*")))
+        pipes.init_handel_task_command(config)
+        time.sleep(1)
+        pipes.start_system_task_command()
+
+    def enable_pulser(*args):
+        pipes.set_parameter_value_task(detChan=0, name="PULSERENA", value=1)
+
+    def disable_pulser(*args):
+        pipes.set_parameter_value_task(detChan=0, name="PULSERENA", value=0)
 
     app_width_default = 1200
     app_height_default = 800
@@ -914,7 +926,7 @@ if __name__ == "__main__":
 
     File = add_menu(menu.root, text="File")
     new = add_button(File, text="New ...")
-    open_conf = add_button(File, text="Open Config ...")
+    open_conf = add_button(File, text="Open Config ...", command=init_system)
     open_recent = add_menu(File, text="Open Recent")
     add_button(open_recent, text="Recent 1")
     add_button(open_recent, text="Recent 2")
@@ -923,8 +935,8 @@ if __name__ == "__main__":
     save = add_button(File, text="Save")
     save_as = add_button(File, text="Save as ...")
     manage = add_menu(File, text="Manage")
-    add_button(manage, text="Manage 1")
-    add_button(manage, text="Manage 2")
+    add_button(manage, text="Enable Pulser", command=enable_pulser)
+    add_button(manage, text="Disable Pulser", command=disable_pulser)
     add_button(manage, text="Manage 3")
     add_button(manage, text="Manage 4")
     exit_b = add_button(File, text="Exit")
