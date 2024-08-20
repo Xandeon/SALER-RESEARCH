@@ -254,13 +254,13 @@ class GraphFrame(tk.Frame):
 
         if abs(dist_x) > 0 or abs(dist_y) > 0:
             try:
-                self.cq.put_nowait({'method': self.window_handle.move, 'args': [x, y]})
+                self.cq.put_nowait({'method': self.window_handle.move, 'args': [x, y], 'kwargs': {}})
             except (queue.Full, Exception) as e:
                 print(f"issue sending move command to embedded window {e}")
 
         if self.last_frame_width != new_w or self.last_frame_height != new_h:
             try:
-                self.cq.put_nowait({'method': self.window_handle.resize, 'args': [new_w, new_h]})
+                self.cq.put_nowait({'method': self.window_handle.resize, 'args': [new_w, new_h], 'kwargs': {}})
             except (queue.Full, Exception) as e:
                 print(f"issue sending resize command to embedded window {e}")
 
@@ -273,13 +273,13 @@ class GraphFrame(tk.Frame):
 
     def on_minimize(self, event):
         try:
-            self.cq.put_nowait({'method': self.window_handle.hide, 'args': []})
+            self.cq.put_nowait({'method': self.window_handle.hide, 'args': [], 'kwargs': {}})
         except (queue.Full, Exception) as e:
             print(f"issue sending hide command to embedded window{e}")
 
     def on_restore(self, event):
         try:
-            self.cq.put_nowait({'method': self.window_handle.show, 'args': []})
+            self.cq.put_nowait({'method': self.window_handle.show, 'args': [], 'kwargs': {}})
         except (queue.Full, Exception) as e:
             print(f"issue sending show command to embedded window{e}")
         self.sync_z_order()
@@ -330,7 +330,7 @@ class GraphFrame(tk.Frame):
                 q_item = self.inbound.get_nowait()
                 if q_item:
                     print(f"Graph Thread: ", q_item['method'], q_item['args'])
-                    q_item['method'](*q_item['args'])
+                    q_item['method'](*q_item['args'], **q_item['kwargs'])
 
         # def mousePressEvent(self, event):
         #     # Handle the click event in this window
