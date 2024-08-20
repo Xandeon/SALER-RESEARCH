@@ -76,10 +76,10 @@ def set_window_z_order(target_hwnd, move_hwnd):
 
     # Check if both target and move windows were found
     if target_index is None:
-        print("Target window handle not found in Z-order.")
+        #print("Target window handle not found in Z-order.")
         return False
     if move_index is None:
-        print("Move window handle not found in Z-order.")
+        #print("Move window handle not found in Z-order.")
         return False
 
     # Check if the move_hwnd is already right behind the target_hwnd
@@ -268,6 +268,8 @@ class GraphFrame(tk.Frame):
         self.window_handle = self.q.get()
 
         self.configure_bind_id = self.winfo_toplevel().bind("<Configure>", self._on_move)
+        self.focus_in_bind_id = self.winfo_toplevel().bind("<FocusIn>", self._sync_z_order)
+        self.focus_out_bind_id = self.winfo_toplevel().bind("<FocusOut>", self._sync_z_order)
         self.unmap_bind_id = self.winfo_toplevel().bind("<Unmap>", self._on_minimize)
         self.map_bind_id = self.winfo_toplevel().bind("<Map>", self._on_restore)
 
@@ -289,11 +291,9 @@ class GraphFrame(tk.Frame):
 
         super().destroy()
 
-    def sync_z_order(self):
-        try:
-            self.cq.put_nowait({'method': self.window_handle.raise_, 'args': [], 'kwargs': {}})
-        except (queue.Full, Exception) as e:
-            print(f"issue sending raise_ command to embedded window {e}")
+    def _sync_z_order(self, event):
+        self.qt_hwnd = int(self.window_handle.winId())
+        set_window_z_order(self.tk_hwnd, self.qt_hwnd)
 
     def _on_mouse_enter(self, event):
         print("mouse is in tk region")
@@ -323,7 +323,7 @@ class GraphFrame(tk.Frame):
             except (queue.Full, Exception) as e:
                 print(f"issue sending resize command to embedded window {e}")
 
-        print(f"tk frame moved to: ({x}, {y}), distance: ({dist_x}, {dist_y}), w x h: ({new_w}x{new_h})")
+        #print(f"tk frame moved to: ({x}, {y}), distance: ({dist_x}, {dist_y}), w x h: ({new_w}x{new_h})")
         self.last_frame_root_x = x
         self.last_frame_root_y = y
         self.last_frame_width = new_w
@@ -334,12 +334,14 @@ class GraphFrame(tk.Frame):
             self.cq.put_nowait({'method': self.window_handle.hide, 'args': [], 'kwargs': {}})
         except (queue.Full, Exception) as e:
             print(f"issue sending hide command to embedded window{e}")
+        self._sync_z_order(None)
 
     def _on_restore(self, event):
         try:
             self.cq.put_nowait({'method': self.window_handle.show, 'args': [], 'kwargs': {}})
         except (queue.Full, Exception) as e:
             print(f"issue sending show command to embedded window{e}")
+        self._sync_z_order(None)
 
     def _stop_graph_thread(self):
         self.stop_graph.set()
@@ -409,23 +411,6 @@ class GraphFrame(tk.Frame):
             self.timer.timeout.connect(self.check_command_queue)
             self.timer.start(1)
 
-            # Slow timer
-            self.timer2 = QTimer()
-            self.timer2.timeout.connect(self.sync_with_tk_z_order)
-            self.timer2.start(10)
-
-        def sync_with_tk_z_order(self):
-            """
-            This function uses window handles (HWND) in Windows to sync the Qt thread window with Tk main window.
-            The Qt window is always drawn behind the Tk window
-            :return: none.
-
-            .. seealso::
-                - :func:'GraphWidgets2.set_window_z_order'
-            """
-            self.qt_hwnd = int(self.winId())    # alway get up to date
-            set_window_z_order(self.tk_hwnd, self.qt_hwnd)
-
         def check_stop(self):
             """
             - Should be run on a QTimer \n
@@ -444,7 +429,7 @@ class GraphFrame(tk.Frame):
             if self.inbound.qsize() > 0:
                 q_item = self.inbound.get_nowait()
                 if q_item:
-                    print(f"Graph Thread: ", q_item['method'], q_item['args'])
+                    # print(f"Graph Thread: ", q_item['method'], q_item['args'])
 
                     try:
                         q_item['method'](*q_item['args'], **q_item['kwargs'])      # runs the command
