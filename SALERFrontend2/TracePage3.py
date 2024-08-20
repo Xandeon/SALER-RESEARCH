@@ -783,18 +783,15 @@ class TracePage(ctk.CTkFrame):
 
             domain = np.arange(1, len(new_lines[0]) + 1)
 
-            # self.graph.graph_handle.clear_lines()
+            self.graph.graph_handle.clear_lines()
 
             # draw lines
             for line, color in zip(new_lines, colors):
                 np_line = np.array(line) # line is still some protobuf thing
-                pen = pg.mkPen(color=color, width=0.5)
+                pen = pg.mkPen(color=color, width=1)
                 print(f"Adding line with domain {domain} len{len(domain)} and np_line {np_line} len{len(np_line)} with color {color}")
-                self.graph.graph_handle.add_line(domain, np_line, name="Trace")
-                # self.graph.cq.put_nowait({'method': self.graph.graph_handle.add_line,
-                #                           'args': [domain, np_line],
-                #                           'kwargs': {'pen': pen}
-                #                           })
+                self.graph.graph_handle.add_line(domain, np_line, pen=pen, name="Trace")
+
 
             # draw onion skins
             if self.onion_skins and (len(indexes) == 1):
