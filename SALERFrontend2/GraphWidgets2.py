@@ -1,5 +1,10 @@
 
 # PyQT5 Reimplementation (should have put massive ridiculous insanity) | Ben Waters | 8/16/2024
+
+"""
+
+"""
+
 import queue
 import sys
 import time
@@ -17,20 +22,78 @@ from pynput import mouse
 import ctypes
 from ctypes import wintypes
 import win32gui
+import win32con
 
 import threading
 import tkinter as tk
 
 def enum_windows_proc(hwnd, windows):
+    """
+    Returns: list of visible window handles
+    """
     if win32gui.IsWindowVisible(hwnd):
         windows.append(hwnd)
     return True
 
-def get_windows_z_order():
+def get_windows_z_order() -> list[tuple[any, any]]:
+    """
+    Gets list of windows in current z-order
+
+    Returns:
+         list[tuple(int, string)]: enumerable list of window handles and titles
+    """
     windows = []
     win32gui.EnumWindows(enum_windows_proc, windows)
     windows_z_order = [(hwnd, win32gui.GetWindowText(hwnd)) for hwnd in windows]
     return windows_z_order
+
+def set_window_z_order(target_hwnd, move_hwnd):
+    """
+    Sets the window corresponding to move_hwnd to the position behind the target_hwnd window
+
+    Args:
+        target_hwnd (int): Handle of the top window
+        move_hwnd (int): Handle of the window to be moved below the top window
+
+    Returns:
+         bool: True if the window was moved correctly or was already in the right spot
+    """
+    # Get the current Z-order
+    windows_z_order = get_windows_z_order()
+
+    # Find the position of the target window in the Z-order
+    target_index = None
+    move_index = None
+    for i, (hwnd, title) in enumerate(windows_z_order):
+        if hwnd == target_hwnd:
+            target_index = i
+        if hwnd == move_hwnd:
+            move_index = i
+        if target_index is not None and move_index is not None:
+            break
+
+    # Check if both target and move windows were found
+    if target_index is None:
+        print("Target window handle not found in Z-order.")
+        return False
+    if move_index is None:
+        print("Move window handle not found in Z-order.")
+        return False
+
+    # Check if the move_hwnd is already right behind the target_hwnd
+    if move_index == target_index - 1:
+        return True
+
+    # Get the handle of the window right after the target
+    if target_index == 0:
+        after_hwnd = 0  # Move the window to the bottom-most position (Z-order)
+    else:
+        after_hwnd = windows_z_order[target_index - 1][0]
+
+    # move the window behind the target
+    win32gui.SetWindowPos(move_hwnd, after_hwnd, 0, 0, 0, 0,
+                          win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE)
+    return True
 
 class DynamicGraphWidget(QWidget):
     def __init__(self, parent=None, title='Graph', x_label="x-axis", y_label="y-axis",
@@ -181,6 +244,7 @@ class GraphFrame(tk.Frame):
         self.cq = queue.Queue()
 
         self.winfo_toplevel().update_idletasks()
+        self.tk_hwnd = win32gui.FindWindow(None, self.winfo_toplevel().title())
         self.last_click_x = 0
         self.last_click_y = 0
         self.last_frame_root_x = self.winfo_rootx()
@@ -190,19 +254,16 @@ class GraphFrame(tk.Frame):
 
         self.stop_graph = threading.Event()
         self.q_window = None
-        self.graph_thread = self.start_graph_thread()   # populates q_window with a class
+        self.graph_thread = self._start_graph_thread()   # populates q_window with a class
         self.graph_handle = self.q.get()
         self.window_handle = self.q.get()
 
-        self.mouse_listener = mouse.Listener(on_click=self.store_click_coords)
+        self.mouse_listener = mouse.Listener(on_click=self._store_click_coords)
         self.mouse_listener.start()
 
-        self.configure_bind_id = self.winfo_toplevel().bind("<Configure>", self.on_move)
-        self.focusin_bind_id = self.winfo_toplevel().bind("<FocusIn>", self.on_focus_in)
-        self.unmap_bind_id = self.winfo_toplevel().bind("<Unmap>", self.on_minimize)
-        self.map_bind_id = self.winfo_toplevel().bind("<Map>", self.on_restore)
-
-        #self.sync_z_order()
+        self.configure_bind_id = self.winfo_toplevel().bind("<Configure>", self._on_move)
+        self.unmap_bind_id = self.winfo_toplevel().bind("<Unmap>", self._on_minimize)
+        self.map_bind_id = self.winfo_toplevel().bind("<Map>", self._on_restore)
 
     def quick_activate(self):
         try:
@@ -212,13 +273,12 @@ class GraphFrame(tk.Frame):
         self.focus_force()
 
     def destroy(self) -> None:
-        self.stop_graph_thread()
+        self._stop_graph_thread()
         self.graph_thread.join()
         self.mouse_listener.stop()
 
         top_level = self.winfo_toplevel()
         top_level.unbind("<Configure>", self.configure_bind_id)
-        top_level.unbind("<FocusIn>", self.focusin_bind_id)
         top_level.unbind("<Unmap>", self.unmap_bind_id)
         top_level.unbind("<Map>", self.map_bind_id)
 
@@ -226,23 +286,23 @@ class GraphFrame(tk.Frame):
 
     def sync_z_order(self):
         try:
-            self.cq.put_nowait({'method': self.window_handle.raise_, 'args': []})
+            self.cq.put_nowait({'method': self.window_handle.raise_, 'args': [], 'kwargs': {}})
         except (queue.Full, Exception) as e:
             print(f"issue sending raise_ command to embedded window {e}")
 
-    def on_mouse_enter(self, event):
+    def _on_mouse_enter(self, event):
         print("mouse is in tk region")
 
-    def on_mouse_leave(self, event):
+    def _on_mouse_leave(self, event):
         print("mouse is out of tk region")
 
-    def store_click_coords(self, x, y, button, pressed):
+    def _store_click_coords(self, x, y, button, pressed):
         if pressed:
             self.last_click_x = x
             self.last_click_y = y
             print(f"{button} Click @ {x}, {y}")
 
-    def on_move(self, event):
+    def _on_move(self, event):
         self.update_idletasks()
 
         x = self.winfo_rootx()
@@ -269,77 +329,130 @@ class GraphFrame(tk.Frame):
         self.last_frame_root_y = y
         self.last_frame_width = new_w
         self.last_frame_height = new_h
-        #self.sync_z_order()
 
-    def on_minimize(self, event):
+    def _on_minimize(self, event):
         try:
             self.cq.put_nowait({'method': self.window_handle.hide, 'args': [], 'kwargs': {}})
         except (queue.Full, Exception) as e:
             print(f"issue sending hide command to embedded window{e}")
 
-    def on_restore(self, event):
+    def _on_restore(self, event):
         try:
             self.cq.put_nowait({'method': self.window_handle.show, 'args': [], 'kwargs': {}})
         except (queue.Full, Exception) as e:
             print(f"issue sending show command to embedded window{e}")
-        self.sync_z_order()
 
-    def on_focus_in(self, event):
-        #self.winfo_toplevel().lift()
-        pass
-
-    def stop_graph_thread(self):
+    def _stop_graph_thread(self):
         self.stop_graph.set()
 
-    def start_graph_thread(self):
-        thread = threading.Thread(target=self.open_graph, args=[])
+    def _start_graph_thread(self):
+        thread = threading.Thread(target=self._open_graph, args=[])
         thread.daemon = True
         thread.start()
         print("Graph thread started")
         return thread
 
     class QtGraphWindow(QMainWindow):
-        def __init__(self, inbound, outbound, stop_event, width=400, height=300):
+        """
+        Class intended to be spawned inside a thread, managed by GraphFrame. Calls to items in this class must be
+        made via the inbound (queue) parameter. for example to move the window we would ideally run:
+
+        >>QtGraphWindow_instance.qt_graph.move(new_x, new_y)
+
+        Instead, we must do this through the queue by passing a formatted dictionary:
+
+        >>queue = queue.Queue() *#this is passed to the __init__() call*
+
+        ...
+
+        >>dict = {'method': QtGraphWindow_instance.qt_graph,
+                'args': [new_x, new_y],\n
+                'kwargs': { *your kwargs here* }}\n
+
+        >>queue.put(dict)
+        """
+        def __init__(self, inbound, outbound, stop_event: threading.Event, tk_hwnd: int, width=400, height=300):
+            """
+            :param inbound: queue for inbound commands
+            :type inbound: queue.Queue
+            :param outbound: queue
+            :type outbound: queue.Queue
+            :param stop_event: event for stopping the Qt thread
+            :type: threading.Event
+            :param tk_hwnd: the Tk window handle
+            :param width: initial width in pixels
+            :param height: initial height in pixels
+            """
             super().__init__()
             self.inbound = inbound      # queue
             self.outbound = outbound    # queue
             self.stop_event = stop_event    # threading stop event
+            self.tk_hwnd = tk_hwnd
 
             self.qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True, anti_aliasing=True)
             self.qt_graph.setWindowFlags(Qt.Widget)
 
-            self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool )  # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
+            self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool ) # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
             self.setCentralWidget(self.qt_graph)
             self.resize(width, height)
             self.show()
 
-            self.outbound.put(self.qt_graph)
-            self.outbound.put(self)
+            self.qt_hwnd = int(self.winId())    # get the window handle for qt
 
+            self.outbound.put(self.qt_graph)    # send the handle for the graph class to the GraphFrame class
+            self.outbound.put(self)             # send the handle for the window class to the GraphFrame class
+
+            # fast timer
             self.timer = QTimer()
             self.timer.timeout.connect(self.check_stop)
             self.timer.timeout.connect(self.check_command_queue)
             self.timer.start(1)
 
+            # Slow timer
+            self.timer2 = QTimer()
+            self.timer2.timeout.connect(self.sync_with_tk_z_order)
+            self.timer2.start(10)
+
+        def sync_with_tk_z_order(self):
+            """
+            This function uses window handles (HWND) in Windows to sync the Qt thread window with Tk main window.
+            The Qt window is always drawn behind the Tk window
+            :return: none.
+
+            .. seealso::
+                - :func:'GraphWidgets2.set_window_z_order'
+            """
+            set_window_z_order(self.tk_hwnd, self.qt_hwnd)
+
         def check_stop(self):
+            """
+            - Should be run on a QTimer \n
+            - checks if the thread stop event is set, Kills the Qt thread if so
+            :return: none
+            """
             if self.stop_event.is_set():
                 QApplication.quit()
 
         def check_command_queue(self):
+            """
+            - Should be run on a fast QTImer \n
+            - Checks for an item in the inbound queue, and runs the method that was queued
+            :return: none
+            """
             if self.inbound.qsize() > 0:
                 q_item = self.inbound.get_nowait()
                 if q_item:
                     print(f"Graph Thread: ", q_item['method'], q_item['args'])
-                    q_item['method'](*q_item['args'], **q_item['kwargs'])
 
-        # def mousePressEvent(self, event):
-        #     # Handle the click event in this window
-        #     print("Mouse click on transparent window")
+                    try:
+                        q_item['method'](*q_item['args'], **q_item['kwargs'])      # runs the command
+                    except Exception as e:
+                        print(f"QTGraphWindow: exception occurred: {e}")
 
-    def open_graph(self):
+    def _open_graph(self):
         qt_app = QApplication(sys.argv)
         qt_app.setApplicationName("qt_graph")
-        self.q_window = self.QtGraphWindow(self.cq, self.q, self.stop_graph)
+        self.q_window = self.QtGraphWindow(self.cq, self.q, self.stop_graph, self.tk_hwnd)
 
         qt_app.exec_()
 
@@ -379,7 +492,6 @@ def main2():
     menu = MenuManager(root)
     menu.pack(side='top', anchor='nw')
 
-
     File = add_menu(menu.root, text="File")
     new = add_button(File, text="New ...")
     open_conf = add_button(File, text="Open Config ...")
@@ -414,6 +526,8 @@ def main2():
 
     menu.draw_menus()
 
+    print("root_hwnd: ", root.winfo_id())
+    print("root.top_level_hwnd: ", root.winfo_toplevel().winfo_id())
 
     gf = GraphFrame(root)
     gf.pack(expand=True, fill='both', padx=20, pady=20)
@@ -437,8 +551,6 @@ def main2():
             value = i / 100
             line.setPos(value)
 
-
-
     line2 = CustomInfiniteLine(gf, angle=90,
                            movable=True,
                            pen=pg.mkPen(color='b', width=2),
@@ -447,10 +559,12 @@ def main2():
                            span=(-2000, 2000))
     gf.graph_handle.plot_widget.addItem(line2)
 
-
     gf.graph_handle.set_mouse_tracker(True)
 
-    #root.after(2000, move_line)
+    def add_line_after():
+        gf.graph_handle.add_line(test_x, test_y * 2, pen=pg.mkPen(color='red'))
+
+    root.after(2000, add_line_after)
 
     #root.after(3000, gf.destroy)
 

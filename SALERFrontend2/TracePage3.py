@@ -783,7 +783,7 @@ class TracePage(ctk.CTkFrame):
 
             domain = np.arange(1, len(new_lines[0]) + 1)
 
-            self.graph.graph_handle.clear_lines()
+            # self.graph.graph_handle.clear_lines()
 
             # draw lines
             for line, color in zip(new_lines, colors):
