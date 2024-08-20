@@ -267,9 +267,6 @@ class GraphFrame(tk.Frame):
         self.graph_handle = self.q.get()
         self.window_handle = self.q.get()
 
-        self.mouse_listener = mouse.Listener(on_click=self._store_click_coords)
-        self.mouse_listener.start()
-
         self.configure_bind_id = self.winfo_toplevel().bind("<Configure>", self._on_move)
         self.unmap_bind_id = self.winfo_toplevel().bind("<Unmap>", self._on_minimize)
         self.map_bind_id = self.winfo_toplevel().bind("<Map>", self._on_restore)
@@ -284,7 +281,6 @@ class GraphFrame(tk.Frame):
     def destroy(self) -> None:
         self._stop_graph_thread()
         self.graph_thread.join()
-        self.mouse_listener.stop()
 
         top_level = self.winfo_toplevel()
         top_level.unbind("<Configure>", self.configure_bind_id)
@@ -304,12 +300,6 @@ class GraphFrame(tk.Frame):
 
     def _on_mouse_leave(self, event):
         print("mouse is out of tk region")
-
-    def _store_click_coords(self, x, y, button, pressed):
-        if pressed:
-            self.last_click_x = x
-            self.last_click_y = y
-            print(f"{button} Click @ {x}, {y}")
 
     def _on_move(self, event):
         self.update_idletasks()
