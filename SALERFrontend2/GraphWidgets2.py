@@ -433,6 +433,7 @@ class GraphFrame(tk.Frame):
             .. seealso::
                 - :func:'GraphWidgets2.set_window_z_order'
             """
+            self.qt_hwnd = int(self.winId())    # alway get up to date
             set_window_z_order(self.tk_hwnd, self.qt_hwnd)
 
         def check_stop(self):
