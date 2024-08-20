@@ -10,6 +10,8 @@ import sys
 import time
 from abc import ABC
 
+import pywintypes
+
 from MenuBar3 import *
 
 import numpy as np
@@ -91,8 +93,15 @@ def set_window_z_order(target_hwnd, move_hwnd):
         after_hwnd = windows_z_order[target_index - 1][0]
 
     # move the window behind the target
-    win32gui.SetWindowPos(move_hwnd, after_hwnd, 0, 0, 0, 0,
-                          win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE)
+    try:
+        win32gui.SetWindowPos(
+            move_hwnd,
+            after_hwnd,
+            0, 0, 0, 0,
+            win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE
+        )
+    except Exception as e:
+        print(f"Error: {e}")
     return True
 
 class DynamicGraphWidget(QWidget):
@@ -398,6 +407,8 @@ class GraphFrame(tk.Frame):
             self.show()
 
             self.qt_hwnd = int(self.winId())    # get the window handle for qt
+            print("tk_hwnd: ", self.tk_hwnd)
+            print("qt_hwnd: ", self.qt_hwnd)
 
             self.outbound.put(self.qt_graph)    # send the handle for the graph class to the GraphFrame class
             self.outbound.put(self)             # send the handle for the window class to the GraphFrame class
@@ -526,9 +537,6 @@ def main2():
 
     menu.draw_menus()
 
-    print("root_hwnd: ", root.winfo_id())
-    print("root.top_level_hwnd: ", root.winfo_toplevel().winfo_id())
-
     gf = GraphFrame(root)
     gf.pack(expand=True, fill='both', padx=20, pady=20)
 
@@ -565,6 +573,11 @@ def main2():
         gf.graph_handle.add_line(test_x, test_y * 2, pen=pg.mkPen(color='red'))
 
     root.after(2000, add_line_after)
+
+    winds = get_windows_z_order()
+
+    for hwnd, name in winds:
+        print(f"{hwnd}: {name}")
 
     #root.after(3000, gf.destroy)
 
