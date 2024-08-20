@@ -789,6 +789,7 @@ class TracePage(ctk.CTkFrame):
             for line, color in zip(new_lines, colors):
                 np_line = np.array(line) # line is still some protobuf thing
                 pen = pg.mkPen(color=color, width=0.5)
+                print(f"Adding line with domain {domain} and np_line {np_line} with color {color}")
                 self.graph.graph_handle.add_line(domain, np_line, pen=pen)
                 # self.graph.cq.put_nowait({'method': self.graph.graph_handle.add_line,
                 #                           'args': [domain, np_line],
@@ -843,7 +844,9 @@ class TracePage(ctk.CTkFrame):
 
         test_x = np.linspace(0, 6.28, 8192)
         test_y = np.sin(10 * test_x) * np.exp(-1 * test_x)
-        self.graph.graph_handle.add_line(test_x, test_y)
+
+        for i in range(10):
+            self.graph.graph_handle.add_line(test_x * i, test_y, pen=pg.mkPen(color=i))
         # save_file = save_file_dialog(title="Save Raw Trace Data", filetypes=(("CSV files", "*.csv"), ("All files", "*.*")))
         # if save_file:
         #     if not save_file.endswith(".csv"):

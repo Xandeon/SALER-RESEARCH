@@ -393,7 +393,7 @@ class GraphFrame(tk.Frame):
             self.qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True, anti_aliasing=True)
             self.qt_graph.setWindowFlags(Qt.Widget)
 
-            self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool ) # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
+            self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool) # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
             self.setCentralWidget(self.qt_graph)
             self.resize(width, height)
             self.show()
@@ -435,6 +435,13 @@ class GraphFrame(tk.Frame):
                         q_item['method'](*q_item['args'], **q_item['kwargs'])      # runs the command
                     except Exception as e:
                         print(f"QTGraphWindow: exception occurred: {e}")
+
+        def focusOutEvent(self, event) -> None:
+            self.qt_hwnd = int(self.winId())  # get the window handle for qt
+            set_window_z_order(self.tk_hwnd, self.qt_hwnd)
+
+            super().focusOutEvent(event)
+
 
     def _open_graph(self):
         qt_app = QApplication(sys.argv)
