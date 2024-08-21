@@ -18,9 +18,6 @@ app.exec_()
 import queue
 import sys
 import time
-from abc import ABC
-
-import pywintypes
 
 from MenuBar3 import *
 
@@ -29,15 +26,12 @@ from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QLa
 import pyqtgraph as pg
 from PyQt5.QtCore import Qt, QTimer
 
-from pynput import mouse
-
-import ctypes
-from ctypes import wintypes
 import win32gui
 import win32con
 
 import threading
 import tkinter as tk
+
 
 def enum_windows_proc(hwnd, windows):
     """
@@ -236,7 +230,7 @@ class DynamicGraphWidget(QWidget):
         self.plot_widget.showGrid(x=self.grid_value, y=self.grid_value)
 
     def get_lines(self):
-        return self.lines, self.straight_lines
+        return self.lines
 
 
 class GraphFrame(tk.Frame):
@@ -461,6 +455,15 @@ class GraphFrame(tk.Frame):
         com = {'method': self.graph_handle.add_line,
                'args': [x_data, y_data],
                'kwargs': kwargs}
+        try:
+            self.cq.put_nowait(com)
+        except (queue.Full, Exception) as e:
+            print(f"graph_frame <add_line>: {e}")
+
+    def set_grid_value(self, setting: bool):
+        com = {'method': self.graph_handle.set_grid_value,
+               'args': [setting],
+               'kwargs': {}}
         try:
             self.cq.put_nowait(com)
         except (queue.Full, Exception) as e:

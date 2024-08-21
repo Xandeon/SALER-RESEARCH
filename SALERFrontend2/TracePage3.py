@@ -634,7 +634,7 @@ class TracePage(ctk.CTkFrame):
 
     def set_grid(self):
         setting = self.graph_grid_switch.get()
-        self.graph.graph_handle.plot_widget.showGrid(x=setting, y=setting)
+        self.graph.set_grid_value(bool(setting))
 
     def toggle_trigger_pos_line(self):
         if self.trigger_position_line_show.get():
@@ -792,12 +792,13 @@ class TracePage(ctk.CTkFrame):
                 print(f"Adding line with domain {domain} len{len(domain)} and np_line {np_line} len{len(np_line)} with color {color}")
                 self.graph.add_line(domain, np_line, pen=pen)
 
-            # # draw onion skins
-            # if self.onion_skins and (len(indexes) == 1):
-            #     if len(self.onion_traces) > self.number_onion_skins:
-            #         onion_color = self.get_channel_color(indexes[0])
-            #         self.graph.graph_handle.add_line(domain.tolist(), self.onion_traces[0][indexes[0]], pen=pg.mkPen(color=onion_color, width=2))
-
+            #draw onion skins
+            if self.onion_skins and (len(indexes) == 1):
+                if len(self.onion_traces) > self.number_onion_skins:
+                    onion_color = (255, 0, 0, 128)
+                    onion_line = np.array(self.onion_traces[0][indexes[0]])
+                    pen = pg.mkPen(color=onion_color, width=2)
+                    self.graph.add_line(domain, onion_line, pen=pen)
 
     def toggle_smoothing(self):
         self.smoothing = self.smoothing_switch.get()
