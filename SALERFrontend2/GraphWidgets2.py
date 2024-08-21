@@ -429,7 +429,7 @@ class GraphFrame(tk.Frame):
             if self.inbound.qsize() > 0:
                 q_item = self.inbound.get_nowait()
                 if q_item:
-                    # print(f"Graph Thread: ", q_item['method'], q_item['args'])
+                    #print(f"Graph Thread: ", q_item['method'], q_item['args'])
 
                     try:
                         q_item['method'](*q_item['args'], **q_item['kwargs'])      # runs the command

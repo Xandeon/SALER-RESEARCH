@@ -789,12 +789,8 @@ class TracePage(ctk.CTkFrame):
             for i, (line, color) in enumerate(zip(new_lines, colors)):
                 np_line = np.array(line)    # line is still some protobuf thing
                 pen = pg.mkPen(color=i, width=1)
-                #print(f"Adding line with domain {domain} len{len(domain)} and np_line {np_line} len{len(np_line)} with color {color}")
-                #self.graph.graph_handle.add_line(domain, np_line, pen=pen, name="Trace")
-                self.graph.q.put({'method': self.graph.graph_handle.add_line,
-                                  'args': [domain, np_line],
-                                  'kwargs': {'pen': pen, 'name': 'trace'}})
-
+                print(f"Adding line with domain {domain} len{len(domain)} and np_line {np_line} len{len(np_line)} with color {color}")
+                self.graph.graph_handle.add_line(domain, np_line, pen=pen, name="Trace")
 
 
 
