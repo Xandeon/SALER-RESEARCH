@@ -166,7 +166,6 @@ class DynamicGraphWidget(QWidget):
             self.plot_widget.setAntialiasing(True)
 
         self.lines = []
-        self.straight_lines = []
 
         # Mouse interaction settings (for panning and zooming)
         self.plot_widget.setMouseEnabled(x=True, y=True)
@@ -231,18 +230,6 @@ class DynamicGraphWidget(QWidget):
     def clear_lines(self):
         while self.lines:
             self.remove_line(self.lines[-1])
-        while self.straight_lines:
-            self.remove_line(self.straight_lines[-1])
-
-    def add_straight_line(self, point, direction='V', **kwargs):
-        if direction == 'V':
-            straight_line = self.plot_widget.addLine(x=point, **kwargs)
-        elif direction == 'H':
-            straight_line = self.plot_widget.addLine(y=point, **kwargs)
-        else:
-            raise ValueError("Expected 'V' or 'H' for direction")
-        self.straight_lines.append(straight_line)
-        return straight_line
 
     def set_grid_value(self, grid_value: bool):
         self.grid_value = grid_value
@@ -250,6 +237,7 @@ class DynamicGraphWidget(QWidget):
 
     def get_lines(self):
         return self.lines, self.straight_lines
+
 
 class GraphFrame(tk.Frame):
 
@@ -460,6 +448,15 @@ class GraphFrame(tk.Frame):
 
     # graph manipulation
 
+    def clear_lines(self):
+        com = {'method': self.graph_handle.clear_lines,
+               'args': [],
+               'kwargs': {}}
+        try:
+            self.cq.put_nowait(com)
+        except (queue.Full, Exception) as e:
+            print(f"graph_frame <add_line>: {e}")
+
     def add_line(self, x_data, y_data, **kwargs):
         com = {'method': self.graph_handle.add_line,
                'args': [x_data, y_data],
@@ -468,7 +465,6 @@ class GraphFrame(tk.Frame):
             self.cq.put_nowait(com)
         except (queue.Full, Exception) as e:
             print(f"graph_frame <add_line>: {e}")
-
 
 
 class CustomInfiniteLine(pg.InfiniteLine):

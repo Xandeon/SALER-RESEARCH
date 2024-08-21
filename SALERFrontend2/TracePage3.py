@@ -783,7 +783,7 @@ class TracePage(ctk.CTkFrame):
 
             domain = np.arange(1, len(new_lines[0]) + 1)
 
-            self.graph.graph_handle.clear_lines()
+            self.graph.clear_lines()
 
             # draw lines
             for i, (line, color) in enumerate(zip(new_lines, colors)):
@@ -791,7 +791,6 @@ class TracePage(ctk.CTkFrame):
                 pen = pg.mkPen(color=i, width=1)
                 print(f"Adding line with domain {domain} len{len(domain)} and np_line {np_line} len{len(np_line)} with color {color}")
                 self.graph.add_line(domain, np_line, pen=pen)
-
 
             # # draw onion skins
             # if self.onion_skins and (len(indexes) == 1):
