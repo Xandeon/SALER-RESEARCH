@@ -792,7 +792,7 @@ class TracePage(ctk.CTkFrame):
                 np_line = np.array(line)    # line is still some protobuf thing
                 pen = pg.mkPen(color=i, width=1)
                 print(f"Adding line with domain {domain} len{len(domain)} and np_line {np_line} len{len(np_line)} with color {color}")
-                self.graph.graph_handle.add_line(domain, np_line, pen=pen, name="Trace")
+                self.graph.graph_handle.add_line(domain, np_line, pen=pen)
 
             self.graph.graph_handle.plot_widget.blockSignals(False)
 
