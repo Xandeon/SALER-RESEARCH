@@ -2,6 +2,16 @@
 # PyQT5 Reimplementation (should have put massive ridiculous insanity) | Ben Waters | 8/16/2024
 
 """
+future ben do this:
+
+app = QtGui.QApplication.instance()
+
+# Pause the entire event loop (freezes the GUI)
+app.processEvents()  # Update any pending events
+app.quit()  # This effectively "pauses" everything
+
+# Later, to resume (relaunch the event loop)
+app.exec_()
 
 """
 
