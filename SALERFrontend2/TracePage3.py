@@ -783,8 +783,6 @@ class TracePage(ctk.CTkFrame):
 
             domain = np.arange(1, len(new_lines[0]) + 1)
 
-            self.graph.graph_handle.plot_widget.blockSignals(True)
-
             self.graph.graph_handle.clear_lines()
 
             # draw lines
@@ -792,9 +790,8 @@ class TracePage(ctk.CTkFrame):
                 np_line = np.array(line)    # line is still some protobuf thing
                 pen = pg.mkPen(color=i, width=1)
                 print(f"Adding line with domain {domain} len{len(domain)} and np_line {np_line} len{len(np_line)} with color {color}")
-                self.graph.graph_handle.add_line(domain, np_line, pen=pen)
+                self.graph.add_line(domain, np_line, pen=pen)
 
-            self.graph.graph_handle.plot_widget.blockSignals(False)
 
             # # draw onion skins
             # if self.onion_skins and (len(indexes) == 1):

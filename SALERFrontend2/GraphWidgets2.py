@@ -283,23 +283,20 @@ class GraphFrame(tk.Frame):
         self.unmap_bind_id = self.winfo_toplevel().bind("<Unmap>", self._on_minimize)
         self.map_bind_id = self.winfo_toplevel().bind("<Map>", self._on_restore)
 
-    def quick_activate(self):
-        try:
-            self.cq.put_nowait({'method': self.window_handle.windowActivate, 'args': []})
-        except (queue.Full, Exception) as e:
-            print(f"issue sending raise_ command to embedded window {e}")
-        self.focus_force()
-
     def destroy(self) -> None:
         self._stop_graph_thread()
         self.graph_thread.join()
 
         top_level = self.winfo_toplevel()
         top_level.unbind("<Configure>", self.configure_bind_id)
+        top_level.unbind("<FocusIn>", self.focus_in_bind_id)
+        top_level.unbind("<FocusOut>", self.focus_out_bind_id)
         top_level.unbind("<Unmap>", self.unmap_bind_id)
         top_level.unbind("<Map>", self.map_bind_id)
 
         super().destroy()
+
+    # events
 
     def _sync_z_order(self, event):
         self.qt_hwnd = int(self.window_handle.winId())
@@ -353,6 +350,8 @@ class GraphFrame(tk.Frame):
             print(f"issue sending show command to embedded window{e}")
         self._sync_z_order(None)
 
+    # Thread handling
+
     def _stop_graph_thread(self):
         self.stop_graph.set()
 
@@ -362,6 +361,13 @@ class GraphFrame(tk.Frame):
         thread.start()
         print("Graph thread started")
         return thread
+
+    def _open_graph(self):
+        qt_app = QApplication(sys.argv)
+        qt_app.setApplicationName("qt_graph")
+        self.q_window = self.QtGraphWindow(self.cq, self.q, self.stop_graph, self.tk_hwnd)
+
+        qt_app.exec_()
 
     class QtGraphWindow(QMainWindow):
         """
@@ -452,13 +458,17 @@ class GraphFrame(tk.Frame):
 
             super().focusOutEvent(event)
 
+    # graph manipulation
 
-    def _open_graph(self):
-        qt_app = QApplication(sys.argv)
-        qt_app.setApplicationName("qt_graph")
-        self.q_window = self.QtGraphWindow(self.cq, self.q, self.stop_graph, self.tk_hwnd)
+    def add_line(self, x_data, y_data, **kwargs):
+        com = {'method': self.graph_handle.add_line,
+               'args': [x_data, y_data],
+               'kwargs': kwargs}
+        try:
+            self.cq.put_nowait(com)
+        except (queue.Full, Exception) as e:
+            print(f"graph_frame <add_line>: {e}")
 
-        qt_app.exec_()
 
 
 class CustomInfiniteLine(pg.InfiniteLine):
@@ -563,7 +573,7 @@ def main2():
     gf.graph_handle.set_mouse_tracker(True)
 
     def add_line_after():
-        gf.graph_handle.add_line(test_x, test_y * 2, pen=pg.mkPen(color='red'))
+        gf.add_line(test_x, test_y * 2, pen=pg.mkPen(color='red'))
 
     root.after(2000, add_line_after)
 
