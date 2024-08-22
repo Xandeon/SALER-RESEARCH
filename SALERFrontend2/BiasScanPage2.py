@@ -55,7 +55,6 @@ class BiasScanPage(ctk.CTkFrame):
 
         print("Updating plots")
         for plot in self.button_plots:
-            print(self.scans[plot.get_id()])
             plot.add_line(self.domain, self.scans[plot.get_id()])
             plot.canvas.draw_idle()
 
