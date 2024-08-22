@@ -377,7 +377,6 @@ class TracePage(ctk.CTkFrame):
 
         self.graph = GraphFrame(self.frame2, width=1200, height=500)
         self.graph.pack(side='top', expand=True, fill='both', padx=15, pady=15)
-        self.winfo_toplevel().wm_attributes("-transparentcolor", "#111111") # makes drawing over the plot possible
 
         self.tp_line = CustomInfiniteLine(self.graph, angle=90, movable=False,
                                        pen=pg.mkPen(color='r', width=2),

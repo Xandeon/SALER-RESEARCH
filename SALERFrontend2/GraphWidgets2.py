@@ -1,4 +1,3 @@
-
 # PyQT5 Reimplementation (should have put massive ridiculous insanity) | Ben Waters | 8/16/2024
 
 """
@@ -41,6 +40,7 @@ def enum_windows_proc(hwnd, windows):
         windows.append(hwnd)
     return True
 
+
 def get_windows_z_order() -> list[tuple[any, any]]:
     """
     Gets list of windows in current z-order
@@ -52,6 +52,7 @@ def get_windows_z_order() -> list[tuple[any, any]]:
     win32gui.EnumWindows(enum_windows_proc, windows)
     windows_z_order = [(hwnd, win32gui.GetWindowText(hwnd)) for hwnd in windows]
     return windows_z_order
+
 
 def set_window_z_order(target_hwnd, move_hwnd):
     """
@@ -80,10 +81,10 @@ def set_window_z_order(target_hwnd, move_hwnd):
 
     # Check if both target and move windows were found
     if target_index is None:
-        #print("Target window handle not found in Z-order.")
+        # print("Target window handle not found in Z-order.")
         return False
     if move_index is None:
-        #print("Move window handle not found in Z-order.")
+        # print("Move window handle not found in Z-order.")
         return False
 
     # Check if the move_hwnd is already right behind the target_hwnd
@@ -107,6 +108,7 @@ def set_window_z_order(target_hwnd, move_hwnd):
     except Exception as e:
         print(f"Error: {e}")
     return True
+
 
 class DynamicGraphWidget(QWidget):
     def __init__(self, parent=None, title='Graph', x_label="x-axis", y_label="y-axis",
@@ -255,7 +257,7 @@ class GraphFrame(tk.Frame):
 
         self.stop_graph = threading.Event()
         self.q_window = None
-        self.graph_thread = self._start_graph_thread()   # populates q_window with a class
+        self.graph_thread = self._start_graph_thread()  # populates q_window with a class
         self.graph_handle = self.q.get()
         self.window_handle = self.q.get()
 
@@ -264,6 +266,8 @@ class GraphFrame(tk.Frame):
         self.focus_out_bind_id = self.winfo_toplevel().bind("<FocusOut>", self._sync_z_order)
         self.unmap_bind_id = self.winfo_toplevel().bind("<Unmap>", self._on_minimize)
         self.map_bind_id = self.winfo_toplevel().bind("<Map>", self._on_restore)
+
+        self.winfo_toplevel().wm_attributes("-transparentcolor", "#111111") # make the frame transparent
 
     def destroy(self) -> None:
         self._stop_graph_thread()
@@ -275,6 +279,8 @@ class GraphFrame(tk.Frame):
         top_level.unbind("<FocusOut>", self.focus_out_bind_id)
         top_level.unbind("<Unmap>", self.unmap_bind_id)
         top_level.unbind("<Map>", self.map_bind_id)
+
+        self.winfo_toplevel().wm_attributes("-transparentcolor", "") # reset transparent color
 
         super().destroy()
 
@@ -312,7 +318,7 @@ class GraphFrame(tk.Frame):
             except (queue.Full, Exception) as e:
                 print(f"issue sending resize command to embedded window {e}")
 
-        #print(f"tk frame moved to: ({x}, {y}), distance: ({dist_x}, {dist_y}), w x h: ({new_w}x{new_h})")
+        # print(f"tk frame moved to: ({x}, {y}), distance: ({dist_x}, {dist_y}), w x h: ({new_w}x{new_h})")
         self.last_frame_root_x = x
         self.last_frame_root_y = y
         self.last_frame_width = new_w
@@ -370,6 +376,7 @@ class GraphFrame(tk.Frame):
 
         >>queue.put(dict)
         """
+
         def __init__(self, inbound, outbound, stop_event: threading.Event, tk_hwnd: int, width=400, height=300):
             """
             :param inbound: queue for inbound commands
@@ -383,25 +390,27 @@ class GraphFrame(tk.Frame):
             :param height: initial height in pixels
             """
             super().__init__()
-            self.inbound = inbound      # queue
-            self.outbound = outbound    # queue
-            self.stop_event = stop_event    # threading stop event
+            self.inbound = inbound  # queue
+            self.outbound = outbound  # queue
+            self.stop_event = stop_event  # threading stop event
             self.tk_hwnd = tk_hwnd
 
-            self.qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True, anti_aliasing=True)
+            self.qt_graph = DynamicGraphWidget(title='Dynamic Graph Widget Example', legend=True, origin_lines=True,
+                                               anti_aliasing=True)
             self.qt_graph.setWindowFlags(Qt.Widget)
 
-            self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool) # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
+            self.setWindowFlags(
+                Qt.FramelessWindowHint | Qt.Tool)  # | Qt.WindowStaysOnTopHint | Qt.BypassWindowManagerHint
             self.setCentralWidget(self.qt_graph)
             self.resize(width, height)
             self.show()
 
-            self.qt_hwnd = int(self.winId())    # get the window handle for qt
+            self.qt_hwnd = int(self.winId())  # get the window handle for qt
             print("tk_hwnd: ", self.tk_hwnd)
             print("qt_hwnd: ", self.qt_hwnd)
 
-            self.outbound.put(self.qt_graph)    # send the handle for the graph class to the GraphFrame class
-            self.outbound.put(self)             # send the handle for the window class to the GraphFrame class
+            self.outbound.put(self.qt_graph)  # send the handle for the graph class to the GraphFrame class
+            self.outbound.put(self)  # send the handle for the window class to the GraphFrame class
 
             # fast timer
             self.timer = QTimer()
@@ -427,10 +436,10 @@ class GraphFrame(tk.Frame):
             if self.inbound.qsize() > 0:
                 q_item = self.inbound.get_nowait()
                 if q_item:
-                    #print(f"Graph Thread: ", q_item['method'], q_item['args'])
+                    # print(f"Graph Thread: ", q_item['method'], q_item['args'])
 
                     try:
-                        q_item['method'](*q_item['args'], **q_item['kwargs'])      # runs the command
+                        q_item['method'](*q_item['args'], **q_item['kwargs'])  # runs the command
                     except Exception as e:
                         print(f"QTGraphWindow: exception occurred: {e}")
 
@@ -469,22 +478,36 @@ class GraphFrame(tk.Frame):
         except (queue.Full, Exception) as e:
             print(f"graph_frame <add_line>: {e}")
 
+    def add_item(self, item):
+        com = {'method': self.graph_handle.plot_widget.addItem,
+               'args': [item],
+               'kwargs': {}}
+        try:
+            self.cq.put_nowait(com)
+        except (queue.Full, Exception) as e:
+            print(f"graph_frame <add_line>: {e}")
+
+    def set_x_range(self, min, max):
+        com = {'method': self.graph_handle.plot_widget.setXRange,
+               'args': [min, max],
+               'kwargs': {}}
+        try:
+            self.cq.put_nowait(com)
+        except (queue.Full, Exception) as e:
+            print(f"graph_frame <add_line>: {e}")
 
 class CustomInfiniteLine(pg.InfiniteLine):
-    def __init__(self, graph_frame, **kwargs):
-        super().__init__(**kwargs)
-        self.graph_frame = graph_frame
-        self.text_lock = threading.Lock()
+    def __init__(self,
+                 drag_command=None,  # must take a position value
+                 drag_finish_command=None,  # must take a position value
 
-    def send_thread_safe_task(self, task):
-        try:
-            self.graph_frame.cq.put(task)
-        except Exception as e:
-            print("e")
+                 **kwargs):
+        super().__init__(**kwargs)
+        self.drag_command = drag_command
+        self.drag_finish_command = drag_finish_command
 
     def hoverEnterEvent(self, ev):
         super().hoverEnterEvent(ev)
-
         print("hover enter")
 
     def hoverLeaveEvent(self, event):
@@ -493,7 +516,16 @@ class CustomInfiniteLine(pg.InfiniteLine):
 
     def mouseDragEvent(self, event):
         super().mouseDragEvent(event)
+
         print(f"dragged : pos= {self.value()}")
+        if self.drag_command is not None:
+            self.drag_command(self.value())
+
+        if event.isFinish():
+            print(f"finished dragging at {self.value()}")
+            if self.drag_finish_command is not None:
+                self.drag_finish_command(self.value())
+
 
 def main2():
     root = tk.Tk()
@@ -561,12 +593,16 @@ def main2():
             value = i / 100
             line.setPos(value)
 
-    line2 = CustomInfiniteLine(gf, angle=90,
-                           movable=True,
-                           pen=pg.mkPen(color='b', width=2),
-                           hoverPen=pg.mkPen(color='y', width=2),
-                           bounds=[0, 6.28],
-                           span=(-2000, 2000))
+    def drag_done(pos):
+        print(f"outside command, pose = {pos}")
+
+    line2 = CustomInfiniteLine(drag_finish_command=drag_done,
+                               angle=90,
+                               movable=True,
+                               pen=pg.mkPen(color='b', width=2),
+                               hoverPen=pg.mkPen(color='y', width=2),
+                               bounds=[0, 6.28],
+                               span=(-2000, 2000))
     gf.graph_handle.plot_widget.addItem(line2)
 
     gf.graph_handle.set_mouse_tracker(True)
@@ -581,10 +617,9 @@ def main2():
     for hwnd, name in winds:
         print(f"{hwnd}: {name}")
 
-    #root.after(3000, gf.destroy)
+    # root.after(3000, gf.destroy)
 
     root.mainloop()
-
 
 
 if __name__ == "__main__":
