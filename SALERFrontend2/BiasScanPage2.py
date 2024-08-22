@@ -240,6 +240,10 @@ class BiasScanPage(ctk.CTkFrame):
             if button.get_id() != id:
                 button.deselect()
 
+        self.channel_selector.selected_channel = id
+        self.channel_selector.entry_box_current_index = id
+        self.channel_selector.selected_channel_text.set(f"{id}")
+
         if len(self.scans) > 0:
             self.graph.clear_lines()
             self.graph.add_line(self.domain, self.scans[id])
@@ -254,13 +258,18 @@ class BiasScanPage(ctk.CTkFrame):
             selected = self.channel_selector.selected_channel_text.get()  # string type
             print(f"selected: {selected}")
             print(self.valid_channels)
+
             if selected in self.valid_channels:
-                print("bruh")
+
                 if self.button_plots:
                     for plot in self.button_plots:
                         plot.deselect()
 
                     self.button_plots[int(selected)].select()
+
+                    if len(self.scans) > 0:
+                        self.graph.clear_lines()
+                        self.graph.add_line(self.domain, self.scans[int(selected)])
 
 
 if __name__ == "__main__":
