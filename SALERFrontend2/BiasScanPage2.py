@@ -10,6 +10,7 @@ from SliderEntry import SliderEntryWidget
 from GraphWidgets2 import GraphFrame, CustomInfiniteLine
 import pyqtgraph as pg
 
+import numpy as np
 # todo add scale bar for small plots
 #
 
@@ -17,7 +18,46 @@ ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
 
 
+def generate_random_plot(domain):
+    # Randomly choose some coefficients for a polynomial
+    poly_coeffs = np.random.uniform(-1, 1, size=3)
+
+    # Create a smooth curve using a polynomial
+    polynomial_part = poly_coeffs[0] * domain ** 2 + poly_coeffs[1] * domain + poly_coeffs[2]
+
+    # Add a sine wave component with a random amplitude and frequency
+    sine_amplitude = np.random.uniform(0.5, 1.5)
+    sine_frequency = np.random.uniform(0.5, 2.0)
+    sine_wave_part = sine_amplitude * np.sin(sine_frequency * domain)
+
+    # Add some randomness but keep it smooth using a low-frequency sine wave
+    random_amplitude = np.random.uniform(0.1, 0.5)
+    random_frequency = np.random.uniform(0.05, 0.2)
+    random_wave_part = random_amplitude * np.sin(random_frequency * domain * np.random.uniform(1.0, 10.0))
+
+    # Combine all parts to create the final plot values
+    values = polynomial_part + sine_wave_part + random_wave_part
+
+    return values
+
 class BiasScanPage(ctk.CTkFrame):
+
+    def fake_scan(self):
+        start = self.start_offset_lel.get_numeric_var()
+        stop = -1 * self.start_offset_lel.get_numeric_var()
+        step_size = self.step_size_lel.get_numeric_var()
+        self.domain = np.arange(start, stop, step_size)
+        print(f"doing fake scan on domain: {self.domain} {start} {stop} {step_size}")
+
+        # simulates doing the scan
+        for i in range(self.num_detectors*32):
+            self.scans.append(generate_random_plot(self.domain))
+
+        print("Updating plots")
+        for plot in self.button_plots:
+            print(self.scans[plot.get_id()])
+            plot.add_line(self.domain, self.scans[plot.get_id()])
+            plot.canvas.draw_idle()
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -27,6 +67,10 @@ class BiasScanPage(ctk.CTkFrame):
         self._zero = 0
         self._bias = 0.5
         self.data_domain = (-4, 4)
+
+        self.scans = []
+        self.noise = []
+        self.domain = []
 
         # variables
         self.num_detectors = 1
@@ -60,7 +104,7 @@ class BiasScanPage(ctk.CTkFrame):
         self.scan_steps_lel.pack(side='top', anchor='nw')
 
         self.step_size_lel = LabelEntryLabelWidget(self.bias_scan_side_bar, "Step Size", "V",
-                                                   def_value=0.004, min_value=0.004, max_value=1, step_size=0.004,
+                                                   def_value=0.04, min_value=0.004, max_value=1, step_size=0.004,
                                                    global_padding=2)
         self.step_size_lel.pack(side='top', anchor='nw')
 
@@ -83,7 +127,7 @@ class BiasScanPage(ctk.CTkFrame):
         self.bias_actions_frame = ctk.CTkFrame(self.middle_column_frame)
         self.bias_actions_frame.pack(side='top')
 
-        self.scan_button = ctk.CTkButton(self.bias_actions_frame, text='Scan', height=25)
+        self.scan_button = ctk.CTkButton(self.bias_actions_frame, text='Scan', height=25, command=self.fake_scan)
         self.scan_button.pack(side='left')
 
         self.save_data_button = ctk.CTkButton(self.bias_actions_frame, text='Save Data', height=25)
@@ -164,6 +208,11 @@ class BiasScanPage(ctk.CTkFrame):
                                                command=self.update_channel_selection_click)
                 button_plot.grid(row=i, column=j, padx=2, pady=1, sticky='nw')
                 self.button_plots.append(button_plot)
+
+                if len(self.scans) > 0:
+                    button_plot.add_line(self.domain, self.scans[int(self.channel_selector.valid_channel_list[count])])
+                    button_plot.canvas.draw_idle()
+
                 count += 1
 
         self.button_plots[0].select()
@@ -190,6 +239,10 @@ class BiasScanPage(ctk.CTkFrame):
         for button in self.button_plots:
             if button.get_id() != id:
                 button.deselect()
+
+        if len(self.scans) > 0:
+            self.graph.clear_lines()
+            self.graph.add_line(self.domain, self.scans[id])
 
     def channel_selector_command(self, *args):
 
