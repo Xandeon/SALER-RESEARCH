@@ -1,13 +1,7 @@
 
 # Benjamin Waters | CSM SALER Research | 8/16/2024
 
-import tkinter as tk
-import customtkinter as ctk
 import numpy as np
-import argparse
-import math
-import time
-from GraphWidgets import DynamicGraphWidget, StaticGraphWidget
 from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
 from SliderEntry import SliderEntryWidget
@@ -18,7 +12,6 @@ from TimestampPrint import timestamped_print, init_timestamp
 import PipeManager2
 from PipeManager2 import ValidateResponse
 from SignalProcessing import savitzky_golay_smooth, normalized_box_blur_smooth
-from scipy import fft
 import pyqtgraph as pg
 
 from MenuBar3 import *

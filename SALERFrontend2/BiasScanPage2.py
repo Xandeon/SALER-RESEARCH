@@ -2,7 +2,6 @@
 
 import customtkinter as ctk
 import tkinter as tk
-from GraphWidgets import DynamicGraphWidget
 from ButtonPlot import ButtonPlotWidget
 from LabelEntryLabel import LabelEntryLabelWidget
 from ChannelFilter import ChannelFilterWidget
@@ -50,11 +49,14 @@ class BiasScanPage(ctk.CTkFrame):
         print(f"doing fake scan on domain: {self.domain} {start} {stop} {step_size}")
 
         # simulates doing the scan
+        self.scans = []
         for i in range(self.num_detectors*32):
             self.scans.append(generate_random_plot(self.domain))
 
         print("Updating plots")
         for plot in self.button_plots:
+            plot.clear_lines()
+
             plot.add_line(self.domain, self.scans[plot.get_id()])
             plot.canvas.draw_idle()
 
