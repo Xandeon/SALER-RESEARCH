@@ -60,7 +60,7 @@ class BiasScanPage(ctk.CTkFrame):
             plot.add_line(self.domain, self.scans[plot.get_id()])
             plot.canvas.draw_idle()
 
-    def __init__(self, parent):
+    def __init__(self, parent, num_detectors=1):
         super().__init__(parent)
         self.parent = parent
 
@@ -74,7 +74,7 @@ class BiasScanPage(ctk.CTkFrame):
         self.domain = []
 
         # variables
-        self.num_detectors = 1
+        self.num_detectors = num_detectors
         self.button_plots = []
         self.valid_channels = []
         self.plot_columns = 4

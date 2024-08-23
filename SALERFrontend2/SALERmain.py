@@ -110,9 +110,10 @@ def validate_file(filepath, extension=None) -> (bool, str):
 
 class MainApp(ctk.CTk):
 
-    def __init__(self, pipes: PipeManager):
+    def __init__(self, pipes: PipeManager, width=1600, height=800):
         super().__init__()
         self.pipes = pipes
+        self.geometry(f"{width}x{height}")
 
         #
         self._active_config_file = None
@@ -125,6 +126,22 @@ class MainApp(ctk.CTk):
         add_button(self.file_menu, text="Open Config", command=self.open_config)
 
         self.top_menu.draw_menus()
+
+        # page frame
+        self.page_frame = ctk.CTkFrame(self, border_width=0, corner_radius=0)
+        self.page_frame.pack(side='top', fill='both', expand=True)
+        self._active_page = None    # this will hold the widget in the page
+
+        # page selector buttons:
+        self.page_selection_frame = ctk.CTkFrame(self, border_width=0, corner_radius=0)
+        self.page_selection_frame.pack(side='top', fill='x')
+
+        self.trace_page_button = ctk.CTkButton(self.page_selection_frame, text='Trace Settings', command=self.open_trace_page)
+        self.trace_page_button.pack(side='left')
+
+        self.bias_page_button = ctk.CTkButton(self.page_selection_frame, text='Bias Settings', command=self.open_bias_page)
+        self.bias_page_button.pack(side='left')
+
 
     def open_config(self, *args):
         run = True
@@ -154,6 +171,22 @@ class MainApp(ctk.CTk):
             flag, err = ValidateResponse(resp, caller="<try_initialize>")
             return flag, err
 
+    def open_trace_page(self, *args):
+        if self._active_page is not None:
+            self._active_page.destroy()      # todo somehow close the active page more gracefully with custom destroy handlers
+                                            # also we need a solution to hide pages but not neccesarily kill them unless we want to manage all data outside as well
+
+        self._active_page = TracePage(self.page_frame, self.pipes, num_detectors=1) # get this from config
+        self._active_page.pack(side='top', anchor='nw', expand=True, fill='both')
+
+    def open_bias_page(self, *args):
+        if self._active_page is not None:
+            self._active_page.destroy()      # todo somehow close the active page more gracefully with custom destroy handlers
+                                            # also we need a solution to hide pages but not neccesarily kill them unless we want to manage all data outside as well
+
+        self._active_page = BiasScanPage(self.page_frame)   # get this from config
+        self._active_page.pack(side='top', anchor='nw', expand=True, fill='both')
+
 def main():
     init_timestamp(1, 0)
 
@@ -163,7 +196,7 @@ def main():
     stdout_thread.daemon = True
     stdout_thread.start()
 
-    time.sleep(1) # give the process time to launch
+    time.sleep(0.5)   # give the process time to launch
 
     pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
