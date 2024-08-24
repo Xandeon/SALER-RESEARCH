@@ -190,7 +190,7 @@ class MainApp(ctk.CTk):
 
     def open_bias_page(self, *args):
         if self._active_page is not None:
-            self._active_page.destroy()
+            self._active_page.destroy() 
 
         self._active_page = BiasScanPage(self.page_frame)   # get this from config
         self._active_page.pack(side='top', anchor='nw', expand=True, fill='both')
