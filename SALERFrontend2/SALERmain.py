@@ -1,5 +1,6 @@
 
 # Benjamin Waters | CSM SALER Research |8/22/2024
+import queue
 
 from PipeManager2 import PipeManager, ValidateResponse
 from TimestampPrint import timestamped_print, init_timestamp
@@ -15,6 +16,8 @@ import sys
 import subprocess
 import threading
 import atexit
+from ProcessWrapper import ProcessWrapper
+
 
 # these should never be changed unless you also want to rebuild SALERScope.exe
 READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
@@ -44,10 +47,14 @@ def launch_SALERscope(path):
 
         if err is None:
             # try to launch the process
-            command = [exe_path]
+            command = [".\\" + exe_path]
             directory = os.path.dirname(exe_path)
             try:
-                process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True)
+                process = subprocess.Popen(command,
+                                           stdout=subprocess.PIPE,
+                                           stderr=subprocess.STDOUT,
+                                           bufsize=1,
+                                           universal_newlines=True)
                 atexit.register(process.terminate)   # make sure the process closes when anything happens to main Todo unregister this while listmode is going
                 print(f"Started process with PID: {process.pid}")
                 return process     # exit the loop if it is all good
@@ -63,19 +70,8 @@ def launch_SALERscope(path):
             temp_file = filedialog.askopenfilename(title="Locate SALERScope.exe",
                                                    filetypes=(("exe files", "*.exe"), ("All files", "*.*")))
             if temp_file == '':
-                return None     # the user cancelled the operation, exit the loop
+                exit(1)     # the user cancelled the operation, exit the loop
             exe_path = temp_file
-
-def read_output(pipe, name):
-    print("thread started")
-    try:
-        with pipe:
-            for line in iter(pipe.readline, ''):
-                if line:
-                    print(f"[{name}] {line.strip()}", flush=True)
-    except Exception as e:
-        print(f"Error in {name}: {e}")
-
 
 def validate_file(filepath, extension=None) -> (bool, str):
     """
@@ -110,20 +106,28 @@ def validate_file(filepath, extension=None) -> (bool, str):
 
 class MainApp(ctk.CTk):
 
-    def __init__(self, pipes: PipeManager, width=1600, height=800):
+    def __init__(self, pipes: PipeManager, c_stdout=None, py_stdout=None, width=1600, height=800):
         super().__init__()
         self.pipes = pipes
+        self.c_stdout = c_stdout
+        self.py_stdout = py_stdout
         self.geometry(f"{width}x{height}")
+        self.title("SALERScope")
 
         #
         self._active_config_file = None
 
-        # menu bar
+        # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-Menu Bar-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
         self.top_menu = MenuManager(self)
         self.top_menu.pack(side='top', fill='x')
 
         self.file_menu = add_menu(self.top_menu.root, text='File')
         add_button(self.file_menu, text="Open Config", command=self.open_config)
+
+        add_button(self.file_menu, text="Start System", command=self.try_start_system)
+
+        self.debug_menu = add_menu(self.top_menu.root, text='Debug')
+        add_button(self.debug_menu, text="Open SALERScope Output", command=self.open_debug_window)
 
         self.top_menu.draw_menus()
 
@@ -141,7 +145,6 @@ class MainApp(ctk.CTk):
 
         self.bias_page_button = ctk.CTkButton(self.page_selection_frame, text='Bias Settings', command=self.open_bias_page)
         self.bias_page_button.pack(side='left')
-
 
     def open_config(self, *args):
         run = True
@@ -171,42 +174,87 @@ class MainApp(ctk.CTk):
             flag, err = ValidateResponse(resp, caller="<try_initialize>")
             return flag, err
 
+    def try_start_system(self):
+        """ tries to start the system, should be done after changing config """
+        wrapper = ProcessWrapper(self, lambda: self.pipes.start_system_task_command())
+        resp = wrapper.run_command()
+        flag, err = ValidateResponse(resp, caller="<try_start_system>")
+        return flag, err
+
     def open_trace_page(self, *args):
         if self._active_page is not None:
-            self._active_page.destroy()      # todo somehow close the active page more gracefully with custom destroy handlers
-                                            # also we need a solution to hide pages but not neccesarily kill them unless we want to manage all data outside as well
+            self._active_page.destroy()
 
         self._active_page = TracePage(self.page_frame, self.pipes, num_detectors=1) # get this from config
         self._active_page.pack(side='top', anchor='nw', expand=True, fill='both')
 
     def open_bias_page(self, *args):
         if self._active_page is not None:
-            self._active_page.destroy()      # todo somehow close the active page more gracefully with custom destroy handlers
-                                            # also we need a solution to hide pages but not neccesarily kill them unless we want to manage all data outside as well
+            self._active_page.destroy()
 
         self._active_page = BiasScanPage(self.page_frame)   # get this from config
         self._active_page.pack(side='top', anchor='nw', expand=True, fill='both')
+
+    def open_debug_window(self, *args):
+
+        # Create the Toplevel window
+        new_window = ctk.CTkToplevel()
+        new_window.geometry("700x300")
+        new_window.title("SALERScope Debug Output")
+        new_window.wm_attributes('-topmost', True)
+
+        # Text widget to display subprocess output
+        text_widget1 = ctk.CTkTextbox(new_window)
+        text_widget1.pack(expand=True, fill="both", padx=10, pady=10)
+
+        def read_stdout(stream, text_widget, is_file_stream=True):
+            max_lines = 1000
+            min_lines = 500
+
+            num_lines = 1
+            while True:
+                output = stream.readline()
+                if output:
+                    text_widget.insert(ctk.END, output)
+                    text_widget.see(ctk.END)
+                    num_lines += 1
+
+                    if num_lines > max_lines:
+                        text_widget.delete(f"1.0", f"{num_lines - min_lines}.0")  # limit the number of lines
+                        num_lines = min_lines
+                else:
+                    time.sleep(0.1)  # Sleep briefly to prevent busy-waiting
+
+        # Start a thread to read the stdout stream
+        threading.Thread(target=read_stdout, args=(self.c_stdout, text_widget1), daemon=True).start()
+
+
+def test_command(dur, a, b):
+    for i in range(dur):
+        time.sleep(1)
+        print(f"Hello + {i + 1}")
+    return a + b
 
 def main():
     init_timestamp(1, 0)
 
     proc = launch_SALERscope(SALERScope_path)
 
-    stdout_thread = threading.Thread(target=read_output, args=(proc.stdout, "SALERScope.exe Output"))
-    stdout_thread.daemon = True
-    stdout_thread.start()
+    # stdout_thread = threading.Thread(target=read_output, args=(proc.stdout, "SALERScope.exe Output"))
+    # stdout_thread.daemon = True
+    # stdout_thread.start()
 
     time.sleep(0.5)   # give the process time to launch
 
     pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
-    app = MainApp(pipes)
+    app = MainApp(pipes, c_stdout=proc.stdout)
+
     app.mainloop()
 
 
 if __name__ == "__main__":
     main()
-
 
 
 

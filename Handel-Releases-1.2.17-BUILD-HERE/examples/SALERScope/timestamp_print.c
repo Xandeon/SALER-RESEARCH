@@ -75,6 +75,7 @@ void timestamped_printf(const char *format, ...) {
     va_end(args);
     EnterCriticalSection(&long_print_cs);
     printf("%s: %s", timestamp, buffer);
+    fflush(stdout);
     LeaveCriticalSection(&long_print_cs);
 }
 
@@ -116,6 +117,8 @@ void log_out_hex(const uint8_t *data, size_t len){
     }
     printf("\n");
 
+    fflush(stdout);
+
     LeaveCriticalSection(&long_print_cs);
 }
 
@@ -128,6 +131,7 @@ void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
     setConsoleColor(CMD_COLOR_YELLOW);
 
     printf("\nBuffer Info @ [%s] -----------------------------------\n", caller);
+    fflush(stdout);
 
     unsigned long range;
     if(len > MAX_HEX_PRINT){
@@ -137,8 +141,10 @@ void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
     }
 
     printf("-   Buffer size (bytes): %lu, shown(%lu)\n", len, range);
+    fflush(stdout);
 
     printf("-   Data (hex):\n");
+    fflush(stdout);
 
     setConsoleColor(CMD_COLOR_BLUE);
     for (unsigned long i = 0; i < range; ++i) {
@@ -152,6 +158,7 @@ void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
         printf("%02x ", data[i]);
         if ((i + 1) % 16 == 0) { // print a new line every 16 values
             printf("\n");
+            fflush(stdout);
         }
     }
 
@@ -161,10 +168,12 @@ void PrintBufferHex(const unsigned char* data, unsigned long len, char* caller){
     }else{
         printf("\n");
     }
-    
+    fflush(stdout);
+
     setConsoleColor(CMD_COLOR_YELLOW);
 
     printf("---------------------------------------------------------\n");
+    fflush(stdout);
 
     setConsoleColor(CMD_COLOR_RESET);
 
