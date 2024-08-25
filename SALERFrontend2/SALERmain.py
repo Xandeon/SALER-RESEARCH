@@ -106,7 +106,7 @@ def validate_file(filepath, extension=None) -> (bool, str):
 
 class MainApp(ctk.CTk):
 
-    def __init__(self, pipes: PipeManager, c_stdout=None, py_stdout=None, width=1600, height=800):
+    def __init__(self, pipes, c_stdout=None, py_stdout=None, width=1600, height=800):
         super().__init__()
         self.pipes = pipes
         self.c_stdout = c_stdout
@@ -176,7 +176,7 @@ class MainApp(ctk.CTk):
 
     def try_start_system(self):
         """ tries to start the system, should be done after changing config """
-        wrapper = ProcessWrapper(self, lambda: self.pipes.start_system_task_command())
+        wrapper = ProcessWrapper(self, lambda: self.pipes.start_system_task_command(), loading_message="Starting System...")
         resp = wrapper.run_command()
         flag, err = ValidateResponse(resp, caller="<try_start_system>")
         return flag, err
@@ -190,7 +190,7 @@ class MainApp(ctk.CTk):
 
     def open_bias_page(self, *args):
         if self._active_page is not None:
-            self._active_page.destroy() 
+            self._active_page.destroy()
 
         self._active_page = BiasScanPage(self.page_frame)   # get this from config
         self._active_page.pack(side='top', anchor='nw', expand=True, fill='both')
@@ -207,7 +207,7 @@ class MainApp(ctk.CTk):
         text_widget1 = ctk.CTkTextbox(new_window)
         text_widget1.pack(expand=True, fill="both", padx=10, pady=10)
 
-        def read_stdout(stream, text_widget, is_file_stream=True):
+        def read_stdout(stream, text_widget):
             max_lines = 1000
             min_lines = 500
 
@@ -249,7 +249,6 @@ def main():
     pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
 
     app = MainApp(pipes, c_stdout=proc.stdout)
-
     app.mainloop()
 
 

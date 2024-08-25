@@ -29,7 +29,7 @@ class TracePage(ctk.CTkFrame):
     def __init__(self, parent, pipe_manager: PipeManager2.PipeManager, num_detectors=1):
         super().__init__(parent)
         self.parent = parent
-        self.pipe = pipe_manager  # <-------- must be passed a valid and setup pipe manager from outside
+        self.pipes = pipe_manager  # <-------- must be passed a valid and setup pipe manager from outside
         # vars -------------------------------------
 
         self.configure(border_width=1, corner_radius=0)
@@ -446,7 +446,7 @@ class TracePage(ctk.CTkFrame):
         timestamped_print(f"<update_trace_length>: Attempting to set parameter TRACELEN to {value}")
 
         try:
-            resp = pipes.set_parameter_value_task(detChan=0, name="TRACELEN",
+            resp = self.pipes.set_parameter_value_task(detChan=0, name="TRACELEN",
                                                   value=temp_value)  # todo throw better excepetions from command handler
             reset_flag, err = ValidateResponse(resp, "<update_trace_len>")
             if reset_flag:
@@ -482,7 +482,7 @@ class TracePage(ctk.CTkFrame):
         timestamped_print(f'<update_offset>: Attempting to set offset to {temp_value}')
 
         try:
-            resp = pipes.adjust_offset_task_command(detChan=0, offset=temp_value)
+            resp = self.pipes.adjust_offset_task_command(detChan=0, offset=temp_value)
             reset_flag, err = ValidateResponse(resp, "<update_offset>")
             if reset_flag:
                 self.offset_lel.set_numeric_var(self._offset.__str__())
@@ -520,7 +520,7 @@ class TracePage(ctk.CTkFrame):
             return  # value not changed
 
         try:
-            resp = pipes.set_acquisition_value_task_command(0, "trace_trigger_position", value=temp_value)
+            resp = self.pipes.set_acquisition_value_task_command(0, "trace_trigger_position", value=temp_value)
             reset_flag, err = ValidateResponse(resp, "<update_trigger_position_backend>")
             if reset_flag:
                 self.trigger_position_sl.set(self._trigger_position)
@@ -543,13 +543,13 @@ class TracePage(ctk.CTkFrame):
         try:
             for module in range(self._num_detectors):
 
-                resp.append(pipes.set_parameter_value_task(detChan=(module * 32), name="TRIGENA", value=trigena))
+                resp.append(self.pipes.set_parameter_value_task(detChan=(module * 32), name="TRIGENA", value=trigena))
                 reset_flag, err = ValidateResponse(resp[module], "<toggle_trigger_enable>")
                 if reset_flag:
                     timestamped_print(f"<toggle_trigger_enable>: backend errors: {err}")
                     return
 
-                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name="trace_trigger_enable", value=trigena))
+                resp.append(self.pipes.set_acquisition_value_task_command(detChan=(module * 32), name="trace_trigger_enable", value=trigena))
                 reset_flag, err = ValidateResponse(resp[module], "<toggle_trigger_enable>")
                 if reset_flag:
                     timestamped_print(f"<toggle_trigger_enable>: backend errors: {err}")
@@ -579,7 +579,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for module in range(self._num_detectors):
-                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
+                resp.append(self.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
                                                                      value=value))
                 reset_flag, err = ValidateResponse(resp[module], "<toggle_fast_filter_settings>")
                 if reset_flag:
@@ -611,7 +611,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for module in range(self._num_detectors):
-                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
+                resp.append(self.pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
                                                                      value=value))
                 reset_flag, err = ValidateResponse(resp[module], "<toggle_fast_filter_settings>")
                 if reset_flag:
@@ -668,7 +668,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for module in range(self._num_detectors):
-                resp.append(pipes.set_acquisition_value_task_command(detChan=(module*32), name=setting_name, value=temp_value))
+                resp.append(self.pipes.set_acquisition_value_task_command(detChan=(module*32), name=setting_name, value=temp_value))
                 reset_flag, err = ValidateResponse(resp[module], "<update_fast_filter_settings>")
                 if reset_flag:
                     timestamped_print(f"<update_fast_filter_settings>: backend errors: {err}")
@@ -727,7 +727,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for module in range(self._num_detectors):
-                resp.append(pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
+                resp.append(self.pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
                                                                      value=temp_value))
                 reset_flag, err = ValidateResponse(resp[module], "<update_slow_filter_settings>")
                 if reset_flag:
@@ -809,7 +809,7 @@ class TracePage(ctk.CTkFrame):
         timestamped_print("<capture_trace> frontend: running trace task")
         resp = []
         try:
-            resp = pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
+            resp = self.pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
             reset_flag, err = ValidateResponse(resp, "<capture_trace")
             if reset_flag:
                 return

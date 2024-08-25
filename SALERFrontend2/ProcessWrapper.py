@@ -89,3 +89,52 @@ class ProcessWrapper:
         if self.loading_box:
             self.tk_master.after(0, self.loading_box.destroy())
         self.result_ready.set(True)
+
+
+def test_command(dur, a, b):
+    for i in range(dur):
+        time.sleep(1)
+        print(f"Hello + {i + 1}")
+    return a + b
+
+def button_command(tk_root, *args):
+    wrapper = ProcessWrapper(tk_root, lambda: test_command(5, 8, 14))
+    result = wrapper.run_command()
+
+    print(result)
+
+if __name__ == '__main__':
+    root = ctk.CTk()
+    root.geometry("500x500")
+
+    button = ctk.CTkButton(root, text="press me", command=lambda: button_command(root))
+    button.pack(expand=True, fill='both')
+
+    root.mainloop()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
