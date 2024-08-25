@@ -16,10 +16,11 @@ class ProcessWrapper:
     This is specifically for use in tk environment where threading gets complicated. Single stream output like
     terminal is not necessary.
     """
-    def __init__(self, tk_master, process, *args, loading_message=None, **kwargs):
+    def __init__(self, tk_master, process, *args, loading_message=None, show_window=True, **kwargs):
         self.tk_master = tk_master
         self.process = process
         self.loading_message = "Loading..." if loading_message is None else loading_message
+        self.show_window = show_window
         self.args = args
         self.kwargs = kwargs
         self.loading_box = None
@@ -44,7 +45,8 @@ class ProcessWrapper:
             wrapped command
         """
         def command():
-            self.tk_master.after(0, self.show_loading_box)
+            if self.show_window:
+                self.tk_master.after(0, self.show_loading_box)
             self.tk_master.after(0, self.start_process_thread)
             self.tk_master.after(100, self.check_for_result)
         return command

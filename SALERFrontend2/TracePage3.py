@@ -13,6 +13,7 @@ import PipeManager2
 from PipeManager2 import ValidateResponse
 from SignalProcessing import savitzky_golay_smooth, normalized_box_blur_smooth
 import pyqtgraph as pg
+from ProcessWrapper import ProcessWrapper
 
 from MenuBar3 import *
 
@@ -549,11 +550,11 @@ class TracePage(ctk.CTkFrame):
                     timestamped_print(f"<toggle_trigger_enable>: backend errors: {err}")
                     return
 
-                resp.append(self.pipes.set_acquisition_value_task_command(detChan=(module * 32), name="trace_trigger_enable", value=trigena))
-                reset_flag, err = ValidateResponse(resp[module], "<toggle_trigger_enable>")
-                if reset_flag:
-                    timestamped_print(f"<toggle_trigger_enable>: backend errors: {err}")
-                    return
+                # resp.append(self.pipes.set_acquisition_value_task_command(detChan=(module * 32), name="trace_trigger_enable", value=trigena))
+                # reset_flag, err = ValidateResponse(resp[module], "<toggle_trigger_enable>")
+                # if reset_flag:
+                #     timestamped_print(f"<toggle_trigger_enable>: backend errors: {err}")
+                #     return
 
         except Exception as e:
             timestamped_print(f"<toggle_trigger_enable>: Error communicating with backend: {e}")
@@ -579,7 +580,7 @@ class TracePage(ctk.CTkFrame):
         resp = []
         try:
             for module in range(self._num_detectors):
-                resp.append(self.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
+                resp.append(self.pipes.set_acquisition_value_task_command(detChan=(module * 32), name=setting_name,
                                                                      value=value))
                 reset_flag, err = ValidateResponse(resp[module], "<toggle_fast_filter_settings>")
                 if reset_flag:
@@ -809,7 +810,12 @@ class TracePage(ctk.CTkFrame):
         timestamped_print("<capture_trace> frontend: running trace task")
         resp = []
         try:
-            resp = self.pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
+
+            wrapper = ProcessWrapper(self.winfo_toplevel(),
+                                     lambda: self.pipes.trace_task_command(detChan=0,
+                                                                           sampling_interval=int(self._sampling_interval)),
+                                     show_window=False)
+            resp = wrapper.run_command()
             reset_flag, err = ValidateResponse(resp, "<capture_trace")
             if reset_flag:
                 return
