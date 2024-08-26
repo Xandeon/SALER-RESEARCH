@@ -649,8 +649,18 @@ def main():
             messagebox.showerror("Config Error", "SALERScope.exe did not like the configuration file: \n" + err + "\n "
                                                                                                                   "Please load a different configuration file")
 
+
     # Prepare a screen for setting the trace length, offset, and sampling interval
     app = StephanLauncher(pipes, proc.stdout)
+
+    # start the hardware
+    wrapper = ProcessWrapper(app, pipes.start_system_task_command, loading_message="Starting the hardware")
+    resp = wrapper.run_command()
+    flag, err = ValidateResponse(resp, caller="Main")
+    if flag:
+        messagebox.showerror("Critical Error", "Failed to start the hardware" + err[0])
+        exit(1)
+
     app.mainloop()
 
     pass
