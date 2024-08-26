@@ -1,0 +1,660 @@
+# Benjamin Waters | CSM SALER Research | 8/26/2024
+
+import os
+import sys
+import subprocess
+import hashlib
+from tkinter import filedialog, messagebox
+import customtkinter as ctk
+from PipeManager2 import PipeManager, ValidateResponse
+import atexit
+from TimestampPrint import timestamped_print, init_timestamp
+from ProcessWrapper import ProcessWrapper
+import time
+from LabelEntryLabel import LabelEntryLabelWidget
+from GraphWidgets import DynamicGraphWidget
+import threading
+import numpy as np
+
+# these should never be changed unless you also want to rebuild SALERScope.exe
+READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
+WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
+
+# This is just a default, the program will try and if this fails it will ask the user to go find the executable
+SALERScope_path = ".\\..\\Handel-Releases-1.2.17-BUILD-HERE\\scons-out\\rel-x86\\staging\\SALERScope.exe"
+
+# known sha256 checksums for Listmode 11 firmwares
+known_checksums = ["97e453b9678af6c0d6162183b4c53be6a31f14aeccd92f7d859b56fc16a8952f",  # stj_decimated0_45T.fdd
+                   "f98ac32e808e99ff977d31cb3d0b79a437ab37eeb885efaf70dbf42033306c38",  # stj_decimated1_45T.fdd
+                   "2d24a92061698ebcbe9970512582c322de3b1c535ea84fac8d2585d527d243ca"]  # stj_decimated2_45T.fdd
+
+# known paths, todo include in folder
+known_firmware_paths = [
+    "C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\Updated Firmware (LISTMODE 11)\\STJ_BeEST_Update_240307\\stj_decimated0_45T.fdd"]
+
+
+mpl_theme = "C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\SALERFrontend2\\themes\\basic_dark.mplstyle"
+ctk.set_appearance_mode("dark")
+
+default_settings = [
+    4096,  # trace length
+    20,  # sampling interval (nanoseconds)
+    512,  # ADC offset
+    128,  # trigger position (ADC units), equal to _value_ * 16 (samples)
+]
+
+
+def launch_SALERscope(path):
+    """
+    Launches SALERScope.exe (C Backend) in a subprocess and redirects the output to pipes can be used in python process
+    It ensure that the executable is at least called SALERScope.exe as using the checksum would be difficult as it
+    constantly changes with any rebuild, such would require the build system to update this file
+
+    Returns:
+        process (Popen[str]): the process running SALERScope, None if the launch failed
+    """
+    exe_path = path
+    process = None
+    while True:
+
+        err = None
+
+        if os.path.basename(exe_path) != "SALERScope.exe":
+            err = f"{os.path.basename(exe_path)} is not SALERScope.exe"
+
+        if not (os.path.isfile(exe_path) and os.access(exe_path, os.X_OK)):
+            err = f"{exe_path} does not exist or is not executable"
+
+        if err is None:
+            # try to launch the process
+            command = [".\\" + exe_path]
+            directory = os.path.dirname(exe_path)
+            try:
+                process = subprocess.Popen(command,
+                                           stdout=subprocess.PIPE,
+                                           stderr=subprocess.STDOUT,
+                                           bufsize=1,
+                                           universal_newlines=True)
+                atexit.register(
+                    process.terminate)  # make sure the process closes when anything happens to main Todo unregister this while listmode is going
+                print(f"Started process with PID: {process.pid}")
+                return process  # exit the loop if it is all good
+            except FileNotFoundError as e:
+                err = f"{e}"
+            except OSError as e:
+                err = f"{e}"
+
+        if err is not None:
+            # communicate to the user that launching the executable failed or the file was bad, try to locate the exe
+            messagebox.showerror("Failed to launch SALERScope.exe", err + f".\n Please try to"
+                                                                          f" locate SALERScope.exe")
+            temp_file = filedialog.askopenfilename(title="Locate SALERScope.exe",
+                                                   filetypes=(("exe files", "*.exe"), ("All files", "*.*")))
+            if temp_file == '':
+                messagebox.showinfo("Closing", "Closing Launcher")
+                exit(1)  # the user cancelled the operation, exit the loop
+            exe_path = temp_file
+
+
+def validate_bad_basedirs(dirpath, bad_dirs=None) -> (bool, str):
+    """
+    Validates if the base directory name of the given path is not in a list of common folders.
+
+    Args:
+        dirpath (str): Directory path to be validated.
+        bad_basedirs (list): List of directory names considered invalid (e.g., "Desktop", "Documents", "Downloads").
+
+    Returns:
+        (bool, str): True if the base directory name is not in the list of common folders; False otherwise,
+                     along with an error message if validation fails.
+    """
+    if bad_dirs is None:
+        bad_dirs = [
+            "Desktop",
+            "Documents",
+            "Downloads",
+            "Music",
+            "Pictures",
+            "Videos",
+            "Temp",  # C:\Windows\Temp or %TEMP%
+            "Windows",  # C:\Windows
+            "Program Files",  # C:\Program Files
+            "Program Files (x86)",  # C:\Program Files (x86)
+            "System32",  # C:\Windows\System32
+            "AppData",  # C:\Users\Username\AppData
+            "Public",  # C:\Users\Public
+            "OneDrive"  # C:\Users\Username\OneDrive
+        ]
+
+    # Normalize the path and extract the base directory name
+    base_name = os.path.basename(os.path.normpath(dirpath))
+
+    if base_name in bad_dirs:
+        err = f"The base directory '{base_name}' is in the list of common folders and is not allowed"
+        return False, err
+
+    return True, f"The base directory '{base_name}' is valid"
+
+
+def validate_file(filepath, extension=None) -> (bool, str):
+    """
+    Validates if a file is exists, readable, and writable
+
+    Args:
+        filepath (str): filepath to be validated
+        extension (str): the desired extension, ex: ".png", ".jpg", ".ini"
+
+    Returns:
+        True if the file is exists, readable, and writable, False, otherwise
+    """
+
+    _, file_extension = os.path.splitext(filepath)
+    if extension is not None and file_extension != extension:
+        err = f"File: {filepath} has the wrong extension ({extension})"
+        return False, err
+    elif not os.path.isfile(filepath):
+        err = f"File: {filepath} is does not exist"
+        timestamped_print(err)
+        return False, err
+    elif not os.access(filepath, os.R_OK):
+        err = f"File: {filepath} is not readable"
+        timestamped_print(err)
+        return False, err
+    elif not os.access(filepath, os.W_OK):
+        err = f"File: {filepath} is not writable"
+        timestamped_print(err)
+        return False, err
+
+    return True, "File is good"
+
+
+def validate_directory(dirpath) -> (bool, str):
+    """
+    Validates if a directory exists, is readable, and writable
+
+    Args:
+        dirpath (str): Directory path to be validated
+
+    Returns:
+        (bool, str): True if the directory exists, is readable, and writable; False otherwise,
+                     along with an error message if validation fails.
+    """
+
+    if not os.path.isdir(dirpath):
+        err = f"Directory: {dirpath} does not exist"
+        return False, err
+    elif not os.access(dirpath, os.R_OK):
+        err = f"Directory: {dirpath} is not readable"
+        return False, err
+    elif not os.access(dirpath, os.W_OK):
+        err = f"Directory: {dirpath} is not writable"
+        return False, err
+
+    return True, "Directory is good"
+
+
+def calculate_checksum(file_path, algorithm='sha256'):
+    # create a hash object based on the selected algorithm
+    hash_func = hashlib.new(algorithm)
+
+    try:
+        with open(file_path, 'rb') as file:  # read the file
+            while chunk := file.read(8192):
+                hash_func.update(chunk)
+    except (FileNotFoundError, IOError, Exception) as e:
+        timestamped_print(f"There was an error checking the file checksum: {e}")
+
+    return hash_func.hexdigest()  # return the checksum as a hexadecimal string
+
+
+def compare_checksum(filepath):
+    checksum = calculate_checksum(filepath, 'sha256')
+    if checksum:
+        if checksum in known_checksums:
+            return True  # true = good
+        else:
+            return False  # bad = false
+
+
+def get_firmware_path(config_path):
+    """
+    Extracts the firmware file path from a configuration file.
+
+    This function reads through a specified configuration file to locate the section
+    labeled "[firmware definitions]". Within this section, it searches for a line
+    that starts with "filename =" to extract the firmware file path. The function
+    returns the file path if found; otherwise, it returns None.
+
+    Args:
+        config_path (str): The path to the configuration file.
+
+    Returns:
+        str or None: The firmware file path if found; None if the file path
+                     could not be found or an error occurred.
+
+    Logs:
+        An error message is logged if the configuration file cannot be found, read,
+        or processed due to any other unexpected errors.
+    """
+    section_header = "[firmware definitions]"
+    filename = None
+    inside_section = False
+
+    try:
+
+        with open(config_path, 'r') as file:  # check for the correct firmware
+            for line in file:
+                line = line.strip()
+                if line == section_header:  # look for "[firmware definitions]"
+                    inside_section = True
+                elif inside_section:
+                    if line.startswith("filename ="):
+                        filename = line.split('=', 1)[1].strip()
+                        break
+                    elif line.startswith("END"):
+                        inside_section = False
+
+    except (FileNotFoundError, IOError, Exception) as e:
+        timestamped_print(f"There was an error getting the firmware filepath from the configuration file: {e}")
+
+    if filename:
+        timestamped_print(f'Found filename: {filename}')
+        return filename
+    else:
+        return None
+
+
+def modify_firmware_path(config_path, new_path):
+    """
+    Modifies the firmware file path in a configuration file.
+
+    This function searches for the section labeled "[firmware definitions]" in a
+    specified configuration file. Within this section, it locates the line that
+    starts with "filename =" and updates the firmware file path to the new path
+    provided. The function returns a boolean indicating whether the modification
+    was successful.
+
+    Args:
+        config_path (str): The path to the configuration file.
+        new_path (str): The new firmware file path to replace the existing one.
+
+    Returns:
+        bool: True if the firmware file path was successfully modified; False if no changes were made.
+
+    Logs:
+        - An error message is logged if the configuration file cannot be found, read,
+          or written to due to any unexpected errors.
+        - A confirmation message is logged if the firmware file path is successfully modified.
+        - A message is logged if no changes were made (e.g., if the filename was not found).
+    """
+    section_header = "[firmware definitions]"
+    inside_section = False
+    modified = False
+
+    try:
+        with open(config_path, 'r') as file:
+            lines = file.readlines()
+
+        with open(config_path, 'w') as file:  # check for the correct firmware
+            for line in lines:
+                stripped = line.strip()
+                if stripped == section_header:  # look for "[firmware definitions]"
+                    inside_section = True
+                elif inside_section:
+                    if stripped.startswith("filename ="):
+                        line = f"filename = {new_path}\n"
+                        modified = True
+                    elif line.startswith("END"):
+                        inside_section = False
+                file.write(line)
+
+    except (FileNotFoundError, IOError, Exception) as e:
+        timestamped_print(f"There was an error modifying the firmware filepath in the configuration file: {e}")
+
+    if modified:
+        timestamped_print(f'Firmware filename modified to: {new_path}')
+    else:
+        timestamped_print("No changes made")
+
+    return modified
+
+
+class StephanLauncher(ctk.CTk):
+    def __init__(self, pipes, ss_stream, num_modules=1):
+        super().__init__()
+        self.title("StephanLauncher: Listmode 11 Acquisition")
+        self.pipes = pipes
+        self.ss_stream = ss_stream  # SALERScope stdout
+        self.num_modules = num_modules
+
+        self._trace_length = default_settings[0]
+        self._sampling_interval = default_settings[1]
+        self._adc_offset = default_settings[2]
+        self._trigger_position = default_settings[3]
+        self._output_folder = None
+        self._traces = []
+        self._listmode_running = False
+
+        self.options_frame = ctk.CTkFrame(self)
+        self.options_frame.pack()
+
+        self.trace_length_label = ctk.CTkLabel(self.options_frame, text="Trace Length")
+        self.trace_length_label.pack(side='left', anchor='nw', padx=(1, 1))
+        self.trace_length_options = ctk.CTkOptionMenu(self.options_frame,
+                                                      values=['128', '256', '1024', '2048', '4096', '8192'],
+                                                      width=60,
+                                                      height=25,
+                                                      anchor='w',
+                                                      command=self.update_trace_length)
+        self.trace_length_options.pack(side='left', padx=(1, 1))
+        self.trace_length_options.set('4096')
+
+        self.sampling_interval_lel = LabelEntryLabelWidget(self.options_frame, "| Sampling Interval", "ns",
+                                                           def_value=20.0, min_value=20, max_value=100000000,
+                                                           step_size=20,
+                                                           global_padding=1,
+                                                           entry_width=80,
+                                                           command=self.update_sampling_interval)
+        self.sampling_interval_lel.pack(side='left', anchor='w', padx=(1, 1))
+
+        self.offset_lel = LabelEntryLabelWidget(self.options_frame, " | Offset:", 'units',
+                                                def_value=512.0,
+                                                min_value=128,
+                                                max_value=3968,
+                                                step_size=64,
+                                                entry_width=60,
+                                                command=self.update_offset)
+        self.offset_lel.pack(side='left', anchor='w', padx=(1, 1))
+
+        self.output_frame = ctk.CTkFrame(self)
+        self.output_frame.pack(anchor='w', fill='x')
+
+        self.select_output_folder = ctk.CTkButton(self.output_frame, text="Select Output Folder:",
+                                                  width=60,
+                                                  height=25,
+                                                  command=self.open_output_folder)
+        self.select_output_folder.pack(side='left', padx=(1, 1))
+
+        self.output_folder_label = ctk.CTkLabel(self.output_frame, text='')
+        self.output_folder_label.pack(side='left', padx=(1, 1))
+
+        self.preview_button = ctk.CTkButton(self.options_frame, text="Preview Output",
+                                            width=80,
+                                            height=25,
+                                            command=self.capture_trace)
+        self.preview_button.pack(side='left', anchor='w', padx=(1, 1))
+
+        self.start_listmode_button = ctk.CTkButton(self.options_frame, text="Start Listmode",
+                                                   width=80,
+                                                   height=25,
+                                                   command=self.start_listmode)
+        self.start_listmode_button.pack(side='left', anchor='w', padx=(1, 1))
+
+        self.stop_listmode_button = ctk.CTkButton(self.options_frame, text="Stop Listmode",
+                                                  width=80,
+                                                  height=25,
+                                                  command=self.stop_listmode)
+        self.stop_listmode_button.pack(side='left', anchor='w', padx=(1, 1))
+
+        self.graph = DynamicGraphWidget(self, figsize=(6, 3), title='Preview', theme_path=mpl_theme)
+        self.graph.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
+        self.graph.ax.set_xlabel("")
+        self.graph.ax.set_ylabel("")
+
+        self.textbox1_label = ctk.CTkLabel(self, text="SALERScope.exe output:")
+        self.textbox1_label.pack(anchor='nw', pady=(2, 2), padx=(2, 2))
+
+        self.textbox1 = ctk.CTkTextbox(self)
+        self.textbox1.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
+
+        # start the stdout reader thread
+        threading.Thread(target=self.read_stdout, args=(self.ss_stream, self.textbox1), daemon=True).start()
+
+    def print_settings(self):
+        print(f"Trace length: {self._trace_length}\n"
+              f"Sampling Interval: {self._sampling_interval}\n"
+              f"ADC Offset: {self._adc_offset}\n"
+              f"Trigger Position: {self._trigger_position}\n")
+
+    def update_trace_length(self, value: str):
+        # try backend:
+        temp_value = int(value)
+
+        if temp_value == self._trace_length:
+            return  # value the same as before
+
+        timestamped_print(f"<update_trace_length>: Attempting to set parameter TRACELEN to {value}")
+
+        try:
+            resp = self.pipes.set_parameter_value_task(detChan=0, name="TRACELEN", value=temp_value)
+            reset_flag, err = ValidateResponse(resp, "<update_trace_len>")
+            if reset_flag:
+                self.trace_length_options.set(self._trace_length.__str__())
+                messagebox.showerror("Issue Communicating with Backend",
+                                     f"SALERScope Error {err}")
+                return
+        except Exception as e:
+            messagebox.showerror("Issue Communicating with Backend",
+                                 f"<update_trace_length>: Error communicating with backend: {e}")
+            timestamped_print(f"<update_trace_length>: Error communicating with backend: {e}")
+            return
+
+        # update frontend if response worked
+        timestamped_print(f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
+        self._trace_length = int(temp_value)
+        self._trigger_position = (self._trace_length // 2) * 16
+        self.print_settings()
+
+    def update_sampling_interval(self, *args):
+        self._sampling_interval = self.sampling_interval_lel.get_numeric_var()
+        self.print_settings()
+
+    def update_offset(self, *args):
+        temp_value = self.offset_lel.get_numeric_var()
+
+        if temp_value == self._adc_offset:
+            return  # value is the same as before
+
+        timestamped_print(f'<update_offset>: Attempting to set offset to {temp_value}')
+
+        try:
+            resp = self.pipes.adjust_offset_task_command(detChan=0, offset=temp_value)
+            reset_flag, err = ValidateResponse(resp, "<update_offset>")
+            if reset_flag:
+                self.offset_lel.set_numeric_var(self._adc_offset.__str__())
+                messagebox.showerror("Issue Communicating with Backend",
+                                     f"SALERScope Error {err}")
+                return
+        except Exception as e:
+            timestamped_print(f"<update_offset>: error communicating with backend {e}")
+            messagebox.showerror("Issue Communicating with Backend",
+                                 f"<update_offset>: Error communicating with backend: {e}")
+            return
+
+        timestamped_print(f"<update_offset>: backend successfully updated the offset to {temp_value} ")
+        # update the frontend
+        self._adc_offset = temp_value
+        self.print_settings()
+
+    def open_output_folder(self):
+        while True:
+            folder = filedialog.askdirectory(title="Select Output folder")
+            if folder == '':
+                timestamped_print("No output folder chosen")
+                return
+
+            validation1, message1 = validate_directory(folder)
+            validation2, message2 = validate_bad_basedirs(folder)
+
+            if validation1 and validation2:
+                self._output_folder = folder
+                self.output_folder_label.configure(text=folder)
+                return  # exit the loop
+            elif not validation1:
+                messagebox.showerror("Directory Error", message1 + ". Please try again")
+            elif not validation2:
+                messagebox.showerror("Directory Error", message2 + ". Please try again")
+
+    def capture_trace(self):
+        timestamped_print("<capture_trace> frontend: running trace task")
+        try:
+            resp = self.pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
+            reset_flag, err = ValidateResponse(resp, "<capture_trace")
+            if reset_flag:
+                messagebox.showerror("Issue Communicating with Backend",
+                                     f"SALERScope Error {err}")
+                return
+        except Exception as e:
+            timestamped_print(f"<capture_trace>: error communicating with backend: {e}")
+            messagebox.showerror("Issue Communicating with Backend",
+                                 f"<capture_trace>: Error communicating with backend: {e}")
+            return
+
+        self._traces = resp.traces
+        self.update_graph_lines()
+
+    def update_graph_lines(self, *args):
+
+        if self._traces is not None:
+
+            new_lines = self._traces
+            domain = np.arange(1, len(new_lines[0]) + 1)
+
+            self.graph.clear_lines()
+
+            # draw lines
+            for line in new_lines:
+                self.graph.add_line(domain, line, linewidth=0.5)
+
+            self.graph.plot_update()
+            self.graph.canvas.draw_idle()
+
+    def start_listmode(self):
+        if self._listmode_running:
+            messagebox.showinfo("Notice", "Listmode is Already Running!")
+            return
+
+        if self._output_folder is not None:
+
+            try:
+                resp = self.pipes.listmode_start_task_command(mode=1,
+                                                              num_modules=self.num_modules,
+                                                              folder_path=self._output_folder)
+                reset_flag, err = ValidateResponse(resp, "<start_listmode")
+                if reset_flag:
+                    messagebox.showerror("Issue Communicating with Backend",
+                                         f"SALERScope Error {err}")
+                    return
+            except Exception as e:
+                timestamped_print(f"<start_listmode>: error communicating with backend: {e}")
+                messagebox.showerror("Issue Communicating with Backend",
+                                     f"<start_listmode>: Error communicating with backend: {e}")
+                return
+        else:
+            messagebox.showwarning("Warning", "You must choose an output folder")
+            self.open_output_folder()
+
+    def stop_listmode(self):
+        if self._listmode_running:
+            try:
+                resp = self.pipes.listmode_stop_task_command()
+                reset_flag, err = ValidateResponse(resp, "<stop_listmode")
+                if reset_flag:
+                    messagebox.showerror("Issue Communicating with Backend",
+                                         f"SALERScope Error {err}")
+                    return
+            except Exception as e:
+                timestamped_print(f"<stop_listmode>: error communicating with backend: {e}")
+                messagebox.showerror("Issue Communicating with Backend",
+                                     f"<stop_listmode>: Error communicating with backend: {e}")
+                return
+        else:
+            messagebox.showinfo("Notice", "Listmode is already stopped")
+
+    def read_stdout(self, stream, text_widget):
+        """ Thread function that reads stdout and passes the text to a text_widget object"""
+        max_lines = 1000
+        min_lines = 500
+
+        num_lines = 1
+        while True:
+            output = stream.readline()
+            if output:
+                text_widget.insert(ctk.END, output)
+                text_widget.see(ctk.END)
+                num_lines += 1
+
+                if num_lines > max_lines:
+                    text_widget.delete(f"1.0", f"{num_lines - min_lines}.0")  # limit the number of lines
+                    num_lines = min_lines
+            else:
+                time.sleep(0.1)  # Sleep briefly to prevent busy-waiting
+
+
+def open_config():
+    while True:
+        message = "None"
+        filename = filedialog.askopenfilename(title="Load Configuration File",
+                                              filetypes=(("ini files", "*.ini"), ("All files", "*.*")))
+        if filename == '':
+            timestamped_print("<open_config>: No file was selected")
+            messagebox.showerror("Exiting", "No configuration file chosen, exiting...")
+            exit(1)  # the user cancelled the operation
+        else:
+            validation, message = validate_file(filename, extension=".ini")
+
+            if validation:
+                return filename  # the file is good so we will kill the loop
+
+        # file is bad so, we ask the user to try again
+        messagebox.showerror("Error Opening Config File", message)
+
+
+def main():
+    # setup output time
+    init_timestamp(1, 0)
+
+    # if start SALERscope.exe process
+    proc = launch_SALERscope(SALERScope_path)
+    if proc is None:
+        messagebox.showerror("Critical Failure", "SALERScope.exe Failed to start")
+
+    time.sleep(0.5)
+
+    # start up the python Pipe Manager
+    pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
+
+    # Please select a prospect generated configuration file
+    messagebox.showinfo("Welcome", "Please Select a ProSpect Generated Configuration File")
+
+    # infinite load config loop until the process is cancelled or config is good
+    while True:
+        config = open_config()  # open firmware
+
+        # Get firmware path, check checksum, replace firmware definition in file if it is not good
+
+        firm_path = get_firmware_path(config)
+        if not compare_checksum(firm_path):
+            messagebox.showinfo("Notice", "Firmware is incorrect, The software will fix the issue automatically")
+            modify_firmware_path(config, known_firmware_paths[0])
+
+        # try to initialize with the config file
+        resp = pipes.init_handel_task_command(config)
+        flag, err = ValidateResponse(resp, "[MAIN]StephanLauncher")
+
+        # if good try to start the system, if bad loop back
+        if not flag:
+            break
+        else:
+            messagebox.showerror("Config Error", "SALERScope.exe did not like the configuration file: \n" + err + "\n "
+                                                                                                                  "Please load a different configuration file")
+
+    # Prepare a screen for setting the trace length, offset, and sampling interval
+    app = StephanLauncher(pipes, proc.stdout)
+    app.mainloop()
+
+    pass
+
+
+if __name__ == "__main__":
+    main()

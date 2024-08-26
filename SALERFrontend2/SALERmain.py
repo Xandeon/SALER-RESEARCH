@@ -146,6 +146,9 @@ class MainApp(ctk.CTk):
         self.bias_page_button = ctk.CTkButton(self.page_selection_frame, text='Bias Settings', command=self.open_bias_page)
         self.bias_page_button.pack(side='left')
 
+        self.listmode_page_button = ctk.CTkButton(self.page_selection_frame, text="Listmode Acquisition", command=self.open_listmode_page)
+        self.listmode_page_button.pack(side='left')
+
     def open_config(self, *args):
         run = True
         while run:
@@ -194,6 +197,10 @@ class MainApp(ctk.CTk):
 
         self._active_page = BiasScanPage(self.page_frame)   # get this from config
         self._active_page.pack(side='top', anchor='nw', expand=True, fill='both')
+
+    def open_listmode_page(self):
+        if self._active_page is not None:
+            self._active_page.destroy()
 
     def open_debug_window(self, *args):
 

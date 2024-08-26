@@ -1,0 +1,9 @@
+[ERROR] [4] Mon Aug 26 17:24:46 2024 src\handel_file.c, line = 605, xiaGetLineData: Invalid value found in line:  45T.fdd
+
+[ERROR] [4] Mon Aug 26 17:24:46 2024 src\handel_file.c, line = 2042, xiaFileRA: Error trying to find value for mmu
+[ERROR] [4] Mon Aug 26 17:24:46 2024 src\handel_file.c, line = 605, xiaGetLineData: Invalid value found in line:  45T.fdd
+
+[ERROR] [4] Mon Aug 26 17:24:46 2024 src\handel_file.c, line = 2042, xiaFileRA: Error trying to find value for fdd_tmp_path
+[ERROR] [4] Mon Aug 26 17:24:46 2024 src\handel_file.c, line = 605, xiaGetLineData: Invalid value found in line:  45T.fdd
+
+[ERROR] [4] Mon Aug 26 17:24:46 2024 src\handel_file.c, line = 2042, xiaFileRA: Error trying to find value for num_keywords

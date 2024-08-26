@@ -38,7 +38,7 @@ class LabelEntryLabelWidget(ctk.CTkFrame):
         self.entry = ctk.CTkEntry(self, width=self.entry_width, textvariable=self.numeric_var_text, state=state)
         self.entry.grid(row=0, column=1, padx=self.global_padding, pady=self.global_padding, sticky='w')
         self.entry.bind("<Return>", command=self.on_return)
-        self.entry.bind("<FocusOut>", command=self.on_focus_out)
+        # self.entry.bind("<FocusOut>", command=self.on_focus_out)
 
         self.back_label = ctk.CTkLabel(self, text=back)
         self.back_label.grid(row=0, column=2, padx=self.global_padding, pady=self.global_padding, sticky='w')
