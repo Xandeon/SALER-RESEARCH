@@ -396,7 +396,7 @@ class StephanLauncher(ctk.CTk):
                                                   command=self.stop_listmode)
         self.stop_listmode_button.pack(side='left', anchor='w', padx=(1, 1))
 
-        self.graph = DynamicGraphWidget(self, figsize=(6, 3), title='Preview', theme_path=mpl_theme)
+        self.graph = DynamicGraphWidget(self, figsize=(6, 3), title='Preview')
         self.graph.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
         self.graph.ax.set_xlabel("")
         self.graph.ax.set_ylabel("")
