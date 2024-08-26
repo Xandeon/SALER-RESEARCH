@@ -661,7 +661,7 @@ def main():
         messagebox.showerror("Critical Error", "Failed to start the hardware" + err[0])
         exit(1)
 
-    app.start_readout_thread()
+    app.after(300, app.start_readout_thread)
     app.mainloop()
 
 
