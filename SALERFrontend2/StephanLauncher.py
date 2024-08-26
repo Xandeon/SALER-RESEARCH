@@ -407,7 +407,7 @@ class StephanLauncher(ctk.CTk):
         self.textbox1 = ctk.CTkTextbox(self)
         self.textbox1.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
 
-        # start the stdout reader thread
+    def start_readout_thread(self):
         threading.Thread(target=self.read_stdout, args=(self.ss_stream, self.textbox1), daemon=True).start()
 
     def print_settings(self):
@@ -661,9 +661,8 @@ def main():
         messagebox.showerror("Critical Error", "Failed to start the hardware" + err[0])
         exit(1)
 
+    app.start_readout_thread()
     app.mainloop()
-
-    pass
 
 
 if __name__ == "__main__":
