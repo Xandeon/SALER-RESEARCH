@@ -626,7 +626,7 @@ class StephanLauncher(ctk.CTk):
         while not self.kill_watcher.is_set():
             retcode = self.ss_process.poll()
 
-            if retcode is not None:
+            if retcode != 0:
                 timestamped_print("SALERScope has crashed")
             else:
                 print(f"SALERScope.exe retcode: {retcode}")
