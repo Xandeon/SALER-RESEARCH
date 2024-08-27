@@ -407,14 +407,19 @@ class StephanLauncher(ctk.CTk):
         self.graph.ax.set_ylabel("")
 
         self.bottom_frame = ctk.CTkFrame(self)
-        self.bottom_frame.pack(anchor='nw', padx=(1, 1))
+        self.bottom_frame.pack(anchor='nw', padx=(1, 1), fill='y')
 
         self.pulser = ctk.CTkSwitch(self.bottom_frame, text="Pulser", command=self.toggle_pulser)
         self.pulser.pack(side='left', anchor='nw', padx=(1, 1))
 
         self.run_active_label = ctk.CTkRadioButton(self.bottom_frame,
-                                                   text="Run Active: ",
-
+                                                   text="Listmode off",
+                                                   border_width_unchecked=2,
+                                                   border_width_checked=12,
+                                                   fg_color="red",
+                                                   border_color="grey30",
+                                                   state='disabled',
+                                                   text_color_disabled="grey90"
                                                    )
         self.run_active_label.pack(side='right', anchor='ne', padx=(1, 1))
 
@@ -576,7 +581,10 @@ class StephanLauncher(ctk.CTk):
                                      f"<start_listmode>: Error communicating with backend: {e}")
                 return
             self._listmode_running = True
+
+            # set the notifier
             self.run_active_label.select()
+            self.run_active_label.configure(text="Listmode On")
         else:
             messagebox.showwarning("Warning", "You must choose an output folder")
             self.open_output_folder()
@@ -596,7 +604,10 @@ class StephanLauncher(ctk.CTk):
                                      f"<stop_listmode>: Error communicating with backend: {e}")
                 return
             self._listmode_running = False
+
+            # set the notifier
             self.run_active_label.deselect()
+            self.run_active_label.configure(text="Listmode On")
         else:
             messagebox.showinfo("Notice", "Listmode is already stopped")
 
@@ -654,16 +665,24 @@ def open_config():
         messagebox.showerror("Error Opening Config File", message)
 
 
-def do_listmode_setup(pipes):
-    pipes.adjust_offset_task_command(0, default_settings[2])
+def do_listmode_setup(pipes, use_save_point=False, num_detectors=1):
 
-    time.sleep(0.3) # run buffer
+    tracelen = default_settings[0]
+    adc_offset = default_settings[2]
+
+    if use_save_point:
+        print("Would have loaded save here")
+        # todo load override from save file, or user settings
+
+    pipes.adjust_offset_task_command(0, adc_offset)
+
+    time.sleep(0.3)     # run buffer
 
     # set these acquisition values before starting the run
-    # at livermore there is only 1 detector
-    pipes.set_parameter_value_task(0, "TRACELEN", default_settings[0])
-    pipes.set_parameter_value_task(0, "PULSERENA", 0)  # Disable pulser
-    pipes.set_parameter_value_task(0, "AMRELAY", 1)  # open the relay
+    for i in range(num_detectors):
+        pipes.set_parameter_value_task(i*32, "TRACELEN", tracelen)
+        pipes.set_parameter_value_task(i*32, "PULSERENA", 0)    # Disable pulser
+        pipes.set_parameter_value_task(i*32, "AMRELAY", 1)      # open the relay
     pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
     pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
     pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
@@ -720,14 +739,13 @@ def main():
         messagebox.showerror("Critical Error", "Failed to start the hardware" + err[0])
         exit(1)
 
-    do_listmode_setup(pipes) # do the initialization routine
+    do_listmode_setup(pipes)    # do the initialization routine
 
-    #app.after(0, app.start_readout_thread)
     app.mainloop()
 
 
 if __name__ == "__main__":
-     # pipes = 'poop'
-     # app = StephanLauncher(pipes)
-     # app.mainloop()
+    # pipes = 'poop'
+    # app = StephanLauncher(pipes)
+    # app.mainloop()
     main()
