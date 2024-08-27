@@ -615,6 +615,22 @@ def open_config():
         messagebox.showerror("Error Opening Config File", message)
 
 
+def do_listmode_setup(pipes):
+    pipes.adjust_offset_task_command(0, default_settings[2])
+
+    input("Set diagnostic offset, press enter to continue")
+
+    # set these acquisition values before starting the run
+    # at livermore there is only 1 detector
+    pipes.set_parameter_value_task(0, "TRACELEN", default_settings[0])
+    pipes.set_parameter_value_task(0, "PULSERENA", 0)  # Disable pulser
+    pipes.set_parameter_value_task(0, "AMRELAY", 1)  # open the relay
+    pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
+
+
 def main():
     # setup output time
     init_timestamp(1, 0)
@@ -664,6 +680,8 @@ def main():
     if flag:
         messagebox.showerror("Critical Error", "Failed to start the hardware" + err[0])
         exit(1)
+
+    do_listmode_setup(pipes) # do the initialization routine
 
     #app.after(0, app.start_readout_thread)
     app.mainloop()
