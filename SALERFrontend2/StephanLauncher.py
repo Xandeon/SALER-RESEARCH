@@ -73,6 +73,7 @@ def launch_SALERscope(path, os_overide=False):
                 # override to get rid of subprocess
                 if os_overide:
                     os.system(command[0])
+                    return True
 
                 process = subprocess.Popen(command,
                                            stdout=subprocess.PIPE,
@@ -654,7 +655,7 @@ def main():
                                                                                                                   "Please load a different configuration file")
 
     # Prepare a screen for setting the trace length, offset, and sampling interval
-    app = StephanLauncher(pipes, proc.stdout)
+    app = StephanLauncher(pipes)
 
     # start the hardware
     wrapper = ProcessWrapper(app, pipes.start_system_task_command, loading_message="Starting the hardware")
