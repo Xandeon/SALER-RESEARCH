@@ -406,14 +406,17 @@ class StephanLauncher(ctk.CTk):
         self.graph.ax.set_xlabel("")
         self.graph.ax.set_ylabel("")
 
-        self.textbox1_label = ctk.CTkLabel(self, text="SALERScope.exe output:")
-        self.textbox1_label.pack(anchor='nw', pady=(2, 2), padx=(2, 2))
+        self.pulser = ctk.CTkSwitch(self, text="Pulser", command=self.toggle_pulser)
+        self.pulser.pack(anchor='nw', padx=(1, 1))
 
-        self.textbox1 = ctk.CTkTextbox(self)
-        self.textbox1.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
-
-    def start_readout_thread(self):
-        threading.Thread(target=self.read_stdout, args=(self.ss_stream, self.textbox1), daemon=True).start()
+    #     self.textbox1_label = ctk.CTkLabel(self, text="SALERScope.exe output:")
+    #     self.textbox1_label.pack(anchor='nw', pady=(2, 2), padx=(2, 2))
+    #
+    #     self.textbox1 = ctk.CTkTextbox(self)
+    #     self.textbox1.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
+    #
+    # def start_readout_thread(self):
+    #     threading.Thread(target=self.read_stdout, args=(self.ss_stream, self.textbox1), daemon=True).start()
 
     def print_settings(self):
         print(f"Trace length: {self._trace_length}\n"
@@ -555,6 +558,7 @@ class StephanLauncher(ctk.CTk):
                 messagebox.showerror("Issue Communicating with Backend",
                                      f"<start_listmode>: Error communicating with backend: {e}")
                 return
+            self._listmode_running = True
         else:
             messagebox.showwarning("Warning", "You must choose an output folder")
             self.open_output_folder()
@@ -573,8 +577,24 @@ class StephanLauncher(ctk.CTk):
                 messagebox.showerror("Issue Communicating with Backend",
                                      f"<stop_listmode>: Error communicating with backend: {e}")
                 return
+            self._listmode_running = False
         else:
             messagebox.showinfo("Notice", "Listmode is already stopped")
+
+    def toggle_pulser(self, *args):
+        setting = self.pulser.get()
+        try:
+            resp = self.pipes.set_parameter_value_task(detChan=0, name="PULSERENA", value=setting)
+            reset_flag, err = ValidateResponse(resp, "<toggle_pulser>")
+            if reset_flag:
+                messagebox.showerror("Issue Communicating with Backend",
+                                     f"SALERScope Error {err}")
+                return
+        except Exception as e:
+            timestamped_print(f"<toggle_pulser>: error communicating with backend: {e}")
+            messagebox.showerror("Issue Communicating with Backend",
+                                 f"<toggle_pulser>: Error communicating with backend: {e}")
+            return
 
     def read_stdout(self, stream, text_widget):
         """ Thread function that reads stdout and passes the text to a text_widget object"""
@@ -688,4 +708,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # pipes = 'poop'
+    # app = StephanLauncher(pipes)
+    # app.mainloop()
     main()
