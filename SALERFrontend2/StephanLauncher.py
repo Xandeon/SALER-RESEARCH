@@ -406,8 +406,19 @@ class StephanLauncher(ctk.CTk):
         self.graph.ax.set_xlabel("")
         self.graph.ax.set_ylabel("")
 
-        self.pulser = ctk.CTkSwitch(self, text="Pulser", command=self.toggle_pulser)
-        self.pulser.pack(anchor='nw', padx=(1, 1))
+        self.bottom_frame = ctk.CTkFrame(self)
+        self.bottom_frame.pack(anchor='nw', padx=(1, 1))
+
+        self.pulser = ctk.CTkSwitch(self.bottom_frame, text="Pulser", command=self.toggle_pulser)
+        self.pulser.pack(side='left', anchor='nw', padx=(1, 1))
+
+        self.run_active_label = ctk.CTkRadioButton(self.bottom_frame,
+                                                   text="Run Active: ",
+
+                                                   )
+        self.run_active_label.pack(side='right', anchor='ne', padx=(1, 1))
+
+
 
     #     self.textbox1_label = ctk.CTkLabel(self, text="SALERScope.exe output:")
     #     self.textbox1_label.pack(anchor='nw', pady=(2, 2), padx=(2, 2))
@@ -559,6 +570,7 @@ class StephanLauncher(ctk.CTk):
                                      f"<start_listmode>: Error communicating with backend: {e}")
                 return
             self._listmode_running = True
+            self.run_active_label.select()
         else:
             messagebox.showwarning("Warning", "You must choose an output folder")
             self.open_output_folder()
@@ -578,6 +590,7 @@ class StephanLauncher(ctk.CTk):
                                      f"<stop_listmode>: Error communicating with backend: {e}")
                 return
             self._listmode_running = False
+            self.run_active_label.deselect()
         else:
             messagebox.showinfo("Notice", "Listmode is already stopped")
 
@@ -708,7 +721,7 @@ def main():
 
 
 if __name__ == "__main__":
-    # pipes = 'poop'
-    # app = StephanLauncher(pipes)
-    # app.mainloop()
-    main()
+     pipes = 'poop'
+     app = StephanLauncher(pipes)
+     app.mainloop()
+    #main()
