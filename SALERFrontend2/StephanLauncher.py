@@ -43,8 +43,7 @@ default_settings = [
     128,  # trigger position (ADC units), equal to _value_ * 16 (samples)
 ]
 
-
-def launch_SALERscope(path, os_overide=False):
+def launch_SALERscope(path):
     """
     Launches SALERScope.exe (C Backend) in a subprocess and redirects the output to pipes can be used in python process
     It ensure that the executable is at least called SALERScope.exe as using the checksum would be difficult as it
@@ -67,20 +66,14 @@ def launch_SALERscope(path, os_overide=False):
 
         if err is None:
             # try to launch the process
-            command = [f"{exe_path}"]
-            directory = os.path.dirname(exe_path)
+            command = f"start cmd /k {exe_path}"
             try:
-                # override to get rid of subprocess
-                if os_overide:
-                    os.system(f"start cmd /k {exe_path}")
-                    return True
 
-                process = subprocess.Popen(command,
+                process = subprocess.Popen(["cmd", "/c", command],
+                                           creationflags=subprocess.CREATE_NEW_CONSOLE,
                                            stdout=subprocess.PIPE,
-                                           stderr=subprocess.STDOUT,
-                                           shell=True,
-                                           bufsize=1,
-                                           universal_newlines=True)
+                                           stderr=subprocess.PIPE)
+
                 atexit.register(process.terminate)  # make sure the process closes when anything main does Todo unregister this while listmode is going
                 print(f"Started process with PID: {process.pid}")
                 return process  # exit the loop if it is all good
@@ -96,7 +89,7 @@ def launch_SALERscope(path, os_overide=False):
             temp_file = filedialog.askopenfilename(title="Locate SALERScope.exe",
                                                    filetypes=(("exe files", "*.exe"), ("All files", "*.*")))
             if temp_file == '':
-                messagebox.showinfo("Closing", "Closing Launcher")
+                messagebox.showinfo("Operation Cancelled", "Closing Launcher")
                 exit(1)  # the user cancelled the operation, exit the loop
             exe_path = temp_file
 
@@ -325,10 +318,11 @@ def modify_firmware_path(config_path, new_path):
 
 
 class StephanLauncher(ctk.CTk):
-    def __init__(self, pipes, ss_process=None, num_modules=1):
+    def __init__(self, pipes, conf_file=None, ss_process=None, num_modules=1):
         super().__init__()
         self.title("StephanLauncher: Listmode 11 Acquisition")
         self.pipes = pipes
+        self.conf_file = conf_file
         self.ss_process = ss_process    # SALERScope process
         self.num_modules = num_modules
 
@@ -423,6 +417,9 @@ class StephanLauncher(ctk.CTk):
                                                    )
         self.run_active_label.pack(side='right', anchor='ne', padx=(1, 1))
 
+        #start the thread that watches SALERscope
+        self.kill_watcher = threading.Event()
+        threading.Thread(target=self.watch_process, daemon=True).start()
 
     #     self.textbox1_label = ctk.CTkLabel(self, text="SALERScope.exe output:")
     #     self.textbox1_label.pack(anchor='nw', pady=(2, 2), padx=(2, 2))
@@ -625,6 +622,16 @@ class StephanLauncher(ctk.CTk):
                                  f"<toggle_pulser>: Error communicating with backend: {e}")
             return
 
+    def watch_process(self):
+        while True:
+            retcode = self.ss_process.poll()
+
+            if retcode is None:
+                timestamped_print("SALERScope has crashed")
+                # wake up thread
+                # restart
+            time.sleep(1)
+
     def read_stdout(self, stream, text_widget):
         """ Thread function that reads stdout and passes the text to a text_widget object"""
         max_lines = 1000
@@ -664,7 +671,7 @@ def open_config():
         messagebox.showerror("Error Opening Config File", message)
 
 
-def do_listmode_setup(pipes, use_save_point=False, num_detectors=1):
+def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_settings=None):
 
     tracelen = default_settings[0]
     adc_offset = default_settings[2]
@@ -728,7 +735,7 @@ def main():
                                                                                                                   "Please load a different configuration file")
 
     # Prepare a screen for setting the trace length, offset, and sampling interval
-    app = StephanLauncher(pipes)
+    app = StephanLauncher(pipes, conf_file=config, ss_process=proc)
 
     # start the hardware
     wrapper = ProcessWrapper(app, pipes.start_system_task_command, loading_message="Starting the hardware")
