@@ -67,7 +67,7 @@ def launch_SALERscope(path, os_overide=False):
 
         if err is None:
             # try to launch the process
-            command = ["start", "cmd", "/k", f"{exe_path}"]
+            command = [f"{exe_path}"]
             directory = os.path.dirname(exe_path)
             try:
                 # override to get rid of subprocess
@@ -78,6 +78,7 @@ def launch_SALERscope(path, os_overide=False):
                 process = subprocess.Popen(command,
                                            stdout=subprocess.PIPE,
                                            stderr=subprocess.STDOUT,
+                                           shell=True,
                                            bufsize=1,
                                            universal_newlines=True)
                 atexit.register(process.terminate)  # make sure the process closes when anything main does Todo unregister this while listmode is going
