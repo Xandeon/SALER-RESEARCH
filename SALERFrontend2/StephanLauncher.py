@@ -623,11 +623,13 @@ class StephanLauncher(ctk.CTk):
             return
 
     def watch_process(self):
-        while True:
+        while not self.kill_watcher.is_set():
             retcode = self.ss_process.poll()
 
-            if retcode is None:
+            if retcode is not None:
                 timestamped_print("SALERScope has crashed")
+            else:
+                print(f"SALERScope.exe retcode: {retcode}")
                 # wake up thread
                 # restart
             time.sleep(1)
