@@ -44,7 +44,7 @@ default_settings = [
 ]
 
 
-def launch_SALERscope(path):
+def launch_SALERscope(path, os_overide=False):
     """
     Launches SALERScope.exe (C Backend) in a subprocess and redirects the output to pipes can be used in python process
     It ensure that the executable is at least called SALERScope.exe as using the checksum would be difficult as it
@@ -70,6 +70,10 @@ def launch_SALERscope(path):
             command = [".\\" + exe_path]
             directory = os.path.dirname(exe_path)
             try:
+                # override to get rid of subprocess
+                if os_overide:
+                    os.system(command[0])
+
                 process = subprocess.Popen(command,
                                            stdout=subprocess.PIPE,
                                            stderr=subprocess.STDOUT,
@@ -320,7 +324,7 @@ def modify_firmware_path(config_path, new_path):
 
 
 class StephanLauncher(ctk.CTk):
-    def __init__(self, pipes, ss_stream, num_modules=1):
+    def __init__(self, pipes, ss_stream=None, num_modules=1):
         super().__init__()
         self.title("StephanLauncher: Listmode 11 Acquisition")
         self.pipes = pipes
