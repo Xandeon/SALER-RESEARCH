@@ -120,11 +120,15 @@ class PipeManager():
                     os.write(self.write_handle, command)
                     os.fsync(self.write_handle)
                     timestamped_print(f"Sent command: {command.hex()}")
-                    self.callbacks[command_id] = (
-                    callback_event, response_holder)  # Store the callback with the command ID
+                    self.callbacks[command_id] = (callback_event, response_holder)  # Store the callback with the command ID
                 except Exception as e:
                     timestamped_print(f"Error writing to pipe: {e}")
                     self.connected = False
+                    # trigger callback event error
+                    response_holder["response"] = f"Error: {str(e)}"
+                    if callback_event:
+                        callback_event.set()
+
             else:
                 timestamped_print("PipeManager.write: pipes have not been connected")
             self.write_queue.task_done()
@@ -162,9 +166,13 @@ class PipeManager():
                 self.try_reconnect()
 
                 # if the reconnection is successful send back an empty response
-                if self.connected:
-                    self._handle_response(None)
-
+                if not self.connected:
+                    # Trigger all pending callbacks with a timeout or connection failure message
+                    for command_id, (callback_event, response_holder) in self.callbacks.items():
+                        response_holder["response"] = "Error: Connection lost and reconnection failed."
+                        if callback_event:
+                            callback_event.set()
+                    self.callbacks.clear()
 
     def _handle_response(self, response):
         try:
