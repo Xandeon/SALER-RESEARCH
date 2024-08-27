@@ -157,8 +157,9 @@ class PipeManager():
                         timestamped_print(f"Error reading from pipe: {e}")
                         self.connected = False
             else:
-                timestamped_print("PipeManager.read: pipes have not been connected")
+                timestamped_print("PipeManager.read: pipes have not been connected, attempting to reconnect")
                 time.sleep(1)  # Sleep for a while before retrying
+                self.try_reconnect()
 
     def _handle_response(self, response):
         try:
