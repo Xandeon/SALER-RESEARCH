@@ -72,7 +72,7 @@ def launch_SALERscope(path, os_overide=False):
             try:
                 # override to get rid of subprocess
                 if os_overide:
-                    os.system(command[0])
+                    os.system(f"start cmd /k {exe_path}")
                     return True
 
                 process = subprocess.Popen(command,
@@ -620,7 +620,7 @@ def main():
     init_timestamp(1, 0)
 
     # if start SALERscope.exe process
-    proc = launch_SALERscope(SALERScope_path)
+    proc = launch_SALERscope(SALERScope_path, os_overide=True)
     if proc is None:
         messagebox.showerror("Critical Failure", "SALERScope.exe Failed to start")
 

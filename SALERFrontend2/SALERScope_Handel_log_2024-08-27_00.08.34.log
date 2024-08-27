@@ -1,0 +1,14 @@
+[ERROR] [4] Mon Aug 26 18:08:34 2024 src\handel_file.c, line = 605, xiaGetLineData: Invalid value found in line:  45T.fdd
+
+[ERROR] [4] Mon Aug 26 18:08:34 2024 src\handel_file.c, line = 2042, xiaFileRA: Error trying to find value for mmu
+[ERROR] [4] Mon Aug 26 18:08:34 2024 src\handel_file.c, line = 605, xiaGetLineData: Invalid value found in line:  45T.fdd
+
+[ERROR] [4] Mon Aug 26 18:08:34 2024 src\handel_file.c, line = 2042, xiaFileRA: Error trying to find value for fdd_tmp_path
+[ERROR] [4] Mon Aug 26 18:08:34 2024 src\handel_file.c, line = 605, xiaGetLineData: Invalid value found in line:  45T.fdd
+
+[ERROR] [4] Mon Aug 26 18:08:34 2024 src\handel_file.c, line = 2042, xiaFileRA: Error trying to find value for num_keywords
+[ERROR] [1] Mon Aug 26 18:08:34 2024 src\md_win32.c, line = 1473, dxp_md_plx_open: Error opening slot '15' on bus '6', where the driver reports a status of 516
+[ERROR] [1] Mon Aug 26 18:08:34 2024 src\xerxes.c, line = 621, dxp_add_board_item: Error opening module '0' with interface '6:15'
+[ERROR] [402] Mon Aug 26 18:08:34 2024 src\handel_xerxes.c, line = 1293, xia__AddXerxesModule: Error adding module to Xerxes for alias 'module1'
+[ERROR] [402] Mon Aug 26 18:08:34 2024 src\handel_xerxes.c, line = 169, xiaBuildXerxesConfig: Error adding module for alias = 'module1'
+[ERROR] [402] Mon Aug 26 18:08:34 2024 src\handel_system.c, line = 154, xiaStartSystem: Error configuring Xerxes.
