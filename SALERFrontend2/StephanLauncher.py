@@ -6,6 +6,8 @@ import subprocess
 import hashlib
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
+import psutil
+
 from PipeManager2 import PipeManager, ValidateResponse
 import atexit
 from TimestampPrint import timestamped_print, init_timestamp
@@ -623,16 +625,23 @@ class StephanLauncher(ctk.CTk):
             return
 
     def watch_process(self):
-        while not self.kill_watcher.is_set():
-            retcode = self.ss_process.poll()
 
-            if retcode != 0:
-                timestamped_print("SALERScope has crashed")
-            else:
-                print(f"SALERScope.exe retcode: {retcode}")
-                # wake up thread
-                # restart
+        pid = self.ss_process.pid
+
+        try:
+            process = psutil.Process(pid)
+        except psutil.NoSuchProcess:
+            timestamped_print(f"No process found with PID: {pid}")
+            return
+
+        while process.is_running():
+            if process.status() == psutil.STATUS_ZOMBIE:
+                timestamped_print(f"Process with PID {pid} has become a zombie.")
+                break
             time.sleep(1)
+
+        timestamped_print(f"Process with PID {pid} has terminated.")
+        # Handle process termination, restart, etc.
 
     def read_stdout(self, stream, text_widget):
         """ Thread function that reads stdout and passes the text to a text_widget object"""
