@@ -553,6 +553,12 @@ class StephanLauncher(ctk.CTk):
             messagebox.showinfo("Notice", "Listmode is Already Running!")
             return
 
+        if self.pulser.get():
+            result = messagebox.askyesno("Notice", "The pulser is still on, please disable if you are taking real data. "
+                                          "Would you like to continue with the pulser?")
+            if not result:
+                return
+
         if self._output_folder is not None:
 
             try:
@@ -721,7 +727,7 @@ def main():
 
 
 if __name__ == "__main__":
-     pipes = 'poop'
-     app = StephanLauncher(pipes)
-     app.mainloop()
-    #main()
+     # pipes = 'poop'
+     # app = StephanLauncher(pipes)
+     # app.mainloop()
+    main()
