@@ -80,8 +80,7 @@ def launch_SALERscope(path, os_overide=False):
                                            stderr=subprocess.STDOUT,
                                            bufsize=1,
                                            universal_newlines=True)
-                atexit.register(
-                    process.terminate)  # make sure the process closes when anything happens to main Todo unregister this while listmode is going
+                atexit.register(process.terminate)  # make sure the process closes when anything main does Todo unregister this while listmode is going
                 print(f"Started process with PID: {process.pid}")
                 return process  # exit the loop if it is all good
             except FileNotFoundError as e:
@@ -325,11 +324,11 @@ def modify_firmware_path(config_path, new_path):
 
 
 class StephanLauncher(ctk.CTk):
-    def __init__(self, pipes, ss_stream=None, num_modules=1):
+    def __init__(self, pipes, ss_process=None, num_modules=1):
         super().__init__()
         self.title("StephanLauncher: Listmode 11 Acquisition")
         self.pipes = pipes
-        self.ss_stream = ss_stream  # SALERScope stdout
+        self.ss_process = ss_process    # SALERScope process
         self.num_modules = num_modules
 
         self._trace_length = default_settings[0]
@@ -422,7 +421,6 @@ class StephanLauncher(ctk.CTk):
                                                    text_color_disabled="grey90"
                                                    )
         self.run_active_label.pack(side='right', anchor='ne', padx=(1, 1))
-
 
 
     #     self.textbox1_label = ctk.CTkLabel(self, text="SALERScope.exe output:")
@@ -694,7 +692,7 @@ def main():
     init_timestamp(1, 0)
 
     # if start SALERscope.exe process
-    proc = launch_SALERscope(SALERScope_path, os_overide=True)
+    proc = launch_SALERscope(SALERScope_path)
     if proc is None:
         messagebox.showerror("Critical Failure", "SALERScope.exe Failed to start")
 
