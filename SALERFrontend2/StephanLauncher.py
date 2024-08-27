@@ -67,7 +67,7 @@ def launch_SALERscope(path, os_overide=False):
 
         if err is None:
             # try to launch the process
-            command = [".\\" + exe_path]
+            command = ["start", "cmd", "/k", f"{exe_path}"]
             directory = os.path.dirname(exe_path)
             try:
                 # override to get rid of subprocess
