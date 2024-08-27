@@ -638,7 +638,7 @@ def open_config():
 def do_listmode_setup(pipes):
     pipes.adjust_offset_task_command(0, default_settings[2])
 
-    input("Set diagnostic offset, press enter to continue")
+    time.sleep(0.3) # run buffer
 
     # set these acquisition values before starting the run
     # at livermore there is only 1 detector
