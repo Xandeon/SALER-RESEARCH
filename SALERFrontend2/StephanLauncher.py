@@ -674,6 +674,7 @@ class StephanLauncher(ctk.CTk):
             # relaunch the Salerscope Process
             reco_proc, reco_pid1, reco_pid2, reco_path = launch_SALERscope(self.ss_path)
 
+            self.pipes.connected = False
             self.pipes.try_reconnect()
 
             self.start_recovery.clear()
