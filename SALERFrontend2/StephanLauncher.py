@@ -355,6 +355,7 @@ class StephanLauncher(ctk.CTk):
 
         # recovery flag
         self.start_recovery = threading.Event()
+        self.reset_watcher = threading.Event()
 
         self._trace_length = default_settings[0]
         self._sampling_interval = default_settings[1]
@@ -449,6 +450,7 @@ class StephanLauncher(ctk.CTk):
 
         # start the thread that watches SALERscope
         self.watcher = threading.Thread(target=self.watch_process, daemon=True).start()
+        self.reset_watcher.set() # needs to run 1 time
         self.reco = threading.Thread(target=self.recovery_thread, daemon=True).start()
 
     def print_settings(self):
@@ -644,25 +646,34 @@ class StephanLauncher(ctk.CTk):
             return
 
     def watch_process(self):
+        """
+        Watches for the SALERScope.exe process to crash, starts recovery thread if it fails
+        """
+        while True:
 
-        pid = self.ss_pid
+            while not self.reset_watcher.is_set():
+                time.sleep(0.1)
 
-        try:
-            process = psutil.Process(pid)
-        except psutil.NoSuchProcess:
-            timestamped_print(f"No process found with PID: {pid}")
-            return
+            self.reset_watcher.clear() # reset this for next cycle
 
-        while process.is_running():
-            if process.status() == psutil.STATUS_ZOMBIE:
-                timestamped_print(f"Process with PID {pid} has become a zombie.")
-                break
-            time.sleep(1)
+            pid = self.ss_pid
 
-        timestamped_print(f"WATCHER SALERScope.exe process with PID {pid} has terminated unexpectedly.")
+            try:
+                process = psutil.Process(pid)
+            except psutil.NoSuchProcess:
+                timestamped_print(f"No process found with PID: {pid}")
+                return
 
-        # Handle process termination, restart, etc.
-        self.start_recovery.set()
+            while process.is_running():
+                if process.status() == psutil.STATUS_ZOMBIE:
+                    timestamped_print(f"Process with PID {pid} has become a zombie.")
+                    break
+                time.sleep(1)
+
+            timestamped_print(f"WATCHER SALERScope.exe process with PID {pid} has terminated unexpectedly.")
+
+            # Handle process termination, restart, etc.
+            self.start_recovery.set()
 
     def recovery_thread(self):
         """
@@ -688,18 +699,32 @@ class StephanLauncher(ctk.CTk):
             # reinitialize
             # try to initialize with the config file
             resp = self.pipes.init_handel_task_command(self.conf_file)
-            flag, err = ValidateResponse(resp, "[MAIN]StephanLauncher")
 
             # start the hardware
-            wrapper = ProcessWrapper(self, self.pipes.start_system_task_command, loading_message="Starting the hardware")
-            resp = wrapper.run_command()
-            flag, err = ValidateResponse(resp, caller="Main")
+            resp = self.pipes.start_system_task_command()       # no process wrapper so the chance of blocking is lower
+            flag, err = ValidateResponse(resp, caller="RECOVERY")
+
             if flag:
                 messagebox.showerror("Critical Error", "Failed to start the hardware in Recovery Mode" + err[0])
                 exit(1)
-                
 
-            self.start_recovery.clear()
+            do_listmode_setup(self.pipes, num_detectors=self.num_modules, use_save_point=True,
+                              save_settings=[self._trace_length,
+                                             self._sampling_interval,
+                                             self._adc_offset,
+                                             self._trigger_position,
+                                             int(self.pulser.get())])
+
+            time.sleep(0.1)
+
+            # restart listmode if it is running
+            if self._listmode_running:
+                self.pipes.listmode_start_task_command(mode=1,
+                                                       num_modules=self.num_modules,
+                                                       folder_path=self._output_folder)
+
+            self.reset_watcher.set()     # restart the watcher thread
+            self.start_recovery.clear()  # reset the recovery thread in wait mode
 
     def read_stdout(self, stream, text_widget):
         """ Thread function that reads stdout and passes the text to a text_widget object"""
@@ -743,12 +768,17 @@ def open_config():
 def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_settings=None):
 
     tracelen = default_settings[0]
+    sampling_interval = default_settings[1]
     adc_offset = default_settings[2]
+    trigger_position = default_settings[3]
     pulser = default_settings[4]
 
     if use_save_point:
-        print("Would have loaded save here")
-        # todo load override from save file, or user settings
+        tracelen = save_settings[0]
+        sampling_interval = save_settings[1]
+        adc_offset = save_settings[2]
+        trigger_position = save_settings[3]
+        pulser = save_settings[4]
 
     pipes.adjust_offset_task_command(0, adc_offset)
 
@@ -763,6 +793,14 @@ def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_setting
     pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
     pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
     pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
+
+    time.sleep(0.3)
+
+    if use_save_point:
+        # this needs to run in recovery mode to flash the sampling interval
+        pipes.trace_task_command(detChan=0, sampling_interval=sampling_interval)
+
+    time.sleep(0.3)
 
 
 def main():
