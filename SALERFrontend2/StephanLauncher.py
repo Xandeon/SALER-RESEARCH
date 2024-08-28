@@ -41,9 +41,10 @@ ctk.set_appearance_mode("dark")
 
 default_settings = [
     4096,  # trace length
-    20,  # sampling interval (nanoseconds)
+    20,   # sampling interval (nanoseconds)
     512,  # ADC offset
     128,  # trigger position (ADC units), equal to _value_ * 16 (samples)
+    0,    # pulser setting, disabled by default
 ]
 
 def kill_process(pid):
@@ -107,7 +108,7 @@ def launch_SALERscope(path):
                 atexit.register(lambda: kill_process(ss_pid))  # make sure the process closes when anything main does
                 atexit.register(lambda: kill_process(cmd_pid))  # make sure the process closes when anything main does
                 print(f"Started SALERScope.exe Successfully")
-                return process, ss_pid, cmd_pid  # exit the loop if it is all good
+                return process, ss_pid, cmd_pid, exe_path  # exit the loop if it is all good
             except FileNotFoundError as e:
                 err = f"{e}"
             except OSError as e:
@@ -123,7 +124,6 @@ def launch_SALERscope(path):
                 messagebox.showinfo("Operation Cancelled", "Closing Launcher")
                 exit(1)  # the user cancelled the operation, exit the loop
             exe_path = temp_file
-
 
 def validate_bad_basedirs(dirpath, bad_dirs=None) -> (bool, str):
     """
@@ -164,7 +164,6 @@ def validate_bad_basedirs(dirpath, bad_dirs=None) -> (bool, str):
 
     return True, f"The base directory '{base_name}' is valid"
 
-
 def validate_file(filepath, extension=None) -> (bool, str):
     """
     Validates if a file is exists, readable, and writable
@@ -196,7 +195,6 @@ def validate_file(filepath, extension=None) -> (bool, str):
 
     return True, "File is good"
 
-
 def validate_directory(dirpath) -> (bool, str):
     """
     Validates if a directory exists, is readable, and writable
@@ -221,7 +219,6 @@ def validate_directory(dirpath) -> (bool, str):
 
     return True, "Directory is good"
 
-
 def calculate_checksum(file_path, algorithm='sha256'):
     # create a hash object based on the selected algorithm
     hash_func = hashlib.new(algorithm)
@@ -235,7 +232,6 @@ def calculate_checksum(file_path, algorithm='sha256'):
 
     return hash_func.hexdigest()  # return the checksum as a hexadecimal string
 
-
 def compare_checksum(filepath):
     checksum = calculate_checksum(filepath, 'sha256')
     if checksum:
@@ -243,7 +239,6 @@ def compare_checksum(filepath):
             return True  # true = good
         else:
             return False  # bad = false
-
 
 def get_firmware_path(config_path):
     """
@@ -291,7 +286,6 @@ def get_firmware_path(config_path):
         return filename
     else:
         return None
-
 
 def modify_firmware_path(config_path, new_path):
     """
@@ -349,11 +343,12 @@ def modify_firmware_path(config_path, new_path):
 
 
 class StephanLauncher(ctk.CTk):
-    def __init__(self, pipes, conf_file=None, ss_pid=None, cmd_pid=None, num_modules=1):
+    def __init__(self, pipes, conf_file=None, ss_path=None, ss_pid=None, cmd_pid=None, num_modules=1):
         super().__init__()
         self.title("StephanLauncher: Listmode 11 Acquisition")
         self.pipes = pipes
         self.conf_file = conf_file
+        self.ss_path = ss_path  # Good known path for SALERScope.exe
         self.ss_pid = ss_pid   # SALERScope process
         self.cmd_pid = cmd_pid
         self.num_modules = num_modules
@@ -453,8 +448,8 @@ class StephanLauncher(ctk.CTk):
         self.run_active_label.pack(side='right', anchor='ne', padx=(1, 1))
 
         # start the thread that watches SALERscope
-        threading.Thread(target=self.watch_process, daemon=True).start()
-        threading.Thread(target=self.recovery_thread, daemon=True).start()
+        self.watcher = threading.Thread(target=self.watch_process, daemon=True).start()
+        self.reco = threading.Thread(target=self.recovery_thread, daemon=True).start()
 
     def print_settings(self):
         print(f"Trace length: {self._trace_length}\n"
@@ -664,17 +659,21 @@ class StephanLauncher(ctk.CTk):
                 break
             time.sleep(1)
 
-        timestamped_print(f"WATCHER Process with PID {pid} has terminated unexpectedly.")
-        # Handle process termination, restart, etc.
+        timestamped_print(f"WATCHER SALERScope.exe process with PID {pid} has terminated unexpectedly.")
 
+        # Handle process termination, restart, etc.
         self.start_recovery.set()
 
     def recovery_thread(self):
-        while not self.start_recovery.is_set():
-            time.sleep(0.1)
+        while True:
+            while not self.start_recovery.is_set():
+                time.sleep(0.1)
 
-        print("Starting Recovery")
-        self.start_recovery.clear()
+            print("Starting Recovery")
+
+            reco_proc, reco_pid1, reco_pid2, reco_path = launch_SALERscope(self.ss_path)
+
+            self.start_recovery.clear()
 
     def read_stdout(self, stream, text_widget):
         """ Thread function that reads stdout and passes the text to a text_widget object"""
@@ -719,6 +718,7 @@ def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_setting
 
     tracelen = default_settings[0]
     adc_offset = default_settings[2]
+    pulser = default_settings[4]
 
     if use_save_point:
         print("Would have loaded save here")
@@ -731,8 +731,8 @@ def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_setting
     # set these acquisition values before starting the run
     for i in range(num_detectors):
         pipes.set_parameter_value_task(i*32, "TRACELEN", tracelen)
-        pipes.set_parameter_value_task(i*32, "PULSERENA", 0)    # Disable pulser
-        pipes.set_parameter_value_task(i*32, "AMRELAY", 1)      # open the relay
+        pipes.set_parameter_value_task(i*32, "PULSERENA", pulser)    # set pulser
+        pipes.set_parameter_value_task(i*32, "AMRELAY", 1)      # open the relay (always)
     pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
     pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
     pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
@@ -744,7 +744,7 @@ def main():
     init_timestamp(1, 0)
 
     # if start SALERscope.exe process
-    proc, pid1, pid2 = launch_SALERscope(SALERScope_path)
+    proc, pid1, pid2, good_path = launch_SALERscope(SALERScope_path)
     if proc is None:
         messagebox.showerror("Critical Failure", "SALERScope.exe Failed to start")
 
@@ -779,7 +779,7 @@ def main():
                                                                                                                   "Please load a different configuration file")
 
     # Prepare a screen for setting the trace length, offset, and sampling interval
-    app = StephanLauncher(pipes, conf_file=config, ss_pid=pid1, cmd_pid=pid2)
+    app = StephanLauncher(pipes, conf_file=config, ss_path=good_path, ss_pid=pid1, cmd_pid=pid2)
 
     # start the hardware
     wrapper = ProcessWrapper(app, pipes.start_system_task_command, loading_message="Starting the hardware")
