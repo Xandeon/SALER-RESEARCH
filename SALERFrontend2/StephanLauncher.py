@@ -942,7 +942,7 @@ def main():
 
 
 if __name__ == "__main__":
-     pipes = 'poop'
-     app = StephanLauncher(pipes)
-     app.mainloop()
-    #main()
+     # pipes = 'poop'
+     # app = StephanLauncher(pipes)
+     # app.mainloop()
+    main()
