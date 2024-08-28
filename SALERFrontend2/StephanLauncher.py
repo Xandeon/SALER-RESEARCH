@@ -709,11 +709,11 @@ class StephanLauncher(ctk.CTk):
                 exit(1)
 
             do_listmode_setup(self.pipes, num_detectors=self.num_modules, use_save_point=True,
-                              save_settings=[self._trace_length,
-                                             self._sampling_interval,
-                                             self._adc_offset,
-                                             self._trigger_position,
-                                             int(self.pulser.get())])
+                              save_settings=[int(self._trace_length),
+                                             int(self._sampling_interval),
+                                             int(self._adc_offset),
+                                             int(self._trigger_position),
+                                             int(self.pulser.get())]) # just for abundance of caution
 
             time.sleep(0.1)
 
