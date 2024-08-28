@@ -872,7 +872,7 @@ def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_setting
         pipes.set_parameter_value_task(i*32, "TRACELEN", tracelen)
         pipes.set_parameter_value_task(i*32, "PULSERENA", pulser)    # set pulser
         pipes.set_parameter_value_task(i*32, "AMRELAY", 1)      # open the relay (always)
-    pipes.set_acquisition_value_task_command(detchan=-1, name="trace_trigger_position", value=trigger_position)
+    pipes.set_acquisition_value_task_command(detChan=-1, name="trace_trigger_position", value=trigger_position)
     pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
     pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
     pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
