@@ -665,6 +665,10 @@ class StephanLauncher(ctk.CTk):
         self.start_recovery.set()
 
     def recovery_thread(self):
+        """
+        tries to recover SALERScope, recovery only gets one shot so if it fails, it fails... It uses
+        the last known user inputs for everything
+        """
         while True:
             while not self.start_recovery.is_set():
                 time.sleep(0.1)
@@ -674,8 +678,26 @@ class StephanLauncher(ctk.CTk):
             # relaunch the Salerscope Process
             reco_proc, reco_pid1, reco_pid2, reco_path = launch_SALERscope(self.ss_path)
 
+            self.ss_pid = reco_pid1
+            self.cmd_pid = reco_pid2
+
+            # reconnect the pipes
             self.pipes.connected = False
             self.pipes.try_reconnect()
+
+            # reinitialize
+            # try to initialize with the config file
+            resp = self.pipes.init_handel_task_command(self.conf_file)
+            flag, err = ValidateResponse(resp, "[MAIN]StephanLauncher")
+
+            # start the hardware
+            wrapper = ProcessWrapper(self, self.pipes.start_system_task_command, loading_message="Starting the hardware")
+            resp = wrapper.run_command()
+            flag, err = ValidateResponse(resp, caller="Main")
+            if flag:
+                messagebox.showerror("Critical Error", "Failed to start the hardware in Recovery Mode" + err[0])
+                exit(1)
+                
 
             self.start_recovery.clear()
 
