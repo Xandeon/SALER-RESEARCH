@@ -17,6 +17,7 @@ from LabelEntryLabel import LabelEntryLabelWidget
 from GraphWidgets import DynamicGraphWidget
 import threading
 import numpy as np
+import signal
 
 # these should never be changed unless you also want to rebuild SALERScope.exe
 READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
@@ -45,6 +46,13 @@ default_settings = [
     128,  # trigger position (ADC units), equal to _value_ * 16 (samples)
 ]
 
+def kill_process(pid):
+    try:
+        os.kill(pid, signal.SIGTERM)
+        print(f"Process with PID {pid} has been terminated.")
+    except OSError as e:
+        print(f"Error: {e}")
+
 def launch_SALERscope(path):
     """
     Launches SALERScope.exe (C Backend) in a subprocess and redirects the output to pipes can be used in python process
@@ -68,7 +76,7 @@ def launch_SALERscope(path):
 
         if err is None:
             # try to launch the process
-            command = f"start cmd /k {exe_path}"
+            command = f"start cmd /k {os.path.abspath(exe_path)}"
             try:
 
                 process = subprocess.Popen(["cmd", "/c", command],
@@ -76,9 +84,30 @@ def launch_SALERscope(path):
                                            stdout=subprocess.PIPE,
                                            stderr=subprocess.PIPE)
 
-                atexit.register(process.terminate)  # make sure the process closes when anything main does Todo unregister this while listmode is going
-                print(f"Started process with PID: {process.pid}")
-                return process  # exit the loop if it is all good
+                process.wait(timeout=20)
+
+                print("Started")
+
+                ss_pid = None
+                cmd_pid = None
+
+                while (ss_pid is None) or (cmd_pid is None):
+                    # iterate over processes until it finds SALERscope
+                    for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+                        cmdline = proc.info['cmdline']
+                        if cmdline and os.path.abspath(exe_path) in cmdline:
+                            print(f"{proc.info['name']}, {proc.info['pid']}")
+                            if proc.info['name'] == "SALERScope.exe":
+                                print("Found SALERSCope.exe Process")
+                                ss_pid = proc.info['pid']
+                            if proc.info['name'] == "cmd.exe":
+                                print("Found CMD Process")
+                                cmd_pid = proc.info['pid']
+
+                atexit.register(lambda: kill_process(ss_pid))  # make sure the process closes when anything main does
+                atexit.register(lambda: kill_process(cmd_pid))  # make sure the process closes when anything main does
+                print(f"Started SALERScope.exe Successfully")
+                return process, ss_pid, cmd_pid  # exit the loop if it is all good
             except FileNotFoundError as e:
                 err = f"{e}"
             except OSError as e:
@@ -320,13 +349,17 @@ def modify_firmware_path(config_path, new_path):
 
 
 class StephanLauncher(ctk.CTk):
-    def __init__(self, pipes, conf_file=None, ss_process=None, num_modules=1):
+    def __init__(self, pipes, conf_file=None, ss_pid=None, cmd_pid=None, num_modules=1):
         super().__init__()
         self.title("StephanLauncher: Listmode 11 Acquisition")
         self.pipes = pipes
         self.conf_file = conf_file
-        self.ss_process = ss_process    # SALERScope process
+        self.ss_pid = ss_pid   # SALERScope process
+        self.cmd_pid = cmd_pid
         self.num_modules = num_modules
+
+        # recovery flag
+        self.start_recovery = threading.Event()
 
         self._trace_length = default_settings[0]
         self._sampling_interval = default_settings[1]
@@ -419,18 +452,9 @@ class StephanLauncher(ctk.CTk):
                                                    )
         self.run_active_label.pack(side='right', anchor='ne', padx=(1, 1))
 
-        #start the thread that watches SALERscope
-        self.kill_watcher = threading.Event()
+        # start the thread that watches SALERscope
         threading.Thread(target=self.watch_process, daemon=True).start()
-
-    #     self.textbox1_label = ctk.CTkLabel(self, text="SALERScope.exe output:")
-    #     self.textbox1_label.pack(anchor='nw', pady=(2, 2), padx=(2, 2))
-    #
-    #     self.textbox1 = ctk.CTkTextbox(self)
-    #     self.textbox1.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
-    #
-    # def start_readout_thread(self):
-    #     threading.Thread(target=self.read_stdout, args=(self.ss_stream, self.textbox1), daemon=True).start()
+        threading.Thread(target=self.recovery_thread, daemon=True).start()
 
     def print_settings(self):
         print(f"Trace length: {self._trace_length}\n"
@@ -626,7 +650,7 @@ class StephanLauncher(ctk.CTk):
 
     def watch_process(self):
 
-        pid = self.ss_process.pid
+        pid = self.ss_pid
 
         try:
             process = psutil.Process(pid)
@@ -640,8 +664,17 @@ class StephanLauncher(ctk.CTk):
                 break
             time.sleep(1)
 
-        timestamped_print(f"Process with PID {pid} has terminated.")
+        timestamped_print(f"WATCHER Process with PID {pid} has terminated unexpectedly.")
         # Handle process termination, restart, etc.
+
+        self.start_recovery.set()
+
+    def recovery_thread(self):
+        while not self.start_recovery.is_set():
+            time.sleep(0.1)
+
+        print("Starting Recovery")
+        self.start_recovery.clear()
 
     def read_stdout(self, stream, text_widget):
         """ Thread function that reads stdout and passes the text to a text_widget object"""
@@ -711,7 +744,7 @@ def main():
     init_timestamp(1, 0)
 
     # if start SALERscope.exe process
-    proc = launch_SALERscope(SALERScope_path)
+    proc, pid1, pid2 = launch_SALERscope(SALERScope_path)
     if proc is None:
         messagebox.showerror("Critical Failure", "SALERScope.exe Failed to start")
 
@@ -746,7 +779,7 @@ def main():
                                                                                                                   "Please load a different configuration file")
 
     # Prepare a screen for setting the trace length, offset, and sampling interval
-    app = StephanLauncher(pipes, conf_file=config, ss_process=proc)
+    app = StephanLauncher(pipes, conf_file=config, ss_pid=pid1, cmd_pid=pid2)
 
     # start the hardware
     wrapper = ProcessWrapper(app, pipes.start_system_task_command, loading_message="Starting the hardware")

@@ -6,6 +6,18 @@ import time
 from tkinter import messagebox, filedialog
 import subprocess
 import atexit
+import signal
+import threading
+
+import psutil
+
+def kill_process(pid):
+    try:
+        os.kill(pid, signal.SIGTERM)
+        print(f"Process with PID {pid} has been terminated.")
+    except OSError as e:
+        print(f"Error: {e}")
+
 
 def launch_SALERscope(path):
     """
@@ -30,7 +42,7 @@ def launch_SALERscope(path):
 
         if err is None:
             # try to launch the process
-            command = f"start cmd /k {exe_path}"
+            command = f"start cmd /k {os.path.abspath(exe_path)}"
             try:
 
                 process = subprocess.Popen(["cmd", "/c", command],
@@ -38,9 +50,30 @@ def launch_SALERscope(path):
                                            stdout=subprocess.PIPE,
                                            stderr=subprocess.PIPE)
 
-                atexit.register(process.terminate)  # make sure the process closes when anything main does Todo unregister this while listmode is going
-                print(f"Started process with PID: {process.pid}")
-                return process  # exit the loop if it is all good
+                process.wait(timeout=10)
+
+                print("Started")
+
+                ss_pid = None
+                cmd_pid = None
+
+                while (ss_pid is None) or (cmd_pid is None):
+                    # iterate over processes until it finds SALERscope
+                    for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+                        cmdline = proc.info['cmdline']
+                        if cmdline and os.path.abspath(exe_path) in cmdline:
+                            print(f"{proc.info['name']}, {proc.info['pid']}")
+                            if proc.info['name'] == "SALERScope.exe":
+                                print("Found SALERSCope.exe Process")
+                                ss_pid = proc.info['pid']
+                            if proc.info['name'] == "cmd.exe":
+                                print("Found CMD Process")
+                                cmd_pid = proc.info['pid']
+
+                atexit.register(lambda: kill_process(ss_pid))  # make sure the process closes when anything main does
+                atexit.register(lambda: kill_process(cmd_pid))  # make sure the process closes when anything main does
+                print(f"Started SALERScope.exe Successfully")
+                return process, ss_pid, cmd_pid  # exit the loop if it is all good
             except FileNotFoundError as e:
                 err = f"{e}"
             except OSError as e:
@@ -58,23 +91,49 @@ def launch_SALERscope(path):
             exe_path = temp_file
 
 
-def watch_process(process)
+start_recovery = threading.Event()
 
+def watch_process(pid, *args):
+
+    try:
+        process = psutil.Process(pid)
+    except psutil.NoSuchProcess:
+        print(f"No process found with PID: {pid}")
+        return
+
+    while process.is_running():
+        if process.status() == psutil.STATUS_ZOMBIE:
+            print(f"Process with PID {pid} has become a zombie.")
+            break
+        time.sleep(1)
+
+    print(f"WATCHER: Process with PID {pid} has terminated.")
+    # Handle process termination, restart, etc.
+
+    start_recovery.set()
+
+def recovery_thread():
+
+    while not start_recovery.is_set():
+        time.sleep(0.1)
+
+    print("Starting Recovery")
+    start_recovery.clear()
+
+    pass
 
 
 if __name__ == "__main__":
     SALERScope_path = ".\\..\\Handel-Releases-1.2.17-BUILD-HERE\\scons-out\\rel-x86\\staging\\SALERScope.exe"
 
-    proc = launch_SALERscope(SALERScope_path)
+    process, pid1, pid2 = launch_SALERscope(SALERScope_path)
 
-    print("hmmm")
+    threading.Thread(target=watch_process, args=(pid1, None), daemon=True).start()
+    threading.Thread(target=recovery_thread, daemon=True).start()
 
     while True:
+        time.sleep(1)
 
-        retcode = proc.poll()
-        if retcode is not None:
-            print(f"process is running {retcode}")
-            time.sleep(0.5)
 
 
 
