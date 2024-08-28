@@ -485,7 +485,7 @@ class StephanLauncher(ctk.CTk):
         # update frontend if response worked
         timestamped_print(f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
         self._trace_length = int(temp_value)
-        self._trigger_position = (self._trace_length // 2) * 16
+        self._trigger_position = (self._trace_length // 16) * 2
         self.print_settings()
 
     def update_sampling_interval(self, *args):
