@@ -32,9 +32,8 @@ known_checksums = ["97e453b9678af6c0d6162183b4c53be6a31f14aeccd92f7d859b56fc16a8
                    "f98ac32e808e99ff977d31cb3d0b79a437ab37eeb885efaf70dbf42033306c38",  # stj_decimated1_45T.fdd
                    "2d24a92061698ebcbe9970512582c322de3b1c535ea84fac8d2585d527d243ca"]  # stj_decimated2_45T.fdd
 
-# known paths, todo include in folder
-known_firmware_paths = [
-    "C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\Updated Firmware (LISTMODE 11)\\STJ_BeEST_Update_240307\\stj_decimated0_45T.fdd"]
+# known paths, todo include other decimations
+known_firmware_paths = [".\\..\\LM11_Firmware\\stj_decimated0_45T.fdd"]
 
 
 mpl_theme = "C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\SALERFrontend2\\themes\\basic_dark.mplstyle"
