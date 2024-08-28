@@ -669,11 +669,12 @@ class StephanLauncher(ctk.CTk):
             while not self.start_recovery.is_set():
                 time.sleep(0.1)
 
-            self.watcher.join()
-
             print("Starting Recovery")
 
+            # relaunch the Salerscope Process
             reco_proc, reco_pid1, reco_pid2, reco_path = launch_SALERscope(self.ss_path)
+
+            self.pipes.try_reconnect()
 
             self.start_recovery.clear()
 
