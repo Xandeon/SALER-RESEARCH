@@ -18,6 +18,7 @@ from GraphWidgets import DynamicGraphWidget
 import threading
 import numpy as np
 import signal
+from SliderEntry import SliderEntryWidget
 
 # these should never be changed unless you also want to rebuild SALERScope.exe
 READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
@@ -430,34 +431,100 @@ class StephanLauncher(ctk.CTk):
         self.graph.pack(expand=True, fill='both', pady=(2, 2), padx=(2, 2))
         self.graph.ax.set_xlabel("")
         self.graph.ax.set_ylabel("")
+        self.graph.ax.set_xlim((0, self._trace_length))
+
+        self.trigger_line = self.graph.ax.axvline(self._trigger_position * 16, color='red', alpha=0.8, linewidth=1)
+        self.graph.canvas.draw_idle()
 
         self.bottom_frame = ctk.CTkFrame(self)
-        self.bottom_frame.pack(anchor='nw', padx=(1, 1), fill='y')
+        self.bottom_frame.pack(anchor='nw', padx=(1, 1), fill='y', expand=True)
 
         self.pulser = ctk.CTkSwitch(self.bottom_frame, text="Pulser", command=self.toggle_pulser)
-        self.pulser.pack(side='left', anchor='nw', padx=(1, 1))
+        self.pulser.pack(side='left', anchor='nw', padx=(1, 1), pady=5)
 
-        self.run_active_label = ctk.CTkRadioButton(self.bottom_frame,
+        self.trigger_position_label = ctk.CTkLabel(self.bottom_frame, text="Trigger Position")
+        self.trigger_position_label.pack(side='left', padx=(5, 1))
+
+        self.trigger_position_slider = SliderEntryWidget(self.bottom_frame,
+                                                         slider_width=150,
+                                                         slider_default=self._trigger_position * 16,
+                                                         slider_from=0,
+                                                         slider_to=(self._trace_length - 16),
+                                                         slider_step_size=16,
+                                                         entry_width=60,
+                                                         command=self.update_trigger_position,
+                                                         release_command=self.update_trigger_position_backend)
+        self.trigger_position_slider.pack(side='left', padx=(1, 1))
+
+        self.run_active_label = ctk.CTkRadioButton(self,
                                                    text="Listmode off",
                                                    border_width_unchecked=2,
                                                    border_width_checked=12,
                                                    fg_color="red",
                                                    border_color="grey30",
                                                    state='disabled',
-                                                   text_color_disabled="grey90"
+                                                   text_color_disabled="grey90",
                                                    )
-        self.run_active_label.pack(side='right', anchor='ne', padx=(1, 1))
+        self.run_active_label.pack(side='right', anchor='e', padx=(1, 1))
 
         # start the thread that watches SALERscope
         self.watcher = threading.Thread(target=self.watch_process, daemon=True).start()
         self.reset_watcher.set() # needs to run 1 time
         self.reco = threading.Thread(target=self.recovery_thread, daemon=True).start()
 
+
+
     def print_settings(self):
         print(f"Trace length: {self._trace_length}\n"
               f"Sampling Interval: {self._sampling_interval}\n"
               f"ADC Offset: {self._adc_offset}\n"
               f"Trigger Position: {self._trigger_position}\n")
+
+    def update_trigger_position(self, *args):
+        # purely visual, does not update backend until the slider is released
+        # slider method
+
+        temp_value = int(args[0])
+
+        if temp_value == self._trigger_position:
+            return
+
+        timestamped_print(f'<update_trigger_position> frontend: Trigger Position Changed to: {temp_value}')
+
+        # update trigger position line
+        self.trigger_line.set_xdata([temp_value, temp_value])
+        self.graph.canvas.draw_idle()
+
+    def update_trigger_position_backend(self, *args):
+        # updates when slider is released
+        temp_value = int(args[0]) // 16  # handel needs this in adc units
+        timestamped_print(
+            f"<update_trigger_position_backend>: Attempting to update trigger position to: {temp_value * 16} (adc_units)")
+
+        if temp_value == self._trigger_position:
+            return  # value not changed
+
+        try:
+            resp = self.pipes.set_acquisition_value_task_command(0, "trace_trigger_position", value=temp_value)
+            reset_flag, err = ValidateResponse(resp, "<update_trigger_position_backend>")
+            if reset_flag:
+                self.trigger_position_slider.set(self._trigger_position * 16)
+                self.trigger_line.set_xdata([self._trigger_position * 16, self._trigger_position * 16])
+                self.graph.canvas.draw_idle()
+                messagebox.showerror("Issue Communicating with Backend",
+                                     f"SALERScope Error {err}")
+
+                return
+
+        except Exception as e:
+            timestamped_print(f"<update_trigger_position_backend>: error communicating with backend {e}")
+            messagebox.showerror("Issue Communicating with Backend",
+                                 f"<update_trigger_position_backend>: Error communicating with backend: {e}")
+            return
+
+        timestamped_print(
+            f"<update_trigger_position_backend>: successfully updated trigger position to: {temp_value} (adc_units)")
+        self._trigger_position = temp_value
 
     def update_trace_length(self, value: str):
         # try backend:
@@ -485,7 +552,23 @@ class StephanLauncher(ctk.CTk):
         # update frontend if response worked
         timestamped_print(f'<update_trace_length> backend: Successfully set trace length to value: {temp_value}')
         self._trace_length = int(temp_value)
-        self._trigger_position = (self._trace_length // 16) * 2
+
+        if self._trigger_position * 16 > self._trace_length:
+            self._trigger_position = (self._trace_length // 16) * 2
+
+        # update slider attributes
+        self.trigger_position_slider.configure_slider(to=(self._trace_length - 16),
+                                                      number_of_steps=int(self._trace_length / 16))
+        self.trigger_position_slider.set(self._trigger_position * 16)
+
+        self.trigger_position_slider.do_release_command()  # update trigger position slider
+
+        # update trigger position line
+        self.trigger_line.set_xdata([self._trigger_position * 16, self._trigger_position * 16])
+        self.graph.canvas.draw_idle()
+
+
+
         self.print_settings()
 
     def update_sampling_interval(self, *args):
@@ -859,7 +942,7 @@ def main():
 
 
 if __name__ == "__main__":
-    # pipes = 'poop'
-    # app = StephanLauncher(pipes)
-    # app.mainloop()
-    main()
+     pipes = 'poop'
+     app = StephanLauncher(pipes)
+     app.mainloop()
+    #main()
