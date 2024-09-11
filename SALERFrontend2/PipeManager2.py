@@ -92,8 +92,8 @@ class PipeManager():
             "disable_channel_task_response": self.handle_disable_channel_task_response,
             "bias_scan_task_response": self.handle_bias_scan_task_response,
             "save_system_task_response": self.handle_save_system_task_response,
+            "memory_error_response": self.handle_memory_error_response,
         }
-
 
 
     def _open_pipes(self):
