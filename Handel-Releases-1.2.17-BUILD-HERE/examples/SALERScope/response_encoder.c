@@ -12,14 +12,13 @@
 #include "response_encoder.h"
 #include "commands.pb-c.h"
 
-void dummy_function(){
+int dummy_function(void){
     timestamped_printf("<dummy function>");
     int a = 0;
     int b = 2;
     int c = a + b;
-    return;
+    return c;
 }
-
 
 // this skips the api queue and just goes straight to serialize and send response
 void send_memory_error(int task_id){
@@ -30,7 +29,6 @@ void send_memory_error(int task_id){
                                 task_id);
 
 }
-
 
 /* Function to encode and send TestTaskResponse
 */ 
@@ -161,7 +159,7 @@ void send_trace_task_response(TraceTaskArgs* args) {
         // Allocating memory for repeated Trace message
         response.n_trace = args->num_channels;
         response.trace = (Trace **)malloc(response.n_trace * sizeof(Trace *));
-        for (int i = 0; i < response.n_trace; i++) {
+        for (size_t i = 0; i < response.n_trace; i++) {
             response.trace[i] = (Trace *)malloc(sizeof(Trace));
             trace__init(response.trace[i]);
             response.trace[i]->n_trace_data = args->trace_length;
@@ -179,7 +177,7 @@ void send_trace_task_response(TraceTaskArgs* args) {
 
     // Free allocated memory for response.trace
     if(response.trace != NULL){
-        for (int i = 0; i < response.n_trace; i++) {
+        for (size_t i = 0; i < response.n_trace; i++) {
             free(response.trace[i]->trace_data);
             free(response.trace[i]);
         }
@@ -260,12 +258,12 @@ void send_bias_scan_task_response(BiasScanTaskArgs* args) {
     if(args->scans != NULL){
         response.n_scans = args->num_channels;
         response.scans = (Scan **)malloc(response.n_scans * sizeof(Scan *));
-        for (int i = 0; i < response.n_scans; i++) {
+        for (size_t i = 0; i < response.n_scans; i++) {
             response.scans[i] = (Scan *)malloc(sizeof(Scan));
             scan__init(response.scans[i]);
             response.scans[i]->n_scan_data = args->scan_length;
             response.scans[i]->scan_data = (uint64_t *)malloc(args->scan_length * sizeof(uint64_t));
-            for (int j = 0; j < args->scan_length; j++) {
+            for (unsigned long j = 0; j < args->scan_length; j++) {
                 response.scans[i]->scan_data[j] = args->scans[i][j];
             }
         }
@@ -274,12 +272,12 @@ void send_bias_scan_task_response(BiasScanTaskArgs* args) {
     if(args->noise != NULL){
         response.n_noise = args->num_channels;
         response.noise = (Noise **)malloc(response.n_noise * sizeof(Noise *));
-        for (int i = 0; i < response.n_noise; i++) {
+        for (size_t i = 0; i < response.n_noise; i++) {
             response.noise[i] = (Noise *)malloc(sizeof(Noise));
             noise__init(response.noise[i]);
             response.noise[i]->n_noise_data = args->noise_length;
             response.noise[i]->noise_data = (uint64_t *)malloc(args->noise_length * sizeof(uint64_t));
-            for (int j = 0; j < args->noise_length; j++) {
+            for (unsigned long j = 0; j < args->noise_length; j++) {
                 response.noise[i]->noise_data[j] = args->noise[i][j];
             }
         }
@@ -291,7 +289,7 @@ void send_bias_scan_task_response(BiasScanTaskArgs* args) {
 
 
     if(response.scans != NULL){
-        for (int i = 0; i < response.n_scans; i++) {
+        for (size_t i = 0; i < response.n_scans; i++) {
             free(response.scans[i]->scan_data);
             free(response.scans[i]);
         }
@@ -299,7 +297,7 @@ void send_bias_scan_task_response(BiasScanTaskArgs* args) {
     }
 
     if(response.noise != NULL){
-        for (int i = 0; i < response.n_noise; i++) {
+        for (size_t i = 0; i < response.n_noise; i++) {
             free(response.noise[i]->noise_data);
             free(response.noise[i]);
         }
@@ -376,7 +374,6 @@ void process_response(TaskWrapper *task_wrapper) {
             send_adjust_offset_task_response((AdjustOffsetArgs *)task_wrapper->args);
             break;
         case TASK_TYPE_TRACE:
-            dummy_function();
             send_trace_task_response((TraceTaskArgs *)task_wrapper->args);
             break;
         case TASK_TYPE_LISTMODE_START:

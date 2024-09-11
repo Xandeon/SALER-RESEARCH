@@ -11,7 +11,7 @@
 #include "tasks.h"
 #include "commands.pb-c.h"
 
-void dummy_function();
+int dummy_function(void);
 
 void send_memory_error(int task_id);
 

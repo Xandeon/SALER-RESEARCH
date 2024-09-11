@@ -219,10 +219,6 @@ done:
 
 void set_acquisition_value_task(void* arg){
     
-    if(arg==NULL){
-        timestamped_printf("<set_acquisition_value_task>: arg is null\n");
-        goto other_err;
-    }
     SetAcquisitionValueArgs* args = (SetAcquisitionValueArgs*) arg;
 
     //validate system state
@@ -243,10 +239,7 @@ done:
 }
 
 void get_parameter_value_task(void* arg){
-    if(arg==NULL){
-        timestamped_printf("<get_parameter_value_task>: arg is null\n");
-        goto other_err;
-    }
+
     GetParameterValueArgs* args = (GetParameterValueArgs*) arg;
 
     //validate system state
@@ -267,10 +260,7 @@ done:
 }
 
 void set_parameter_value_task(void* arg){
-    if(arg==NULL){
-        timestamped_printf("<set_parameter_value_task>: arg is null\n");
-        goto other_err;
-    }
+
     SetParameterValueArgs* args = (SetParameterValueArgs*) arg;
 
     //validate system state
@@ -294,10 +284,7 @@ done:
 }
 
 void adjust_offset_task(void* arg){
-    if(arg==NULL){
-        timestamped_printf("<adjust_offset_task>: arg is null\n");
-        goto other_err;
-    }
+
     AdjustOffsetArgs* args = (AdjustOffsetArgs*) arg;
 
     //validate system state
@@ -381,8 +368,8 @@ void disable_channel_task(void* arg){
 
     timestamped_printf("<disable_channel_task>: Toggling channel %d, in bank: %s, on module: %d\n", args->detChan, bank_name, module);
 
-    unsigned long mask = ~(1 << detChan >> (bank * 8)); // creates a mask of all 1's and one zero
-    unsigned long current_setting = 0;
+    unsigned short mask = ~(1 << detChan >> (bank * 8)); // creates a mask of all 1's and one zero
+    unsigned short current_setting = 0;
     int status = 0;
 
     if(CHECK_ERROR(status = xiaGetParameter(args->detChan, bank_name, (void*)&current_setting)) != XIA_SUCCESS){
@@ -390,7 +377,7 @@ void disable_channel_task(void* arg){
         return;
     }
 
-    unsigned long new_setting = current_setting & mask; // apply the mask
+    unsigned short new_setting = current_setting & mask; // apply the mask
 
     if(CHECK_ERROR(status = xiaSetParameter(args->detChan, bank_name, new_setting)) != XIA_SUCCESS){
         args->xia_status = status;
@@ -504,11 +491,8 @@ int trace(int detChan, const double* info){
 void trace_task(void* arg){
     unsigned long** traces = NULL; 
 
-    if(arg==NULL){
-        timestamped_printf("<trace_task>: arg is null\n");
-        goto other_err;
-    }
     TraceTaskArgs* args = (TraceTaskArgs*) arg;
+    int i = 0;  //stores number of traces collected for cleanup
 
     // validate initialization
     if (!sys_init || !sys_start){
@@ -529,7 +513,6 @@ void trace_task(void* arg){
     args->trace_length = trace_len;
 
     //Allocate memory for traces
-    int i = 0;
     traces = (unsigned long **)malloc(num_channels * sizeof(unsigned long*));
 
     if(traces==NULL){
@@ -551,14 +534,9 @@ void trace_task(void* arg){
     //set up timing variables
     LARGE_INTEGER start_time;
     LARGE_INTEGER trace_time;
-    LARGE_INTEGER memory_time;
-    LARGE_INTEGER write_time;
     LARGE_INTEGER frequency;
     double elapsed = 0;
     double total_trace_time = 0;
-    double total_memory_time = 0;
-    double total_write_time = 0;
-    char UTC_timestring[100] = "";
     QueryPerformanceFrequency(&frequency);
     
     //run the trace:
@@ -610,7 +588,11 @@ cleanup:
 
 void bias_scan_task(void*  arg){
     BiasScanTaskArgs* args = (BiasScanTaskArgs*) arg;
-    
+
+    // stores number of traces / noise scans successfully allocated
+    int f = 0;
+    int q = 0;
+
     // validate initialization
     if (!sys_init || !sys_start){
         timestamped_printf("<trace_task>: system has not been initialized and started\n");
@@ -620,8 +602,6 @@ void bias_scan_task(void*  arg){
     int status = 0;
     args->num_channels = 32;
     args->timestamp = get_timestamp();
-    unsigned long f = 0;
-    unsigned long q = 0;
 
     // do the run 
     timestamped_printf("<bias_scan_task>: starting the bias scan\n");
@@ -630,7 +610,7 @@ void bias_scan_task(void*  arg){
         goto xia_err;
     }
     
-    unsigned long run_active;
+    unsigned long run_active = 9999;
     while(run_active != 4){
         if(CHECK_ERROR(status = xiaGetRunData(args->detChan, "run_active", &run_active)) != XIA_SUCCESS){
             timestamped_printf("<bias_scan_task>: There was an issue getting the run_active setting\n");
@@ -721,7 +701,7 @@ other_err:
 cleanup:   
 
     if(args->scans != NULL){
-        for(unsigned long i = 0; i < f; i++){
+        for(int i = 0; i < f; i++){
             if(args->scans[i] != NULL){
                 free(args->scans[i]);
             }
@@ -730,7 +710,7 @@ cleanup:
     }
 
     if(args->noise != NULL){
-        for(unsigned long i = 0; i < q; i++){
+        for(int i = 0; i < q; i++){
             if(args->noise[i] != NULL){
                 free(args->noise[i]);
             }
@@ -747,11 +727,6 @@ void listmode_start_task(void* arg){
     
     set_shutdown_flag(0); // reset if it was already run
 
-    int status = 0;
-    if(arg==NULL){
-        timestamped_printf("<listmode_start_task>: arg is NULL");
-        goto other_err;
-    }
     ListmodeStartTaskArgs* args = (ListmodeStartTaskArgs*) arg;
 
     // validate initialization
@@ -775,17 +750,12 @@ void listmode_start_task(void* arg){
     }
     
     return;
-xia_err:
-    args->xia_status = status;
-    goto cleanup;
 other_err:
     args->other_err = 1;
-cleanup:
-    return;
 }
 
 void listmode_stop_task(void* arg){
-    set_shutdown_flag(1);
+    set_shutdown_flag(1); 
 }
 
 void listmode_get_status_task(void* arg){
@@ -984,10 +954,6 @@ cleanup:
 // -------------------------------------------- Saving the configuration file -------------------------------------------------
 
 void save_system_task(void* arg){
-
-    if(arg == NULL){
-        timestamped_printf("<save_system_task>: arg is NULL"); return; // this is not safe because it will tell the user it was fine
-    }
 
     SaveSystemArgs* args = (SaveSystemArgs*) arg;
 

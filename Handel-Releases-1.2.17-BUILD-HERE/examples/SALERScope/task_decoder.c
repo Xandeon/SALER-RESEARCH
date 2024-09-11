@@ -120,9 +120,6 @@ void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
     args->detChan = task->detchan;
     if((args->name = _strdup(task->name)) == NULL){goto error;}
 
-    
-    goto error; // temporary error
-
     //pack api task
     HandelAPITask queue_task;
     queue_task.function = get_acquisition_value_task;
@@ -133,10 +130,13 @@ void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_get_acquisition_value_task>: There was an error preparing the API task\n");
-    if (args->name != NULL) {
-        free(args->name);  // Only free if _strdup succeeded
+    
+    if(args != NULL){
+        if (args->name != NULL) {
+            free(args->name);  // Only free if _strdup succeeded
+        }
+        free(args);
     }
-    free(args);
 
     send_memory_error(id);
 
@@ -166,6 +166,14 @@ void handle_set_acquisition_value_task(SetAcquisitionValueTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_set_acquisition_value_task>: There was an error preparing the API task\n");
+    
+    if(args != NULL){
+        if (args->name != NULL) {
+            free(args->name);  // Only free if _strdup succeeded
+        }
+        free(args);
+    }
+    
     send_memory_error(id);
 done:
     return;
@@ -193,6 +201,16 @@ void handle_get_parameter_value_task(GetParameterValueTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_get_parameter_value_task>: There was an error preparing the API task\n");
+
+    if(args != NULL){
+        if (args->name != NULL) {
+            free(args->name);  // Only free if _strdup succeeded
+        }
+        free(args);
+    }
+    
+    send_memory_error(id);
+
 done:
     return;
 }
@@ -221,6 +239,16 @@ void handle_set_parameter_value_task(SetParameterValueTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_set_parameter_value_task>: There was an error preparing the API task\n");
+
+    if(args != NULL){
+        if (args->name != NULL) {
+            free(args->name);  // Only free if _strdup succeeded
+        }
+        free(args);
+    }
+    
+    send_memory_error(id);
+
 done:
     return;
 }
@@ -248,7 +276,11 @@ void handle_adjust_offset_task(AdjustOffsetTask *task, int id) {
     goto done;
 error:
     timestamped_printf("<handle_adjust_offset_task>: There was an error preparing the API task\n");
-    free(args);
+    if(args != NULL){
+        free(args);
+    }
+    
+    send_memory_error(id);
 done:
     return;
 }
@@ -282,7 +314,11 @@ void handle_trace_task(TraceTask *task, int id) {
     goto done;
 error:
     timestamped_printf("<handle_trace_task>: There was an error preparing the API task\n");
-    free(args);
+    if(args != NULL){
+        free(args);
+    }
+    
+    send_memory_error(id);
 done:
     return;
 }
@@ -312,7 +348,12 @@ void handle_listmode_start_task(ListmodeStartTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_listmode_start_task>: There was an error preparing the API task\n");
-    free(args);
+    
+    if(args != NULL){
+        free(args);
+    }
+    
+    send_memory_error(id);
 done:
     return;
 }
@@ -342,7 +383,12 @@ void handle_listmode_stop_task(ListmodeStopTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_listmode_stop_task>: There was an error preparing the API task\n");
-    free(args);
+    
+    if(args != NULL){
+        free(args);
+    }
+    
+    send_memory_error(id);
 done:
     return;
 }
@@ -370,7 +416,13 @@ void handle_disable_channel_task(DisableChannelTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_disable_channel_task>: There was an error preparing the API task\n");
-    free(args);
+    
+    if(args != NULL){
+        free(args);
+    }
+    
+    send_memory_error(id);
+
 done:
     return;
 }
@@ -400,7 +452,12 @@ void handle_analog_gain_calibrate_task(AnalogGainCalibrateTask *task, int id) {
     goto done;
 error:
     timestamped_printf("<handle_analog_gain_calibrate_task>: There was an error preparing the API task\n");
-    free(args);
+    
+    if(args != NULL){
+        free(args);
+    }
+    
+    send_memory_error(id);
 done:
     return;
 }
@@ -435,7 +492,11 @@ void handle_bias_scan_task(BiasScanTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_bias_scan_task>: There was an error preparing the API task\n");
-    free(args);
+    if(args != NULL){
+        free(args);
+    }
+    
+    send_memory_error(id);
 done:
     return;
 }
@@ -470,8 +531,14 @@ void handle_save_system_task(SaveSystemTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_save_system_task>: There was an error preparing the API task\n");
-    free(args->filepath);
-    free(args);
+    if(args != NULL){
+        if (args->filepath != NULL) {
+            free(args->filepath);  // Only free if _strdup succeeded
+        }
+        free(args);
+    }
+    
+    send_memory_error(id);
 done:
     return;
 }
