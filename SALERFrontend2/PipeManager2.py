@@ -3,7 +3,6 @@
 
 # New Pipe Manager Class 2.0
 
-
 import os
 import time
 import threading
@@ -91,6 +90,7 @@ class PipeManager():
             "analog_gain_calibrate_task_response": self.handle_analog_gain_calibrate_task_response,
             "disable_channel_task_response": self.handle_disable_channel_task_response,
             "bias_scan_task_response": self.handle_bias_scan_task_response,
+            "save_system_task_response": self.handle_save_system_task_response,
         }
 
 
@@ -318,6 +318,12 @@ class PipeManager():
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 
+    def save_system_task_command(self, file_path: str):
+        command = commands_pb2.Command()
+        command.id = get_next_task_id()
+        command.save_system_task.filePath = sanitize_string(file_path)
+        serialized_command = command.SerializeToString()
+        return self.send_command(serialized_command, command.id)
 
     # ------------------------------------------------- Response Handlers --------------------------------------------
 
@@ -412,6 +418,11 @@ class PipeManager():
         return BiasScanTaskResponse(details.num_channels, details.scan_length, details.noise_length, details.timestamp,
                                     scans, noise, details.xia_status, details.other_err)
 
+    def handle_save_system_task_response(self, response):
+        details = response.save_system_task_response
+        timestamped_print(
+            f"Response id: {response.id}: SaveSystemTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}")
+        return SaveSystemTaskResponse(details.xia_status, details.other_err)
 
 # -------------------------------------------------- Response Data Classes --------------------------------------------
 
@@ -499,14 +510,13 @@ class BiasScanTaskResponse:
     xia_status: int
     other_err: int
 
-if __name__ == "__main__":
-    READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
-    WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
+@dataclass
+class SaveSystemTaskResponse:
+    xia_status: int
+    other_err: int
 
-    init_timestamp(1, 0)
 
-    pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
-
+def old_main():
     # Example usage of commands
     response = pipes.test_task_command("BRUHHHHH")
     print("Test task response:", response)
@@ -542,6 +552,24 @@ if __name__ == "__main__":
     print("Trace task response:", response)
     print("Number of channels:", response.num_channels)
     print("Trace length:", response.trace_length)
+
+
+if __name__ == "__main__":
+    READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
+    WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
+
+    init_timestamp(1, 0)
+
+    pipes = PipeManager(READ_PIPE_NAME, WRITE_PIPE_NAME)
+
+    timestamped_print("Testing in: ")
+    for i in range(3, 0, -1):
+        time.sleep(1)
+        timestamped_print(f"{i}")
+
+    #pipes.init_handel_task_command(file_path="C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\Configuration Files\\ffs2.ini")
+
+    pipes.save_system_task_command("test_save_config.ini")
 
     # Keep the main thread running to allow continuous operation of the read/write threads
     try:

@@ -43,7 +43,8 @@ const char* TaskTypeNames[] = {
     "TASK_TYPE_ANALOG_GAIN_CALIBRATE",
     "TASK_TYPE_LISTMODE_GET_STATUS",
     "TASK_TYPE_DISABLE_CHANNEL",
-    "TASK_TYPE_BIAS_SCAN"
+    "TASK_TYPE_BIAS_SCAN",
+    "TASK_TYPE_SAVE_SYSTEM",
     // Add other task types as needed
 };
 
@@ -101,7 +102,6 @@ char* loadIniFile(const char *filePath) {
 */
 void init_handel_task(void* arg){
     
-
     if(arg == NULL){timestamped_printf("<init_handel_task>: arg is NULL\n"); return;}
     InitHandelTaskArgs* args = (InitHandelTaskArgs*) arg;
 
@@ -142,26 +142,6 @@ cleanup:
     free(ini);
 
     return;
-}
-
-/* Unit Test
-*/
-void init_handel_task_UNITTEST(void){
-    
-    timestamped_printf("<init_handel_task_UNITTEST>: starting a test setup operation\n");
-    
-    InitHandelTaskArgs test_args;
-    test_args.filePath = "ffs2.ini";                        // <----- This file needs to exist / be a real .ini file
-    test_args.other_err = 0;
-    test_args.xia_status = 0;
-
-    HandelAPITask test_task;
-    test_task.function = init_handel_task;
-    test_task.argument = &test_args;
-
-    timestamped_printf("<init_handel_task_UNITTEST>: Queuing test, this is a qualitative test.\n");
-    queue_handel_api_task(&test_task, "<init_handel_task_UNITTEST>");
-
 }
 
 // start system ---------------------------------------
@@ -470,8 +450,6 @@ void printBinary(unsigned long num, int num_bits) {
 
 // ---------------------------------------- TRACES -------------------------------------------
 
-
-
 // todo, this is temporary as triggering needs to be disableable
 /* Helper function to trace task that sets defaults for trace triggering to work
 */
@@ -747,7 +725,6 @@ cleanup:
     return;
 }
 
-
 // --------------------------------------- LISTMODE ---------------------------------------------
 
 void listmode_start_task(void* arg){
@@ -839,7 +816,6 @@ void listmode_get_status_task(void* arg){
 
 }
 
-
 // ------------------------ internal functions
 
 // all internal functions are called from tasks which check if the system is on
@@ -925,6 +901,7 @@ void listmode_get_buffer_status(void* arg){
 }
 
 void listmode_read_buffer(void* arg){
+
     if(get_shutdown_flag_setting()){
         timestamped_printf("<listmode_read_buffer>: Listmode has shutdown, clearing remaining tasks\n");
         return;
@@ -987,3 +964,40 @@ cleanup:
     free(args->buffer);
     return;
 }
+
+// -------------------------------------------- Saving the configuration file -------------------------------------------------
+
+void save_system_task(void* arg){
+
+    if(arg == NULL){
+        timestamped_printf("<save_system_task>: arg is NULL"); return; // this is not safe because it will tell the user it was fine
+    }
+
+    SaveSystemArgs* args = (SaveSystemArgs*) arg;
+
+    //validate system is initialized
+    if (!sys_init){
+        timestamped_printf("<save_system_task>: system has not been initialized\n");
+        goto other_err;
+    }   
+
+    int status = 0;
+    if(CHECK_ERROR(status = xiaSaveSystem("handel_ini", (args->filepath)) != XIA_SUCCESS)){
+        timestamped_printf("<save_system_task>: There was an error saving the system configuration\n");
+        goto xia_err;
+    }
+    timestamped_printf("<save_system_task>: Saved configuration to: '%s'\n", args->filepath);
+    
+        return;
+    xia_err:
+        args->xia_status = status;
+        goto cleanup;
+    other_err:
+        args->other_err = 1; 
+    cleanup:
+        return;
+
+}
+
+
+

@@ -33,6 +33,7 @@ typedef enum {
     TASK_TYPE_LISTMODE_GET_STATUS,
     TASK_TYPE_DISABLE_CHANNEL,
     TASK_TYPE_BIAS_SCAN,
+    TASK_TYPE_SAVE_SYSTEM,
     // Add other task types as needed
     TASK_TYPE_COUNT // This should always be the last element
 } TaskType;
@@ -78,13 +79,11 @@ typedef struct{
 
 } InitHandelTaskArgs;
 
-#define HANDEL_LOG_PATH "SALERScope_Handel_log_"
+#define HANDEL_LOG_PATH "handel_logs/SALERScope_Handel_log_"    // handel_logs name is defined separately in 
 #define HANDEL_LOG_LEVEL MD_ERROR
 
 void init_handel_task(void* arg);                   // unregistered
 char* loadIniFile(const char *filePath);            // n/a
-void init_handel_task_UNITTEST(void);               // n/a
-
 
 // start system: ------------------------------------------
 
@@ -419,8 +418,23 @@ typedef struct{
 
 void listmode_read_buffer(void* arg);
 
+typedef struct{
+    TaskType type;
+    TaskRoute route;
+    int task_id;
+    //Thread control vars
+    CRITICAL_SECTION cs;
+    CONDITION_VARIABLE cv;
+    int task_complete;
 
+    // command values
+    char* filepath;
+    // response values
+    int xia_status; 
+    int other_err;
+} SaveSystemArgs;
 
+void save_system_task(void* arg);
 
 
 #endif // TASKS_H

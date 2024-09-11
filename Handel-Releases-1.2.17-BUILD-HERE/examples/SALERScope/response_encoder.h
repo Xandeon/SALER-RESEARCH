@@ -11,9 +11,7 @@
 #include "tasks.h"
 #include "commands.pb-c.h"
 
-
 void dummy_function();
-
 
 void send_test_task_response(TestTaskArgs* args);
 void send_init_handel_task_response(InitHandelTaskArgs* args);
@@ -27,7 +25,7 @@ void send_listmode_start_task_response(ListmodeStartTaskArgs* args);
 void send_listmode_stop_task_response(ListmodeStopTaskArgs* args);
 void send_analog_gain_calibrate_task_response(AnalogGainCalibrateArgs* args);
 void send_bias_scan_task_response(BiasScanTaskArgs* args);
-
+void send_save_system_task_response(SaveSystemArgs* args);
 
 void process_response(TaskWrapper *task_wrapper);
 void serialize_and_send_response(ProtobufCMessage *inner_message, Response__ResponseCase response_case, int id);

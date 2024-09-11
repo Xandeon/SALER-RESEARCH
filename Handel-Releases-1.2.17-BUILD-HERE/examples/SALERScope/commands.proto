@@ -78,6 +78,10 @@ message BiasScanTask{
   int32 detChan = 1;
 }
 
+message SaveSystemTask{
+  string filePath = 1;
+}
+
 
 message Command {
   int32 id = 1;
@@ -96,10 +100,11 @@ message Command {
     AnalogGainCalibrateTask analog_gain_calibrate_task = 13;
     DisableChannelTask disable_channel_task = 14;
     BiasScanTask bias_scan_task = 15;
+    SaveSystemTask save_system_task = 16;
   }
 }
 
-// responses (too frontend)
+// responses (to frontend)
 
 message TestTaskResponse{
   string response_string = 1;
@@ -199,6 +204,11 @@ message Noise {
   repeated uint64 noise_data = 1;
 }
 
+message SaveSystemTaskResponse {
+  int32 xia_status = 1;
+  int32 other_err = 2;
+}
+
 
 message Response{
   int32 id = 1;
@@ -217,5 +227,6 @@ message Response{
     AnalogGainCalibrateTaskResponse analog_gain_calibrate_task_response = 13;
     DisableChannelTaskResponse disable_channel_task_response = 14;
     BiasScanTaskResponse bias_scan_task_response = 15;
+    SaveSystemTaskResponse save_system_task_response = 16;
   } 
 }

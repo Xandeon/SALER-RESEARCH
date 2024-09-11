@@ -435,7 +435,41 @@ done:
     return;
 }
 
+void handle_save_system_task(SaveSystemTask *task, int id){
 
+    SaveSystemArgs* args = NULL;
+    if((args = (SaveSystemArgs*)malloc(sizeof(SaveSystemArgs))) == NULL){goto error;}
+
+    args->type = TASK_TYPE_SAVE_SYSTEM;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
+    args->filepath = _strdup(task->filepath);
+    args->xia_status = 0;
+    args->other_err = 0;
+
+    if(args->filepath == NULL){
+        goto error;
+    }
+
+    InitializeCriticalSection(&args->cs);
+    InitializeConditionVariable(&args->cv);
+    args->task_complete = 0;
+
+    //timestamped_printf("<handle_save_system_task>: File path: %s\n", args->filepath);
+
+    HandelAPITask queue_task;
+    queue_task.function = save_system_task;
+    queue_task.argument = args;
+
+    queue_handel_api_task(&queue_task, "<handle_save_system_task>");
+
+    goto done;
+error:
+    timestamped_printf("<handle_save_system_task>: There was an error preparing the API task\n");
+    free(args->filepath);
+    free(args);
+done:
+    return;
+}
 
 
 void process_command(const uint8_t *data, size_t len) {
@@ -489,6 +523,9 @@ void process_command(const uint8_t *data, size_t len) {
             break;
         case COMMAND__COMMAND_BIAS_SCAN_TASK:
             handle_bias_scan_task(command->bias_scan_task, command->id);
+            break;
+        case COMMAND__COMMAND_SAVE_SYSTEM_TASK:
+            handle_save_system_task(command->save_system_task, command->id);
             break;
         default:
             timestamped_printf("<process_command>: Unknown command.\n");

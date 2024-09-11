@@ -1,3 +1,7 @@
+# This script modifies the default header since linking the library was such a pain in scons 
+# this will almost certainly fuck someone over in the future so if that is you am
+# dearly, dearly sorry. 
+
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $headerFile = Join-Path $baseDir "examples\SALERScope\commands.pb-c.h"
 $tempFile = Join-Path $baseDir "examples\SALERScope\temp.pb-c.h"

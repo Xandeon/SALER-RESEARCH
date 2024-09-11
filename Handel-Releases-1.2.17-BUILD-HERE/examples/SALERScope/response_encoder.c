@@ -309,6 +309,20 @@ void send_bias_scan_task_response(BiasScanTaskArgs* args) {
     free(args);
 }
 
+void send_save_system_task_response(SaveSystemArgs* args){
+    SaveSystemTaskResponse save_system_task_response = SAVE_SYSTEM_TASK_RESPONSE__INIT;
+    save_system_task_response.xia_status = args->xia_status;
+    save_system_task_response.other_err = args->other_err;
+
+    serialize_and_send_response((ProtobufCMessage*)&save_system_task_response,
+                                RESPONSE__RESPONSE_SAVE_SYSTEM_TASK_RESPONSE, 
+                                args->task_id);
+    
+    // unique to each task
+    free(args->filepath);
+    DeleteCriticalSection(&args->cs);
+    free(args);
+}
 
 
 /* process responses
@@ -365,6 +379,9 @@ void process_response(TaskWrapper *task_wrapper) {
             break;
         case TASK_TYPE_BIAS_SCAN:
             send_bias_scan_task_response((BiasScanTaskArgs *)task_wrapper->args);
+            break;
+        case TASK_TYPE_SAVE_SYSTEM:
+            send_save_system_task_response((SaveSystemArgs *)task_wrapper->args);
             break;   
         default:
             timestamped_printf("<process_response>: Unknown task_argument type\n");
@@ -434,6 +451,9 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;   
         case RESPONSE__RESPONSE_BIAS_SCAN_TASK_RESPONSE:
             response.bias_scan_task_response = (BiasScanTaskResponse *)inner_message;
+            break;
+        case RESPONSE__RESPONSE_SAVE_SYSTEM_TASK_RESPONSE:
+            response.save_system_task_response = (SaveSystemTaskResponse *)inner_message;
             break;
         default:
             fprintf(stderr, "Unknown response case\n");

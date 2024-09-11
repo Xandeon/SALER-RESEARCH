@@ -29,6 +29,7 @@ typedef struct ListmodeStopTask ListmodeStopTask;
 typedef struct AnalogGainCalibrateTask AnalogGainCalibrateTask;
 typedef struct DisableChannelTask DisableChannelTask;
 typedef struct BiasScanTask BiasScanTask;
+typedef struct SaveSystemTask SaveSystemTask;
 typedef struct Command Command;
 typedef struct TestTaskResponse TestTaskResponse;
 typedef struct InitHandelTaskResponse InitHandelTaskResponse;
@@ -47,6 +48,7 @@ typedef struct DisableChannelTaskResponse DisableChannelTaskResponse;
 typedef struct BiasScanTaskResponse BiasScanTaskResponse;
 typedef struct Scan Scan;
 typedef struct Noise Noise;
+typedef struct SaveSystemTaskResponse SaveSystemTaskResponse;
 typedef struct Response Response;
 
 
@@ -210,6 +212,16 @@ struct  BiasScanTask
 , 0 }
 
 
+struct  SaveSystemTask
+{
+  ProtobufCMessage base;
+  char *filepath;
+};
+#define SAVE_SYSTEM_TASK__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&save_system_task__descriptor) \
+, (char *)protobuf_c_empty_string }
+
+
 typedef enum {
   COMMAND__COMMAND__NOT_SET = 0,
   COMMAND__COMMAND_TEST_TASK = 2,
@@ -225,7 +237,8 @@ typedef enum {
   COMMAND__COMMAND_LISTMODE_STOP_TASK = 12,
   COMMAND__COMMAND_ANALOG_GAIN_CALIBRATE_TASK = 13,
   COMMAND__COMMAND_DISABLE_CHANNEL_TASK = 14,
-  COMMAND__COMMAND_BIAS_SCAN_TASK = 15
+  COMMAND__COMMAND_BIAS_SCAN_TASK = 15,
+  COMMAND__COMMAND_SAVE_SYSTEM_TASK = 16
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(COMMAND__COMMAND__CASE)
 } Command__CommandCase;
 
@@ -249,6 +262,7 @@ struct  Command
     AnalogGainCalibrateTask *analog_gain_calibrate_task;
     DisableChannelTask *disable_channel_task;
     BiasScanTask *bias_scan_task;
+    SaveSystemTask *save_system_task;
   };
 };
 #define COMMAND__INIT \
@@ -469,6 +483,17 @@ struct  Noise
 , 0,NULL }
 
 
+struct  SaveSystemTaskResponse
+{
+  ProtobufCMessage base;
+  int32_t xia_status;
+  int32_t other_err;
+};
+#define SAVE_SYSTEM_TASK_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&save_system_task_response__descriptor) \
+, 0, 0 }
+
+
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
@@ -484,7 +509,8 @@ typedef enum {
   RESPONSE__RESPONSE_LISTMODE_STOP_TASK_RESPONSE = 12,
   RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE = 13,
   RESPONSE__RESPONSE_DISABLE_CHANNEL_TASK_RESPONSE = 14,
-  RESPONSE__RESPONSE_BIAS_SCAN_TASK_RESPONSE = 15
+  RESPONSE__RESPONSE_BIAS_SCAN_TASK_RESPONSE = 15,
+  RESPONSE__RESPONSE_SAVE_SYSTEM_TASK_RESPONSE = 16
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -508,6 +534,7 @@ struct  Response
     AnalogGainCalibrateTaskResponse *analog_gain_calibrate_task_response;
     DisableChannelTaskResponse *disable_channel_task_response;
     BiasScanTaskResponse *bias_scan_task_response;
+    SaveSystemTaskResponse *save_system_task_response;
   };
 };
 #define RESPONSE__INIT \
@@ -780,6 +807,25 @@ BiasScanTask *
                       const uint8_t       *data);
 void   bias_scan_task__free_unpacked
                      (BiasScanTask *message,
+                      ProtobufCAllocator *allocator);
+/* SaveSystemTask methods */
+void   save_system_task__init
+                     (SaveSystemTask         *message);
+size_t save_system_task__get_packed_size
+                     (const SaveSystemTask   *message);
+size_t save_system_task__pack
+                     (const SaveSystemTask   *message,
+                      uint8_t             *out);
+size_t save_system_task__pack_to_buffer
+                     (const SaveSystemTask   *message,
+                      ProtobufCBuffer     *buffer);
+SaveSystemTask *
+       save_system_task__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   save_system_task__free_unpacked
+                     (SaveSystemTask *message,
                       ProtobufCAllocator *allocator);
 /* Command methods */
 void   command__init
@@ -1123,6 +1169,25 @@ Noise *
 void   noise__free_unpacked
                      (Noise *message,
                       ProtobufCAllocator *allocator);
+/* SaveSystemTaskResponse methods */
+void   save_system_task_response__init
+                     (SaveSystemTaskResponse         *message);
+size_t save_system_task_response__get_packed_size
+                     (const SaveSystemTaskResponse   *message);
+size_t save_system_task_response__pack
+                     (const SaveSystemTaskResponse   *message,
+                      uint8_t             *out);
+size_t save_system_task_response__pack_to_buffer
+                     (const SaveSystemTaskResponse   *message,
+                      ProtobufCBuffer     *buffer);
+SaveSystemTaskResponse *
+       save_system_task_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   save_system_task_response__free_unpacked
+                     (SaveSystemTaskResponse *message,
+                      ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
                      (Response         *message);
@@ -1186,6 +1251,9 @@ typedef void (*DisableChannelTask_Closure)
 typedef void (*BiasScanTask_Closure)
                  (const BiasScanTask *message,
                   void *closure_data);
+typedef void (*SaveSystemTask_Closure)
+                 (const SaveSystemTask *message,
+                  void *closure_data);
 typedef void (*Command_Closure)
                  (const Command *message,
                   void *closure_data);
@@ -1240,6 +1308,9 @@ typedef void (*Scan_Closure)
 typedef void (*Noise_Closure)
                  (const Noise *message,
                   void *closure_data);
+typedef void (*SaveSystemTaskResponse_Closure)
+                 (const SaveSystemTaskResponse *message,
+                  void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
                   void *closure_data);
@@ -1263,6 +1334,7 @@ extern const ProtobufCMessageDescriptor listmode_stop_task__descriptor;
 extern const ProtobufCMessageDescriptor analog_gain_calibrate_task__descriptor;
 extern const ProtobufCMessageDescriptor disable_channel_task__descriptor;
 extern const ProtobufCMessageDescriptor bias_scan_task__descriptor;
+extern const ProtobufCMessageDescriptor save_system_task__descriptor;
 extern const ProtobufCMessageDescriptor command__descriptor;
 extern const ProtobufCMessageDescriptor test_task_response__descriptor;
 extern const ProtobufCMessageDescriptor init_handel_task_response__descriptor;
@@ -1281,6 +1353,7 @@ extern const ProtobufCMessageDescriptor disable_channel_task_response__descripto
 extern const ProtobufCMessageDescriptor bias_scan_task_response__descriptor;
 extern const ProtobufCMessageDescriptor scan__descriptor;
 extern const ProtobufCMessageDescriptor noise__descriptor;
+extern const ProtobufCMessageDescriptor save_system_task_response__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS
