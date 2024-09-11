@@ -75,7 +75,9 @@ void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args){
                                 RESPONSE__RESPONSE_GET_ACQUISITION_VALUE_TASK_RESPONSE,
                                 args->task_id);
     
-    free(args->name);
+    if (args->name != NULL) {
+        free(args->name);  // Only free if _strdup succeeded
+    }
     free(args);
 }
 

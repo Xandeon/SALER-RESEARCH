@@ -437,4 +437,16 @@ typedef struct{
 void save_system_task(void* arg);
 
 
+// struct initializers:
+
+GetAcquisitionValueArgs* INIT__GetAcquisitionValueArgs(void);
+
+
+
+
+
+
+
+
+
 #endif // TASKS_H

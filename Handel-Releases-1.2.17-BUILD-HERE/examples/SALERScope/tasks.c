@@ -171,6 +171,29 @@ done:
 
 // -------------------------------------------------------------------------------------------------------------
 
+GetAcquisitionValueArgs* INIT__GetAcquisitionValueArgs(void){
+    // does not init user values, just creates an emptry struct
+
+    GetAcquisitionValueArgs* args = (GetAcquisitionValueArgs*)malloc(sizeof(GetAcquisitionValueArgs));
+    if(args == NULL){
+        timestamped_printf("<INIT__GetAcquisitionValueArgs>: Error allocating memory for args struct");
+        return NULL;
+    }
+    // operation vars
+    args->type = TASK_TYPE_GET_ACQUISITION_VALUE;
+    args->route = TASK_ROUTE_SEND_RESPONSE;
+    args->task_id = 0;  // <--- NEEDS TO BE SET IN TASK CREATION AFTER INIT
+    args->detChan = 0;  // <--- ^^
+    
+    // return vars
+    args->value = 0.0;
+    args->xia_status = 0;
+    args->other_err = 0;
+    args->name = NULL;    // <--- NEEDS TO BE ALLOCATED AFTER INIT  
+
+    return args;
+}
+
 /* gets an acquisition value for a specific detchan
 */
 void get_acquisition_value_task(void* arg){
@@ -178,18 +201,21 @@ void get_acquisition_value_task(void* arg){
     //setup args so it exists
     if(arg == NULL){
         timestamped_printf("<get_acquisition_value_task>: arg is NULL\n"); 
+
+        GetAcquisitionValueArgs* args = INIT__GetAcquisitionValueArgs(); // init a new struct, 
+        
+        // todo need way to get task id here without crazy amount of rewrite
+
         goto other_err;
     }
     GetAcquisitionValueArgs* args = (GetAcquisitionValueArgs*) arg;
 
     //validate system state
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<get_acquisition_value_task>: system has not been initialized and started\n");
         goto other_err;
     }
 
-    //Todo add variable validation helpers here
- 
     int status = 0;
     CHECK_ERROR(status = xiaGetAcquisitionValues(args->detChan, args->name, &(args->value)));
     args->xia_status = status;
@@ -210,7 +236,7 @@ void set_acquisition_value_task(void* arg){
     SetAcquisitionValueArgs* args = (SetAcquisitionValueArgs*) arg;
 
     //validate system state
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<set_acquisition_value_task>: system has not been initialized and started\n");
         goto other_err;
     }
@@ -234,7 +260,7 @@ void get_parameter_value_task(void* arg){
     GetParameterValueArgs* args = (GetParameterValueArgs*) arg;
 
     //validate system state
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<get_parameter_value_task>: system has not been initialized and started\n");
         goto other_err;
     }
@@ -258,7 +284,7 @@ void set_parameter_value_task(void* arg){
     SetParameterValueArgs* args = (SetParameterValueArgs*) arg;
 
     //validate system state
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<set_parameter_value_task>: system has not been initialized and started\n");
         goto other_err;
     }
@@ -285,7 +311,7 @@ void adjust_offset_task(void* arg){
     AdjustOffsetArgs* args = (AdjustOffsetArgs*) arg;
 
     //validate system state
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<adjust_offset_task>: system has not been initialized and started\n");
         goto other_err;
     }
@@ -495,7 +521,7 @@ void trace_task(void* arg){
     TraceTaskArgs* args = (TraceTaskArgs*) arg;
 
     // validate initialization
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<trace_task>: system has not been initialized and started\n");
         goto other_err;
     }
@@ -596,7 +622,7 @@ void bias_scan_task(void*  arg){
     BiasScanTaskArgs* args = (BiasScanTaskArgs*) arg;
     
     // validate initialization
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<trace_task>: system has not been initialized and started\n");
         goto other_err;
     }
@@ -739,7 +765,7 @@ void listmode_start_task(void* arg){
     ListmodeStartTaskArgs* args = (ListmodeStartTaskArgs*) arg;
 
     // validate initialization
-    if (!sys_init && !sys_start){
+    if (!sys_init || !sys_start){
         timestamped_printf("<listmode_start_task>: system has not been initialized and started\n");
         goto other_err;
     }

@@ -112,15 +112,11 @@ void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
     GetAcquisitionValueArgs* args = NULL; 
     if((args = (GetAcquisitionValueArgs*)malloc(sizeof(GetAcquisitionValueArgs)))== NULL){goto error;}
     
-    //init struct
-    args->type = TASK_TYPE_GET_ACQUISITION_VALUE;
-    args->route = TASK_ROUTE_SEND_RESPONSE;
+    // init struct
+    args = INIT__GetAcquisitionValueArgs();
+    // set the user values
     args->task_id = id;
     args->detChan = task->detchan;
-    //return vars
-    args->value = 0.0;
-    args->xia_status = 0;
-    args->other_err = 0;
     if((args->name = _strdup(task->name)) == NULL){goto error;}
 
     //pack api task
@@ -133,7 +129,9 @@ void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
     goto done;
 error:
     timestamped_printf("<handle_get_acquisition_value_task>: There was an error preparing the API task\n");
-    free(args->name);
+    if (args->name != NULL) {
+        free(args->name);  // Only free if _strdup succeeded
+    }
     free(args);
 done:
     return;

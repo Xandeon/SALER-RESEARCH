@@ -68,8 +68,6 @@ extern ListmodeStatus* global_status;
 ListmodeStatus* INIT__ListmodeStatusStruct(int num_modules);
 void CLEANUP__ListmodeStatusStruct(ListmodeStatus* status);
 
-
-
 void listmode_set_stop_task_args(ListmodeStopTaskArgs* args);
 void init_listmode_vars();
 void cleanup_listmode_vars();

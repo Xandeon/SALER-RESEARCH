@@ -13,6 +13,7 @@ import commands_pb2
 from TimestampPrint import timestamped_print, init_timestamp
 from dataclasses import dataclass
 from typing import List, Tuple, Any
+from tkinter import filedialog
 
 # generic error handler
 def ValidateResponse(resp, caller: str):
@@ -216,7 +217,11 @@ class PipeManager():
         serialized_command = command.SerializeToString()
         return self.send_command(serialized_command, command.id)
 
-    def init_handel_task_command(self, file_path: str):
+    def init_handel_task_command(self, file_path: str, ask_ini=False):
+        if ask_ini: # overrides the file_path provided
+            file_path = filedialog.askopenfilename(title="Please Select Configuration File",
+                                                   filetypes=(("ini files", "*.ini"), ("All files", "*.*")))
+
         command = commands_pb2.Command()
         command.id = get_next_task_id()
         command.init_handel_task.filePath = sanitize_string(file_path)
@@ -564,12 +569,17 @@ if __name__ == "__main__":
 
     timestamped_print("Testing in: ")
     for i in range(3, 0, -1):
-        time.sleep(1)
+        time.sleep(0.5)
         timestamped_print(f"{i}")
 
-    #pipes.init_handel_task_command(file_path="C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\Configuration Files\\ffs2.ini")
+    pipes.init_handel_task_command(file_path="", ask_ini=True)
 
-    pipes.save_system_task_command("test_save_config.ini")
+    pipes.start_system_task_command()
+
+    time.sleep(1)
+
+    pipes.get_acquisition_value_task_command(detChan=0, name="trace_trigger_position")
+
 
     # Keep the main thread running to allow continuous operation of the read/write threads
     try:
