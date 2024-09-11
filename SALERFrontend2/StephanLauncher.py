@@ -35,7 +35,6 @@ known_checksums = ["97e453b9678af6c0d6162183b4c53be6a31f14aeccd92f7d859b56fc16a8
 # known paths, todo include other decimations
 known_firmware_paths = [".\\..\\LM11_Firmware\\stj_decimated0_45T.fdd"]
 
-
 mpl_theme = "C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\SALERFrontend2\\themes\\basic_dark.mplstyle"
 ctk.set_appearance_mode("dark")
 
@@ -314,6 +313,7 @@ def modify_firmware_path(config_path, new_path):
     inside_section = False
     modified = False
 
+
     try:
         with open(config_path, 'r') as file:
             lines = file.readlines()
@@ -325,7 +325,8 @@ def modify_firmware_path(config_path, new_path):
                     inside_section = True
                 elif inside_section:
                     if stripped.startswith("filename ="):
-                        line = f"filename = {new_path}\n"
+                        abs_path = os.path.abspath(new_path)
+                        line = f"filename = {abs_path}\n"
                         modified = True
                     elif line.startswith("END"):
                         inside_section = False
