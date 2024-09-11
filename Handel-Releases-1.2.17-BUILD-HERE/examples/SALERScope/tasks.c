@@ -199,11 +199,14 @@ GetAcquisitionValueArgs* INIT__GetAcquisitionValueArgs(void){
 void get_acquisition_value_task(void* arg){
 
     //setup args so it exists
-    if(arg == NULL){
+    if(arg == NULL || 1){   //tempory test to force this route
         timestamped_printf("<get_acquisition_value_task>: arg is NULL\n"); 
 
         GetAcquisitionValueArgs* args = INIT__GetAcquisitionValueArgs(); // init a new struct, 
-        
+        arg = (void*) args; // reset the pointer for the return in arg struct
+
+        // no need to malloc any struct internal vars here as this is an error state
+
         // todo need way to get task id here without crazy amount of rewrite
 
         goto other_err;
