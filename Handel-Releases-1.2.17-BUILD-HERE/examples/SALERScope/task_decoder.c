@@ -121,8 +121,7 @@ void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
     if((args->name = _strdup(task->name)) == NULL){goto error;}
 
     
-    // temp force an error
-    goto error;
+    goto error; // temporary error
 
     //pack api task
     HandelAPITask queue_task;
@@ -164,10 +163,10 @@ void handle_set_acquisition_value_task(SetAcquisitionValueTask *task, int id){
 
     queue_handel_api_task(&queue_task, "<handle_set_acquisition_value_task>");
 
-
     goto done;
 error:
     timestamped_printf("<handle_set_acquisition_value_task>: There was an error preparing the API task\n");
+    send_memory_error(id);
 done:
     return;
 }

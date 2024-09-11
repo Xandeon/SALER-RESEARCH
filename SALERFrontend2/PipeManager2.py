@@ -431,7 +431,7 @@ class PipeManager():
 
     def handle_memory_error_response(self, response):
         # Assuming response contains just the id, since MemoryErrorResponse has no fields
-        timestamped_print(f"Response id: {response.id}: MemoryErrorResponse: other_err={1}")
+        timestamped_print(f"Response id: {response.id}: MemoryErrorResponse: There was a memory allocation error in the backend")
         return MemoryErrorResponse()
 
 
@@ -441,6 +441,8 @@ class PipeManager():
 @dataclass
 class TestTaskResponse:
     response_string: str
+    xia_status: int = 0
+    other_err: int = 0
 
 @dataclass
 class InitHandelTaskResponse:
@@ -529,6 +531,7 @@ class SaveSystemTaskResponse:
 
 @dataclass
 class MemoryErrorResponse:
+    xia_status: int = 0
     other_err: int = 1
 
 
@@ -591,6 +594,9 @@ if __name__ == "__main__":
 
     pipes.get_acquisition_value_task_command(detChan=0, name="trace_trigger_position")
 
+    time.sleep(1)
+
+    pipes.get_acquisition_value_task_command(detChan=0, name="trace_trigger_position")
 
     # Keep the main thread running to allow continuous operation of the read/write threads
     try:
