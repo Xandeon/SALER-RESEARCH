@@ -20,6 +20,18 @@ void dummy_function(){
     return;
 }
 
+
+// this skips the api queue and just goes straight to serialize and send response
+void send_memory_error(int task_id){
+    MemoryErrorResponse memory_error_response = MEMORY_ERROR_RESPONSE__INIT;
+
+    serialize_and_send_response((ProtobufCMessage*)&memory_error_response,
+                                RESPONSE__RESPONSE_MEMORY_ERROR_RESPONSE, 
+                                task_id);
+
+}
+
+
 /* Function to encode and send TestTaskResponse
 */ 
 void send_test_task_response(TestTaskArgs* args){
@@ -456,6 +468,9 @@ void serialize_and_send_response(ProtobufCMessage *inner_message, Response__Resp
             break;
         case RESPONSE__RESPONSE_SAVE_SYSTEM_TASK_RESPONSE:
             response.save_system_task_response = (SaveSystemTaskResponse *)inner_message;
+            break;
+        case RESPONSE__RESPONSE_MEMORY_ERROR_RESPONSE:
+            response.memory_error_response = (MemoryErrorResponse *)inner_message;
             break;
         default:
             fprintf(stderr, "Unknown response case\n");

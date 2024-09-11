@@ -429,6 +429,13 @@ class PipeManager():
             f"Response id: {response.id}: SaveSystemTaskResponse: xia_status={details.xia_status}, other_err={details.other_err}")
         return SaveSystemTaskResponse(details.xia_status, details.other_err)
 
+    def handle_memory_error_response(self, response):
+        # Assuming response contains just the id, since MemoryErrorResponse has no fields
+        timestamped_print(f"Response id: {response.id}: MemoryErrorResponse: other_err={1}")
+        return MemoryErrorResponse()
+
+
+
 # -------------------------------------------------- Response Data Classes --------------------------------------------
 
 @dataclass
@@ -519,6 +526,10 @@ class BiasScanTaskResponse:
 class SaveSystemTaskResponse:
     xia_status: int
     other_err: int
+
+@dataclass
+class MemoryErrorResponse:
+    other_err: int = 1
 
 
 def old_main():

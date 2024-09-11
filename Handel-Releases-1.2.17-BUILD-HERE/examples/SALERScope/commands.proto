@@ -209,6 +209,9 @@ message SaveSystemTaskResponse {
   int32 other_err = 2;
 }
 
+message MemoryErrorResponse{
+  // no fields
+}
 
 message Response{
   int32 id = 1;
@@ -228,5 +231,6 @@ message Response{
     DisableChannelTaskResponse disable_channel_task_response = 14;
     BiasScanTaskResponse bias_scan_task_response = 15;
     SaveSystemTaskResponse save_system_task_response = 16;
+    MemoryErrorResponse memory_error_response = 17;
   } 
 }

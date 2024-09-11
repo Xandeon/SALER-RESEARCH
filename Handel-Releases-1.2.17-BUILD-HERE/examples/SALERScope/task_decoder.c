@@ -12,6 +12,7 @@
 #include "commands.pb-c.h"
 #include "task_decoder.h"
 #include "color_console.h"
+#include "response_encoder.h"
 
 /* prepares a test_task for the Handel API task Queue
 */
@@ -119,6 +120,10 @@ void handle_get_acquisition_value_task(GetAcquisitionValueTask *task, int id){
     args->detChan = task->detchan;
     if((args->name = _strdup(task->name)) == NULL){goto error;}
 
+    
+    // temp force an error
+    goto error;
+
     //pack api task
     HandelAPITask queue_task;
     queue_task.function = get_acquisition_value_task;
@@ -133,6 +138,9 @@ error:
         free(args->name);  // Only free if _strdup succeeded
     }
     free(args);
+
+    send_memory_error(id);
+
 done:
     return;
 }

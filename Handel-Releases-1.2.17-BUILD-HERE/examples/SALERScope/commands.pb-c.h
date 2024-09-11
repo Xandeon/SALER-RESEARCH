@@ -49,6 +49,7 @@ typedef struct BiasScanTaskResponse BiasScanTaskResponse;
 typedef struct Scan Scan;
 typedef struct Noise Noise;
 typedef struct SaveSystemTaskResponse SaveSystemTaskResponse;
+typedef struct MemoryErrorResponse MemoryErrorResponse;
 typedef struct Response Response;
 
 
@@ -494,6 +495,15 @@ struct  SaveSystemTaskResponse
 , 0, 0 }
 
 
+struct  MemoryErrorResponse
+{
+  ProtobufCMessage base;
+};
+#define MEMORY_ERROR_RESPONSE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&memory_error_response__descriptor) \
+ }
+
+
 typedef enum {
   RESPONSE__RESPONSE__NOT_SET = 0,
   RESPONSE__RESPONSE_TEST_TASK_RESPONSE = 2,
@@ -510,7 +520,8 @@ typedef enum {
   RESPONSE__RESPONSE_ANALOG_GAIN_CALIBRATE_TASK_RESPONSE = 13,
   RESPONSE__RESPONSE_DISABLE_CHANNEL_TASK_RESPONSE = 14,
   RESPONSE__RESPONSE_BIAS_SCAN_TASK_RESPONSE = 15,
-  RESPONSE__RESPONSE_SAVE_SYSTEM_TASK_RESPONSE = 16
+  RESPONSE__RESPONSE_SAVE_SYSTEM_TASK_RESPONSE = 16,
+  RESPONSE__RESPONSE_MEMORY_ERROR_RESPONSE = 17
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(RESPONSE__RESPONSE__CASE)
 } Response__ResponseCase;
 
@@ -535,6 +546,7 @@ struct  Response
     DisableChannelTaskResponse *disable_channel_task_response;
     BiasScanTaskResponse *bias_scan_task_response;
     SaveSystemTaskResponse *save_system_task_response;
+    MemoryErrorResponse *memory_error_response;
   };
 };
 #define RESPONSE__INIT \
@@ -1188,6 +1200,25 @@ SaveSystemTaskResponse *
 void   save_system_task_response__free_unpacked
                      (SaveSystemTaskResponse *message,
                       ProtobufCAllocator *allocator);
+/* MemoryErrorResponse methods */
+void   memory_error_response__init
+                     (MemoryErrorResponse         *message);
+size_t memory_error_response__get_packed_size
+                     (const MemoryErrorResponse   *message);
+size_t memory_error_response__pack
+                     (const MemoryErrorResponse   *message,
+                      uint8_t             *out);
+size_t memory_error_response__pack_to_buffer
+                     (const MemoryErrorResponse   *message,
+                      ProtobufCBuffer     *buffer);
+MemoryErrorResponse *
+       memory_error_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   memory_error_response__free_unpacked
+                     (MemoryErrorResponse *message,
+                      ProtobufCAllocator *allocator);
 /* Response methods */
 void   response__init
                      (Response         *message);
@@ -1311,6 +1342,9 @@ typedef void (*Noise_Closure)
 typedef void (*SaveSystemTaskResponse_Closure)
                  (const SaveSystemTaskResponse *message,
                   void *closure_data);
+typedef void (*MemoryErrorResponse_Closure)
+                 (const MemoryErrorResponse *message,
+                  void *closure_data);
 typedef void (*Response_Closure)
                  (const Response *message,
                   void *closure_data);
@@ -1354,6 +1388,7 @@ extern const ProtobufCMessageDescriptor bias_scan_task_response__descriptor;
 extern const ProtobufCMessageDescriptor scan__descriptor;
 extern const ProtobufCMessageDescriptor noise__descriptor;
 extern const ProtobufCMessageDescriptor save_system_task_response__descriptor;
+extern const ProtobufCMessageDescriptor memory_error_response__descriptor;
 extern const ProtobufCMessageDescriptor response__descriptor;
 
 PROTOBUF_C__END_DECLS

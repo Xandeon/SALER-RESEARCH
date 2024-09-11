@@ -1537,6 +1537,51 @@ void   save_system_task_response__free_unpacked
   assert(message->base.descriptor == &save_system_task_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
+void   memory_error_response__init
+                     (MemoryErrorResponse         *message)
+{
+  static const MemoryErrorResponse init_value = MEMORY_ERROR_RESPONSE__INIT;
+  *message = init_value;
+}
+size_t memory_error_response__get_packed_size
+                     (const MemoryErrorResponse *message)
+{
+  assert(message->base.descriptor == &memory_error_response__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t memory_error_response__pack
+                     (const MemoryErrorResponse *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &memory_error_response__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t memory_error_response__pack_to_buffer
+                     (const MemoryErrorResponse *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &memory_error_response__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+MemoryErrorResponse *
+       memory_error_response__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (MemoryErrorResponse *)
+     protobuf_c_message_unpack (&memory_error_response__descriptor,
+                                allocator, len, data);
+}
+void   memory_error_response__free_unpacked
+                     (MemoryErrorResponse *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &memory_error_response__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   response__init
                      (Response         *message)
 {
@@ -3549,7 +3594,25 @@ const ProtobufCMessageDescriptor save_system_task_response__descriptor =
   (ProtobufCMessageInit) save_system_task_response__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor response__field_descriptors[16] =
+#define memory_error_response__field_descriptors NULL
+#define memory_error_response__field_indices_by_name NULL
+#define memory_error_response__number_ranges NULL
+const ProtobufCMessageDescriptor memory_error_response__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "MemoryErrorResponse",
+  "MemoryErrorResponse",
+  "MemoryErrorResponse",
+  "",
+  sizeof(MemoryErrorResponse),
+  0,
+  memory_error_response__field_descriptors,
+  memory_error_response__field_indices_by_name,
+  0,  memory_error_response__number_ranges,
+  (ProtobufCMessageInit) memory_error_response__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor response__field_descriptors[17] =
 {
   {
     "id",
@@ -3743,6 +3806,18 @@ static const ProtobufCFieldDescriptor response__field_descriptors[16] =
     PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "memory_error_response",
+    17,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Response, response_case),
+    offsetof(Response, memory_error_response),
+    &memory_error_response__descriptor,
+    NULL,
+    PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned response__field_indices_by_name[] = {
   8,   /* field[8] = adjust_offset_task_response */
@@ -3755,6 +3830,7 @@ static const unsigned response__field_indices_by_name[] = {
   2,   /* field[2] = init_handel_task_response */
   10,   /* field[10] = listmode_start_task_response */
   11,   /* field[11] = listmode_stop_task_response */
+  16,   /* field[16] = memory_error_response */
   15,   /* field[15] = save_system_task_response */
   5,   /* field[5] = set_acquisition_value_task_response */
   7,   /* field[7] = set_parameter_value_task_response */
@@ -3765,7 +3841,7 @@ static const unsigned response__field_indices_by_name[] = {
 static const ProtobufCIntRange response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 16 }
+  { 0, 17 }
 };
 const ProtobufCMessageDescriptor response__descriptor =
 {
@@ -3775,7 +3851,7 @@ const ProtobufCMessageDescriptor response__descriptor =
   "Response",
   "",
   sizeof(Response),
-  16,
+  17,
   response__field_descriptors,
   response__field_indices_by_name,
   1,  response__number_ranges,

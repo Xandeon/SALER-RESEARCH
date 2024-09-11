@@ -13,6 +13,8 @@
 
 void dummy_function();
 
+void send_memory_error(int task_id);
+
 void send_test_task_response(TestTaskArgs* args);
 void send_init_handel_task_response(InitHandelTaskArgs* args);
 void send_get_acquisition_value_task_response(GetAcquisitionValueArgs* args);
