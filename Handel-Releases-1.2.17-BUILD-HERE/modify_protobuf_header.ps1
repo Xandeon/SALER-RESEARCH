@@ -3,8 +3,8 @@
 # dearly, dearly sorry. 
 
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$headerFile = Join-Path $baseDir "examples\SALERScope\commands.pb-c.h"
-$tempFile = Join-Path $baseDir "examples\SALERScope\temp.pb-c.h"
+$headerFile = Join-Path $baseDir "dev\SALERScope\commands.pb-c.h"
+$tempFile = Join-Path $baseDir "dev\SALERScope\temp.pb-c.h"
 
 if (Test-Path $headerFile) {
     Get-Content $headerFile | ForEach-Object {

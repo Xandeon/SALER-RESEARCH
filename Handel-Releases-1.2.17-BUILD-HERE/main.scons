@@ -125,7 +125,7 @@ DeclareBit('samples', 'Build samples')
 base_env.SetBitFromOption('samples', False)
 
 if base_env.Bit('samples') :
-	base_env.Append(BUILD_SCONSCRIPTS=['examples/build.scons'])
+	base_env.Append(BUILD_SCONSCRIPTS=['dev/build.scons'])
 
 # Add COMMDRV libs
 if base_env.Bit('serial'):
