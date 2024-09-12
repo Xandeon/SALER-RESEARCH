@@ -496,6 +496,13 @@ class StephanLauncher(ctk.CTk):
         self.graph.canvas.draw_idle()
 
     def update_trigger_position_backend(self, *args):
+
+        if self.is_running_message():   # check that the run is off
+            self.trigger_position_slider.set(self._trigger_position * 16) # reset gui
+            self.trigger_line.set_xdata([self._trigger_position * 16, self._trigger_position * 16])
+            self.graph.canvas.draw_idle()
+            return
+
         # updates when slider is released
         temp_value = int(args[0]) // 16  # handel needs this in adc units
         timestamped_print(
@@ -527,6 +534,11 @@ class StephanLauncher(ctk.CTk):
         self._trigger_position = temp_value
 
     def update_trace_length(self, value: str):
+
+        if self.is_running_message():   # check that the run is off
+            self.trace_length_options.set(self._trace_length.__str__()) # reset gui
+            return
+
         # try backend:
         temp_value = int(value)
 
@@ -568,14 +580,22 @@ class StephanLauncher(ctk.CTk):
         self.graph.canvas.draw_idle()
 
 
-
         self.print_settings()
 
     def update_sampling_interval(self, *args):
+
+        if self.is_running_message():   # check that the run is off
+            return
+
         self._sampling_interval = self.sampling_interval_lel.get_numeric_var()
         self.print_settings()
 
     def update_offset(self, *args):
+
+        if self.is_running_message():   # check that the run is off
+            self.offset_lel.set_numeric_var(self._adc_offset.__str__()) # reset gui
+            return
+
         temp_value = self.offset_lel.get_numeric_var()
 
         if temp_value == self._adc_offset:
@@ -603,6 +623,10 @@ class StephanLauncher(ctk.CTk):
         self.print_settings()
 
     def open_output_folder(self):
+
+        if self.is_running_message():   # check that the run is off
+            return
+
         while True:
             folder = filedialog.askdirectory(title="Select Output folder")
             if folder == '':
@@ -622,6 +646,10 @@ class StephanLauncher(ctk.CTk):
                 messagebox.showerror("Directory Error", message2 + ". Please try again")
 
     def capture_trace(self):
+
+        if self.is_running_message():   # check that the run is off
+            return
+
         timestamped_print("<capture_trace> frontend: running trace task")
         try:
             resp = self.pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
@@ -714,6 +742,10 @@ class StephanLauncher(ctk.CTk):
             messagebox.showinfo("Notice", "Listmode is already stopped")
 
     def toggle_pulser(self, *args):
+
+        if self.is_running_message():   # check that the run is off
+            return
+
         setting = self.pulser.get()
         try:
             resp = self.pipes.set_parameter_value_task(detChan=0, name="PULSERENA", value=setting)
@@ -827,6 +859,13 @@ class StephanLauncher(ctk.CTk):
                     num_lines = min_lines
             else:
                 time.sleep(0.1)  # Sleep briefly to prevent busy-waiting
+
+    def is_running_message(self):
+        if self._listmode_running:
+            messagebox.showerror("Listmode is running! Stop the run to make changes")
+
+        return self._listmode_running
+
 
 
 def open_config():
