@@ -25,7 +25,7 @@ READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
 WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
 
 # This is just a default, the program will try and if this fails it will ask the user to go find the executable
-SALERScope_path = ".\\..\\Handel-Releases-1.2.17-BUILD-HERE\\scons-out\\rel-x86\\staging\\SALERScope.exe"               # todo Change to output folder location
+SALERScope_path = ".\\SALERScope.exe"               
 
 # known sha256 checksums for Listmode 11 firmwares
 known_checksums = ["97e453b9678af6c0d6162183b4c53be6a31f14aeccd92f7d859b56fc16a8952f",  # stj_decimated0_45T.fdd
@@ -33,9 +33,8 @@ known_checksums = ["97e453b9678af6c0d6162183b4c53be6a31f14aeccd92f7d859b56fc16a8
                    "2d24a92061698ebcbe9970512582c322de3b1c535ea84fac8d2585d527d243ca"]  # stj_decimated2_45T.fdd
 
 # known paths, todo include other decimations
-known_firmware_paths = [".\\..\\LM11_Firmware\\stj_decimated0_45T.fdd"]                                                 # todo change to output folder location
+known_firmware_paths = [".\\LM11_Firmware\\stj_decimated0_45T.fdd"]     # todo should add go find loop for this too                                            
 
-mpl_theme = "C:\\Users\\nasap\\OneDrive\\Documents\\SALER-RESEARCH\\SALERFrontend2\\themes\\basic_dark.mplstyle"        # todo change to output folder location
 ctk.set_appearance_mode("dark")
 
 default_settings = [

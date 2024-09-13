@@ -1,0 +1,39 @@
+# Figure and Axes
+figure.facecolor: 121212  # dark background
+axes.facecolor: 1E1E1E  # slightly lighter dark background
+axes.edgecolor: BFBFBF  # light gray for contrast
+axes.labelcolor: FFFFFF  # same as axis color
+axes.titlecolor: FFFFFF  # same as axis color
+axes.titlesize: 13  # font size 13
+axes.labelsize: 13  # font size 13
+
+# Lines
+lines.color: 00FF00  # keeping the same bright green
+lines.linewidth: 2
+lines.markerfacecolor: 228B22  # keeping the same marker color
+
+# Text
+text.color: FFFFFF  # white for text
+
+# Grid
+grid.color: 030303  # light gray for grid lines
+grid.linestyle: --
+
+# Ticks
+xtick.color: FFFFFF  # white for tick labels
+ytick.color: FFFFFF # white for tick labels
+xtick.labelsize: 10
+ytick.labelsize: 10
+
+# Legend
+legend.fontsize: 10
+legend.facecolor: 2E2E2E  # dark gray for legend background
+legend.edgecolor: 00FF00  # keeping the same bright green for the edge
+
+# Patch
+patch.edgecolor: 00FF00  # keeping the same bright green for patch edges
+patch.force_edgecolor: True
+
+# Savefig
+savefig.facecolor: 121212  # dark background for saved figures
+savefig.edgecolor: BFBFBF  # light gray for the edge of saved figures

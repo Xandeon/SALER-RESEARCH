@@ -20,8 +20,6 @@ from components.GraphWidgets2 import GraphFrame, CustomInfiniteLine
 
 
 ctk.set_appearance_mode("dark")
-ctk.set_default_color_theme("themes/shego.json")
-mpl_theme = "themes/basic_dark.mplstyle"
 init_timestamp(1, 0)
 
 class TracePage(ctk.CTkFrame):

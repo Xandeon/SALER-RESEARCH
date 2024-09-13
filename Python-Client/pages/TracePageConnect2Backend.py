@@ -20,7 +20,7 @@ from scipy import fft
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("themes/shego.json")
-mpl_theme = "themes/basic_dark.mplstyle"
+
 init_timestamp(1, 0)
 
 
@@ -332,7 +332,7 @@ class TracePage(ctk.CTkFrame):
         self.ff_preview_label.grid(row=5, column=0, padx=5, sticky='w')
 
         # static graph for preview
-        self.ff_preview_graph = StaticGraphWidget(self.fast_filter_frame, theme_path=mpl_theme)
+        self.ff_preview_graph = StaticGraphWidget(self.fast_filter_frame)
         self.ff_preview_graph.grid(row=6, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
         self.fast_filter_preview_line, = self.ff_preview_graph.ax.plot(self.ff_filter_time, self.ff_filter_points,
                                                                        color=self.filter_preview_line_color,
@@ -376,7 +376,7 @@ class TracePage(ctk.CTkFrame):
         self.sf_preview_label.grid(row=5, column=0, padx=5, sticky='w')
 
         # static graph for preview
-        self.sf_preview_graph = StaticGraphWidget(self.slow_filter_frame, theme_path=mpl_theme)
+        self.sf_preview_graph = StaticGraphWidget(self.slow_filter_frame)
         self.sf_preview_graph.grid(row=6, column=0, padx=self.frame_padding, pady=self.frame_padding, sticky='nsew')
         self.slow_filter_preview_line, = self.sf_preview_graph.ax.plot(self.sf_filter_time, self.sf_filter_points,
                                                                        linewidth=1.5,
@@ -427,8 +427,7 @@ class TracePage(ctk.CTkFrame):
                                                   command=self.update_graph_lines)  # todo get this value from backend
         self.channel_search.grid(row=1, column=1, padx=2, pady=2, sticky='ew')
 
-        self.graph = DynamicGraphWidget(self, figsize=(10, 5), x_label='Samples', y_label='ADC Counts', title='Scope',
-                                        theme_path=mpl_theme)
+        self.graph = DynamicGraphWidget(self, figsize=(10, 5), x_label='Samples', y_label='ADC Counts', title='Scope')
         self.graph.grid(row=2, column=1, padx=2, pady=2)
         self.graph.set_x_range((0, self._trace_length))
 
