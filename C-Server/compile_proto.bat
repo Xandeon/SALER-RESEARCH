@@ -11,7 +11,7 @@ set BASE_DIR=%~dp0
 
 REM Relative paths
 set PROTO_FILE=%BASE_DIR%\dev\SALERScope\%PROTO_FILE_NAME%
-set PYTHON_OUT=%BASE_DIR%\..\Python-Client\API
+set PYTHON_OUT=%BASE_DIR%\..\Python-Client
 set C_OUT=%BASE_DIR%\dev\SALERScope
 
 REM Get the absolute paths

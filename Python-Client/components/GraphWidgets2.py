@@ -18,7 +18,7 @@ import queue
 import sys
 import time
 
-from MenuBar3 import *
+from components.MenuBar3 import *
 
 import numpy as np
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget, QLabel

@@ -79,7 +79,7 @@ typedef struct{
 
 } InitHandelTaskArgs;
 
-#define HANDEL_LOG_PATH "handel_logs/SALERScope_Handel_log_"    // handel_logs name is defined separately in 
+#define HANDEL_LOG_PATH "handel_logs/SALERScope_Handel_log_"    // # todo make global
 #define HANDEL_LOG_LEVEL MD_ERROR
 
 void init_handel_task(void* arg);                   // unregistered

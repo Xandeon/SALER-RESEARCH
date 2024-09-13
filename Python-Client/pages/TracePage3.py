@@ -9,7 +9,7 @@ from tkinter import filedialog
 from matplotlib import colormaps
 
 from utils.TimestampPrint import timestamped_print, init_timestamp
-from API.PipeManager2 import ValidateResponse, PipeManager
+from PipeManager2 import ValidateResponse, PipeManager
 from components.SignalProcessing import savitzky_golay_smooth, normalized_box_blur_smooth
 import pyqtgraph as pg
 from components.ProcessWrapper import ProcessWrapper

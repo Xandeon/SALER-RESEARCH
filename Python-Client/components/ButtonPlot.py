@@ -6,8 +6,7 @@ import tkinter as tk
 import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
-from GraphWidgets import DynamicGraphWidget
-
+from components.GraphWidgets import DynamicGraphWidget
 
 class ButtonPlotWidget(ctk.CTkFrame):
     instance_count = 0  # Class variable to keep track of instances
