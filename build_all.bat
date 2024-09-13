@@ -33,9 +33,7 @@ if not exist "%OUTPUT_PATH%" (
 cd C-Server
 
 :: run the scons build script
-::call build.bat
-
-echo simulating build
+call build.bat
 
 :: go back up to root
 cd ..
