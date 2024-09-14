@@ -25,7 +25,10 @@ READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
 WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
 
 # This is just a default, the program will try and if this fails it will ask the user to go find the executable
-SALERScope_path = ".\\SALERScope.exe"               
+SALERScope_exe = "SALERScope.exe"
+
+script_dir = os.path.dirname(os.path.abspath(__file__)) # get the current directory for the script
+SALERScope_path = os.path.join(script_dir, SALERScope_exe)
 
 # known sha256 checksums for Listmode 11 firmwares
 known_checksums = ["97e453b9678af6c0d6162183b4c53be6a31f14aeccd92f7d859b56fc16a8952f",  # stj_decimated0_45T.fdd
@@ -33,7 +36,11 @@ known_checksums = ["97e453b9678af6c0d6162183b4c53be6a31f14aeccd92f7d859b56fc16a8
                    "2d24a92061698ebcbe9970512582c322de3b1c535ea84fac8d2585d527d243ca"]  # stj_decimated2_45T.fdd
 
 # known paths, todo include other decimations
-known_firmware_paths = [".\\LM11_Firmware\\stj_decimated0_45T.fdd"]     # todo should add go find loop for this too                                            
+dec_0 = os.path.join(script_dir, "LM11_Firmware", "stj_decimated0_45T.fdd")
+dec_1 = os.path.join(script_dir, "LM11_Firmware", "stj_decimated1_45T.fdd")
+dec_2 = os.path.join(script_dir, "LM11_Firmware", "stj_decimated2_45T.fdd")
+
+known_firmware_paths = [dec_0, dec_1, dec_2]     # todo should add go find loop for this too                                            
 
 ctk.set_appearance_mode("dark")
 
@@ -335,7 +342,7 @@ def modify_firmware_path(config_path, new_path):
         timestamped_print(f"There was an error modifying the firmware filepath in the configuration file: {e}")
 
     if modified:
-        timestamped_print(f'Firmware filename modified to: {new_path}')
+        timestamped_print(f'Firmware filename modified to: {os.path.abspath(new_path)}')
     else:
         timestamped_print("No changes made")
 
@@ -866,7 +873,6 @@ class StephanLauncher(ctk.CTk):
         return self._listmode_running
 
 
-
 def open_config():
     while True:
         message = "None"
@@ -926,6 +932,7 @@ def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_setting
 
 
 def main():
+
     # setup output time
     init_timestamp(1, 0)
 
@@ -951,7 +958,7 @@ def main():
         firm_path = get_firmware_path(config)
         if not compare_checksum(firm_path):
             messagebox.showinfo("Notice", "Firmware is incorrect, The software will fix the issue automatically")
-            modify_firmware_path(config, known_firmware_paths[0])
+            modify_firmware_path(config, known_firmware_paths[0]) # todo right now this only replaces the first firmware
 
         # try to initialize with the config file
         resp = pipes.init_handel_task_command(config)
@@ -979,9 +986,5 @@ def main():
 
     app.mainloop()
 
-
 if __name__ == "__main__":
-     # pipes = 'poop'
-     # app = StephanLauncher(pipes)
-     # app.mainloop()
     main()
