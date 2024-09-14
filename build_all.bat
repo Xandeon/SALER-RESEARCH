@@ -125,11 +125,17 @@ if %exit_code% geq 8 (
 )
 
 
-:: build python targets
+:: copy python targets, this used to try to build to executable but that sucked shit so no
 
 echo Building Python targets
 
 copy "%PY_TARGET%" "%OUTPUT_PATH%\staging"  
+
+:: requirements
+
+pipreqs %BASE_DIR%Python-Client\ --force
+
+copy "%BASE_DIR%Python-Client\requirements.txt" "%OUTPUT_PATH%\staging" 
 
 
 
