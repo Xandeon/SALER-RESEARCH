@@ -113,6 +113,7 @@ echo Copying Python API elements
 
 copy "%PY_ROOT%\commands_pb2.py" "%OUTPUT_PATH%\staging"  
 copy "%PY_ROOT%\PipeManager2.py" "%OUTPUT_PATH%\staging"  
+copy "%PY_ROOT%\PyClientAPI.py" "%OUTPUT_PATH%\staging"  
 
 set exit_code=%ERRORLEVEL%
 

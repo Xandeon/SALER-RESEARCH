@@ -37,6 +37,8 @@ def ValidateResponse(resp, caller: str):
 
 
 # --------------------------------------------- Callback system ---------------------------------------
+# these are not really supposed to be used publicly
+
 # Global task ID counter
 task_id_counter = 0
 
@@ -218,7 +220,7 @@ class PipeManager():
         return self.send_command(serialized_command, command.id)
 
     def init_handel_task_command(self, file_path: str, ask_ini=False):
-        if ask_ini: # overrides the file_path provided
+        if ask_ini: # overrides the file_path provided, does no checks
             file_path = filedialog.askopenfilename(title="Please Select Configuration File",
                                                    filetypes=(("ini files", "*.ini"), ("All files", "*.*")))
 
@@ -437,6 +439,7 @@ class PipeManager():
 
 
 # -------------------------------------------------- Response Data Classes --------------------------------------------
+# todo add field descriptors
 
 @dataclass
 class TestTaskResponse:
