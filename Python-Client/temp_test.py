@@ -19,8 +19,7 @@ def get_num_modules(config_path):
     except (FileNotFoundError, IOError, Exception) as e:
         timestamped_print(f"There was an error modifying the firmware filepath in the configuration file: {e}")
         return 0
-
-    return get_num_modules
+    return mods
 
 if __name__ == "__main__":
 

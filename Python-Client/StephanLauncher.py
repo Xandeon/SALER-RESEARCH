@@ -349,14 +349,22 @@ def modify_firmware_path(config_path, new_path):
     return modified
 
 def get_num_modules(config_path):
+    mods = 0
     try:
         with open(config_path, 'r') as file:
-            lines = file.readlines()
+            lines = iter(file.readlines())
 
-
+            for i in range(10):
+                sp = next(lines).split('=')
+                if sp[0].strip() == 'number_of_channels':
+                    mods = int(int(sp[1]) / 32)
+                    print(mods)
+                    return mods
+                
     except (FileNotFoundError, IOError, Exception) as e:
         timestamped_print(f"There was an error modifying the firmware filepath in the configuration file: {e}")
-
+        return 0
+    return mods
 
 class StephanLauncher(ctk.CTk):
     def __init__(self, pipes, conf_file=None, ss_path=None, ss_pid=None, cmd_pid=None, num_modules=1):
@@ -1003,7 +1011,7 @@ def main():
     if not messagebox.askyesno(title="Notice", message=f"The number of modules in the configuration file is {modules}. Is this correct?"):
         messagebox.showerror(title="Configuration Error", message=f"Please correct your configuration file to include the correct number of modules")
         exit(1)
-        
+
     # Prepare a screen for setting the trace length, offset, and sampling interval
     app = StephanLauncher(pipes, conf_file=config, ss_path=good_path, ss_pid=pid1, cmd_pid=pid2, num_modules=modules)
 
