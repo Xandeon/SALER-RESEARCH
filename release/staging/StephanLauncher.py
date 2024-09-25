@@ -348,6 +348,15 @@ def modify_firmware_path(config_path, new_path):
 
     return modified
 
+def get_num_modules(config_path):
+    try:
+        with open(config_path, 'r') as file:
+            lines = file.readlines()
+
+
+    except (FileNotFoundError, IOError, Exception) as e:
+        timestamped_print(f"There was an error modifying the firmware filepath in the configuration file: {e}")
+
 
 class StephanLauncher(ctk.CTk):
     def __init__(self, pipes, conf_file=None, ss_path=None, ss_pid=None, cmd_pid=None, num_modules=1):
@@ -983,8 +992,20 @@ def main():
             messagebox.showerror("Config Error", "SALERScope.exe did not like the configuration file: \n" + err + "\n "
                                                                                                                   "Please load a different configuration file")
 
+    # check for the number of modules. this looks at the number_of_channels entry in the ini file
+    
+    modules = get_num_modules(config_path=config)
+
+    if modules < 1 or modules > 4:
+        messagebox.showerror(title="Configuration Error", message=f"Number of Modules detected ({modules}) not in range 1-4. (If this is intentional you must modify this script)")
+        exit(1)
+    
+    if not messagebox.askyesno(title="Notice", message=f"The number of modules in the configuration file is {modules}. Is this correct?"):
+        messagebox.showerror(title="Configuration Error", message=f"Please correct your configuration file to include the correct number of modules")
+        exit(1)
+        
     # Prepare a screen for setting the trace length, offset, and sampling interval
-    app = StephanLauncher(pipes, conf_file=config, ss_path=good_path, ss_pid=pid1, cmd_pid=pid2)
+    app = StephanLauncher(pipes, conf_file=config, ss_path=good_path, ss_pid=pid1, cmd_pid=pid2, num_modules=modules)
 
     # start the hardware
     wrapper = ProcessWrapper(app, pipes.start_system_task_command, loading_message="Starting the hardware")
