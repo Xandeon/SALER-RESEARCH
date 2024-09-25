@@ -358,7 +358,12 @@ class StephanLauncher(ctk.CTk):
         self.ss_path = ss_path  # Good known path for SALERScope.exe
         self.ss_pid = ss_pid   # SALERScope process
         self.cmd_pid = cmd_pid
-        self.num_modules = num_modules
+
+        if 1 < num_modules < 4:
+            self.num_modules = num_modules
+        else:
+            self.num_modules = 1
+            print("supplied num_modules to StephanLauncher invalid, defaulting to 1")
 
         # recovery flag
         self.start_recovery = threading.Event()
@@ -478,8 +483,6 @@ class StephanLauncher(ctk.CTk):
         self.reset_watcher.set() # needs to run 1 time
         self.reco = threading.Thread(target=self.recovery_thread, daemon=True).start()
 
-
-
     def print_settings(self):
         print(f"Trace length: {self._trace_length}\n"
               f"Sampling Interval: {self._sampling_interval}\n"
@@ -518,16 +521,14 @@ class StephanLauncher(ctk.CTk):
             return  # value not changed
 
         try:
-            resp = self.pipes.set_acquisition_value_task_command(0, "trace_trigger_position", value=temp_value)
+            resp = self.pipes.set_acquisition_value_task_command(-1, "trace_trigger_position", value=temp_value)
             reset_flag, err = ValidateResponse(resp, "<update_trigger_position_backend>")
             if reset_flag:
                 self.trigger_position_slider.set(self._trigger_position * 16)
                 self.trigger_line.set_xdata([self._trigger_position * 16, self._trigger_position * 16])
                 self.graph.canvas.draw_idle()
                 messagebox.showerror("Issue Communicating with Backend",
-                                     f"SALERScope Error {err}")
-
-                return
+                                    f"SALERScope Error {err}")
 
         except Exception as e:
             timestamped_print(f"<update_trigger_position_backend>: error communicating with backend {e}")
@@ -554,13 +555,14 @@ class StephanLauncher(ctk.CTk):
         timestamped_print(f"<update_trace_length>: Attempting to set parameter TRACELEN to {value}")
 
         try:
-            resp = self.pipes.set_parameter_value_task(detChan=0, name="TRACELEN", value=temp_value)
-            reset_flag, err = ValidateResponse(resp, "<update_trace_len>")
-            if reset_flag:
-                self.trace_length_options.set(self._trace_length.__str__())
-                messagebox.showerror("Issue Communicating with Backend",
-                                     f"SALERScope Error {err}")
-                return
+            for module in range(self.num_modules):
+                resp = self.pipes.set_parameter_value_task(detChan=module*32, name="TRACELEN", value=temp_value)
+                reset_flag, err = ValidateResponse(resp, "<update_trace_len>")
+                if reset_flag:
+                    self.trace_length_options.set(self._trace_length.__str__())
+                    messagebox.showerror("Issue Communicating with Backend",
+                                        f"SALERScope Error {err}")
+                    return
         except Exception as e:
             messagebox.showerror("Issue Communicating with Backend",
                                  f"<update_trace_length>: Error communicating with backend: {e}")
@@ -610,13 +612,14 @@ class StephanLauncher(ctk.CTk):
         timestamped_print(f'<update_offset>: Attempting to set offset to {temp_value}')
 
         try:
-            resp = self.pipes.adjust_offset_task_command(detChan=0, offset=temp_value)
-            reset_flag, err = ValidateResponse(resp, "<update_offset>")
-            if reset_flag:
-                self.offset_lel.set_numeric_var(self._adc_offset.__str__())
-                messagebox.showerror("Issue Communicating with Backend",
-                                     f"SALERScope Error {err}")
-                return
+            for module in range(self.num_modules):
+                resp = self.pipes.adjust_offset_task_command(detChan=module*32, offset=temp_value)
+                reset_flag, err = ValidateResponse(resp, "<update_offset>")
+                if reset_flag:
+                    self.offset_lel.set_numeric_var(self._adc_offset.__str__())
+                    messagebox.showerror("Issue Communicating with Backend",
+                                        f"SALERScope Error {err}")
+                    return
         except Exception as e:
             timestamped_print(f"<update_offset>: error communicating with backend {e}")
             messagebox.showerror("Issue Communicating with Backend",
@@ -657,22 +660,25 @@ class StephanLauncher(ctk.CTk):
             return
 
         timestamped_print("<capture_trace> frontend: running trace task")
-        try:
-            resp = self.pipes.trace_task_command(detChan=0, sampling_interval=int(self._sampling_interval))
-            reset_flag, err = ValidateResponse(resp, "<capture_trace")
-            if reset_flag:
+        for module in range(self.num_modules):
+            try:
+                print(f"Captureing trace on module {module}")
+                resp = self.pipes.trace_task_command(detChan=module*32, sampling_interval=int(self._sampling_interval))
+                reset_flag, err = ValidateResponse(resp, "<capture_trace")
+                if reset_flag:
+                    messagebox.showerror("Issue Communicating with Backend",
+                                        f"SALERScope Error {err}")
+                    return
+            except Exception as e:
+                timestamped_print(f"<capture_trace>: error communicating with backend: {e}")
                 messagebox.showerror("Issue Communicating with Backend",
-                                     f"SALERScope Error {err}")
+                                    f"<capture_trace>: Error communicating with backend: {e}")
                 return
-        except Exception as e:
-            timestamped_print(f"<capture_trace>: error communicating with backend: {e}")
-            messagebox.showerror("Issue Communicating with Backend",
-                                 f"<capture_trace>: Error communicating with backend: {e}")
-            return
 
-        self._traces = resp.traces
+            self._traces.extend(resp.traces)
+        
         self.update_graph_lines()
-
+        
     def update_graph_lines(self, *args):
 
         if self._traces is not None:
@@ -748,18 +754,23 @@ class StephanLauncher(ctk.CTk):
             messagebox.showinfo("Notice", "Listmode is already stopped")
 
     def toggle_pulser(self, *args):
-
+        
+        setting = self.pulser.get()
         if self.is_running_message():   # check that the run is off
+            if setting:
+                self.pulser.deselect()
+            else:
+                self.pulser.select()
             return
 
-        setting = self.pulser.get()
         try:
-            resp = self.pipes.set_parameter_value_task(detChan=0, name="PULSERENA", value=setting)
-            reset_flag, err = ValidateResponse(resp, "<toggle_pulser>")
-            if reset_flag:
-                messagebox.showerror("Issue Communicating with Backend",
-                                     f"SALERScope Error {err}")
-                return
+            for module in range(self.num_modules): 
+                resp = self.pipes.set_parameter_value_task(detChan=module*32, name="PULSERENA", value=setting)
+                reset_flag, err = ValidateResponse(resp, "<toggle_pulser>")
+                if reset_flag:
+                    messagebox.showerror("Issue Communicating with Backend",
+                                        f"SALERScope Error {err}")
+                    return
         except Exception as e:
             timestamped_print(f"<toggle_pulser>: error communicating with backend: {e}")
             messagebox.showerror("Issue Communicating with Backend",
