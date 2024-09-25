@@ -659,6 +659,7 @@ class StephanLauncher(ctk.CTk):
         if self.is_running_message():   # check that the run is off
             return
 
+        self._traces = []
         timestamped_print("<capture_trace> frontend: running trace task")
         for module in range(self.num_modules):
             try:
@@ -879,7 +880,7 @@ class StephanLauncher(ctk.CTk):
 
     def is_running_message(self):
         if self._listmode_running:
-            messagebox.showerror("Listmode is running! Stop the run to make changes")
+            messagebox.showerror(title="Listmode is running!", message="Stop the run to make changes")
 
         return self._listmode_running
 
