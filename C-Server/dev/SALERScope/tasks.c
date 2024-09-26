@@ -561,7 +561,7 @@ void trace_task(void* arg){
 
     //put traces in memory
     for(int f = 0; f < num_channels; f++){
-        if((status = CHECK_ERROR(xiaGetSpecialRunData(f, "adc_trace", (void *) traces[f]))) != XIA_SUCCESS){goto xia_err;}
+        if((status = CHECK_ERROR(xiaGetSpecialRunData(f + (int)(args->detChan / 32) * 32, "adc_trace", (void *) traces[f]))) != XIA_SUCCESS){goto xia_err;}
     }
 
     args->traces = traces;
