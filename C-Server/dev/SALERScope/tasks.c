@@ -461,13 +461,13 @@ int set_trigger_defaults(int detChan){
     timestamped_printf("<set_trigger_defaults>: Initializing Trigger Defaults\n");
 
     int status = 0;
-    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACEMODE", 0))) != XIA_SUCCESS){return status;}
-    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACENUM", 4))) != XIA_SUCCESS){return status;}
-    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACETRIG", 1))) != XIA_SUCCESS){return status;}
-    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACETYPE", 0))) != XIA_SUCCESS){return status;}   // trace type like 'adc_trace' or 'scaled_energy'
-    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACEWAIT", 4))) != XIA_SUCCESS){return status;}   // not a clue what this does but it works
-    //if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRIGENA", 1))) != XIA_SUCCESS){return status;}     // Trigger enable, seems like it should be tied to trace_trigger_enable
-    if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRIGGERS", 0))) != XIA_SUCCESS){return status;} 
+    // if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACEMODE", 0))) != XIA_SUCCESS){return status;}
+    // if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACENUM", 4))) != XIA_SUCCESS){return status;}
+    // if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACETRIG", 1))) != XIA_SUCCESS){return status;}
+    // if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACETYPE", 0))) != XIA_SUCCESS){return status;}   // trace type like 'adc_trace' or 'scaled_energy'
+    // if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRACEWAIT", 4))) != XIA_SUCCESS){return status;}   // not a clue what this does but it works
+    // //if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRIGENA", 1))) != XIA_SUCCESS){return status;}     // Trigger enable, seems like it should be tied to trace_trigger_enable
+    // if((status = CHECK_ERROR(xiaSetParameter(detChan, "TRIGGERS", 0))) != XIA_SUCCESS){return status;} 
 
     return XIA_SUCCESS;
 }
