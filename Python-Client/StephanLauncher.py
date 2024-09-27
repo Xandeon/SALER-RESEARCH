@@ -1021,7 +1021,7 @@ def main():
         messagebox.showerror("Critical Error", "Failed to start the hardware" + err[0])
         exit(1)
 
-    do_listmode_setup(pipes)    # do the initialization routine
+    do_listmode_setup(pipes, num_detectors=modules)    # do the initialization routine
 
     app.mainloop()
 
