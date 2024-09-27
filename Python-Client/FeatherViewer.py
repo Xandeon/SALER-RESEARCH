@@ -2,7 +2,7 @@
 
 import pandas as pd
 import numpy as np
-from GraphWidgets import DynamicGraphWidget
+from components.GraphWidgets import DynamicGraphWidget
 import pyarrow
 from time import sleep
 import sys
@@ -11,9 +11,9 @@ import collections
 import tkinter as tk
 from tkinter.filedialog import askopenfilename, asksaveasfilename
 import customtkinter as ctk
-from ChannelFilter import ChannelFilterWidget
-from SliderEntry import SliderEntryWidget
-from TimestampPrint import timestamped_print, init_timestamp
+from components.ChannelFilter import ChannelFilterWidget
+from components.SliderEntry import SliderEntryWidget
+from utils.TimestampPrint import timestamped_print, init_timestamp
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme('themes/vampire.json')
