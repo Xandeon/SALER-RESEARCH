@@ -782,6 +782,9 @@ class StephanLauncher(ctk.CTk):
         try:
             for module in range(self.num_modules): 
                 resp = self.pipes.set_parameter_value_task(detChan=module*32, name="PULSERENA", value=setting)
+
+                time.sleep(0.1)
+
                 reset_flag, err = ValidateResponse(resp, "<toggle_pulser>")
                 if reset_flag:
                     messagebox.showerror("Issue Communicating with Backend",
@@ -934,7 +937,6 @@ def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_setting
         trigger_position = save_settings[3]
         pulser = save_settings[4]
 
-    pipes.adjust_offset_task_command(0, adc_offset)
 
     time.sleep(0.3)     # run buffer
 
@@ -943,20 +945,23 @@ def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_setting
         pipes.set_parameter_value_task(i*32, "TRACELEN", tracelen)
         pipes.set_parameter_value_task(i*32, "PULSERENA", pulser)    # set pulser
         pipes.set_parameter_value_task(i*32, "AMRELAY", 1)      # open the relay (always)
+        time.sleep(0.5)
+        pipes.adjust_offset_task_command(i*32, adc_offset)
+
+    
     pipes.set_acquisition_value_task_command(detChan=-1, name="trace_trigger_position", value=trigger_position)
     pipes.set_acquisition_value_task_command(detChan=-1, name="mapping_mode", value=3.0)
     pipes.set_acquisition_value_task_command(detChan=-1, name="list_mode_variant", value=11)
     pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels", value=0)
     pipes.set_acquisition_value_task_command(detChan=-1, name="num_map_pixels_per_buffer", value=-1)
 
+
+    for i in range(num_detectors):
+        if use_save_point:
+            # this needs to run in recovery mode to flash the sampling interval
+            pipes.trace_task_command(detChan=i*32, sampling_interval=sampling_interval)
+    
     time.sleep(0.3)
-
-    if use_save_point:
-        # this needs to run in recovery mode to flash the sampling interval
-        pipes.trace_task_command(detChan=0, sampling_interval=sampling_interval)
-
-    time.sleep(0.3)
-
 
 def main():
 
@@ -1021,7 +1026,13 @@ def main():
         messagebox.showerror("Critical Error", "Failed to start the hardware" + err[0])
         exit(1)
 
-    do_listmode_setup(pipes)    # do the initialization routine
+    do_listmode_setup(pipes, num_detectors=modules)    # do the initialization routine
+
+
+    ## debug
+    for i in range(modules):
+        print(pipes.get_acquisition_value_task_command(i*32, "AMRELAY"))
+
 
     app.mainloop()
 
