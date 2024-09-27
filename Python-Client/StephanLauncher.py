@@ -1031,7 +1031,7 @@ def main():
 
     ## debug
     for i in range(modules):
-        print(pipes.get_acquisition_value_task_command(i*32, "AMRELAY"))
+        print(pipes.get_parameter_value_task(i*32, "AMRELAY"))
 
 
     app.mainloop()
