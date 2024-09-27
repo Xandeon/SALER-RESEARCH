@@ -376,11 +376,9 @@ class StephanLauncher(ctk.CTk):
         self.ss_pid = ss_pid   # SALERScope process
         self.cmd_pid = cmd_pid
 
-        if 1 < num_modules < 4:
-            self.num_modules = num_modules
-        else:
-            self.num_modules = 1
-            print("supplied num_modules to StephanLauncher invalid, defaulting to 1")
+        # todo check this value
+        self.num_modules = num_modules
+
 
         # recovery flag
         self.start_recovery = threading.Event()
