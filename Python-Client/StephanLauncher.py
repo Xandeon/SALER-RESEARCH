@@ -921,7 +921,6 @@ def open_config():
         # file is bad so, we ask the user to try again
         messagebox.showerror("Error Opening Config File", message)
 
-
 def do_listmode_setup(pipes, num_detectors=1, use_save_point=False, save_settings=None):
 
     tracelen = default_settings[0]
@@ -1032,7 +1031,6 @@ def main():
     ## debug
     for i in range(modules):
         print(pipes.get_parameter_value_task(i*32, "AMRELAY"))
-
 
     app.mainloop()
 
