@@ -24,7 +24,7 @@ READ_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeWrite'  # inverted from the C side
 WRITE_PIPE_NAME = r'\\.\pipe\SALERInterfacePipeRead'
 
 # This is just a default, the program will try and if this fails it will ask the user to go find the executable
-SALERScope_path = ".\\..\\Handel-Releases-1.2.17-BUILD-HERE\\scons-out\\rel-x86\\staging\\SALERScope.exe"
+SALERScope_path = ".\\release\\staging\\SALERScope.exe"
 
 def launch_SALERscope(path):
     """
